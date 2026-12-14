@@ -1,0 +1,40 @@
+name: Verify and stage Rime 0.1.5
+on:
+  push:
+    branches: [dist/rime-v0.1.5]
+permissions:
+  contents: write
+
+jobs:
+  stage:
+    if: github.repository == 'luggroo/bizic-keyboard' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify the three tested packages and attach them to the draft
+        working-directory: release-assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '893dbc580d625b4dca37f4c262a7e0a8cba53e022010b2c79408d83e9814682d  SHA256SUMS' | sha256sum --strict -c -
+          sha256sum --strict -c SHA256SUMS
+          api="repos/$GITHUB_REPOSITORY/releases/482225358"
+          [[ "$(gh api "$api" --jq '.draft and .prerelease and .tag_name == "rime-v0.1.5" and (.assets | length == 0)')" == true ]]
+          gh release upload rime-v0.1.5 '毕兹土家语输入法.pkg#毕兹土家语输入法.pkg' Bizic-Desktop-0.1.5.zip Bizic-iOS-0.1.5.zip --repo "$GITHUB_REPOSITORY"
+          # GitHub can normalize non-ASCII filenames. Keep the Chinese label in the download list.
+          pkg=$(gh api "$api" --jq '.assets[] | select(.label == "毕兹土家语输入法.pkg") | .name')
+          if [[ "$pkg" != '毕兹土家语输入法.pkg' ]]; then
+            id=$(gh api "$api" --jq '.assets[] | select(.label == "毕兹土家语输入法.pkg") | .id')
+            [[ "$id" =~ ^[0-9]+$ ]]
+            pkg=Bizic-macOS-0.1.5.pkg
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/assets/$id" -f "name=$pkg" -f 'label=毕兹土家语输入法.pkg' --silent
+            mv '毕兹土家语输入法.pkg' "$pkg"
+            sha256sum "$pkg" Bizic-Desktop-0.1.5.zip Bizic-iOS-0.1.5.zip > SHA256SUMS
+          fi
+          gh release upload rime-v0.1.5 SHA256SUMS --repo "$GITHUB_REPOSITORY"
+          sha256sum "$pkg" Bizic-*.zip SHA256SUMS | awk '{print $2 "\tsha256:" $1}' | sort > verified
+          gh api "$api" --jq '.assets[] | select(.state == "uploaded") | [.name,.digest] | @tsv' | sort | diff -u verified -
