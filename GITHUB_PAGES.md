@@ -1,20 +1,29 @@
-# 项目子路径预览
+# 正式网站构建与部署
 
-PR 上的 Bizic Apps preview 工作流先按生产配置运行原 Pages 测试，再把临时站点转换为测试站，验证后上传名为 github-pages 的构建产物。PR 不部署。预览产物没有 CNAME，页面带 noindex，canonical 和 hreflang 仍指向 tujia.biz。不要将预览产物用于生产。
+Bizic Apps production Pages 在 PR 和手动运行时生成根路径站点。完整浏览器测试使用正式站点，子路径和断网测试使用独立副本。只有正式站点进入 github-pages 产物。打包前检查 canonical、Google 验证文件、抓取权限和预览标记。保留页面原有的索引策略。
 
-## 使用 Actions 产物
+## 检查产物
 
-在成功的运行页面下载 github-pages 压缩包。在一个空目录解压 ZIP，得到 artifact.tar，然后执行
+下载 Actions 运行中的 github-pages 并解压 ZIP。在空目录执行以下命令。
 
 ```sh
-mkdir -p preview/bizic-apps
-tar xf artifact.tar -C preview/bizic-apps
-python3 -m http.server 3000 --bind 127.0.0.1 --directory preview
+mkdir -p production
+tar xf artifact.tar -C production
+python3 -m http.server 3000 --bind 127.0.0.1 --directory production
 ```
 
-打开 http://127.0.0.1:3000/bizic-apps/ 。即使没有 Pages 权限，也能检查同样的资源路径。自托管时应把 .json.gz 按静态文件提供，不要改名。外部下载、原始文献及媒体链接仍需要访问对应站点。
+打开 http://127.0.0.1:3000/ 。该产物可被搜索引擎收录，请勿公开部署到测试域名。也可在仓库中运行 make web 和 python3 tools/check-production.py build/web。
 
-## 从源码生成
+## 正式发布
+
+1. Settings → Pages 的 Source 使用 GitHub Actions，github-pages 环境只允许 main。切换前保留旧站和 DNS，确认旧仓库的 Pages 工作流已停用，保留语言资料发布。
+2. 获准切换后，把 www.tujia.biz 从旧 Pages 项目移到新项目。核对域名验证、HTTPS 和回滚所需的旧部署。
+3. 从 Actions 选择 Bizic Apps production Pages，在 main 上运行，勾选 Deploy to www.tujia.biz。默认只构建。部署前工作流会核对域名和最新 main 提交。
+4. 检查根域到 www 的跳转、首页、英文页、词条深链接、robots.txt、sitemap-index.xml 和 Search Console 验证文件。原有 canonical 继续使用 https://tujia.biz/ 及其子路径。
+
+如需回滚，将 www.tujia.biz 重新绑定旧项目，检查旧站是否恢复，必要时重新启用旧 Pages 工作流并手动部署已验证的版本。不要调整词库发布。
+
+## 本地子路径测试
 
 ```sh
 make preview
@@ -27,9 +36,3 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory build/preview
 npm install --prefix build/qa --no-save --ignore-scripts playwright@1.58.2
 NODE_PATH="$PWD/build/qa/node_modules" CHROMIUM_EXECUTABLE="$(command -v chromium || command -v google-chrome)" node tools/test-preview.cjs build/preview/bizic-apps
 ```
-
-## 可选测试部署
-
-Settings → Pages 使用 GitHub Actions。合并前可由维护者从 preview/bizic-apps 分支独立部署测试站。检查 github-pages 环境的部署分支授权。工作流进入默认分支后，手动运行 Bizic Apps preview 部署到 https://luggroo.github.io/bizic-apps/ 。不配置自定义域名。noindex 无法提供访问控制。
-
-正式切换前须单独审阅根路径、生产 robots 与站点地图、缓存、证书、域名验证、旧站停发及回滚步骤。保留原站的媒体限制说明，见 [移动端 QA](docs/mobile-qa.md)。

@@ -1,7 +1,12 @@
-name: Bizic Apps preview
+name: Bizic Apps production Pages
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to www.tujia.biz after the domain handover
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -107,14 +112,19 @@ jobs:
         env:
           NODE_PATH: /tmp/bizic-grammar-qa/node_modules
         run: |
-          python3 tools/preview.py site
-          node tools/test-preview.cjs site
+          python3 tools/preview.py site --copy
+          node tools/test-preview.cjs build/preview/bizic-apps
+      - name: Verify production root and indexing before packaging
+        run: python3 tools/check-production.py site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
           retention-days: 7
   deploy:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main' && github.repository_id == '1469852107'
+    concurrency:
+      group: production-pages
+      cancel-in-progress: false
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -124,6 +134,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
+      - name: Confirm production domain and current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname')" = www.tujia.biz
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')" = "$GITHUB_SHA"
       - id: deployment
         uses: actions/deploy-pages@v4
