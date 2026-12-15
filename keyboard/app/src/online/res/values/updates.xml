@@ -1,0 +1,15 @@
+<resources>
+    <string name="privacy_intro">输入内容、个人词库和诊断记录均在本机处理，应用不会上传这些信息。</string>
+    <string name="keyboard_privacy_intro">输入内容、个人词库和诊断记录均在本机处理，应用不会上传这些信息。</string>
+    <string name="privacy_external">联网版会检查更新，并自动从官方发布渠道下载词库及配套资料更新包。你可以自行选择通过其他应用发送反馈。</string>
+    <string name="keyboard_privacy_external">联网版会检查更新，并自动从官方发布渠道下载词库及配套资料更新包。你可以自行选择通过其他应用发送反馈。</string>
+    <string name="reader_privacy">应用不会上传输入内容、个人词库或诊断记录。联网版会自动下载官方词库及配套资料更新包。</string>
+    <string name="app_name">毕兹辞谱（自动更新）</string>
+    <string name="ime_name">毕兹辞谱（自动更新）</string>
+    <string name="zh_privacy_intro">输入内容、个人词库和诊断记录均在本机处理，应用不会上传这些信息。</string>
+    <string name="zh_privacy_external">联网版会检查更新，并自动从官方发布渠道下载词库及配套资料更新包。你可以自行选择通过其他应用发送反馈。</string>
+    <string name="zh_reader_privacy">应用不会上传输入内容、个人词库或诊断记录。联网版会自动下载官方词库及配套资料更新包。</string>
+    <string name="update_download">正在更新词库 · 已下载 %1$d%%</string>
+    <string name="update_verify">正在校验词库…</string>
+    <string name="update_paused">等待继续更新 · 已下载 %1$d%%</string>
+</resources>

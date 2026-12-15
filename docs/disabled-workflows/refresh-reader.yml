@@ -1,0 +1,81 @@
+name: Refresh Android offline dictionary
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'keyboard/learning-content/learning.zip'
+      - 'keyboard/learning-content/learning.sha256'
+      - 'site/keyboard/sync-manifest.json'
+  pull_request:
+    paths:
+      - '.github/workflows/refresh-reader.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - name: Build and verify Android reader
+        run: |
+          make data offline
+          folder=keyboard/build/platform-reader
+          python3 scripts/test-offline-parity.py build/data "$folder/learning.zip"
+          BIZIC_TEST_READER="$folder/learning.zip" python3 keyboard/qa/test_learning_snapshot.py
+          python3 scripts/check-keyboard-sync.py --site build/data --reader "$folder"
+          cp "$folder"/learning.{zip,sha256} keyboard/learning-content/
+          python3 scripts/check-keyboard-sync.py --write --site build/data --reader "$folder"
+          python3 scripts/check-keyboard-sync.py --site build/data --reader "$folder"
+          git diff --exit-code -- site/keyboard/syllables.js
+          python3 keyboard/qa/test_ime_dictionary_index.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pinned-reader-${{ github.sha }}
+          path: |
+            keyboard/learning-content/learning.zip
+            keyboard/learning-content/learning.sha256
+            site/keyboard/sync-manifest.json
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-reader-${{ github.sha }}
+      - name: Commit the verified snapshot if main still points to its source
+        run: |
+          if [[ "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo 'A newer main commit has its own build. Skipping this snapshot.'
+            exit 0
+          fi
+          cd keyboard/learning-content
+          printf '%s  learning.zip\n' "$(cat learning.sha256)" | sha256sum --check
+          cd ../..
+          git add -- keyboard/learning-content/learning.{zip,sha256} site/keyboard/sync-manifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Refresh offline dictionary for ${GITHUB_SHA:0:12}"
+          # A normal push also protects against main advancing after the check above.
+          git push origin HEAD:refs/heads/main

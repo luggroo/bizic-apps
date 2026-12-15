@@ -1,0 +1,70 @@
+{
+  "continuous": [
+    {
+      "queries": 1,
+      "Rss": 37104,
+      "Pss": 24280,
+      "Pss_File": 16244,
+      "Private_Dirty": 8888,
+      "VmHWM": 37104
+    },
+    {
+      "queries": 4364,
+      "Rss": 37168,
+      "Pss": 24344,
+      "Pss_File": 16244,
+      "Private_Dirty": 8952,
+      "VmHWM": 37168
+    },
+    {
+      "queries": 8728,
+      "Rss": 37168,
+      "Pss": 22099,
+      "Pss_File": 13999,
+      "Private_Dirty": 8100,
+      "VmHWM": 37168
+    },
+    {
+      "queries": 13092,
+      "Rss": 37168,
+      "Pss": 35993,
+      "Pss_File": 27893,
+      "Private_Dirty": 8952,
+      "VmHWM": 37168
+    }
+  ],
+  "reselect": [
+    {
+      "queries": 1,
+      "Rss": 37000,
+      "Pss": 35825,
+      "Pss_File": 27789,
+      "Private_Dirty": 8864,
+      "VmHWM": 37000
+    },
+    {
+      "queries": 4364,
+      "Rss": 38272,
+      "Pss": 36933,
+      "Pss_File": 27625,
+      "Private_Dirty": 10136,
+      "VmHWM": 38272
+    },
+    {
+      "queries": 8728,
+      "Rss": 39408,
+      "Pss": 38093,
+      "Pss_File": 27649,
+      "Private_Dirty": 11272,
+      "VmHWM": 39408
+    },
+    {
+      "queries": 13092,
+      "Rss": 40560,
+      "Pss": 37558,
+      "Pss_File": 25962,
+      "Private_Dirty": 12424,
+      "VmHWM": 40560
+    }
+  ]
+}

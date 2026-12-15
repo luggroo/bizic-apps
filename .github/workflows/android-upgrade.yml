@@ -1,0 +1,82 @@
+name: Android upgrade state
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 35]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - name: Build both revisions with the same disposable test certificate
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+          git init "$RUNNER_TEMP/previous"
+          git -C "$RUNNER_TEMP/previous" fetch --depth=1 https://github.com/luggroo/bizic-dictionary.git d3ad270e911bd207db1f1a0f7ca45ccab93acc97
+          git -C "$RUNNER_TEMP/previous" checkout --detach FETCH_HEAD
+          mkdir upgrade
+          (cd "$RUNNER_TEMP/previous" && ./gradlew -PkeyboardOnly=true :app:assembleTypingOnlyDebug :app:assembleHandwritingDebug)
+          cp "$RUNNER_TEMP"/previous/app/build/outputs/apk/typingOnly/debug/*.apk upgrade/old-typing.apk
+          cp "$RUNNER_TEMP"/previous/app/build/outputs/apk/handwriting/debug/*.apk upgrade/old-handwriting.apk
+          (cd keyboard && ./gradlew :app:assembleTypingOnlyDebug :app:assembleHandwritingDebug)
+          cp keyboard/app/build/outputs/apk/typingOnly/debug/*.apk upgrade/typing.apk
+          cp keyboard/app/build/outputs/apk/handwriting/debug/*.apk upgrade/handwriting.apk
+      - name: Prepare the visible user-dictionary upgrade fixture
+        working-directory: keyboard
+        run: |
+          tools/build-apk.sh --device-test fixture.apk
+          mkdir old signed
+          ln -s "$GITHUB_WORKSPACE/upgrade/old-typing.apk" old/bizic-cipu-0.4.6-keyboard-typing.apk
+          ln -s "$GITHUB_WORKSPACE/upgrade/typing.apk" signed/candidate-academy-typing.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging signed/candidate-academy-typing.apk > ../upgrade/manifest.txt
+          sed -n "1s/.* versionCode='\([0-9]*\)'.*/VERSION_CODE=\1/p" ../upgrade/manifest.txt >> "$GITHUB_ENV"
+      - name: Free hosted runner space for the emulator after compiling the APKs
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          # The emulator requires 7.2 GiB free even for a smaller data partition.
+          # Retain the project's NDK and remove unused side-by-side SDK packages.
+          unused=()
+          for dir in "$ANDROID_HOME"/ndk/*; do
+            if [[ -f "$dir/package.xml" && "${dir##*/}" != 28.2.13676358 ]]; then
+              unused+=("ndk;${dir##*/}")
+            fi
+          done
+          if ((${#unused[@]})); then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "${unused[@]}"
+          fi
+          df -h "$ANDROID_HOME" "$HOME"
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            python3 keyboard/qa/learning-upgrades.py --serial "$(adb get-serialno)" --old-typing upgrade/old-typing.apk --old-handwriting upgrade/old-handwriting.apk --typing upgrade/typing.apk --handwriting upgrade/handwriting.apk
+            cd keyboard && bash qa/verify-release-upgrade.sh

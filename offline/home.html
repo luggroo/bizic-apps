@@ -1,0 +1,33 @@
+<section id="academy-home" aria-labelledby="academy-name">
+  <div class="academy-home-content">
+    <div class="academy-masthead">
+      <div><small class="tujia-ui" data-ui-tujia="brand" lang="tji">bízīsǎ áhxī</small>
+        <h1 id="academy-name">[[brand]]</h1></div>
+    </div>
+    <p class="academy-slogan">[[slogan]]</p>
+    {{controls}}
+  </div>
+  <p id="academy-update-progress" data-ui-content hidden></p>
+  <section class="academy-ime-card" aria-label="{{ime}}">
+    <div id="academy-ime-coach" role="dialog" aria-labelledby="academy-ime-question" aria-describedby="academy-ime-hint" hidden>
+      <div class="academy-ime-copy">
+        <p id="academy-ime-question">[[keyboard_question]]</p>
+        <p id="academy-ime-hint">[[keyboard_intro]]</p>
+      </div>
+      <div class="academy-ime-actions">
+        <a href="/_app/keyboard/enable" id="academy-ime-enable">[[keyboard_enable]]</a>
+        <button type="button" id="academy-ime-later">[[keyboard_later]]</button>
+      </div>
+    </div>
+    <div class="academy-ime-entry">
+      <a href="/_app/keyboard/enable" id="academy-ime-invite" aria-controls="academy-ime-coach" aria-expanded="false" hidden>
+        <img class="academy-ime-icon" src="tujia-keyboard.svg" width="32" height="32" alt="">
+        <span>[[keyboard_entry]]</span>
+      </a>
+      <img class="academy-ime-icon academy-ime-status-icon" src="tujia-keyboard.svg" width="32" height="32" alt="">
+      <p id="academy-ime-status" aria-live="polite">[[ime]]</p>
+      <a id="academy-ime-action" href="/_app/keyboard">[[keyboard_settings]]</a>
+      <a href="/_app/keyboard" class="academy-ime-manage">[[settings]]</a>
+    </div>
+  </section>
+</section>

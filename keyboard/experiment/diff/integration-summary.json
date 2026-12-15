@@ -1,0 +1,254 @@
+{
+  "scores": {
+    "legacy": {
+      "pr115": {
+        "total": 99,
+        "top1": 16,
+        "top6": 18,
+        "covered": 18,
+        "selected": 16,
+        "pr_check": 12,
+        "unsupported": 27
+      },
+      "ov": {
+        "total": 480,
+        "top1": 68,
+        "top6": 80,
+        "covered": 57,
+        "selected": 68
+      },
+      "baseline": {
+        "total": 60
+      },
+      "manual": {
+        "total": 18,
+        "top1": 9,
+        "top6": 10,
+        "covered": 10,
+        "selected": 9,
+        "unsupported": 3
+      },
+      "ye": {
+        "total": 2048,
+        "top1": 1999,
+        "top6": 2045,
+        "covered": 2045,
+        "selected": 1999
+      },
+      "plain": {
+        "total": 2048,
+        "top1": 1260,
+        "top6": 1726,
+        "covered": 1726,
+        "selected": 1260
+      }
+    },
+    "session": {
+      "pr115": {
+        "total": 99,
+        "top1": 94,
+        "top6": 94,
+        "covered": 94,
+        "selected": 99,
+        "pr_check": 99
+      },
+      "ov": {
+        "total": 480,
+        "top1": 457,
+        "top6": 475,
+        "covered": 475,
+        "selected": 457,
+        "all_pages": 480
+      },
+      "baseline": {
+        "total": 60
+      },
+      "manual": {
+        "total": 18,
+        "top1": 18,
+        "top6": 18,
+        "covered": 18,
+        "selected": 18
+      },
+      "ye": {
+        "total": 2048,
+        "top1": 2048,
+        "top6": 2048,
+        "covered": 2048,
+        "selected": 2048
+      },
+      "plain": {
+        "total": 2048,
+        "top1": 1229,
+        "top6": 2029,
+        "covered": 2029,
+        "selected": 1229
+      }
+    },
+    "lua": {
+      "pr115": {
+        "total": 99,
+        "top1": 94,
+        "top6": 94,
+        "covered": 94,
+        "selected": 99,
+        "pr_check": 99
+      },
+      "ov": {
+        "total": 480,
+        "top1": 458,
+        "top6": 477,
+        "covered": 477,
+        "selected": 458,
+        "all_pages": 480
+      },
+      "baseline": {
+        "total": 60
+      },
+      "manual": {
+        "total": 18,
+        "top1": 14,
+        "top6": 14,
+        "covered": 14,
+        "selected": 14
+      },
+      "ye": {
+        "total": 2048,
+        "top1": 2029,
+        "top6": 2048,
+        "covered": 2048,
+        "selected": 2029
+      },
+      "plain": {
+        "total": 2048,
+        "top1": 1243,
+        "top6": 2043,
+        "covered": 2043,
+        "selected": 1243
+      }
+    },
+    "native": {
+      "pr115": {
+        "total": 99,
+        "top1": 94,
+        "top6": 94,
+        "covered": 94,
+        "selected": 99,
+        "pr_check": 99
+      },
+      "ov": {
+        "total": 480,
+        "top1": 457,
+        "top6": 475,
+        "covered": 475,
+        "selected": 457,
+        "all_pages": 480
+      },
+      "baseline": {
+        "total": 60
+      },
+      "manual": {
+        "total": 18,
+        "top1": 18,
+        "top6": 18,
+        "covered": 18,
+        "selected": 18
+      },
+      "ye": {
+        "total": 2048,
+        "top1": 2048,
+        "top6": 2048,
+        "covered": 2048,
+        "selected": 2048
+      },
+      "plain": {
+        "total": 2048,
+        "top1": 1229,
+        "top6": 2029,
+        "covered": 2029,
+        "selected": 1229
+      }
+    }
+  },
+  "changes": {
+    "legacy-session": {
+      "unverified": 3835,
+      "improved": 851,
+      "same": 5,
+      "unsupported": 30,
+      "regressed": 32
+    },
+    "legacy-lua": {
+      "unverified": 3774,
+      "improved": 874,
+      "same": 5,
+      "unsupported": 30,
+      "regressed": 70
+    },
+    "legacy-native": {
+      "unverified": 3835,
+      "improved": 851,
+      "same": 5,
+      "unsupported": 30,
+      "regressed": 32
+    },
+    "session-lua": {
+      "unverified": 2449,
+      "same": 2163,
+      "improved": 73,
+      "regressed": 68
+    },
+    "session-native": {
+      "same": 4753
+    },
+    "lua-native": {
+      "unverified": 2449,
+      "same": 2163,
+      "regressed": 73,
+      "improved": 68
+    }
+  },
+  "metrics": {
+    "legacy": {
+      "keys": 32924,
+      "p50_us": 393.175,
+      "p95_us": 1433.44,
+      "p99_us": 4976.93,
+      "ready_us": 3559220.0,
+      "first_us": 3563460.0,
+      "peak_kib": 225516.0
+    },
+    "session": {
+      "keys": 32924,
+      "p50_us": 51.803,
+      "p95_us": 647.866,
+      "p99_us": 1802.26,
+      "ready_us": 2960650.0,
+      "first_us": 2965540.0,
+      "peak_kib": 150908.0
+    },
+    "lua": {
+      "keys": 32924,
+      "p50_us": 164.083,
+      "p95_us": 395.678,
+      "p99_us": 777.013,
+      "ready_us": 7571.33,
+      "first_us": 10817.5,
+      "peak_kib": 18388.0
+    },
+    "native": {
+      "keys": 32924,
+      "p50_us": 73.196,
+      "p95_us": 625.752,
+      "p99_us": 1437.18,
+      "ready_us": 2800960.0,
+      "first_us": 2801310.0,
+      "peak_kib": 155032.0
+    }
+  },
+  "metadata": {
+    "cases": 18,
+    "candidates": 389,
+    "differences": []
+  }
+}

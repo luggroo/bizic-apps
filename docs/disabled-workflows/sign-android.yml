@@ -1,0 +1,342 @@
+name: Sign Android release APKs
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the signed release after all upgrade checks pass (main only)'
+        required: false
+        default: false
+        type: boolean
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: keyboard
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/update-offline-demo.yml
+
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      version-code: ${{ steps.metadata.outputs.version-code }}
+      previous-version: ${{ steps.baseline.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check source
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install build tools
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35'
+          'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Build the academy and standalone keyboard editions
+        run: |
+          set -euo pipefail
+          mkdir unsigned
+          ./gradlew --no-daemon clean :app:assembleHandwritingRelease :app:assembleTypingOnlyRelease
+          cp app/build/outputs/apk/handwriting/release/*-unsigned.apk unsigned/academy-handwriting.apk
+          cp app/build/outputs/apk/typingOnly/release/*-unsigned.apk unsigned/academy-typing-only.apk
+          cp -r build/platform-reader reader-for-verification
+          ./gradlew --no-daemon clean :app:assembleHandwritingRelease :app:assembleTypingOnlyRelease -PkeyboardOnly=true
+          cp app/build/outputs/apk/handwriting/release/*-unsigned.apk unsigned/keyboard-handwriting.apk
+          cp app/build/outputs/apk/typingOnly/release/*-unsigned.apk unsigned/keyboard-typing-only.apk
+      - name: Verify all four unsigned APKs
+        id: metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          python3 qa/verify-apk.py --reader reader-for-verification --aapt "$aapt" unsigned/academy-handwriting.apk
+          python3 qa/verify-apk.py --reader reader-for-verification --aapt "$aapt" --typing-only unsigned/academy-typing-only.apk
+          python3 qa/verify-apk.py --reader reader-for-verification --aapt "$aapt" --keyboard-only unsigned/keyboard-handwriting.apk
+          python3 qa/verify-apk.py --reader reader-for-verification --aapt "$aapt" --keyboard-only --typing-only unsigned/keyboard-typing-only.apk
+          for apk in unsigned/*.apk; do
+            "$aapt" dump badging "$apk" > "$apk.manifest"
+            grep -q "^package: name='biz.tujia.ime' " "$apk.manifest"
+            if grep -q '^application-debuggable' "$apk.manifest"; then exit 1; fi
+          done
+          for apk in unsigned/*.apk; do diff <(head -1 unsigned/academy-handwriting.apk.manifest) <(head -1 "$apk.manifest"); done
+          version=$(sed -n "1s/.* versionName='\([^']*\)'.*/\1/p" unsigned/academy-handwriting.apk.manifest)
+          version_code=$(sed -n "1s/.* versionCode='\([0-9]*\)'.*/\1/p" unsigned/academy-handwriting.apk.manifest)
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          [[ "$version_code" =~ ^[1-9][0-9]*$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then [[ "$GITHUB_REF_NAME" == "v$version" ]]; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version-code=$version_code" >> "$GITHUB_OUTPUT"
+      - name: Build and check the four isolated online editions
+        run: |
+          set -euo pipefail
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          for edition in academy keyboard; do
+            args=()
+            checks=()
+            if [[ $edition == keyboard ]]; then args+=(-PkeyboardOnly=true); checks+=(--keyboard-only); fi
+            ./gradlew --no-daemon clean :app:assembleHandwritingRelease :app:assembleTypingOnlyRelease -PautoUpdate=true "${args[@]}"
+            for flavor in handwriting typingOnly; do
+              name=handwriting
+              kind=()
+              if [[ $flavor == typingOnly ]]; then name=typing-only; kind+=(--typing-only); fi
+              out="unsigned/$edition-$name-online.apk"
+              cp app/build/outputs/apk/"$flavor"/release/*-unsigned.apk "$out"
+              python3 qa/verify-apk.py --aapt "$aapt" --online --reader reader-for-verification "${checks[@]}" "${kind[@]}" "$out"
+            done
+          done
+      - name: Require an upgrade over the current published release
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_CODE: ${{ steps.metadata.outputs.version-code }}
+        run: |
+          set -euo pipefail
+          repo=luggroo/bizic-apps
+          tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$tag" --repo "$repo" --pattern "bizic-cipu-${tag#v}-keyboard-typing.apk" --output "$RUNNER_TEMP/latest.apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/latest.apk" | grep -F 'certificate SHA-256 digest: 76a10e80a87bd4a6e5eab23767a303e5c8f7652eaaaa741df10f4c905f20773b'
+          "$tools/aapt" dump badging "$RUNNER_TEMP/latest.apk" > "$RUNNER_TEMP/previous.manifest"
+          previous=$(sed -n "1s/.* versionCode='\([0-9]*\)'.*/\1/p" "$RUNNER_TEMP/previous.manifest")
+          [[ "$previous" =~ ^[1-9][0-9]*$ && "$VERSION_CODE" -gt "$previous" ]]
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-release
+          path: keyboard/unsigned/*.apk
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-reader-input
+          path: keyboard/reader-for-verification/
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    environment: android-release
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-release
+          path: keyboard/unsigned
+      - name: Install signing tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Sign eight editions
+        env:
+          SIGN_ONLINE: 'true'
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: bash tools/sign-android-release.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-reader-input
+          path: keyboard/reader-for-verification
+      - name: Verify packaged assets in the signed APKs
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          for edition in academy keyboard; do
+            for input in handwriting typing; do
+              args=(--aapt "$aapt" --reader reader-for-verification)
+              if [[ $edition == keyboard ]]; then args+=(--keyboard-only); fi
+              if [[ $input == typing ]]; then args+=(--typing-only); fi
+              base="signed/bizic-cipu-$VERSION-$edition-$input"
+              python3 qa/verify-apk.py "${args[@]}" "$base.apk"
+              python3 qa/verify-apk.py "${args[@]}" --online "$base-online.apk"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bizic-cipu-v${{ needs.build.outputs.version }}
+          path: keyboard/signed/
+          if-no-files-found: error
+
+  upgrade:
+    needs: [build, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [28, 35]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bizic-cipu-v${{ needs.build.outputs.version }}
+          path: keyboard/signed
+      - name: Verify the previous public APKs and candidate checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS_VERSION: ${{ needs.build.outputs.previous-version }}
+        run: |
+          set -euo pipefail
+          gh release download "v$PREVIOUS_VERSION" --repo luggroo/bizic-apps \
+            --pattern "bizic-cipu-$PREVIOUS_VERSION-*.apk" --pattern SHA256SUMS --dir old
+          (
+            cd old
+            for variant in academy-handwriting academy-typing keyboard-handwriting keyboard-typing; do
+              name="bizic-cipu-$PREVIOUS_VERSION-$variant.apk"
+              awk -v file="$name" '$2 == file {print; n++} END {exit n != 1}' SHA256SUMS |
+                sha256sum --strict --check
+            done
+          )
+          (cd signed && sha256sum --strict --check SHA256SUMS)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the device test fixture
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          tools/build-apk.sh --device-test fixture.apk
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify the installed version, selected IME and saved user data
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          VERSION_CODE: ${{ needs.build.outputs.version-code }}
+          PREVIOUS_VERSION: ${{ needs.build.outputs.previous-version }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: cd keyboard && bash qa/verify-release-upgrade.sh
+
+  bundle:
+    needs: [build, sign, upgrade, demo]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bizic-cipu-v${{ needs.build.outputs.version }}
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: single-file-shange-demo
+          path: release
+      - name: Verify the complete release bundle
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum shange-demo.zip >> SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bizic-cipu-release-v${{ needs.build.outputs.version }}
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    environment: android-release
+    if: github.ref == 'refs/heads/main' && inputs.publish
+    needs: [build, bundle]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bizic-cipu-release-v${{ needs.build.outputs.version }}
+          path: signed
+      - name: Publish at the historical keyboard release endpoint
+        env:
+          GH_TOKEN: ${{ secrets.BIZIC_KEYBOARD_RELEASE_TOKEN }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Use the verified bundle for a manual release or configure BIZIC_KEYBOARD_RELEASE_TOKEN}"
+          cd signed
+          sha256sum --strict --check SHA256SUMS
+          tag="v$VERSION"
+          repo=luggroo/bizic-apps
+          notes="Built from https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+          assets=(*.apk shange-demo.zip SHA256SUMS)
+          if ! release=$(gh release view "$tag" --repo "$repo" --json apiUrl,body,isDraft); then
+            target=$(gh api "repos/$repo/commits/main" --jq .sha)
+            gh release create "$tag" --draft --repo "$repo" --target "$target" --title "毕兹辞谱 $VERSION" --notes "$notes"
+            release=$(gh release view "$tag" --repo "$repo" --json apiUrl,body,isDraft)
+          fi
+          [[ "$(jq -r .body <<< "$release")" == "$notes" ]] || {
+            echo "$tag already exists with different release notes" >&2
+            exit 1
+          }
+          release_api=$(jq -r .apiUrl <<< "$release")
+          expected=$(sha256sum "${assets[@]}" | awk '{print $2 "\tsha256:" $1}' | sort)
+          uploaded() {
+            gh api "$release_api" --jq '.assets[] | select(.name | endswith(".apk.zip") | not) | select(.state == "uploaded") | [.name, .digest] | @tsv' | sort
+          }
+          if [[ "$(jq -r .isDraft <<< "$release")" == true ]]; then
+            gh release upload "$tag" --repo "$repo" --clobber "${assets[@]}"
+            diff -u <(printf '%s\n' "$expected") <(uploaded)
+            gh release edit "$tag" --repo "$repo" --draft=false --latest
+          else
+            diff -u <(printf '%s\n' "$expected") <(uploaded)
+          fi
+
+  mirror-apks:
+    needs: [build, publish]
+    uses: ./.github/workflows/mirror-android-apks.yml
+    secrets:
+      GITEE_RELEASE_TOKEN: ${{ secrets.GITEE_RELEASE_TOKEN }}
+    with:
+      tag: v${{ needs.build.outputs.version }}
+
+  name-github-apks:
+    needs: [build, publish]
+    uses: ./.github/workflows/name-github-apks.yml
+    secrets:
+      BIZIC_KEYBOARD_RELEASE_TOKEN: ${{ secrets.BIZIC_KEYBOARD_RELEASE_TOKEN }}
+    with:
+      tag: v${{ needs.build.outputs.version }}

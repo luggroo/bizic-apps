@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>毕兹土家语输入法</title>
+  <welcome file="welcome.html" mime-type="text/html"/>
+  <conclusion file="conclusion.html" mime-type="text/html"/>
+  <options customize="never" require-scripts="true" hostArchitectures="arm64,x86_64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <installation-check script="checkSystem()"/>
+  <volume-check>
+    <allowed-os-versions><os-version min="13.0"/></allowed-os-versions>
+  </volume-check>
+  <script><![CDATA[
+    function needsSquirrel() {
+      return !system.files.fileExistsAtPath('/Library/Input Methods/Squirrel.app');
+    }
+    function checkSystem() {
+      if (!system.files.fileExistsAtPath('/usr/bin/ruby')) {
+        my.result.type = 'Fatal';
+        my.result.message = '这台 Mac 缺少系统 Ruby，无法安全合并输入法设置。请改用桌面 ZIP 版。';
+        return false;
+      }
+      if (!needsSquirrel() && !system.files.fileExistsAtPath('/Library/Input Methods/Squirrel.app/Contents/MacOS/Squirrel')) {
+        my.result.type = 'Fatal';
+        my.result.message = '已有的鼠须管安装不完整。请先从 rime.im 恢复鼠须管，再打开本安装包。';
+        return false;
+      }
+      return true;
+    }
+  ]]></script>
+  <choices-outline>
+    <line choice="squirrel"/>
+    <line choice="bizic"/>
+  </choices-outline>
+  <choice id="squirrel" title="鼠须管 1.1.2" visible="false" selected="needsSquirrel()">
+    <pkg-ref id="im.rime.inputmethod.Squirrel"/>
+  </choice>
+  <choice id="bizic" title="毕兹土家语输入方案" visible="false" start_selected="true">
+    <pkg-ref id="biz.tujia.rime.bizic"/>
+  </choice>
+  <pkg-ref id="im.rime.inputmethod.Squirrel" version="1.1.2" onConclusion="RequireLogout">#Squirrel.pkg</pkg-ref>
+  <pkg-ref id="biz.tujia.rime.bizic" version="0.1.5">#Bizic.pkg</pkg-ref>
+</installer-gui-script>

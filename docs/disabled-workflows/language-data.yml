@@ -1,0 +1,126 @@
+name: Publish signed Android language data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site/**', 'offline/**', 'scripts/**', 'keyboard/**', '.github/workflows/language-data.yml']
+permissions:
+  contents: read
+concurrency:
+  group: android-language-data
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      revision: ${{ steps.content.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: make check-sync
+      - id: content
+        run: |
+          revision=$(git rev-list --first-parent --count HEAD)
+          python3 keyboard/tools/build-content-update.py keyboard/build/platform-reader dist "$revision"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Build optional deltas against the last published ZIPs
+        if: vars.DISABLE_CONTENT_DELTAS != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download language-data-v1 -p 'data-v1-*.zip' -D previous; then
+            python3 keyboard/tools/content_delta.py previous dist
+          else
+            echo "::warning::No previous release available. Publishing full ZIPs only."
+          fi
+      - name: Verify delta reconstruction with the Android client
+        if: vars.DISABLE_CONTENT_DELTAS != 'true'
+        run: python3 keyboard/qa/test_content_delta.py previous dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: language-data
+          path: |
+            dist/*.zip
+            dist/*.delta
+          if-no-files-found: error
+  publish:
+    needs: prepare
+    environment: android-release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: language-data
+          path: dist
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Sign language data manifests
+        env:
+          STORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_STORE_PASSWORD }}
+          REVISION: ${{ needs.prepare.outputs.revision }}
+        run: |
+          set -euo pipefail
+          umask 077
+          store=$(mktemp)
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "$STORE" | base64 --decode > "$store"
+          unset STORE
+          for archive in dist/*.zip; do
+            java keyboard/tools/SignContent.java "$store" "$archive" "$REVISION" keyboard/app/src/online/res/raw/content_publisher.der
+          done
+      - name: Publish archives before their signed manifests
+        id: github_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          # refresh-reader regenerates these outputs without triggering another release run.
+          if ! git diff --quiet HEAD FETCH_HEAD -- site offline scripts keyboard .github/workflows/language-data.yml \
+              ':(exclude)keyboard/learning-content/learning.zip' ':(exclude)keyboard/learning-content/learning.sha256' \
+              ':(exclude)site/keyboard/sync-manifest.json'; then
+            echo "A newer language-data build supersedes this revision."
+            exit 0
+          fi
+          tag=language-data-v1
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --latest=false --title 'Android 语言资料' --notes '联网自动更新版的签名资料包。'
+          fi
+          shopt -s nullglob
+          gh release upload "$tag" dist/*.zip dist/*.delta --clobber
+          gh release upload "$tag" dist/*.json --clobber
+          echo "published=true" >> "$GITHUB_OUTPUT"
+      - name: Mirror the verified release to Gitee
+        if: steps.github_release.outputs.published == 'true'
+        env:
+          GITEE_RELEASE_TOKEN: ${{ secrets.GITEE_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GITEE_RELEASE_TOKEN" ]]; then
+            echo '::warning::Gitee mirror skipped. Configure GITEE_RELEASE_TOKEN in android-release.'
+            exit 0
+          fi
+          if ! /usr/bin/python3 -c 'import requests'; then
+            sudo apt-get update -qq
+            sudo apt-get install -y python3-requests
+          fi
+          /usr/bin/python3 keyboard/tools/mirror-language-data.py dist

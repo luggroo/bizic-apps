@@ -1,0 +1,81 @@
+name: Build single-file offline demo
+
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - 'dictionary.lock.json'
+      - 'tools/dictionary.py'
+      - 'keyboard/tools/web-demo/**'
+      - 'keyboard/tools/data/**'
+      - 'keyboard/shared/**'
+      - 'keyboard/app/src/main/assets/**'
+      - '.github/workflows/update-offline-demo.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'dictionary.lock.json'
+      - 'tools/dictionary.py'
+      - 'keyboard/tools/web-demo/**'
+      - 'keyboard/tools/data/**'
+      - 'keyboard/shared/**'
+      - 'keyboard/app/src/main/assets/**'
+      - '.github/workflows/update-offline-demo.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: offline-demo-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: keyboard
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.demo.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WASI and ONNX Runtime
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wasi.tar.gz" https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/wasi-sdk-25.0-x86_64-linux.tar.gz
+          tar -xzf "$RUNNER_TEMP/wasi.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          npm pack onnxruntime-web@1.20.0 --silent
+          mkdir onnx
+          tar -xzf onnxruntime-web-1.20.0.tgz -C onnx
+          npm install --no-save --prefix "$RUNNER_TEMP/dom" jsdom@26
+      - name: Build and check offline demo
+        id: demo
+        run: |
+          set -euo pipefail
+          python3 qa/test_survey_loans.py
+          python3 qa/test_baojing_words.py
+          python3 qa/audit_syllable_glosses.py
+          python3 qa/test_orthography_revisions.py
+          mkdir -p build/web build/artifacts
+          cp -R tools/web-demo/ui/. build/web/
+          WASI_SDK_PATH="$RUNNER_TEMP/wasi-sdk-25.0-x86_64-linux" tools/web-demo/build-core.sh build/input.wasm
+          python3 tools/web-demo/embed-core.py build/input.wasm build/web/engine-data.js
+          python3 tools/web-demo/embed-hand-model.py "$RUNNER_TEMP/onnx/package/dist" build/web
+          node tools/web-demo/test-offline.cjs build/web "$RUNNER_TEMP/onnx/package/dist"
+          version=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'.*/\1/p" app/build.gradle)
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          python3 tools/web-demo/package.py build/web build/artifacts --version "$version"
+          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tools/web-demo/test-dom.cjs build/artifacts/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: single-file-shange-demo
+          path: keyboard/build/artifacts/shange-demo.zip
+          if-no-files-found: error

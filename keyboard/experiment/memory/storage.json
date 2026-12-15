@@ -1,0 +1,34 @@
+{
+  "compile1_s": 5.552,
+  "compile2_s": 5.277,
+  "tsv": {
+    "zip": 2448065,
+    "delta": 1620234,
+    "build_ms": 22.36,
+    "replay_in_memory_ms": 0.74
+  },
+  "mapped": {
+    "zip": 11122553,
+    "delta": 11122565,
+    "build_ms": 44.3,
+    "replay_in_memory_ms": 8.41
+  },
+  "base_package": {
+    "assets": 7366430,
+    "so": 972064,
+    "total": 8341843,
+    "zipped": 2768138
+  },
+  "portable_package": {
+    "assets": 7366430,
+    "so": 983392,
+    "total": 8353171,
+    "zipped": 2772968
+  },
+  "mapped_package": {
+    "assets": 23537682,
+    "so": 1126232,
+    "total": 24667263,
+    "zipped": 11491133
+  }
+}

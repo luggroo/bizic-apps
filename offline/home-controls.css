@@ -1,0 +1,66 @@
+/* Shared mobile directory and search controls. The reader also uses these on tablets. */
+.academy-search, .academy-destinations {
+  --home-tint:#fbf1e3;
+  --home-edge:#ddc3a9;
+  --home-icon:#f7e9d6;
+}
+.academy-query-icon { width:21px; height:21px; flex:none; margin-left:15px; color:var(--green); }
+.academy-search-scope { min-width:0; border:0; padding:0; margin:12px 0 0; }
+.academy-search-scope > div { display:flex; margin:0 -5px; }
+#main .academy-search-scope button {
+  display:flex; align-items:center; justify-content:center; flex:1; min-width:0;
+  min-height:52px; margin:0 5px; padding:5px; cursor:pointer;
+  background:var(--academy-key,var(--green)); color:white; border:1px solid transparent; border-radius:7px;
+  font-family:inherit; font-weight:600; font-size:14px; line-height:1.3;
+}
+#main .academy-search-scope button[value="words"] {
+  background:var(--home-tint); border:1px solid var(--home-edge); color:var(--green);
+}
+.academy-search-scope button > svg { width:29px; height:29px; flex:none; margin-right:9px; }
+.academy-search-scope button > span { min-width:0; overflow-wrap:break-word; }
+#main .academy-search-scope .tujia-ui { color:inherit; }
+#main .academy-search-scope button:active { filter:brightness(.89); }
+#main .academy-search-scope button:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+
+.academy-destinations { display:flex; flex-wrap:wrap; margin:10px -10px 0; }
+#main .academy-destinations > * {
+  display:flex; align-items:center; box-sizing:border-box; flex:1 0 calc(50% - 20px);
+  min-width:0; max-width:calc(100% - 20px); min-height:84px; margin:0 10px; padding:9px 0 9px 9px;
+  border:0; border-radius:0; color:var(--ink); background:transparent;
+  font-family:inherit; font-size:15px; font-weight:600; line-height:1.35;
+  text-align:left; text-decoration:none; overflow-wrap:break-word;
+}
+#main .academy-destinations > :nth-child(n+3) { border-top:1px solid var(--line); }
+#main .academy-destinations > *:active { background:var(--home-soft); }
+.academy-destinations > * > span { min-width:0; overflow-wrap:break-word; }
+#main .academy-destinations .tujia-ui { margin:0 0 2px; font-size:14px; line-height:1.3; }
+html[lang="zh-CN"] #main .academy-destinations > *,
+html[lang="zh-CN"] #main .academy-search-scope button { font-family:var(--han); font-size:16px; }
+html[lang="zh-CN"] #main .academy-destinations > * { font-size:18px; letter-spacing:.04em; }
+.academy-tile-icon { display:flex; flex:none; width:31px; height:25px; align-items:center; justify-content:center; color:var(--green); }
+.academy-tile-icon svg { display:block; width:25px; height:25px; }
+.academy-destinations .academy-tile-icon { position:relative; height:31px; margin-right:14px; }
+.academy-destinations .academy-tile-icon::before {
+  content:""; position:absolute; width:100%; height:100%; border-radius:4px;
+  transform:rotate(45deg); background:var(--home-icon);
+}
+.academy-destinations .nav-icon { position:relative; }
+.academy-destinations::after {
+  content:""; flex:0 0 calc(100% - 20px); height:36px; margin:4px 10px 0;
+  background:url("bagou.webp") no-repeat center / 214px 36px,
+    linear-gradient(to right, var(--line), #c2884c calc(50% - 107px), transparent calc(50% - 107px),
+      transparent calc(50% + 107px), #c2884c calc(50% + 107px), var(--line)) no-repeat center / 100% 1px;
+}
+@media (max-width:380px) {
+  .academy-destinations { margin:10px -5px 0; }
+  #main .academy-destinations > * { flex-basis:calc(50% - 10px); margin:0 5px; max-width:calc(100% - 10px); padding-left:6px; font-size:14px; }
+  html[lang="zh-CN"] #main .academy-destinations > * { font-size:16px; }
+  .academy-destinations .academy-tile-icon { width:26px; height:26px; margin-right:10px; }
+  .academy-tile-icon svg { width:21px; height:21px; }
+  #main .academy-destinations .tujia-ui { font-size:13px; }
+  .academy-search-scope button > svg { width:24px; height:24px; margin-right:6px; }
+}
+@media (max-width:410px) {
+  html[lang="en"] .academy-search-scope button > svg { width:24px; height:24px; margin-right:6px; }
+  html[lang="en"] #main .academy-search-scope button { font-size:13px; }
+}

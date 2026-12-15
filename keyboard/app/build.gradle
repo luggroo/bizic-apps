@@ -1,0 +1,171 @@
+import org.gradle.process.ExecOperations
+import javax.inject.Inject
+
+plugins {
+    id 'com.android.application'
+}
+
+def experiment = providers.gradleProperty('bizicExperiment').getOrElse('false') == 'true'
+def keyboardOnly = providers.gradleProperty('keyboardOnly').map { it.toBoolean() }.getOrElse(false)
+
+def online = providers.gradleProperty('autoUpdate').getOrElse('false')
+if (!(online in ['true', 'false'])) throw new GradleException('autoUpdate must be true or false')
+def autoUpdate = online == 'true'
+def ipaDiagnostics = providers.gradleProperty('ipaDiagnostics').getOrElse('false') == 'true'
+if (ipaDiagnostics && !(autoUpdate && keyboardOnly)) {
+    throw new GradleException('IPA diagnostics require the online standalone keyboard')
+}
+
+// A refresh-reader commit pins the exact reader from its parent release.
+def revision = ''
+def refreshed = false
+if (autoUpdate) {
+    // Keep the upstream first-parent sequence, including refresh-reader semantics.
+    def lock = new groovy.json.JsonSlurper().parse(rootProject.file('../dictionary.lock.json'))
+    revision = lock.contentRevision.toString()
+    refreshed = lock.refreshed
+}
+
+android {
+    if (autoUpdate) androidResources { noCompress += 'zip' }
+    namespace 'biz.tujia.ime'
+    compileSdk 35
+    ndkVersion '28.2.13676358'
+
+    defaultConfig {
+        applicationId = autoUpdate ? (keyboardOnly ? 'biz.tujia.ime.online.keyboard' : 'biz.tujia.ime.online.academy') : 'biz.tujia.ime'
+        minSdk 24
+        targetSdk 35
+        buildConfigField 'boolean', 'KEYBOARD_ONLY', keyboardOnly.toString()
+        buildConfigField 'boolean', 'IPA_DIAGNOSTICS', 'false'
+        if (autoUpdate) {
+            buildConfigField 'int', 'CONTENT_REVISION', revision
+        }
+        versionCode 29
+        versionName '0.4.14'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_static'
+            }
+        }
+    }
+    // Only the debug variant can opt into a different lookup engine. The
+    // choice is per build, never stored in IME preferences or user content.
+    buildTypes {
+        debug {
+            externalNativeBuild.cmake.arguments "-DBIZIC_EXPERIMENT=${experiment ? 'ON' : 'OFF'}"
+        }
+        release { externalNativeBuild.cmake.arguments '-DBIZIC_EXPERIMENT=OFF' }
+    }
+    buildFeatures { buildConfig true }
+    externalNativeBuild {
+        cmake {
+            path file('../shared/CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
+    flavorDimensions += 'input'
+    productFlavors {
+        handwriting { dimension 'input'; if (autoUpdate) applicationIdSuffix '.handwriting' }
+        typingOnly {
+            dimension 'input'
+            if (autoUpdate) applicationIdSuffix '.typing'
+            if (ipaDiagnostics) {
+                buildConfigField 'boolean', 'IPA_DIAGNOSTICS', 'true'
+                versionNameSuffix '-ipa-diagnostics'
+            }
+        }
+    }
+    sourceSets {
+        main.java.srcDir(autoUpdate ? 'src/online/java' : 'src/offline/java')
+        if (autoUpdate) {
+            ['release', 'debug'].each { type ->
+                getByName(type).manifest.srcFile 'src/online/AndroidManifest.xml'
+                getByName(type).res.srcDir 'src/online/res'
+            }
+        }
+        main.assets.srcDirs = []
+        handwriting.assets.srcDirs = []
+        if (keyboardOnly) main.manifest.srcFile 'src/keyboardOnly/AndroidManifest.xml'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def typingOnly = variant.productFlavors.any { it.second == 'typingOnly' }
+        def task = tasks.register("prepare${variant.name.capitalize()}KeyboardAssets", PrepareKeyboardAssets) {
+            script.set(rootProject.layout.projectDirectory.file(autoUpdate ? 'tools/build-content-update.py' : 'tools/prepare_keyboard_assets.py'))
+            contentVersion.set(revision)
+            if (autoUpdate) {
+                sourceFiles.from(rootProject.fileTree('tools') { include '*.py', '*.cjs' }, rootProject.file('artwork/learning-brand'))
+                if (!keyboardOnly) {
+                    if (refreshed || providers.gradleProperty('pinnedReader').map { it.toBoolean() }.getOrElse(gradle.startParameter.offline)) {
+                        reader.set(rootProject.layout.projectDirectory.dir('learning-content'))
+                    } else {
+                        dependsOn('exportPlatformReader')
+                        reader.set(rootProject.layout.buildDirectory.dir('platform-reader'))
+                    }
+                }
+            }
+            sourceFiles.from(rootProject.file('tools/default_ipa.py'), rootProject.file('tools/data/ipa'), rootProject.file('../site/ipa-normalize.js'), rootProject.file('tools/candidate_previews.py'), rootProject.file('tools/ime_dictionary_index.py'), rootProject.file('tools/data/reviewed-gloss-links.tsv'), rootProject.file('tools/tag_ipa_completions.py'), rootProject.file('../site/dictionary.json.gz'), rootProject.file('../site/spelling-converter'), rootProject.file('../site/keyboard/chinese-input-settings.js'), rootProject.file('shared/bundle/Assets'), file('src/main/assets'), file('src/handwriting/assets'))
+            sourceFiles.from(rootProject.file('tools/session_glosses.py'))
+            typing.set(typingOnly)
+            // Online builds must keep the exact update-compatible content archive.
+            annotatePos.set(experiment && variant.buildType == 'debug' && !autoUpdate)
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(task, { it.outputDirectory })
+    }
+}
+
+dependencies {
+    handwritingImplementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
+}
+
+if (!keyboardOnly) apply from: rootProject.file('gradle/learning-assets.gradle')
+
+
+abstract class PrepareKeyboardAssets extends DefaultTask {
+    @InputFile @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getScript()
+
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getSourceFiles()
+
+    @Input
+    abstract Property<Boolean> getTyping()
+
+    @Input
+    abstract Property<Boolean> getAnnotatePos()
+
+    @Input
+    abstract Property<String> getContentVersion()
+
+    @Optional @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getReader()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDirectory()
+
+    @Inject
+    abstract ExecOperations getExecOperations()
+
+    @TaskAction
+    void prepare() {
+        def args = ['python3', script.get().asFile, outputDirectory.get().asFile]
+        if (!contentVersion.get().isEmpty()) {
+            args.add(2, reader.isPresent() ? reader.get().asFile : '-')
+            args.addAll([contentVersion.get(), '--apk'])
+            if (!reader.isPresent()) args.add('--keyboard-only')
+        }
+        if (typing.get()) args.add('--typing-only')
+        if (annotatePos.get()) args.add('--bizic-experiment')
+        execOperations.exec { commandLine args }
+    }
+}

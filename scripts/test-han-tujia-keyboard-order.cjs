@@ -1,0 +1,21 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const zlib = require('node:zlib');
+const root = 'site/keyboard/';
+vm.runInThisContext(zlib.gunzipSync(fs.readFileSync(root + 'engine-data.js.gz')).toString());
+vm.runInThisContext(fs.readFileSync(root + 'core-runtime.js', 'utf8'));
+const core = openTujiaCore(tujiaCoreData);
+const negative = core.lookup('povtav', 0, 0).find(c => c.form === 'pov-tav');
+assert(negative);
+assert.equal(negative.short.split('；')[0], '不停');
+assert(core.lookup('duordaf', 0, 0).some(c => c.form === 'duor-daf' && c.short.includes('不对')));
+const merged = core.lookup('rir', 0, 0).find(c => c.form === 'rir');
+assert(merged);
+const meanings = merged.meaning.split('；');
+assert.equal(meanings[0], '多');
+assert(meanings.includes('男生殖器'));
+assert.equal(meanings.length, new Set(meanings).size);
+for (const [zh, form] of [['停止','pov'],['不停','pov-tav'],['不已','pov-tav'],['不置','pov-tav']])
+  assert(core.reverseChinese(zh,0,0,'',true).some(c => c.form === form), zh);
+console.log('PASS: basic senses, negative spelling and literary reverse lookup');

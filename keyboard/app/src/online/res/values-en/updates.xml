@@ -1,0 +1,10 @@
+<resources>
+    <string name="privacy_intro">Your input, personal dictionary and diagnostic reports stay on this device. The app does not upload them.</string>
+    <string name="keyboard_privacy_intro">Your input, personal dictionary and diagnostic reports stay on this device. The app does not upload them.</string>
+    <string name="privacy_external">The online edition checks for updates and automatically downloads dictionary and language data packages from the official release channel. You choose whether to send feedback through another app.</string>
+    <string name="keyboard_privacy_external">The online edition checks for updates and automatically downloads dictionary and language data packages from the official release channel. You choose whether to send feedback through another app.</string>
+    <string name="reader_privacy">The app does not upload your input, personal dictionary or diagnostic reports. It automatically downloads official dictionary and language data updates.</string>
+    <string name="update_download">Updating language data · %1$d%% downloaded</string>
+    <string name="update_verify">Verifying language data…</string>
+    <string name="update_paused">Update paused · %1$d%% downloaded</string>
+</resources>

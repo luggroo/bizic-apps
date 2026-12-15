@@ -1,0 +1,87 @@
+name: Private Android IPA diagnostics
+
+on:
+  workflow_dispatch:
+    inputs:
+      receiver:
+        description: Public delivery certificate (base64 DER X.509)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostics:
+    if: github.repository_id == '1228189660' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    environment: android-release
+    timeout-minutes: 25
+    steps:
+      - name: Check the public delivery certificate
+        env:
+          RECEIVER: ${{ inputs.receiver }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$RECEIVER" | base64 --decode | openssl x509 -inform DER -out "$RUNNER_TEMP/receiver.pem"
+          openssl x509 -in "$RUNNER_TEMP/receiver.pem" -checkend 1800 -noout
+          printf 'IPA' | openssl cms -encrypt -binary -aes-256-cbc -outform DER "$RUNNER_TEMP/receiver.pem" >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install build tools
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35'
+          'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Test and verify the online typing-only keyboard
+        working-directory: keyboard
+        run: |
+          set -euo pipefail
+          ./tools/test-core.sh
+          ./gradlew --no-daemon -PautoUpdate=true -PkeyboardOnly=true -PipaDiagnostics=true :app:assembleTypingOnlyRelease
+          apk="$RUNNER_TEMP/unsigned.apk"
+          cp app/build/outputs/apk/typingOnly/release/*-unsigned.apk "$apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          python3 qa/verify-apk.py --aapt "$tools/aapt" --online --typing-only --keyboard-only "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          grep -E "^package: name='biz\.tujia\.ime\.online\.keyboard\.typing' .*versionName='[0-9.]+-ipa-diagnostics'" "$RUNNER_TEMP/badging"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
+      - name: Sign, check the release identity and encrypt locally
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          work=$(mktemp -d "$RUNNER_TEMP/ipa-sign.XXXXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$work/store"
+          unset ANDROID_KEYSTORE_BASE64
+          export ANDROID_KEY_PASSWORD="${ANDROID_KEY_PASSWORD:-$ANDROID_STORE_PASSWORD}"
+          "$tools/apksigner" sign --ks "$work/store" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_STORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --v4-signing-enabled false --out "$work/ipa.apk" "$RUNNER_TEMP/unsigned.apk"
+          unset ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS
+          actual=$("$tools/apksigner" verify --print-certs "$work/ipa.apk" | sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p')
+          [[ "$actual" == 76a10e80a87bd4a6e5eab23767a303e5c8f7652eaaaa741df10f4c905f20773b ]]
+          sha256sum "$work/ipa.apk" | cut -d' ' -f1 > "$RUNNER_TEMP/ipa.sha256"
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in "$work/ipa.apk" \
+            -out "$RUNNER_TEMP/ipa.cms" "$RUNNER_TEMP/receiver.pem"
+      - name: Retain only the encrypted package and its checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipa-private
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            ${{ runner.temp }}/ipa.cms
+            ${{ runner.temp }}/ipa.sha256

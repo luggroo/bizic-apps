@@ -1,0 +1,26 @@
+name: Build and test the Bizic macOS installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    if: github.repository == 'luggroo/bizic-apps' && github.actor == github.repository_owner
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/dictionary
+      - name: Build the offline product and verify the expanded components
+        run: keyboard/rime/macos/build.sh "$RUNNER_TEMP/package"
+      - name: Install twice on the disposable Mac
+        run: keyboard/rime/macos/test-installer.sh "$RUNNER_TEMP/package/毕兹土家语输入法.pkg"
+      - name: Save the standalone PKG
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/package/毕兹土家语输入法.pkg
+          archive: false
+          if-no-files-found: error
+          retention-days: 30

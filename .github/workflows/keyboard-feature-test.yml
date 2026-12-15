@@ -1,0 +1,57 @@
+name: Website keyboard feature checks
+on:
+  pull_request:
+    paths:
+      - 'dictionary.lock.json'
+      - 'tools/dictionary.py'
+      - 'site/keyboard/**'
+      - 'site/spelling-converter/**'
+      - 'keyboard/shared/**'
+      - 'keyboard/tools/web-demo/**'
+      - 'scripts/test-web-keyboard-chinese.cjs'
+      - 'scripts/test-spelling-converter*.cjs'
+      - '.github/workflows/keyboard-feature-test.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test driver
+        run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/bizic-web-qa --no-save --ignore-scripts --silent playwright@1.58.2
+      - name: Test website keyboard
+        env:
+          NODE_PATH: /tmp/bizic-web-qa/node_modules
+        run: |
+          node scripts/test-web-keyboard-chinese.cjs
+          node scripts/test-keyboard-backspace.cjs
+  edge:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test driver
+        run: npm install --prefix "$env:RUNNER_TEMP\bizic-edge-qa" --no-save --ignore-scripts playwright@1.58.2
+      - name: Test the keyboard and converter in Microsoft Edge
+        shell: pwsh
+        run: |
+          $edge = @(${env:ProgramFiles(x86)}, $env:ProgramFiles) |
+            ForEach-Object { Join-Path $_ 'Microsoft\Edge\Application\msedge.exe' } |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$edge) { throw 'Microsoft Edge is missing' }
+          Write-Host "Microsoft Edge $((Get-Item $edge).VersionInfo.ProductVersion)"
+          $env:CHROMIUM_EXECUTABLE = $edge
+          $env:NODE_PATH = "$env:RUNNER_TEMP\bizic-edge-qa\node_modules"
+          foreach ($test in 'test-spelling-converter', 'test-spelling-converter-copy', 'test-web-keyboard-chinese') {
+            node "scripts/$test.cjs"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }

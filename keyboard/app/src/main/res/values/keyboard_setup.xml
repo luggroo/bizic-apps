@@ -1,0 +1,133 @@
+<resources>
+  <string name="setup_back">返回</string>
+  <string name="setup_back_button">‹  返回</string>
+  <string name="setup_keyboard_title">土家语输入法</string>
+  <string name="setup_keyboard_subtitle">北部土家语  ·  安卓键盘</string>
+  <string name="setup_enable_system">去启用</string>
+  <string name="setup_enable_hint">请打开系统设置，在键盘管理中启用土家语输入法。</string>
+  <string name="setup_select_keyboard">选择土家语键盘</string>
+  <string name="setup_trial_title">试打</string>
+  <string name="setup_trial_instructions">输入一个词，长按候选词可查看释义，\n点击候选词可选定上屏</string>
+  <string name="setup_trial_hint">点这里，打开键盘</string>
+  <string name="setup_trial_copy">复制</string>
+  <string name="setup_trial_copied">已复制</string>
+  <string name="setup_trial_clear">清空</string>
+  <string name="setup_trial_clear_title">清空试打内容？</string>
+  <string name="setup_trial_clear_confirm">确认清空</string>
+  <string name="setup_personal_title">个人词库</string>
+  <string name="setup_personal_switch">学习并使用个人词语</string>
+  <string name="setup_personal_hint">开启学习后，同一种写法的生词确认两次就会存入本机词库，供下次输入时补全。</string>
+  <string name="setup_personal_clear">清除个人词库</string>
+  <string name="setup_personal_confirm">清除个人词库？</string>
+  <string name="setup_personal_warning">已学习的个人词语将从本机删除。</string>
+  <string name="setup_cancel">取消</string>
+  <string name="setup_clear">清除</string>
+  <string name="setup_personal_cleared">已清除个人词库</string>
+  <string name="setup_backspace">退格诊断</string>
+  <string name="setup_backspace_continuous">退格诊断版默认在本机内存保留最近 %1$d 组退格的来源、时间和请求长度。跳过敏感输入框，不记录正文或触摸坐标，不上传。可在「退格诊断」中停止、复制或删除记录。</string>
+  <string name="setup_trace_copy">复制退格日志</string>
+  <string name="setup_trace_empty">还没有退格记录</string>
+  <string name="setup_trace_inactive">暂无日志，请先在「退格诊断」中开始记录</string>
+  <string name="setup_trace_copied">已复制退格日志</string>
+  <string name="setup_backspace_detail">开启后记录 %1$d 分钟，保留最近 %2$d 次退格的来源、时间和请求长度。仅存内存，跳过密码等敏感输入框，不含正文或触摸坐标。复现后回到这里复制日志。重新开始会清空记录。</string>
+  <string name="setup_backspace_summary">触摸 %1$d 次 · 退格回调 %2$d 次 · 删除请求 %3$d 次\n时间单位为毫秒，长度按 UTF-16 计算。请求数不代表实际删字数。</string>
+  <string name="setup_trace_start">开始记录</string>
+  <string name="setup_trace_stop">停止记录</string>
+  <string name="setup_trace_started">已开始记录退格</string>
+  <string name="setup_trace_stopped">已停止记录退格</string>
+  <string name="setup_diagnostics_title">隐私与崩溃排查</string>
+  <string name="setup_record_actions">附带键盘操作</string>
+  <string name="setup_sensitive_fields">键盘按输入框的系统标记跳过密码、数字、电话、邮箱、网址及私密字段。普通文本框里的同类内容仍可能被记录。</string>
+  <string name="setup_diagnostics_detail">基础崩溃日志保存在本机。主动开启后，日志可能附上普通文本框最近 %1$d 次键盘操作。可查看、删除、复制日志，或选择通过邮件应用分享。</string>
+  <string name="setup_view_crash">查看上次崩溃日志</string>
+  <string name="setup_version_sources_hand">版本、词库与手写字形</string>
+  <string name="setup_version_sources">版本与词库来源</string>
+  <string name="setup_crash_title">上次崩溃日志</string>
+  <string name="setup_no_crash">暂无崩溃日志。</string>
+  <string name="setup_close">关闭</string>
+  <string name="setup_delete">删除</string>
+  <string name="setup_email">发邮件</string>
+  <string name="setup_copy">复制日志</string>
+  <string name="setup_crash_label">土家语输入法崩溃日志</string>
+  <string name="setup_crash_copied">已复制崩溃日志</string>
+  <string name="setup_email_unavailable">没有可用的邮件应用，请复制日志后发送。</string>
+  <string name="setup_status_selected">已正确选择土家语键盘</string>
+  <string name="setup_status_enabled">土家语键盘尚未选中</string>
+  <string name="setup_status_disabled">土家语键盘尚未启用</string>
+  <string name="setup_switch_keyboard">切换系统键盘</string>
+  <string name="setup_spelling">拼音输出</string>
+  <string name="setup_chinese_input">汉语输入设置</string>
+  <string name="setup_mandarin">普通话</string>
+  <string name="setup_fuzzy">模糊音</string>
+  <string name="setup_southwestern">西南官话</string>
+  <string name="setup_southwestern_example">例如 qihuan → 吃饭</string>
+  <string name="setup_done">完成</string>
+  <string name="setup_ipa_completion">音标补全</string>
+  <string name="setup_north_south">北部、南部</string>
+  <string name="setup_north">北部</string>
+  <string name="setup_south">南部</string>
+  <string name="setup_disabled">关闭</string>
+  <string name="setup_choose_short">选择键盘</string>
+  <string name="setup_switch_short">切换</string>
+  <string name="setup_ipa_scope">仅在音标键盘直接输入时补全候选词。北部、南部词库可同时开启。</string>
+  <string name="setup_ipa_dictionary">音标模式 · 补全词库</string>
+  <string name="setup_confirm">确定</string>
+  <string name="setup_lexicon_source">北部土家语词条来自 tujia.biz 北部词典及补充语料。</string>
+  <string name="setup_lexicon_hand_title">词库与手写字形</string>
+  <string name="setup_handwriting_source">手写字形采用 Hanzi Writer Data 笔画资料，识别在设备上运行。</string>
+  <string name="setup_handwriting_license">手写与开源许可</string>
+  <string name="setup_handwriting_license_title">手写与开源许可</string>
+  <string name="setup_lexicon_title">词库</string>
+  <string name="setup_dialect_license">方言字音授权</string>
+  <string name="setup_license_error">无法读取授权文件。</string>
+  <string name="setup_ye">叶氏拼音</string>
+  <string name="setup_marked">调号拼音</string>
+  <string name="setup_han">汉字谐音</string>
+  <string name="setup_spelling_converter">拼音互转</string>
+  <string name="setup_converter_unavailable">请确认系统已启用 Android System WebView，然后重试。</string>
+  <string name="lookup_title">打汉语出土家语</string>
+  <string name="lookup_retroflex">平翘舌（z/zh、c/ch、s/sh）</string>
+  <string name="lookup_fuzzy">模糊音设置</string>
+  <string name="guide_start">使用教程</string>
+  <string name="personal_view">查看个人词库</string>
+  <string name="personal_empty">还没有学会的词。</string>
+  <string name="mode_hand">手写模式</string>
+  <string name="mode_pinyin">拼音模式</string>
+  <string name="output_arrow">输出</string>
+  <string name="output_hint">拼音和手写模式都可以选择输出写法，也可以打汉语找土家语词。</string>
+  <string name="output_hint_typing">拼音模式可以选择输出写法，也可以打汉语找土家语词。</string>
+  <string name="guide_skip">关闭教程</string>
+  <string name="guide_next">下一步</string>
+
+  <string-array name="keyboard_guide">
+    <item>第一次用土家语键盘，点「去启用」，在系统设置里打开「%1$s」。</item>
+    <item>要换到土家语键盘，点「选择键盘」，在列表里选「%1$s」。</item>
+    <item>先在这里练习打字。点「试打」下面的输入框，键盘就会弹出来。</item>
+    <item>输入 bizika，再点键盘上方想用的词。</item>
+    <item>同一个词可以换种写法。在拼音键盘的「设置」里选调号拼音、叶氏拼音、汉字谐音或音标，再点候选词。</item>
+    <item>要看一个词的读音和释义，输入 bizika，再长按键盘上方的候选词。</item>
+    <item>也可以写汉字找词。在「手写」里写个「三」，再点想用的词。要换输出写法，点手写键盘的「设置」。</item>
+    <item>在「音标」键盘上，点符号就能输入。要打 pʰ，长按 p，再选 pʰ。</item>
+    <item>打音标时，键盘可以帮你补全词。在音标键盘的「设置」里，北部、南部词库可以选一个，也可以都选。</item>
+    <item>要找「吃饭」的土家语说法，直接打 chifan，再点标着「吃饭」的候选词。</item>
+    <item>按自己的口音找词，可以到「更多设置」里的「打汉语出土家语」选普通话、西南官话，或两种都选。选了普通话，还能设置 n 和 l 等模糊音。</item>
+  </string-array>
+  <string-array name="keyboard_guide_motion">
+    <item>去启用|%1$s</item>
+    <item>选择键盘|%1$s</item>
+    <item>试打|点输入框</item>
+    <item>bi|bizi|bizika</item>
+    <item>bízīkǎ|bifzixkar|秘兹佧|pi³⁵tsɿ⁵⁵kʰa²¹</item>
+    <item>bizika|长按候选词|释义</item>
+    <item>一|二|三</item>
+    <item>p|长按 p|pʰ</item>
+    <item>音标|设置|北部 · 南部</item>
+    <item>chi|chifan|吃饭</item>
+    <item>更多设置|打汉语出土家语|模糊音</item>
+  </string-array>
+  <string name="personal_search">搜索词形</string>
+  <string name="personal_uses">%1$d 次</string>
+  <string name="personal_no_match">没有匹配的词。</string>
+  <string name="converter_retry">重试</string>
+  <string name="setup_ipa_output">音标</string>
+</resources>

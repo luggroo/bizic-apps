@@ -1,0 +1,42 @@
+name: Mirror published APKs to Gitee
+on:
+  workflow_call:
+    secrets:
+      GITEE_RELEASE_TOKEN: {required: true}
+    inputs:
+      tag: {required: true, type: string}
+  workflow_dispatch:
+    inputs:
+      tag: {description: 'Published keyboard release tag', required: true, type: string}
+permissions:
+  contents: read
+concurrency:
+  group: gitee-apk-release
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    environment: android-release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download released APKs and verify original checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          repo=luggroo/bizic-apps
+          tag="${TAG:-$(gh api repos/$repo/releases/latest --jq .tag_name)}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$tag" --repo "$repo" -p '*.apk' -p SHA256SUMS -D packages
+          echo "APK_TAG=$tag" >> "$GITHUB_ENV"
+          cd packages
+          sha256sum --strict --check --ignore-missing SHA256SUMS
+      - name: Upload and verify anonymous Gitee downloads
+        env:
+          GITEE_RELEASE_TOKEN: ${{ secrets.GITEE_RELEASE_TOKEN }}
+        run: /usr/bin/python3 keyboard/tools/mirror-apk-release.py "$APK_TAG" packages
