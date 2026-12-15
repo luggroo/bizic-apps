@@ -1,5 +1,7 @@
 """Materialize only locked upstream inputs, preserving the original relative paths."""
 import argparse
+import os
+import pinned
 import hashlib
 import json
 from pathlib import Path
@@ -10,7 +12,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / 'dictionary.lock.json'
 CACHE = ROOT / '.cache/dictionary'
-SOURCE = 'https://github.com/luggroo/bizic-dictionary.git'
+SOURCE = (str(Path(os.environ['BIZIC_SOURCES']) / 'bizic-dictionary') if os.environ.get('BIZIC_SOURCES')
+          else 'https://github.com/luggroo/bizic-dictionary.git')
 
 
 def git(*args):
@@ -37,8 +40,14 @@ def blob_id(blob):
     return hashlib.sha1(b'blob %d\0' % len(blob) + blob).hexdigest()
 
 
-def fetch(lock):
+def fetch(lock, research=False):
     files = inputs(lock)
+    if research:
+        files = inputs(dict(lock, files=sorted(files + lock.get('research', []))))
+    if 'assets' in lock:
+        if set(files).intersection(pinned.outputs(lock['assets'])):
+            raise ValueError('Two owners for one path')
+        pinned.materialize(lock['assets'])
     sha = lock['commit']
     cache = CACHE / sha
     cache.parent.mkdir(parents=True, exist_ok=True)
@@ -83,6 +92,7 @@ def fetch(lock):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--pin', type=Path, help='Update from a full, trusted dictionary checkout')
+    cli.add_argument('--research', action='store_true', help='Also restore research inputs for source audits')
     args = cli.parse_args()
     lock = json.loads(LOCK.read_text(encoding='utf8'))
     if args.pin:
@@ -95,7 +105,7 @@ def main():
         refreshed = len(parent) == 40 and upstream('log', '-1', '--format=%s') == 'Refresh offline dictionary for ' + parent[:12]
         revision = int(upstream('rev-list', '--first-parent', '--count', parent if refreshed else sha))
         lock.update(commit=sha, contentRevision=revision, refreshed=refreshed)
-    fetch(lock)
+    fetch(lock, args.research or args.pin)
     if args.pin:
         LOCK.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + '\n', encoding='utf8')
 

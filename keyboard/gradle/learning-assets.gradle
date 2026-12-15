@@ -64,7 +64,11 @@ def exportReader = tasks.register('exportPlatformReader', Exec) {
     inputs.files(tracked.map { paths -> paths.tokenize('\u0000').collect { new File(platform, it) } })
     def lock = new File(platform, 'dictionary.lock.json')
     inputs.file(lock)
-    inputs.files(new groovy.json.JsonSlurper().parse(lock).files.collect { new File(platform, it) })
+    def sourceLock = new groovy.json.JsonSlurper().parse(lock)
+    def inputsFromLock = sourceLock.files + (sourceLock.assets?.views?.keySet() ?: []) +
+        (sourceLock.assets?.pdfJson?.keySet() ?: []) +
+        (sourceLock.assets?.inputs ?: []).collectMany { it.files.keySet().toList() }
+    inputs.files(inputsFromLock.collect { new File(platform, it) })
     outputs.dir(generated)
     def folder = generated.get().asFile
     commandLine 'python3', 'scripts/export-offline.py', new File(folder, 'learning.zip'),

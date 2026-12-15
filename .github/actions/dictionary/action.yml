@@ -9,4 +9,4 @@ runs:
         key: bizic-inputs-${{ runner.os }}-${{ hashFiles('dictionary.lock.json') }}
     - shell: bash
       working-directory: ${{ github.workspace }}
-      run: python3 tools/dictionary.py
+      run: python3 tools/dictionary.py ${{ github.workflow == 'Bizic Apps production Pages' && '--research' || '' }}

@@ -19,15 +19,15 @@ Object.assign(UI_TRANSLATIONS,{
   "出处：Kang Franco Liu. 2025. Transitive subject extraction restriction in Northern Tujia and beyond. WCCFL 43, University of Washington, Seattle, 26 April 2025.": "Source: Kang Franco Liu. 2025. Transitive subject extraction restriction in Northern Tujia and beyond. WCCFL 43, University of Washington, Seattle, 26 April 2025."
 });
 Object.assign(UI_TRANSLATIONS,{
-  "逐词：高平｜升｜低降｜高降": "Gloss: high level | rising | low falling | high falling",
-  "译文：依次为“饿、写、取、喂”。": "Translation: Respectively: “hungry”, “write”, “take” and “feed”.",
+{{evidence:ge-reviewed-i18n-0001}}
+{{evidence:ge-reviewed-i18n-0002}}
   "出处：Brassett 等（2006），第13页，表2.6。": "Source: Brassett et al. (2006), p. 13; Table 2.6.",
   "出处：Brassett 等（2006），第13、24页。": "Source: Brassett et al. (2006), pp. 13, 24.",
-  "逐词：第二音节由升调变为高平调": "Gloss: The second syllable changes from rising to high level.",
-  "译文：雪。": "Translation: Snow.",
+{{evidence:ge-reviewed-i18n-0003}}
+{{evidence:ge-reviewed-i18n-0004}}
   "出处：Brassett 等（2006），第14页，表2.8。": "Source: Brassett et al. (2006), p. 14; Table 2.8.",
-  "逐词：升调后的高降调变为高平调": "Gloss: A high falling tone after a rising tone becomes high level.",
-  "译文：黑。": "Translation: Black.",
+{{evidence:ge-reviewed-i18n-0005}}
+{{evidence:ge-reviewed-i18n-0006}}
   "出处：Brassett 等（2006），第14页，表2.9。": "Source: Brassett et al. (2006), p. 14; Table 2.9.",
   "出处：Brassett 等（2006），第14页。": "Source: Brassett et al. (2006), p. 14.",
   "出处：Brassett 等（2006），第13页。": "Source: Brassett et al. (2006), p. 13.",
@@ -100,9 +100,9 @@ Object.assign(UI_TRANSLATIONS,{
   "出处：Brassett 等（2006），第102、103、104、105、100页。": "Source: Brassett et al. (2006), pp. 102, 103, 104, 105, 100.",
   "出处：Brassett 等（2006），第154页，例37。": "Source: Brassett et al. (2006), p. 154; example 37.",
   "出处：Brassett 等（2006），第150、153、154、155页。": "Source: Brassett et al. (2006), pp. 150, 153, 154, 155.",
-  "译文：将要吃。": "Translation: Be going to eat.",
-  "逐词：吃｜不能": "Gloss: eat | cannot",
-  "译文：不能吃。否定成分的首辅音可以脱落。": "Translation: Cannot eat. The initial consonant of the negative element can be lost.",
+{{evidence:ge-reviewed-i18n-0007}}
+{{evidence:ge-reviewed-i18n-0008}}
+{{evidence:ge-reviewed-i18n-0009}}
   "出处：Brassett 等（2006），第15页，表2.12。": "Source: Brassett et al. (2006), p. 15; Table 2.12.",
   "出处：Brassett 等（2006），第15、16页。": "Source: Brassett et al. (2006), pp. 15, 16.",
   "出处：Brassett 等（2006），第101页，例69。": "Source: Brassett et al. (2006), p. 101; example 69.",
@@ -499,7 +499,7 @@ Object.assign(UI_TRANSLATIONS,{
   "否定谓词的不规则词形": "Irregular forms of negative predicates",
   "合音与韵母变化": "Contraction and rime changes",
   "表示未然态的i可以与前一音节的韵部结合，引起韵母变化。": "Irrealis i can combine with the preceding syllable’s rime, changing its form.",
-  "逐词：吃｜未然态": "Gloss: eat | IRR",
+{{evidence:ge-reviewed-i18n-0010}}
   "常见的不规则词形": "Common irregular forms",
   "xiao、enzou分别是xie“有”、enzi“来”的完成形式。两者都使用缩合后的词形；*xiebolu、*xieliao、*enziliao、*enzibolu不合用法。星号表示不接受的形式。tai、tao也属于不规则词形。": "xiao and enzou are the completed forms of xie ‘have’ and enzi ‘come’. Both require contraction: *xiebolu, *xieliao, *enziliao and *enzibolu are unacceptable. An asterisk marks an unacceptable form. tai and tao also have irregular forms.",
   "“去／去了”“来／来了”的配对及使用限制见未刊补充材料。各词读音可参照 Brassett 词库：hxif“go”（词条949；STEDT rn 456438、454319），zaor“gone”（rn 458308、453837、454441），enrzir“come!”（词条683；rn 456136、454303），enrzouf“come”（rn 456121）。英语词表采用另一套调类编号，此处已换算为叶氏拼音。IPA按Brassett调类1/2/3/4→55/24/21/51及拼写音值映射得到。词库提供读音记录；上述配对与使用限制尚无公开文献出处。": "The pairings ‘go / have gone’ and ‘come / have come’, and their usage restrictions, come from unpublished supplementary material. Pronunciations can be compared with the Brassett lexicon: hxif ‘go’ (entry 949; STEDT rn 456438, 454319), zaor ‘gone’ (rn 458308, 453837, 454441), enrzir ‘come!’ (entry 683; rn 456136, 454303) and enrzouf ‘come’ (rn 456121). The English wordlist uses a different tone-numbering system, converted here to Ye spelling. IPA follows the Brassett mapping of tone classes 1/2/3/4 to 55/24/21/51 and the corresponding segment values. The lexicon supplies pronunciation records; no published source has yet been identified for these pairings and usage restrictions.",
@@ -1183,10 +1183,10 @@ Object.assign(UI_TRANSLATIONS,{
   "/te²¹/：主语标志与更广的强调用法": "/te²¹/: subject marking and wider emphatic uses",
   "《土家语简志》把/te²¹/与/ko³⁵/、/to²¹/、/le²¹/并列，认为这些结构助词具有突出、强调主语的作用。下面的/te²¹/跟在询问主语的“谁”后：": "The Outline of Tujia groups /te²¹/ with /ko³⁵/, /to²¹/ and /le²¹/ as structural particles highlighting the subject. Here /te²¹/ follows the subject question word “who”:",
   "张伟权《土家语汉语词典》（2002）的例句也有/te²¹/。第8页“谁”/a⁵⁵so²¹/的词条中，它同样紧接疑问主语：": "Examples in Zhang Weiquan’s Tujia–Chinese Dictionary (2002) also contain /te²¹/. Under /a⁵⁵so²¹/ “who” on p. 8, it likewise immediately follows the interrogative subject:",
-  "译文：这屎是谁屙的？": "Translation: Who left this excrement?",
+{{evidence:ge-reviewed-i18n-0011}}
   "出处：张伟权《土家语汉语词典》（2002），第8页。原例中的词条替代号已展开。": "Source: Zhang Weiquan, Tujia–Chinese Dictionary (2002), p. 8. The headword replaces the source’s repetition sign.",
   "这部词典还提供了非主语用例。第210页“蠢”/sau²¹/条下，例句后半句把/te²¹/放在宾语“他姐姐”之后，汉译为“连他姐姐都要打”：": "The dictionary also has a non-subject example. In the second clause under /sau²¹/ “stupid” on p. 210, /te²¹/ follows the object “his elder sister”, translated as “would even hit his elder sister”:",
-  "译文：他连他姐姐都要打。": "Translation: He would even hit his elder sister.",
+{{evidence:ge-reviewed-i18n-0012}}
   "出处：张伟权《土家语汉语词典》（2002），第210页，摘录原例后半句；逐词分析据原句补列。": "Source: Zhang Weiquan, Tujia–Chinese Dictionary (2002), p. 210, second clause. Word-by-word glosses have been added.",
   "第41页另有/ko³⁵ mo⁵³mo²¹ te²¹ tsʰu⁵³/，原译“他刚才都在屋里”，其中/te²¹/接在时间表达“刚才”之后。宾语和时间表达后的这些用例表明，词典中的/te²¹/不能一概按主语格标记解释；至少部分用法涉及焦点强调，可与汉语“都、连……都……”及日语も mo的相关用法比较。它们与《简志》所说的主语标志是否属于同一多功能标记，仍需进一步的句法和语境证据。": "Page 41 has /ko³⁵ mo⁵³mo²¹ te²¹ tsʰu⁵³/, translated as “He was still in the house just now”, with /te²¹/ following “just now”. These object and temporal examples show that /te²¹/ cannot uniformly be analyzed as subject case marking. At least some uses involve focus emphasis, comparable to Chinese dou or lian…dou “even” and related uses of Japanese も mo. Whether these and the Outline’s subject marker form a single multifunctional marker requires further syntactic and contextual evidence.",
   "同音或近音形式还须结合意义区分。词典第17页有/pai⁵³te²¹/“孩子们”；第46页则在/te⁵³/下列出“们、都”等义项，而/te²¹/词条本身只释“断、烂”。这些记载需要保留各自调值，不能仅凭字形把复数、强调和实词用法合为一项。": "Homophonous or similar forms require semantic distinctions. Page 17 has /pai⁵³te²¹/ “children”. On p. 46, senses including the plural suffix and “all” appear under /te⁵³/, whereas the /te²¹/ entry gives only “broken, worn out”. Recorded tones must be retained; spelling alone does not justify merging plural, emphatic and lexical uses.",
@@ -1213,7 +1213,7 @@ Object.assign(UI_TRANSLATIONS,{
 
 Object.assign(UI_TRANSLATIONS,{
   "最后一例的/tiɛ⁵⁵/紧接宾语“奥梯桔的儿子”：": "In the last example, /tiɛ⁵⁵/ immediately follows the object “Aotiju’s son”:",
-  "译文：你别打奥梯桔的儿子。": "Translation: Don’t hit Aotiju’s son.",
+{{evidence:ge-reviewed-i18n-0013}}
   "出处：李启群等《土家语汉语词典》（2021），/tiɛ⁵⁵/（助词）条。原例中的词条替代号已展开；逐词分析据原句补列。": "Source: Li Qiqun et al., Tujia–Chinese Dictionary (2021), /tiɛ⁵⁵/ (particle). The headword replaces the repetition sign; word-by-word glosses have been added."
 });
 
@@ -1974,9 +1974,9 @@ Object.assign(UI_TRANSLATIONS,{
   "这张表以Brassett所记材料为基础，但未沿用其将gu列作一般当前关联助词的分析。原书第2位把/tɕi/和/pɔ/列为互斥；前文“吃中饭”的补充材料却有两者连用的形式。两组资料的搭配范围不同。": "This table is based on Brassett et al.'s material but does not adopt their analysis of gu as a general present-relevance particle. The original table treats /tɕi/ and /pɔ/ as mutually exclusive in position 2, although supplementary examples above combine them. The sources therefore differ in the combinations they attest.",
   "北部土家语的独立助词 /ku²⁴/（Brassett记作 gu²）用于命令、禁止和包括说话人在内的劝请，强调从说话时起立即采取或停止行动。它可跟在动词及其他谓词后成分之后，位于指令性分句的末尾。": "The independent Northern Tujia particle /ku²⁴/ (gu² in Brassett's spelling) is used in commands, prohibitions and first-person-inclusive exhortations. It calls for an action to begin or stop immediately. It follows the verb and any other predicate-final elements at the end of a directive clause.",
   "即时指令": "immediate directive",
-  "译文：现在把那个给我！": "Translation: Give that to me now!",
+{{evidence:ge-reviewed-i18n-0014}}
   "出处：Brassett等（2006），第135页，例191。": "Source: Brassett et al. (2006), p. 135, example 191.",
-  "译文：现在别回家！": "Translation: Don't go home now!",
+{{evidence:ge-reviewed-i18n-0015}}
   "出处：Brassett等（2006），第135页，例193前半句。该例后半句还用gu表达“我们一起好好玩吧”的劝请。": "Source: Brassett et al. (2006), p. 135, example 193 (first clause); its second clause uses gu in an inclusive exhortation (‘let’s have a good time together’).",
   "李启群等（2021）《土家语汉语词典》的 /ku⁵⁵/（助词）条也将其描述为祈使句动词后的助词，表示动作从说话时开始，兼有句末煞尾作用；词典的调值⁵⁵与Brassett所记²⁴不同，本文保留各自记音。": "The Tujia–Chinese Dictionary also describes ku⁵⁵ as a postverbal imperative particle indicating an action beginning at speech time, with a clause-closing function. Its recorded tone (55) differs from Brassett's (24); both transcriptions are kept as cited.",
   "Brassett等（2006：135–137、139–140）将gu分析为“当前关联”（present relevance）助词，进一步把liao、tiu、tau等形式解释为与gu融合。": "Brassett et al. (2006: 135–137, 139–140) analyze gu as a ‘present relevance’ particle and propose that forms such as liao, tiu and tau result from fusion with gu.",
@@ -2020,8 +2020,8 @@ Object.assign(UI_TRANSLATIONS,{
   "向说话人方向移动，同时表示动作已经发生。":"Movement toward the speaker, while also indicating that the action has occurred.",
   "背离说话人方向移动，同时表示动作已经发生。":"Movement away from the speaker, while also indicating that the action has occurred.",
   "/i/的较具体趋向用法表示单向的“去做／位移”；在此基础上又发展出未然、预期／将行用法。徐世璇、鲁美艳（2014）专门讨论了这一标记从趋向结构到体标记的来源和语法化过程。/i/还常与前一音节的韵部结合，引起韵母变化。":"/i/ has a concrete directional use marking one-way ‘go and do / displacement’; from this, irrealis and prospective uses developed. Xu Shixuan and Lu Meiyan (2014) specifically discuss its origin in directional constructions and its grammaticalization into an aspect marker. /i/ also commonly fuses with the preceding rime, changing the vowel.",
-  "逐词：吃｜-i":"Gloss: eat | -i",
-  "译文：去吃／要去吃。":"Translation: Go eat / be going to eat.",
+{{evidence:ge-reviewed-i18n-0016}}
+{{evidence:ge-reviewed-i18n-0017}}
   "鲁美艳（2024），《土家语趋向词研究》，《广西民族师范学院学报》41（6）：61–67。作者将/ti/、/tiu/、/ɕie/、/ɕiau/、/lie/、/lu/列为趋向词；其中/ɕie/的向心义限于祈使句，另有往返义；/lie/可用于陈述、疑问和祈使句，祈使句中可单独出现，陈述句和疑问句通常与/xu/连用。":"Lu Meiyan (2024), ‘A Study of Directional Words in Tujia’, Journal of Guangxi Normal University for Nationalities 41(6): 61–67. The paper treats /ti/, /tiu/, /ɕie/, /ɕiau/, /lie/, and /lu/ as directional words; the venitive sense of /ɕie/ is restricted to imperatives, and it also has a round-trip use; /lie/ occurs in declaratives, interrogatives, and imperatives, standing alone in imperatives but normally combining with /xu/ in declaratives and interrogatives.",
   "徐世璇、鲁美艳（2014），《土家语动词体标记-I的来源和语法化过程》，《民族语文》第6期：18–26。文章从趋向结构讨论/-i/的来源及其向体标记发展的语法化过程。":"Xu Shixuan and Lu Meiyan (2014), ‘The Origin and Grammaticalization of the Tujia Verbal Aspect Marker -i’, Minzu Yuwen 6: 18–26. The article traces /-i/ to directional constructions and discusses its grammaticalization into an aspect marker.",
   "鲁美艳（2024），《土家语趋向词研究》，《广西民族师范学院学报》41（6）：61–67。作者将/ti/、/tiu/、/ɕie/、/ɕiau/、/lie/、/lu/列为趋向词；其中/ɕie/的向心义限于祈使句，另有往返义；/lie/可用于陈述、疑问和祈使句，祈使句中可单独出现，陈述句和疑问句通常与/xu/连用。原文":"Lu Meiyan (2024), ‘A Study of Directional Words in Tujia’, Journal of Guangxi Normal University for Nationalities 41(6): 61–67. The paper treats /ti/, /tiu/, /ɕie/, /ɕiau/, /lie/, and /lu/ as directional words; the venitive sense of /ɕie/ is restricted to imperatives, and it also has a round-trip use; /lie/ occurs in declaratives, interrogatives, and imperatives, standing alone in imperatives but normally combining with /xu/ in declaratives and interrogatives. Original article",
