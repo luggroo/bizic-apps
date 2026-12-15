@@ -17,7 +17,7 @@ make test-session
 node tts/kokoro/test-frontend.cjs
 ```
 
-- [网站预览与 Pages 操作](GITHUB_PAGES.md)涵盖子路径、浏览器验证和无 Pages 权限的预览。
+- [网站构建与 Pages 操作](GITHUB_PAGES.md)涵盖正式根路径、隔离预览、域名检查和手动部署。
 - site/ 存放网站应用和静态资源。scripts/ 生成词典索引、文本页、双语路由和离线读本。build/data 和 build/web 是独立产物。
 - offline/ 提供 Android 读本模板。make offline 生成 keyboard/build/platform-reader/learning.zip 及摘要。
 - keyboard/ 包含 Android 应用、手写模型、shared/ C++17 与 Swift、apple/、rime/、tools/web-demo/ 和实验代码。make android 构建两个 Debug 输入变体。独立键盘用 -PkeyboardOnly=true，联网版加 -PautoUpdate=true。SDK 35、NDK 28.2.13676358、CMake 3.22.1 的配置见 [Android CI](.github/workflows/android.yml)。
