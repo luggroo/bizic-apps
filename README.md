@@ -2,7 +2,7 @@
 
 [下载最新版 Android 应用](https://github.com/luggroo/bizic-apps/releases/latest) · [历史版本与 APK](https://github.com/luggroo/bizic-apps/releases)
 
-这是第一阶段应用迁移分支。正式网站、APK 发布、语言资料更新和 Gitee 镜像仍由原流程管理。词库与 Android 更新包的唯一上游是 [bizic-dictionary](https://github.com/luggroo/bizic-dictionary)。
+本仓维护应用、正式网站、参考语法与读本模板。词汇和 Android 更新仍由 [bizic-dictionary](https://github.com/luggroo/bizic-dictionary) 提供。翻译实验由 [bizic-translator](https://github.com/luggroo/bizic-translator) 维护。参见[三仓取数与回退](docs/content-ownership.md)。
 
 ## 从新克隆开始
 

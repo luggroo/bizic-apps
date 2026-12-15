@@ -419,3 +419,15 @@ __pycache__/
 /site/translation-runs/zh-rabbit.pdf
 /site/translation.html
 !/site/grammar-data.js
+
+# Immutable inputs restored by the build.
+/keyboard/shared/src/session_index.hpp
+/scripts/reconcile-lexical-variants.py
+/scripts/test-lexical-form-reviews.cjs
+/scripts/test-lexical-reviews.cjs
+/scripts/test-loanword-review.cjs
+/scripts/test-spelling-boundaries.cjs
+/scripts/test-stedt-gloss-review.cjs
+/site/notation-profiles.js
+/site/spelling-boundaries.js
+/site/word-merge.js

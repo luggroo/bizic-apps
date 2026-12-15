@@ -1,5 +1,7 @@
 # 第一阶段应用迁移
 
+本文记录旧基线。当前按[三仓取数约定](content-ownership.md)恢复语法、展示与专项测试输入。
+
 ## 数据边界
 
 基线为 [1ace561](https://github.com/luggroo/bizic-dictionary/commit/1ace561ee01f164c1847a12ce568cb65cd71c6e3)。dictionary.lock.json 记录完整 SHA、上游联网内容版本、快照标志和精确文件名。tools/dictionary.py 从固定 Git 远端按提交浅取，缓存到 .cache/dictionary/。每次按该 Git 树校验文件内容，缺失或不同的受管文件会被恢复。所有受管路径都须被 Git 忽略。请勿在这些路径直接校订或强制加入索引。

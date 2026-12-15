@@ -32,12 +32,14 @@ def verify(data, expected, label):
 
 def download(item):
     dest, repo, commit, src, expected = item
-    target = path(dest)
-    if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == expected:
-        return dest, target.read_bytes()
     if repo not in ('bizic-apps', 'bizic-dictionary', 'bizic-translator') or not re.fullmatch('[0-9a-f]{40}', commit):
         raise ValueError(f'Invalid upstream {repo}@{commit}')
     path(src)
+    target = path(dest)
+    if target.is_file():
+        data = target.read_bytes()
+        if hashlib.sha256(data).hexdigest() == expected:
+            return dest, data
     local = os.environ.get('BIZIC_SOURCES')
     if local:
         data = subprocess.check_output(['git', '-C', str(Path(local) / repo),
