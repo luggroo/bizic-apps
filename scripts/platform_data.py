@@ -18,11 +18,17 @@ def run(*args):
 LOCK = json.loads((REPO / 'dictionary.lock.json').read_text(encoding='utf8'))
 
 
+def asset_files():
+    extras = LOCK.get('assets', {})
+    return [name for group in extras.get('inputs', []) for name in group['files']] + list(
+        extras.get('views', {})) + list(extras.get('pdfJson', {}))
+
+
 def source_files(*folders):
     tracked = subprocess.check_output(['git', 'ls-files', '-z', *folders], cwd=REPO)
     names = set(filter(None, tracked.decode().split('\0')))
     prefixes = tuple(folder + '/' for folder in folders)
-    names.update(p for p in LOCK['files'] if p.startswith(prefixes))
+    names.update(p for p in LOCK['files'] + asset_files() if p.startswith(prefixes))
     return sorted(names)
 
 

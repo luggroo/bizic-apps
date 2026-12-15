@@ -1,0 +1,2 @@
+# Exact bytes are checked across Windows, Linux and macOS.
+grammar/** text eol=lf

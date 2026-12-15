@@ -18,7 +18,7 @@ wasm:
 android:
 	cd keyboard && ./gradlew :app:assembleTypingOnlyDebug :app:assembleHandwritingDebug
 
-test: data
+test: data fetch-research
 	keyboard/tools/test-core.sh
 	python3 -m unittest discover -s keyboard/qa -p 'test_*.py'
 	node scripts/test-spelling-converter.cjs
@@ -62,3 +62,7 @@ data web offline wasm android language-rules test-session default-ipa: | fetch-d
 
 preview: web
 	python3 tools/preview.py build/web --copy
+
+.PHONY: fetch-research
+fetch-research: fetch-data
+	python3 tools/dictionary.py --research
