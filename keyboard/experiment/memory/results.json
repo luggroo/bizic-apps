@@ -1,0 +1,667 @@
+[
+  {
+    "engine": "base-lua",
+    "round": 1,
+    "keys": 29798,
+    "p50_us": 212.615,
+    "p95_us": 511.499,
+    "p99_us": 4505.54,
+    "ready_us": 37930.2,
+    "first_us": 47704.9,
+    "peak_kib": 17928.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 8200,
+        "Pss": 6757,
+        "Pss_File": 4973,
+        "Private_Dirty": 1784,
+        "VmHWM": 8280
+      },
+      {
+        "Rss": 17928,
+        "Pss": 16511,
+        "Pss_File": 4999,
+        "Private_Dirty": 11512,
+        "VmHWM": 17928
+      }
+    ]
+  },
+  {
+    "engine": "base-native",
+    "round": 1,
+    "keys": 29798,
+    "p50_us": 89.686,
+    "p95_us": 889.914,
+    "p99_us": 3483.4,
+    "ready_us": 4972860.0,
+    "first_us": 4973910.0,
+    "peak_kib": 230648.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 223732,
+        "Pss": 222331,
+        "Pss_File": 4491,
+        "Private_Dirty": 217840,
+        "VmHWM": 230648
+      },
+      {
+        "Rss": 223860,
+        "Pss": 222390,
+        "Pss_File": 4550,
+        "Private_Dirty": 217840,
+        "VmHWM": 230648
+      }
+    ]
+  },
+  {
+    "engine": "base-session",
+    "round": 1,
+    "keys": 29798,
+    "p50_us": 54.583,
+    "p95_us": 679.801,
+    "p99_us": 1869.34,
+    "ready_us": 5933450.0,
+    "first_us": 5938960.0,
+    "peak_kib": 226324.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 219532,
+        "Pss": 218116,
+        "Pss_File": 700,
+        "Private_Dirty": 217416,
+        "VmHWM": 226324
+      },
+      {
+        "Rss": 219532,
+        "Pss": 218210,
+        "Pss_File": 794,
+        "Private_Dirty": 217416,
+        "VmHWM": 226324
+      }
+    ]
+  },
+  {
+    "engine": "portable-native",
+    "round": 1,
+    "keys": 29798,
+    "p50_us": 91.155,
+    "p95_us": 843.057,
+    "p99_us": 2372.65,
+    "ready_us": 8492950.0,
+    "first_us": 8493440.0,
+    "peak_kib": 154976.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 148132,
+        "Pss": 146817,
+        "Pss_File": 4645,
+        "Private_Dirty": 142172,
+        "VmHWM": 154976
+      },
+      {
+        "Rss": 148240,
+        "Pss": 146920,
+        "Pss_File": 4748,
+        "Private_Dirty": 142172,
+        "VmHWM": 154976
+      }
+    ]
+  },
+  {
+    "engine": "portable-session",
+    "round": 1,
+    "keys": 29798,
+    "p50_us": 38.792,
+    "p95_us": 486.432,
+    "p99_us": 1332.59,
+    "ready_us": 1705060.0,
+    "first_us": 2288010.0,
+    "peak_kib": 150720.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 143860,
+        "Pss": 142593,
+        "Pss_File": 853,
+        "Private_Dirty": 141740,
+        "VmHWM": 150720
+      },
+      {
+        "Rss": 143860,
+        "Pss": 142760,
+        "Pss_File": 1020,
+        "Private_Dirty": 141740,
+        "VmHWM": 150720
+      }
+    ]
+  },
+  {
+    "engine": "mapped-native",
+    "round": 1,
+    "keys": 29798,
+    "p50_us": 78.177,
+    "p95_us": 738.033,
+    "p99_us": 1844.8,
+    "ready_us": 72279.3,
+    "first_us": 72505.2,
+    "peak_kib": 38936.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 37024,
+        "Pss": 35859,
+        "Pss_File": 27891,
+        "Private_Dirty": 7988,
+        "VmHWM": 37024
+      },
+      {
+        "Rss": 38936,
+        "Pss": 37771,
+        "Pss_File": 28007,
+        "Private_Dirty": 9764,
+        "VmHWM": 38936
+      }
+    ]
+  },
+  {
+    "engine": "mapped-session",
+    "round": 1,
+    "keys": 29798,
+    "p50_us": 53.134,
+    "p95_us": 809.388,
+    "p99_us": 2267.65,
+    "ready_us": 75796.1,
+    "first_us": 76041.1,
+    "peak_kib": 33164.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 32568,
+        "Pss": 31477,
+        "Pss_File": 23989,
+        "Private_Dirty": 7488,
+        "VmHWM": 32568
+      },
+      {
+        "Rss": 33056,
+        "Pss": 31840,
+        "Pss_File": 23932,
+        "Private_Dirty": 7908,
+        "VmHWM": 33164
+      }
+    ]
+  },
+  {
+    "engine": "mapped-session",
+    "round": 2,
+    "keys": 29798,
+    "p50_us": 44.8,
+    "p95_us": 629.665,
+    "p99_us": 1724.11,
+    "ready_us": 71953.4,
+    "first_us": 72119.2,
+    "peak_kib": 33204.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 32628,
+        "Pss": 31412,
+        "Pss_File": 23924,
+        "Private_Dirty": 7488,
+        "VmHWM": 32628
+      },
+      {
+        "Rss": 33056,
+        "Pss": 31964,
+        "Pss_File": 24056,
+        "Private_Dirty": 7908,
+        "VmHWM": 33204
+      }
+    ]
+  },
+  {
+    "engine": "mapped-native",
+    "round": 2,
+    "keys": 29798,
+    "p50_us": 74.292,
+    "p95_us": 654.713,
+    "p99_us": 1394.17,
+    "ready_us": 172655.0,
+    "first_us": 173575.0,
+    "peak_kib": 38792.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 36840,
+        "Pss": 35674,
+        "Pss_File": 27706,
+        "Private_Dirty": 7968,
+        "VmHWM": 36840
+      },
+      {
+        "Rss": 38792,
+        "Pss": 37626,
+        "Pss_File": 27862,
+        "Private_Dirty": 9764,
+        "VmHWM": 38792
+      }
+    ]
+  },
+  {
+    "engine": "portable-session",
+    "round": 2,
+    "keys": 29798,
+    "p50_us": 43.512,
+    "p95_us": 509.958,
+    "p99_us": 1285.64,
+    "ready_us": 1809140.0,
+    "first_us": 1812790.0,
+    "peak_kib": 150676.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 143864,
+        "Pss": 142763,
+        "Pss_File": 1019,
+        "Private_Dirty": 141744,
+        "VmHWM": 150676
+      },
+      {
+        "Rss": 143864,
+        "Pss": 142763,
+        "Pss_File": 1019,
+        "Private_Dirty": 141744,
+        "VmHWM": 150676
+      }
+    ]
+  },
+  {
+    "engine": "portable-native",
+    "round": 2,
+    "keys": 29798,
+    "p50_us": 86.818,
+    "p95_us": 693.722,
+    "p99_us": 1714.34,
+    "ready_us": 2118590.0,
+    "first_us": 2118800.0,
+    "peak_kib": 154976.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 148084,
+        "Pss": 146918,
+        "Pss_File": 4746,
+        "Private_Dirty": 142172,
+        "VmHWM": 154976
+      },
+      {
+        "Rss": 148212,
+        "Pss": 147039,
+        "Pss_File": 4867,
+        "Private_Dirty": 142172,
+        "VmHWM": 154976
+      }
+    ]
+  },
+  {
+    "engine": "base-session",
+    "round": 2,
+    "keys": 29798,
+    "p50_us": 37.222,
+    "p95_us": 502.293,
+    "p99_us": 1201.16,
+    "ready_us": 2738030.0,
+    "first_us": 2863200.0,
+    "peak_kib": 226324.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 219532,
+        "Pss": 218431,
+        "Pss_File": 1015,
+        "Private_Dirty": 217416,
+        "VmHWM": 226324
+      },
+      {
+        "Rss": 219532,
+        "Pss": 218431,
+        "Pss_File": 1015,
+        "Private_Dirty": 217416,
+        "VmHWM": 226324
+      }
+    ]
+  },
+  {
+    "engine": "base-native",
+    "round": 2,
+    "keys": 29798,
+    "p50_us": 72.387,
+    "p95_us": 614.213,
+    "p99_us": 1501.47,
+    "ready_us": 2536770.0,
+    "first_us": 2537040.0,
+    "peak_kib": 230648.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 223736,
+        "Pss": 222563,
+        "Pss_File": 4719,
+        "Private_Dirty": 217844,
+        "VmHWM": 230648
+      },
+      {
+        "Rss": 223864,
+        "Pss": 222700,
+        "Pss_File": 4856,
+        "Private_Dirty": 217844,
+        "VmHWM": 230648
+      }
+    ]
+  },
+  {
+    "engine": "base-lua",
+    "round": 2,
+    "keys": 29798,
+    "p50_us": 149.316,
+    "p95_us": 332.346,
+    "p99_us": 841.481,
+    "ready_us": 4602.71,
+    "first_us": 7467.75,
+    "peak_kib": 17996.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 8268,
+        "Pss": 7095,
+        "Pss_File": 5311,
+        "Private_Dirty": 1784,
+        "VmHWM": 8340
+      },
+      {
+        "Rss": 17996,
+        "Pss": 16823,
+        "Pss_File": 5311,
+        "Private_Dirty": 11512,
+        "VmHWM": 17996
+      }
+    ]
+  },
+  {
+    "engine": "base-lua",
+    "round": 3,
+    "keys": 29798,
+    "p50_us": 151.232,
+    "p95_us": 335.013,
+    "p99_us": 719.076,
+    "ready_us": 4837.51,
+    "first_us": 6976.23,
+    "peak_kib": 20880.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 8260,
+        "Pss": 7087,
+        "Pss_File": 5303,
+        "Private_Dirty": 1784,
+        "VmHWM": 8400
+      },
+      {
+        "Rss": 17972,
+        "Pss": 16799,
+        "Pss_File": 5303,
+        "Private_Dirty": 11496,
+        "VmHWM": 17972
+      },
+      {
+        "Rss": 19476,
+        "Pss": 18149,
+        "Pss_File": 5149,
+        "Private_Dirty": 13000,
+        "VmHWM": 19476
+      },
+      {
+        "Rss": 20880,
+        "Pss": 19707,
+        "Pss_File": 5303,
+        "Private_Dirty": 14404,
+        "VmHWM": 20880
+      }
+    ]
+  },
+  {
+    "engine": "base-native",
+    "round": 3,
+    "keys": 29798,
+    "p50_us": 66.62,
+    "p95_us": 549.716,
+    "p99_us": 1164.52,
+    "ready_us": 1903380.0,
+    "first_us": 1903620.0,
+    "peak_kib": 230504.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 223736,
+        "Pss": 222572,
+        "Pss_File": 4732,
+        "Private_Dirty": 217840,
+        "VmHWM": 230504
+      },
+      {
+        "Rss": 223848,
+        "Pss": 222538,
+        "Pss_File": 4698,
+        "Private_Dirty": 217840,
+        "VmHWM": 230504
+      },
+      {
+        "Rss": 224076,
+        "Pss": 222571,
+        "Pss_File": 4503,
+        "Private_Dirty": 218068,
+        "VmHWM": 230504
+      },
+      {
+        "Rss": 224956,
+        "Pss": 223798,
+        "Pss_File": 4850,
+        "Private_Dirty": 218948,
+        "VmHWM": 230504
+      }
+    ]
+  },
+  {
+    "engine": "base-session",
+    "round": 3,
+    "keys": 29798,
+    "p50_us": 38.272,
+    "p95_us": 505.169,
+    "p99_us": 1368.41,
+    "ready_us": 2256150.0,
+    "first_us": 2260590.0,
+    "peak_kib": 226308.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 219532,
+        "Pss": 218444,
+        "Pss_File": 1028,
+        "Private_Dirty": 217416,
+        "VmHWM": 226308
+      },
+      {
+        "Rss": 219532,
+        "Pss": 218141,
+        "Pss_File": 725,
+        "Private_Dirty": 217416,
+        "VmHWM": 226308
+      },
+      {
+        "Rss": 219532,
+        "Pss": 218141,
+        "Pss_File": 725,
+        "Private_Dirty": 217416,
+        "VmHWM": 226308
+      },
+      {
+        "Rss": 219532,
+        "Pss": 218447,
+        "Pss_File": 1031,
+        "Private_Dirty": 217416,
+        "VmHWM": 226308
+      }
+    ]
+  },
+  {
+    "engine": "portable-native",
+    "round": 3,
+    "keys": 29798,
+    "p50_us": 69.459,
+    "p95_us": 593.715,
+    "p99_us": 1362.56,
+    "ready_us": 1349570.0,
+    "first_us": 1349740.0,
+    "peak_kib": 154932.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 148144,
+        "Pss": 146996,
+        "Pss_File": 4824,
+        "Private_Dirty": 142172,
+        "VmHWM": 154932
+      },
+      {
+        "Rss": 148252,
+        "Pss": 147104,
+        "Pss_File": 4932,
+        "Private_Dirty": 142172,
+        "VmHWM": 154932
+      },
+      {
+        "Rss": 148480,
+        "Pss": 147332,
+        "Pss_File": 4932,
+        "Private_Dirty": 142400,
+        "VmHWM": 154932
+      },
+      {
+        "Rss": 149372,
+        "Pss": 148224,
+        "Pss_File": 4932,
+        "Private_Dirty": 143292,
+        "VmHWM": 154932
+      }
+    ]
+  },
+  {
+    "engine": "portable-session",
+    "round": 3,
+    "keys": 29798,
+    "p50_us": 37.853,
+    "p95_us": 462.986,
+    "p99_us": 1158.03,
+    "ready_us": 1764760.0,
+    "first_us": 1768580.0,
+    "peak_kib": 150696.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 143864,
+        "Pss": 142764,
+        "Pss_File": 1020,
+        "Private_Dirty": 141744,
+        "VmHWM": 150696
+      },
+      {
+        "Rss": 143864,
+        "Pss": 142767,
+        "Pss_File": 1023,
+        "Private_Dirty": 141744,
+        "VmHWM": 150696
+      },
+      {
+        "Rss": 143864,
+        "Pss": 142756,
+        "Pss_File": 1012,
+        "Private_Dirty": 141744,
+        "VmHWM": 150696
+      },
+      {
+        "Rss": 143864,
+        "Pss": 142756,
+        "Pss_File": 1012,
+        "Private_Dirty": 141744,
+        "VmHWM": 150696
+      }
+    ]
+  },
+  {
+    "engine": "mapped-native",
+    "round": 3,
+    "keys": 29798,
+    "p50_us": 72.52,
+    "p95_us": 644.003,
+    "p99_us": 1371.53,
+    "ready_us": 75545.4,
+    "first_us": 75828.4,
+    "peak_kib": 41356.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 36764,
+        "Pss": 35590,
+        "Pss_File": 27622,
+        "Private_Dirty": 7968,
+        "VmHWM": 36764
+      },
+      {
+        "Rss": 38712,
+        "Pss": 37533,
+        "Pss_File": 27769,
+        "Private_Dirty": 9764,
+        "VmHWM": 38712
+      },
+      {
+        "Rss": 39964,
+        "Pss": 38783,
+        "Pss_File": 27767,
+        "Private_Dirty": 11016,
+        "VmHWM": 39964
+      },
+      {
+        "Rss": 41212,
+        "Pss": 39711,
+        "Pss_File": 27447,
+        "Private_Dirty": 12264,
+        "VmHWM": 41356
+      }
+    ]
+  },
+  {
+    "engine": "mapped-session",
+    "round": 3,
+    "keys": 29798,
+    "p50_us": 42.98,
+    "p95_us": 593.696,
+    "p99_us": 1542.22,
+    "ready_us": 115391.0,
+    "first_us": 115703.0,
+    "peak_kib": 33224.0,
+    "first_and_passes_kib": [
+      {
+        "Rss": 32628,
+        "Pss": 31219,
+        "Pss_File": 23731,
+        "Private_Dirty": 7488,
+        "VmHWM": 32628
+      },
+      {
+        "Rss": 33056,
+        "Pss": 31664,
+        "Pss_File": 23756,
+        "Private_Dirty": 7908,
+        "VmHWM": 33212
+      },
+      {
+        "Rss": 33100,
+        "Pss": 31689,
+        "Pss_File": 23737,
+        "Private_Dirty": 7952,
+        "VmHWM": 33220
+      },
+      {
+        "Rss": 33068,
+        "Pss": 31676,
+        "Pss_File": 23756,
+        "Private_Dirty": 7920,
+        "VmHWM": 33224
+      }
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 112" role="img" aria-label="溪州铜柱示意标志">
+  <g fill="#164d45">
+    <path d="M20 8H76V18H20Z"/>
+    <path d="M24 22H72V87H24Z"/>
+    <path d="M18 91H78V98H18ZM10 102H86V109H10Z"/>
+  </g>
+  <path d="M24 22H34V87H24ZM62 22H72V87H62Z" fill="#2e675b"/>
+  <g fill="none" stroke="#f7f7f0" stroke-width="2.5" stroke-linecap="square">
+    <path d="M34 26V83M62 26V83"/>
+    <path d="M43 33H53M43 42H53M43 51H53M43 60H53M43 69H53M43 78H53"/>
+  </g>
+</svg>

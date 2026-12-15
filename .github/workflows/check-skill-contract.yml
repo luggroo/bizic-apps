@@ -1,0 +1,115 @@
+name: Check translation Skill compatibility
+on:
+  pull_request:
+    paths:
+      - 'dictionary.lock.json'
+      - 'tools/dictionary.py'
+      - 'site/**'
+      - 'scripts/**'
+      - '.github/workflows/check-skill-contract.yml'
+  workflow_dispatch:
+    inputs:
+      platform_qa:
+        description: 'Run shared data, build, Swift and offline artifact checks'
+        type: boolean
+        default: false
+
+      device_qa:
+        description: 'Run the extended Android UI diagnostics on API 24, 28 and 35'
+        type: boolean
+        default: false
+      upgrade_qa:
+        description: 'Test stored and visible input preferences after in-place upgrades'
+        type: boolean
+        default: false
+      reader_device_qa:
+        description: 'Exercise the Android academy WebView and native privacy flow in airplane mode'
+        type: boolean
+        default: false
+      release_baseline:
+        description: 'Exercise the published 0.4.6 academy APK with the current core device fixture'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dictionary
+      - name: Prepare source snapshot with the production conversion steps
+        run: |
+          find site -name '*.gz' -exec gzip -dk {} \;
+          python3 scripts/prepare-webfonts.py site
+          python3 scripts/apply-gloss-reviews.py site
+          node scripts/refresh-brassett-ipa.cjs site
+          node scripts/normalize-ipa-data.cjs site
+          node scripts/prepare-search-data.cjs site
+      - name: Check canonical inputs, identity fingerprints and public routes
+        run: |
+          node scripts/test-skill-contract.cjs site
+          node scripts/test-prepared-search.cjs site
+          node scripts/test-prepared-version.cjs site
+      - name: Browser test static evidence with JavaScript disabled
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/bizic-contract-qa --no-save --ignore-scripts --silent playwright@1.58.2
+          NODE_PATH=/tmp/bizic-contract-qa/node_modules node scripts/test-readable-dictionary.cjs site
+
+  reader-and-engine:
+    if: github.event_name == 'workflow_dispatch' && inputs.platform_qa
+    uses: ./.github/workflows/platform-checks.yml
+
+  android:
+    if: github.event_name == 'workflow_dispatch' && inputs.platform_qa
+    uses: ./.github/workflows/android.yml
+
+  swift:
+    if: github.event_name == 'workflow_dispatch' && inputs.platform_qa
+    uses: ./.github/workflows/swift.yml
+
+  demo:
+    if: github.event_name == 'workflow_dispatch' && inputs.platform_qa
+    uses: ./.github/workflows/update-offline-demo.yml
+
+  device:
+    if: github.event_name == 'workflow_dispatch' && inputs.device_qa
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['24', '28', '35']
+    uses: ./.github/workflows/device-qa.yml
+    with:
+      api_level: ${{ matrix.api }}
+      suite: core
+
+  upgrade:
+    if: github.event_name == 'workflow_dispatch' && inputs.upgrade_qa
+    uses: ./.github/workflows/android-upgrade.yml
+
+  released-device:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_baseline
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['24', '28']
+    uses: ./.github/workflows/device-qa.yml
+    with:
+      api_level: ${{ matrix.api }}
+      suite: core
+      release_tag: v0.4.6
+      apk_sha256: 53d17af69afc09788aefaeb804ded8edd5db7ac8bc6e3ec6faa5e8faadbe55f4
+
+  installed-reader:
+    if: github.event_name == 'workflow_dispatch' && inputs.reader_device_qa
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['24', '28', '35']
+    uses: ./.github/workflows/device-qa.yml
+    with:
+      api_level: ${{ matrix.api }}
+      suite: reader

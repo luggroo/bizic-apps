@@ -1,0 +1,17 @@
+Fushi local research build. Modified Kokoro 82M v1.0 quantized ONNX. See Apache-2.0.txt.
+Source https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231
+Changes: separate style inputs, dynamic F0 multiplier, duration and predictor diagnostic outputs. Style files unchanged.
+ONNX Runtime https://github.com/microsoft/onnxruntime (ORT.txt).
+Research only pending voice and data review. No microphone or recorded samples in this build.
+
+Fushi R2: cap the leading BOS duration before rounding on slow inputs. No new weights.
+Fushi R4: add per-token integer duration offsets before Clip. No change to model weights.
+
+Fushi R5: appended 68 candidate embedding rows in both tables. Original IDs and rows retained. Local duration, gain and optional same-voice filtering.
+
+Fushi R8: The encoder references 79 existing tensors by byte range in Kokoro-Fushi.onnx. Keep both files together. Added text-only prosody controls, conditional v, clitic duration and clause handling. No new voice weights.
+The optional local R8.1 profile used lexical categories derived from https://github.com/luggroo/bizic-dictionary at 4aeaa374f3d62ba3573ccb8f8c3d82a7f03f427e. The private lexicon is excluded from this source tree.
+
+Fushi R8.1: Additional graph level.onnx exposes a local level residual before decoder conditioning. 242 tensors are shared with Kokoro-Fushi.onnx. No speaker weights retrained. R8.1 also changes text-conditioned duration and tone correction.
+
+Dictionary integration: the spelling frontend now uses the shared generated Longshan converter from this checkout. The default rules preset contains no fitted profile. See ../../../LICENSE for the repository code and documentation license.

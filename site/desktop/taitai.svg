@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="91" height="16" viewBox="0 0 182 32">
+<title>台台花</title>
+<defs>
+ <g id="wing">
+  <path fill="#923729" d="M0 16L18 2H51L67 15H60L47 5H21L6 16Z"/>
+  <path d="M9 16L21 7H32L38 12 32 17 26 12 30 9H26L17 16Z" fill="#372e32"/>
+  <path fill="#b74933" d="M19 16L28 16 43 28 60 15H66L46 31H40Z"/>
+  <path fill="#2d3239" d="M42 8L49 15 42 22 35 15Z"/>
+  <path fill="#f6dcaf" d="M42 12L45 15 42 18 39 15Z"/>
+  <path d="M2 19L17 31M7 18L22 30M13 18L28 30M19 19L32 30" stroke="#3b3232" stroke-width="2.6"/>
+ </g>
+</defs>
+<path fill="#efd6ac" d="M0 0H182V32H0Z"/>
+<use xlink:href="#wing" x="13"/><use xlink:href="#wing" transform="translate(169) scale(-1 1)"/>
+<path fill="#96392b" d="M91 1L105 14 91 31 77 14Z"/>
+<path fill="#fff1cc" d="M91 6L99 14 91 24 83 14Z"/>
+<path fill="#342a29" d="M91 10L96 15 91 20 86 15Z M0 7L10 16 0 25 M182 7L172 16 182 25"/>
+</svg>

@@ -1,0 +1,133 @@
+<resources>
+  <string name="setup_back">Back</string>
+  <string name="setup_back_button">‹  Back</string>
+  <string name="setup_keyboard_title">Tujia keyboard</string>
+  <string name="setup_keyboard_subtitle">Northern Tujia · Android keyboard</string>
+  <string name="setup_enable_system">Enable</string>
+  <string name="setup_enable_hint">Open Android keyboard settings and enable the Tujia keyboard.</string>
+  <string name="setup_select_keyboard">Select Tujia keyboard</string>
+  <string name="setup_trial_title">Try typing</string>
+  <string name="setup_trial_instructions">Type a word. Press and hold a candidate to see its meaning, or tap it to insert it.</string>
+  <string name="setup_trial_hint">Tap here to open the keyboard</string>
+  <string name="setup_trial_copy">Copy</string>
+  <string name="setup_trial_copied">Copied</string>
+  <string name="setup_trial_clear">Clear</string>
+  <string name="setup_trial_clear_title">Clear the text you typed?</string>
+  <string name="setup_trial_clear_confirm">Clear text</string>
+  <string name="setup_personal_title">Personal dictionary</string>
+  <string name="setup_personal_switch">Learn and use personal words</string>
+  <string name="setup_personal_hint">Words you confirm twice in the same spelling format are saved on this device for future suggestions.</string>
+  <string name="setup_personal_clear">Clear personal dictionary</string>
+  <string name="setup_personal_confirm">Clear personal dictionary?</string>
+  <string name="setup_personal_warning">Learned personal words will be removed from this device.</string>
+  <string name="setup_cancel">Cancel</string>
+  <string name="setup_clear">Clear</string>
+  <string name="setup_personal_cleared">Personal dictionary cleared</string>
+  <string name="setup_backspace">Backspace diagnostics</string>
+  <string name="setup_backspace_continuous">This diagnostic build keeps the source, timing and request lengths of the last %1$d backspace actions in memory by default. It skips sensitive fields and never records text or touch coordinates in this report. Nothing is uploaded. Stop, copy or delete the report under Backspace diagnostics.</string>
+  <string name="setup_trace_copy">Copy backspace log</string>
+  <string name="setup_trace_empty">No backspace events yet.</string>
+  <string name="setup_trace_inactive">No log yet. Start recording in Backspace diagnostics.</string>
+  <string name="setup_trace_copied">Backspace log copied</string>
+  <string name="setup_backspace_detail">Record for %1$d minutes. The last %2$d backspace actions stay in memory with their source, timing and request lengths. Sensitive fields are skipped. No text or touch coordinates. Return here to copy the report. Starting again clears it.</string>
+  <string name="setup_backspace_summary">Touches %1$d · Callbacks %2$d · Requests %3$d\nTimes in ms, lengths in UTF-16 units. Requests do not measure actual text changes.</string>
+  <string name="setup_trace_start">Start</string>
+  <string name="setup_trace_stop">Stop</string>
+  <string name="setup_trace_started">Backspace recording started</string>
+  <string name="setup_trace_stopped">Backspace recording stopped</string>
+  <string name="setup_diagnostics_title">Privacy and crash reports</string>
+  <string name="setup_record_actions">Attach keyboard actions</string>
+  <string name="setup_sensitive_fields">The keyboard skips sensitive fields based on Android field flags. Similar content in ordinary fields may still be recorded.</string>
+  <string name="setup_diagnostics_detail">Basic crash reports stay on this device. If enabled, a report may include the last %1$d keyboard actions in ordinary fields. You can review, delete, copy or share a report via your email app.</string>
+  <string name="setup_view_crash">View last crash report</string>
+  <string name="setup_version_sources_hand">Version, lexicon and handwriting</string>
+  <string name="setup_version_sources">Version and lexicon sources</string>
+  <string name="setup_crash_title">Last crash report</string>
+  <string name="setup_no_crash">No crash report is available.</string>
+  <string name="setup_close">Close</string>
+  <string name="setup_delete">Delete</string>
+  <string name="setup_email">Email</string>
+  <string name="setup_copy">Copy report</string>
+  <string name="setup_crash_label">Tujia keyboard crash report</string>
+  <string name="setup_crash_copied">Crash report copied</string>
+  <string name="setup_email_unavailable">No email app is available. Copy the report to share it.</string>
+  <string name="setup_status_selected">Tujia keyboard is selected</string>
+  <string name="setup_status_enabled">Tujia keyboard is not selected</string>
+  <string name="setup_status_disabled">Tujia keyboard is not enabled</string>
+  <string name="setup_switch_keyboard">Switch keyboards</string>
+  <string name="setup_spelling">Spelling output</string>
+  <string name="setup_chinese_input">Chinese input settings</string>
+  <string name="setup_mandarin">Mandarin</string>
+  <string name="setup_fuzzy">Fuzzy pinyin</string>
+  <string name="setup_southwestern">Southwestern Mandarin</string>
+  <string name="setup_southwestern_example">For example: qihuan → 吃饭 (eat a meal)</string>
+  <string name="setup_done">Done</string>
+  <string name="setup_ipa_completion">IPA completion</string>
+  <string name="setup_north_south">Northern and Southern</string>
+  <string name="setup_north">Northern</string>
+  <string name="setup_south">Southern</string>
+  <string name="setup_disabled">Off</string>
+  <string name="setup_choose_short">Choose keyboard</string>
+  <string name="setup_switch_short">Switch</string>
+  <string name="setup_ipa_scope">These dictionaries suggest candidates only in IPA mode. You can enable both varieties.</string>
+  <string name="setup_ipa_dictionary">IPA mode · Completion dictionaries</string>
+  <string name="setup_confirm">OK</string>
+  <string name="setup_lexicon_source">Northern Tujia entries come from the tujia.biz dictionary and supplementary corpus.</string>
+  <string name="setup_lexicon_hand_title">Lexicon and handwriting data</string>
+  <string name="setup_handwriting_source">Handwriting uses Hanzi Writer Data strokes. Recognition runs on this device.</string>
+  <string name="setup_handwriting_license">Handwriting licences</string>
+  <string name="setup_handwriting_license_title">Handwriting and open-source licences</string>
+  <string name="setup_lexicon_title">Lexicon</string>
+  <string name="setup_dialect_license">Dialect reading licence</string>
+  <string name="setup_license_error">The licence file could not be opened.</string>
+  <string name="setup_ye">Ye spelling</string>
+  <string name="setup_marked">Tone-marked spelling</string>
+  <string name="setup_han">Phonetic Han characters</string>
+  <string name="setup_spelling_converter">Spelling converter</string>
+  <string name="setup_converter_unavailable">Check that Android System WebView is enabled, then try again.</string>
+  <string name="lookup_title">Chinese to Tujia</string>
+  <string name="lookup_retroflex">Retroflex pairs (z/zh, c/ch, s/sh)</string>
+  <string name="lookup_fuzzy">Fuzzy Mandarin sounds</string>
+  <string name="guide_start">Keyboard walkthrough</string>
+  <string name="personal_view">View personal dictionary</string>
+  <string name="personal_empty">No learned words yet.</string>
+  <string name="mode_hand">Handwriting</string>
+  <string name="mode_pinyin">Pinyin</string>
+  <string name="output_arrow">output</string>
+  <string name="output_hint">Choose an output format or look up Tujia words from Chinese in Pinyin and Handwriting modes.</string>
+  <string name="output_hint_typing">In Pinyin mode, choose an output format or look up Tujia words from Chinese.</string>
+  <string name="guide_skip">Close tutorial</string>
+  <string name="guide_next">Next</string>
+
+  <string-array name="keyboard_guide">
+    <item>To use the Tujia keyboard for the first time, tap Enable and turn on %1$s in Android settings.</item>
+    <item>To switch to the Tujia keyboard, tap Choose keyboard and select %1$s from the list.</item>
+    <item>Try the keyboard here. Tap the box under Try typing to bring it up.</item>
+    <item>Type bizika, then tap the word you want above the keys.</item>
+    <item>Choose how a word appears when you type it. In the Pinyin keyboard settings, pick tone-marked Pinyin, Ye Pinyin, Chinese sound-alike characters or IPA, then tap a suggestion.</item>
+    <item>To see how a word is pronounced and what it means, type bizika and hold a suggestion above the keys.</item>
+    <item>You can also look up a word by handwriting. Draw 三 on the handwriting pad and tap a suggestion. To change how the word is written, open the handwriting keyboard settings.</item>
+    <item>On the IPA keyboard, tap a symbol to type it. For pʰ, hold p and select pʰ.</item>
+    <item>Get word suggestions as you type IPA. In the IPA keyboard settings, choose the Northern dictionary, the Southern dictionary, or both.</item>
+    <item>You can find a Tujia word from its Chinese meaning. Type chifan, then tap the suggestion for 吃饭 (to eat).</item>
+    <item>Look up words using the Chinese pronunciation you know. In More settings, under Chinese to Tujia, choose Mandarin, Southwestern Mandarin, or both. With Mandarin selected, you can also match sounds such as n and l.</item>
+  </string-array>
+  <string-array name="keyboard_guide_motion">
+    <item>Enable|%1$s</item>
+    <item>Choose keyboard|%1$s</item>
+    <item>Try typing|Tap the box</item>
+    <item>bi|bizi|bizika</item>
+    <item>bízīkǎ|bifzixkar|秘兹佧|pi³⁵tsɿ⁵⁵kʰa²¹</item>
+    <item>bizika|Hold a word|Definition</item>
+    <item>一|二|三</item>
+    <item>p|Hold p|pʰ</item>
+    <item>IPA|Settings|North · South</item>
+    <item>chi|chifan|吃饭</item>
+    <item>More settings|Chinese to Tujia|Fuzzy sounds</item>
+  </string-array>
+  <string name="personal_search">Search words</string>
+  <string name="personal_uses">%1$d uses</string>
+  <string name="personal_no_match">No matching words.</string>
+  <string name="converter_retry">Try again</string>
+  <string name="setup_ipa_output">IPA</string>
+</resources>

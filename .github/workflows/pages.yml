@@ -1,0 +1,129 @@
+name: Bizic Apps preview
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dictionary
+      - name: Test IPA normalization
+        run: |
+          node scripts/test-ipa-normalize.cjs
+          node scripts/test-brassett-ipa.cjs
+          node scripts/test-word-classes.cjs
+          node scripts/test-network.cjs
+          node scripts/test-corpus-search.cjs
+          node scripts/test-annotated-books.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: make offline
+      - name: Build canonical data
+        run: python3 scripts/build-platform-site.py --in-place --data-only
+      - name: Check reader-facing copy
+        run: node scripts/test-reader-copy.cjs
+      - name: Verify hyphenated particles
+        run: node scripts/audit-particle-suffixes.cjs
+      - name: Test particle tone notes
+        run: node scripts/test-particle-tone-notes.cjs
+      - name: Verify merged dictionary IPA and notation rules
+        run: |
+          node scripts/test-word-merges.cjs
+          node scripts/test-baojing-examples.cjs
+          node scripts/test-li-qiqun.cjs site
+          node scripts/test-southern-notation.cjs
+          node scripts/test-southern-source-rimes.cjs
+          node scripts/test-notation-pairs.cjs
+          node scripts/test-sibilant-rimes.cjs
+          node scripts/test-y-initial.cjs
+          node scripts/test-w-initial.cjs
+          node scripts/test-spelling-boundaries.cjs
+          node scripts/test-spelling-converter.cjs
+          node scripts/test-lexical-reviews.cjs
+          node scripts/test-lexical-form-keys.cjs
+          python3 scripts/test-lexical-form-keys.py
+          node scripts/test-lexical-form-reviews.cjs site
+          node scripts/test-loanword-review.cjs
+      - name: Prepare fast dictionary search
+        run: |
+          node scripts/test-skill-contract.cjs site
+          node scripts/test-stedt-gloss-review.cjs site
+          node scripts/test-prepared-search.cjs site
+          node scripts/test-prepared-readers.cjs site
+          node scripts/test-prepared-loader.cjs site
+          node scripts/test-prepared-version.cjs site
+      - name: Verify keyboard and dictionary synchronization
+        run: |
+          python3 scripts/check-keyboard-sync.py
+      - name: Install Chinese fonts for browser screenshots
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends fonts-noto-cjk
+      - name: Install mobile browser QA driver
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/bizic-grammar-qa --no-save --ignore-scripts --silent playwright@1.58.2
+          bizic_browser="$(command -v google-chrome || command -v chromium)"
+          test -x "$bizic_browser"
+          printf 'CHROMIUM_EXECUTABLE=%s\n' "$bizic_browser" >> "$GITHUB_ENV"
+      - name: Build localized pages, tab routes and sitemaps
+        env:
+          NODE_PATH: /tmp/bizic-grammar-qa/node_modules
+        run: |
+          python3 scripts/build-platform-site.py --finish-in-place
+          python3 scripts/test-sitemaps.py site
+      - name: Test loading, lexical forms, exports, audio timing and mobile navigation
+        env:
+          NODE_PATH: /tmp/bizic-grammar-qa/node_modules
+        run: |
+          node - <<'JSCODE'
+          const {spawnSync}=require('node:child_process');
+          let failed=false;
+          for(const test of ['test-localized-home','test-lexical-forms-browser','test-readable-dictionary','test-web-loading','test-word-export-browser','test-language-recovery-browser','test-corpus-timing-browser','test-baojing-examples-browser','test-mobile-navigation','test-keyboard-backspace','test-spelling-converter-copy','test-web-keyboard-chinese','test-reviewed-grammar','test-grammar-scroll-playwright']){
+            const result=spawnSync(process.execPath,['scripts/'+test+'.cjs'],{encoding:'utf8',maxBuffer:16*1024*1024});
+            process.stdout.write(result.stdout||'');process.stderr.write(result.stderr||'');
+            if(result.status!==0){
+              failed=true;
+              const detail=(result.stderr||result.stdout||String(result.error||result.signal)).slice(-12000).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');
+              console.log('::error title='+test+'::'+detail);
+            }
+          }
+          process.exitCode=failed?1:0;
+          JSCODE
+      - name: Upload lexical form browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lexical-form-qa-pages
+          path: build/lexical-form-qa
+          if-no-files-found: ignore
+      - name: Prepare and verify isolated project site
+        env:
+          NODE_PATH: /tmp/bizic-grammar-qa/node_modules
+        run: |
+          python3 tools/preview.py site
+          node tools/test-preview.cjs site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          retention-days: 7
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4

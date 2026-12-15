@@ -1,0 +1,43 @@
+{
+  "baseline": "0d91b2988f8dca7562a95b90dbeeb46a8d043e6e",
+  "input_sha256": "9e201c5078b62fdf64ec3e6b5b006d789eb3c19f1669195fa5bf6be212bf4ea6",
+  "asset_sha256": {
+    "words": "1e6b9c1358c6def17f340401d879186a919e0a507bfaef004f50140cd3cf6916",
+    "northern-words": "de14e5342b4dae8b21ae6f7eba65d06e7c3c5911a0e6706fbc5f9a656f0a12d3",
+    "gloss-pinyin": "b8f708a931a22e29c146f515b688a3637b7229a1d85411ed3da7ae7980e0688b",
+    "ngrams": "ebf162ef3d314fe5268ab68105db404bd7e727eb50117551e15229e8ef8a95b9",
+    "syllable_bigrams": "be7c9bce576dcfda5fa2bb4c61440a929c0d0b7b0cdef8e7891682dbd594458e",
+    "syllable_senses": "bce836885e75c8bf49a932c01a6792858b7422d16f206b38690e98581489cdd2"
+  },
+  "original": {
+    "prefix_bytes": {
+      "spellingPrefixes": 31406136,
+      "markedPrefixes": 17612200,
+      "nasalWords": 17645880,
+      "markedNasalWords": 9972216,
+      "yeTones": 7776984
+    },
+    "prefix_total": 84413416,
+    "heap_bytes": 209039336,
+    "blocks": 2720948,
+    "menu_sha256": "44b9cfa4dacc913988d9d8f4682e98927363808a04ef3aa5bfe0828c62fa6576"
+  },
+  "portable": {
+    "prefix_bytes": {
+      "spellingPrefixes": 3198000,
+      "markedPrefixes": 2006768,
+      "nasalWords": 7380240,
+      "markedNasalWords": 3811920,
+      "yeTones": 3906736
+    },
+    "prefix_total": 20303664,
+    "heap_bytes": 144928224,
+    "blocks": 1360525,
+    "menu_sha256": "44b9cfa4dacc913988d9d8f4682e98927363808a04ef3aa5bfe0828c62fa6576"
+  },
+  "prefix_inputs": 3048,
+  "distinct_inputs": 3047,
+  "menus": 9144,
+  "changed": 0,
+  "nonempty": 7593
+}

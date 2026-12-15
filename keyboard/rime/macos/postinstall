@@ -1,0 +1,26 @@
+#!/bin/bash
+# Installer runs as root. Only the signed-in user may read or write Rime settings.
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+[[ "$3" == / ]]
+uid=$(/usr/bin/stat -f '%u' /dev/console)
+if ! [[ "$uid" =~ ^[0-9]+$ && "$uid" -ge 500 ]]; then
+    echo '请在已登录的 Mac 桌面上打开安装包。' >&2
+    exit 1
+fi
+app="/Library/Input Methods/Squirrel.app/Contents/MacOS/Squirrel"
+[[ -x "$app" ]] || { echo '未找到鼠须管。' >&2; exit 1; }
+
+# Installer's private script directory is inaccessible after dropping privileges.
+here=$(cd "$(dirname "$0")" && pwd)
+stage=$(/usr/bin/mktemp -d /private/tmp/bizic-rime.XXXXXXXX)
+trap '/bin/rm -rf "$stage"' EXIT
+/bin/cp -R "$here/files" "$here/install.rb" "$stage/"
+/bin/chmod -R u=rwX,go=rX "$stage"
+cd /
+as_user() {
+    /bin/launchctl asuser "$uid" /usr/bin/sudo -n -H -u "#$uid" -- "$@"
+}
+as_user /usr/bin/env -i PATH="$PATH" LANG=en_US.UTF-8 /usr/bin/ruby --disable-gems "$stage/install.rb"
+# --reload notifies a running Squirrel. If inactive it loads the files at startup.
+as_user "$app" --reload || echo '请在鼠须管菜单中点「重新部署」。' >&2

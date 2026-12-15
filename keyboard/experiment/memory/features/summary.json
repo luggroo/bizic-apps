@@ -1,0 +1,885 @@
+{
+  "commit": "0d91b2988f8dca7562a95b90dbeeb46a8d043e6e",
+  "rounds": 3,
+  "jobs": 2,
+  "measurements": {
+    "full": {
+      "heap_bytes": 209039336,
+      "rss_kib": 219444,
+      "peak_kib": 226312,
+      "rss_runs": [
+        219448,
+        219400,
+        219444
+      ],
+      "peak_runs": [
+        226252,
+        226312,
+        226404
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": []
+    },
+    "regional_hand": {
+      "heap_bytes": 214537008,
+      "rss_kib": 225112,
+      "peak_kib": 232132,
+      "rss_runs": [
+        225112,
+        225076,
+        225152
+      ],
+      "peak_runs": [
+        232132,
+        232100,
+        232136
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "extensions",
+        "glyph"
+      ]
+    },
+    "prefix": {
+      "heap_bytes": 124622960,
+      "rss_kib": 127772,
+      "peak_kib": 134728,
+      "rss_runs": [
+        127736,
+        127772,
+        127772
+      ],
+      "peak_runs": [
+        134724,
+        134728,
+        134756
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "prefix"
+      ]
+    },
+    "literal_prefix": {
+      "heap_bytes": 177633296,
+      "rss_kib": 184832,
+      "peak_kib": 191720,
+      "rss_runs": [
+        184800,
+        184832,
+        184836
+      ],
+      "peak_runs": [
+        191644,
+        191720,
+        191852
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": []
+    },
+    "optional_prefix": {
+      "heap_bytes": 173641136,
+      "rss_kib": 181692,
+      "peak_kib": 188648,
+      "rss_runs": [
+        181704,
+        181688,
+        181692
+      ],
+      "peak_runs": [
+        188736,
+        188648,
+        188648
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "prefix"
+      ]
+    },
+    "marked": {
+      "heap_bytes": 168308336,
+      "rss_kib": 175848,
+      "peak_kib": 182848,
+      "rss_runs": [
+        175848,
+        175844,
+        175848
+      ],
+      "peak_runs": [
+        182800,
+        182848,
+        182852
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": []
+    },
+    "tone": {
+      "heap_bytes": 194426840,
+      "rss_kib": 204980,
+      "peak_kib": 211968,
+      "rss_runs": [
+        204976,
+        205028,
+        204980
+      ],
+      "peak_runs": [
+        211968,
+        212016,
+        211880
+      ],
+      "commit_changes": 25,
+      "menu_changes": 54,
+      "metadata_changes": []
+    },
+    "nasal": {
+      "heap_bytes": 164508008,
+      "rss_kib": 172108,
+      "peak_kib": 179108,
+      "rss_runs": [
+        172104,
+        172108,
+        172152
+      ],
+      "peak_runs": [
+        179164,
+        179096,
+        179108
+      ],
+      "commit_changes": 17,
+      "menu_changes": 68,
+      "metadata_changes": [
+        "combining"
+      ]
+    },
+    "zh_nasal": {
+      "heap_bytes": 198753696,
+      "rss_kib": 208564,
+      "peak_kib": 215536,
+      "rss_runs": [
+        208564,
+        208516,
+        208564
+      ],
+      "peak_runs": [
+        215548,
+        215536,
+        215520
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": []
+    },
+    "zh": {
+      "heap_bytes": 187225728,
+      "rss_kib": 195580,
+      "peak_kib": 202496,
+      "rss_runs": [
+        195580,
+        195620,
+        195572
+      ],
+      "peak_runs": [
+        202496,
+        202664,
+        202292
+      ],
+      "commit_changes": 22,
+      "menu_changes": 360,
+      "metadata_changes": [
+        "same-tone",
+        "loan",
+        "joined",
+        "multi-id",
+        "moved",
+        "combining",
+        "southwestern",
+        "reverse"
+      ]
+    },
+    "reverse": {
+      "heap_bytes": 198553656,
+      "rss_kib": 208412,
+      "peak_kib": 215408,
+      "rss_runs": [
+        208364,
+        208412,
+        208412
+      ],
+      "peak_runs": [
+        215408,
+        215424,
+        215320
+      ],
+      "commit_changes": 40,
+      "menu_changes": 914,
+      "metadata_changes": [
+        "southwestern",
+        "fuzzy",
+        "reverse",
+        "replace"
+      ]
+    },
+    "fuzzy": {
+      "heap_bytes": 207328376,
+      "rss_kib": 217508,
+      "peak_kib": 224456,
+      "rss_runs": [
+        217544,
+        217508,
+        217500
+      ],
+      "peak_runs": [
+        224456,
+        224456,
+        224636
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "southwestern",
+        "fuzzy"
+      ]
+    },
+    "southwestern": {
+      "heap_bytes": 208522248,
+      "rss_kib": 218712,
+      "peak_kib": 225664,
+      "rss_runs": [
+        218712,
+        218684,
+        218716
+      ],
+      "peak_runs": [
+        225664,
+        225692,
+        225468
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "southwestern"
+      ]
+    },
+    "hand": {
+      "heap_bytes": 194800312,
+      "rss_kib": 208016,
+      "peak_kib": 215096,
+      "rss_runs": [
+        208012,
+        208076,
+        208016
+      ],
+      "peak_runs": [
+        215096,
+        215152,
+        215036
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "extensions",
+        "brackets",
+        "glyph"
+      ]
+    },
+    "gloss_prefix": {
+      "heap_bytes": 206571240,
+      "rss_kib": 216712,
+      "peak_kib": 223692,
+      "rss_runs": [
+        216664,
+        216712,
+        216712
+      ],
+      "peak_runs": [
+        223736,
+        223692,
+        223624
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": []
+    },
+    "han_lookup": {
+      "heap_bytes": 205860376,
+      "rss_kib": 215908,
+      "peak_kib": 222884,
+      "rss_runs": [
+        215920,
+        215880,
+        215908
+      ],
+      "peak_runs": [
+        222884,
+        222884,
+        222912
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": []
+    },
+    "pos": {
+      "heap_bytes": 208281400,
+      "rss_kib": 218592,
+      "peak_kib": 225612,
+      "rss_runs": [
+        218592,
+        218584,
+        218624
+      ],
+      "peak_runs": [
+        225612,
+        225600,
+        225640
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": []
+    },
+    "verbs": {
+      "heap_bytes": 207668160,
+      "rss_kib": 217908,
+      "peak_kib": 224964,
+      "rss_runs": [
+        217908,
+        217892,
+        217908
+      ],
+      "peak_runs": [
+        224964,
+        224720,
+        224972
+      ],
+      "commit_changes": 32,
+      "menu_changes": 330,
+      "metadata_changes": []
+    },
+    "ngrams": {
+      "heap_bytes": 208619392,
+      "rss_kib": 219028,
+      "peak_kib": 225988,
+      "rss_runs": [
+        219032,
+        219028,
+        218992
+      ],
+      "peak_runs": [
+        225936,
+        225992,
+        225988
+      ],
+      "commit_changes": 0,
+      "menu_changes": 3,
+      "metadata_changes": [
+        "next"
+      ]
+    },
+    "sound": {
+      "heap_bytes": 208952376,
+      "rss_kib": 219352,
+      "peak_kib": 226376,
+      "rss_runs": [
+        219352,
+        219304,
+        219352
+      ],
+      "peak_runs": [
+        226376,
+        226368,
+        226408
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "syllable"
+      ]
+    },
+    "sense_group": {
+      "heap_bytes": 209039400,
+      "rss_kib": 216192,
+      "peak_kib": 223144,
+      "rss_runs": [
+        216144,
+        216192,
+        216192
+      ],
+      "peak_runs": [
+        223104,
+        223200,
+        223144
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "same-tone",
+        "loan",
+        "replace",
+        "extensions"
+      ]
+    },
+    "desktop_subset": {
+      "heap_bytes": 136143496,
+      "rss_kib": 143688,
+      "peak_kib": 150660,
+      "rss_runs": [
+        143732,
+        143688,
+        143684
+      ],
+      "peak_runs": [
+        150660,
+        150744,
+        150612
+      ],
+      "commit_changes": 0,
+      "menu_changes": 0,
+      "metadata_changes": [
+        "extensions",
+        "brackets",
+        "glyph",
+        "prefix"
+      ]
+    }
+  },
+  "full_samples": {
+    "base": [
+      1844,
+      1820,
+      40,
+      40
+    ],
+    "loaded": [
+      219448,
+      226252,
+      209039376,
+      227575824
+    ],
+    "first": [
+      219488,
+      226252,
+      209044696,
+      227575824
+    ],
+    "released": [
+      219488,
+      226252,
+      209039376,
+      227575824
+    ],
+    "queries": [
+      219488,
+      226252,
+      209039376,
+      209048456
+    ],
+    "ipa_index": [
+      219800,
+      226252,
+      210205520,
+      210940088
+    ],
+    "learning_1000": [
+      219800,
+      226252,
+      210281856,
+      210282976
+    ],
+    "personal_1000": [
+      219800,
+      226252,
+      210426928,
+      210427040
+    ]
+  },
+  "full_owners": {
+    "handwriting.readings": [
+      0,
+      0
+    ],
+    "handwriting.starts": [
+      618344,
+      3947
+    ],
+    "handwriting.words.canonical": [
+      235304,
+      9067
+    ],
+    "handwriting.words.variants": [
+      72904,
+      989
+    ],
+    "handwriting.words.aliases": [
+      118280,
+      2737
+    ],
+    "handwriting.words.units": [
+      3364112,
+      38192
+    ],
+    "handwriting.words": [
+      7864328,
+      1
+    ],
+    "markedNasalWords.forms": [
+      4226328,
+      36813
+    ],
+    "markedNasalWords.exact": [
+      2830608,
+      49680
+    ],
+    "markedNasalWords.prefixes": [
+      9972216,
+      161427
+    ],
+    "markedNasalSyllables.forms": [
+      71688,
+      769
+    ],
+    "markedNasalSyllables.exact": [
+      64728,
+      1121
+    ],
+    "markedNasalSyllables.prefixes": [
+      0,
+      0
+    ],
+    "yeTones.forms": [
+      4757160,
+      32835
+    ],
+    "yeTones.exact": [
+      2076320,
+      37370
+    ],
+    "yeTones.prefixes": [
+      7776984,
+      115393
+    ],
+    "nasalWords.forms": [
+      5299872,
+      56160
+    ],
+    "nasalWords.exact": [
+      4178648,
+      76941
+    ],
+    "nasalWords.prefixes": [
+      17645880,
+      285557
+    ],
+    "nasalShortKeys.forms": [
+      0,
+      0
+    ],
+    "nasalShortKeys.exact": [
+      0,
+      0
+    ],
+    "nasalShortKeys.prefixes": [
+      0,
+      0
+    ],
+    "nasalSyllables.forms": [
+      131064,
+      1229
+    ],
+    "nasalSyllables.exact": [
+      107800,
+      2017
+    ],
+    "nasalSyllables.prefixes": [
+      0,
+      0
+    ],
+    "nasalChinese.forms": [
+      5902296,
+      57899
+    ],
+    "nasalChinese.exact": [
+      4382848,
+      82054
+    ],
+    "nasalChinese.prefixes": [
+      0,
+      0
+    ],
+    "spellings": [
+      8563648,
+      156830
+    ],
+    "shortKeys": [
+      200,
+      3
+    ],
+    "hanWords": [
+      2321384,
+      42177
+    ],
+    "aliases": [
+      238816,
+      4528
+    ],
+    "spellingPrefixes": [
+      31406136,
+      517739
+    ],
+    "markedWords": [
+      5779016,
+      100533
+    ],
+    "markedPrefixes": [
+      17612200,
+      282163
+    ],
+    "markedSyllables": [
+      171624,
+      3081
+    ],
+    "syllables": [
+      396952,
+      7315
+    ],
+    "variantInitials": [
+      618328,
+      3947
+    ],
+    "chineseKeys": [
+      5873488,
+      104544
+    ],
+    "handExtensions": [
+      1965784,
+      31429
+    ],
+    "verbIds": [
+      141224,
+      2425
+    ],
+    "partsOfSpeech": [
+      757616,
+      7820
+    ],
+    "chinesePronunciations.readings.syllables": [
+      621336,
+      21991
+    ],
+    "chinesePronunciations.readings": [
+      1310728,
+      1
+    ],
+    "chinesePronunciations.exact": [
+      1847592,
+      34397
+    ],
+    "chinesePronunciations.byId_": [
+      16392,
+      1
+    ],
+    "chinesePronunciations.choices_": [
+      503752,
+      3995
+    ],
+    "chinesePronunciations.starts_": [
+      569192,
+      951
+    ],
+    "glossEntries": [
+      3148496,
+      49966
+    ],
+    "glossPrefixes": [
+      2468016,
+      39348
+    ],
+    "lexicalIds": [
+      4250624,
+      76454
+    ],
+    "predictionFrequency": [
+      355128,
+      1
+    ],
+    "ngrams": [
+      64816,
+      1074
+    ],
+    "chineseWritten": [
+      2349800,
+      35991
+    ],
+    "chineseWords": [
+      2623072,
+      66
+    ],
+    "syllableSenses": [
+      6176,
+      32
+    ],
+    "standardHan": [
+      87864,
+      1233
+    ],
+    "syllableArcs": [
+      77352,
+      587
+    ],
+    "accents": [
+      138920,
+      1365
+    ],
+    "contextForms": [
+      286968,
+      2799
+    ],
+    "entries.id": [
+      1151896,
+      33293
+    ],
+    "entries.word": [
+      83456,
+      3262
+    ],
+    "entries.meaning": [
+      490856,
+      7161
+    ],
+    "entries.han": [
+      28160,
+      1096
+    ],
+    "entries.shortMeaning": [
+      192160,
+      2712
+    ],
+    "entries.diacritic": [
+      85160,
+      3329
+    ],
+    "entries.variants": [
+      90664,
+      989
+    ],
+    "entries.units": [
+      3833200,
+      39424
+    ],
+    "entries.joinedRanges": [
+      82008,
+      3403
+    ],
+    "entries.writtenForms": [
+      1652600,
+      39291
+    ],
+    "entries.lastSyllable": [
+      0,
+      0
+    ],
+    "entries": [
+      23072752,
+      1
+    ],
+    "impl+verbPatterns": [
+      6072,
+      3
+    ]
+  },
+  "full_menus": {
+    "exact": [
+      15,
+      10688,
+      24880
+    ],
+    "tone": [
+      13,
+      10264,
+      24456
+    ],
+    "nasal": [
+      2,
+      1400,
+      2528
+    ],
+    "suffix": [
+      1,
+      1368,
+      79656
+    ],
+    "chain": [
+      1,
+      1928,
+      11856
+    ],
+    "ov": [
+      1,
+      1704,
+      2288
+    ],
+    "full_completion": [
+      2,
+      1304,
+      2432
+    ],
+    "direct_ipa": [
+      1,
+      584,
+      584
+    ],
+    "dictionary_ipa": [
+      78,
+      70552,
+      152104
+    ],
+    "hand": [
+      81,
+      85664,
+      153760
+    ],
+    "reverse": [
+      24,
+      26168,
+      43440
+    ],
+    "fuzzy": [
+      3,
+      2584,
+      4792
+    ],
+    "southwestern": [
+      2,
+      1336,
+      2440
+    ],
+    "prediction": [
+      3,
+      3448,
+      5656
+    ],
+    "syllable": [
+      8,
+      4680,
+      9080
+    ],
+    "ipa_prefix": [
+      18,
+      19032,
+      28384
+    ]
+  },
+  "sha256": {
+    "gloss-pinyin.tsv": "b8f708a931a22e29c146f515b688a3637b7229a1d85411ed3da7ae7980e0688b",
+    "handwriting-readings.tsv": "13a33e077c79013798e325b15b8a5983bd2a0716d01d9e64b8be2b673040e360",
+    "ipa-completions.tsv": "638f4d7974d6b6c88044340ea161f6473d98ab7fba9a2af587d6cb5981896df1",
+    "ngrams.tsv": "ebf162ef3d314fe5268ab68105db404bd7e727eb50117551e15229e8ef8a95b9",
+    "northern-words.tsv": "de14e5342b4dae8b21ae6f7eba65d06e7c3c5911a0e6706fbc5f9a656f0a12d3",
+    "syllable_bigrams.tsv": "be7c9bce576dcfda5fa2bb4c61440a929c0d0b7b0cdef8e7891682dbd594458e",
+    "syllable_senses.tsv": "bce836885e75c8bf49a932c01a6792858b7422d16f206b38690e98581489cdd2",
+    "words.tsv": "1e6b9c1358c6def17f340401d879186a919e0a507bfaef004f50140cd3cf6916"
+  }
+}

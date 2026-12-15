@@ -1,0 +1,95 @@
+import org.gradle.process.ExecOperations
+import javax.inject.Inject
+
+abstract class PrepareLearningAssets extends DefaultTask {
+    @InputFile @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getSnapshot()
+
+    @InputFile @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getPin()
+
+    @InputFile @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getPreparer()
+
+    @InputFile @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getIndexer()
+
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getBranding()
+
+    @InputFile @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getWords()
+
+    @InputFile @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getNorthern()
+
+    @InputFile @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getKeyboardPreparer()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDirectory()
+
+    @Inject
+    abstract ExecOperations getExecOperations()
+
+    @TaskAction
+    void prepare() {
+        execOperations.exec {
+            commandLine 'python3', preparer.get().asFile, outputDirectory.get().asFile,
+                    '--snapshot', snapshot.get().asFile, '--pin', pin.get().asFile,
+                    '--words', words.get().asFile, '--northern', northern.get().asFile,
+                    '--branding', branding.get().asFile
+        }
+    }
+}
+
+// A pinned legacy archive supports disconnected builds without a JavaScript toolchain.
+def pinnedReader = providers.gradleProperty('pinnedReader').map { it.toBoolean() }.getOrElse(gradle.startParameter.offline)
+def platform = rootProject.projectDir.parentFile
+def generated = rootProject.layout.buildDirectory.dir('platform-reader')
+def compat = new File(platform, 'scripts/mobile-compat')
+def installReaderTools = tasks.register('installReaderTools', Exec) {
+    workingDir compat
+    inputs.files(new File(compat, 'package.json'), new File(compat, 'pnpm-lock.yaml'))
+    outputs.dir(new File(compat, 'node_modules'))
+    commandLine 'pnpm', '--ignore-workspace', 'install', '--frozen-lockfile', '--ignore-scripts'
+}
+def exportReader = tasks.register('exportPlatformReader', Exec) {
+    dependsOn(installReaderTools)
+    workingDir platform
+    def tracked = providers.exec {
+        workingDir platform
+        commandLine 'git', 'ls-files', '-z', 'site', 'scripts', 'offline', 'keyboard/artwork/learning-brand', 'keyboard/tools'
+    }.standardOutput.asText
+    inputs.files(tracked.map { paths -> paths.tokenize('\u0000').collect { new File(platform, it) } })
+    def lock = new File(platform, 'dictionary.lock.json')
+    inputs.file(lock)
+    inputs.files(new groovy.json.JsonSlurper().parse(lock).files.collect { new File(platform, it) })
+    outputs.dir(generated)
+    def folder = generated.get().asFile
+    commandLine 'python3', 'scripts/export-offline.py', new File(folder, 'learning.zip'),
+        '--android', '--pin', new File(folder, 'learning.sha256')
+}
+
+// Online editions stage static files and the single ZIP in PrepareKeyboardAssets.
+if (providers.gradleProperty('autoUpdate').getOrElse('false') == 'true') return
+
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def task = tasks.register("prepare${variant.name.capitalize()}LearningAssets", PrepareLearningAssets) {
+        if (pinnedReader) {
+            snapshot.set(rootProject.layout.projectDirectory.file('learning-content/learning.zip'))
+            pin.set(rootProject.layout.projectDirectory.file('learning-content/learning.sha256'))
+        } else {
+            dependsOn(exportReader)
+            snapshot.set(generated.map { it.file('learning.zip') })
+            pin.set(generated.map { it.file('learning.sha256') })
+        }
+        preparer.set(rootProject.layout.projectDirectory.file('tools/prepare_learning_assets.py'))
+        keyboardPreparer.set(rootProject.layout.projectDirectory.file('tools/prepare_keyboard_assets.py'))
+        indexer.set(rootProject.layout.projectDirectory.file('tools/ime_dictionary_index.py'))
+        branding.set(rootProject.layout.projectDirectory.dir('artwork/learning-brand'))
+        words.set(rootProject.layout.projectDirectory.file('shared/bundle/Assets/words.tsv'))
+        northern.set(rootProject.layout.projectDirectory.file('shared/bundle/Assets/northern-words.tsv'))
+    }
+    variant.sources.assets.addGeneratedSourceDirectory(task, { it.outputDirectory })
+}

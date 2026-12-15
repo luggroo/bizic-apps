@@ -1,0 +1,112 @@
+name: Shared platform checks
+on:
+  workflow_call:
+  pull_request:
+    paths: ['dictionary.lock.json', 'tools/dictionary.py', 'site/**', 'scripts/**', 'offline/**', 'keyboard/shared/**', 'keyboard/rime/**', 'keyboard/tools/**', 'keyboard/app/src/main/**', 'keyboard/app/build.gradle', 'Makefile', 'keyboard/gradle/**', '.github/workflows/platform-checks.yml']
+  push:
+    branches: [main]
+    paths: ['dictionary.lock.json', 'tools/dictionary.py', 'site/**', 'scripts/**', 'offline/**', 'keyboard/shared/**', 'keyboard/rime/**', 'keyboard/tools/**', 'keyboard/app/src/main/**', 'keyboard/app/build.gradle', 'Makefile', 'keyboard/gradle/**', '.github/workflows/platform-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rime:
+    runs-on: ubuntu-24.04
+    container: debian:13-slim
+    timeout-minutes: 15
+    steps:
+      - name: Install the Rime engine and Lua input plugin
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates git python3 g++ unzip librime-dev librime-bin librime-plugin-lua rime-prelude libboost-dev libgoogle-glog-dev x11proto-dev
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Trust the runner checkout inside the Debian container
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: ./.github/actions/dictionary
+      - name: Replay input through the desktop and iOS Rime packages
+        run: bash keyboard/rime/test.sh
+      - name: Replay the same inputs through the native adapter
+        run: bash keyboard/rime/native/test.sh
+  lexical-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NODE_PATH: /tmp/bizic-lexical-qa/node_modules
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Chinese fonts for browser screenshots
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends fonts-noto-cjk
+      - name: Install lexical browser QA driver
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/bizic-lexical-qa --no-save --ignore-scripts --silent playwright@1.58.2
+          bizic_browser="$(command -v google-chrome || command -v chromium)"
+          test -x "$bizic_browser"
+          printf 'CHROMIUM_EXECUTABLE=%s\n' "$bizic_browser" >> "$GITHUB_ENV"
+      - name: Build current website
+        run: make web
+      - name: Verify lexical families in desktop and mobile browsers
+        run: node scripts/test-lexical-forms-browser.cjs build/web
+      - name: Verify progressive loading and reader navigation
+        run: node scripts/test-web-loading.cjs build/web
+      - name: Upload lexical form browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lexical-form-qa-platform
+          path: build/lexical-form-qa
+          if-no-files-found: ignore
+  reader:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: make check-sync
+      - name: Verify dictionary search ranking
+        run: node scripts/test-search.cjs
+      - name: Verify shared lexical comparison rules
+        run: |
+          node scripts/test-lexical-form-keys.cjs
+          python3 scripts/test-lexical-form-keys.py
+      - run: node scripts/test-lexical-form-reviews.cjs
+      - run: python3 scripts/test-offline-parity.py build/data keyboard/build/platform-reader/learning.zip
+      - run: node scripts/test-skill-contract.cjs build/data
+      - name: Test the packaged Android dictionary offline
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/bizic-reader-qa --no-save --ignore-scripts --silent playwright@1.58.2
+          unzip -q keyboard/build/platform-reader/learning.zip -d build/reader-qa
+          NODE_PATH=/tmp/bizic-reader-qa/node_modules CHROMIUM_EXECUTABLE="$(command -v google-chrome || command -v chromium)" \
+            node scripts/test-android-dictionary.cjs build/reader-qa
+      - name: Compare two clean exports
+        run: |
+          python3 scripts/export-offline.py build/rebuilt.zip --android
+          cmp build/rebuilt.zip keyboard/build/platform-reader/learning.zip
+  browser-engine:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dictionary
+      - name: Build the same portable engine as Android and Swift
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wasi.tgz" https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/wasi-sdk-25.0-x86_64-linux.tar.gz
+          echo '52640dde13599bf127a95499e61d6d640256119456d1af8897ab6725bcf3d89c  wasi.tgz' | (cd "$RUNNER_TEMP" && sha256sum -c)
+          tar -xzf "$RUNNER_TEMP/wasi.tgz" -C "$RUNNER_TEMP"
+          cp site/keyboard/ipa-completions.tsv "$RUNNER_TEMP/ipa.tsv"
+          gzip -dc site/keyboard/engine-data.js.gz > "$RUNNER_TEMP/published.js"
+          WASI_SDK_PATH="$RUNNER_TEMP/wasi-sdk-25.0-x86_64-linux" make wasm
+          gzip -dc site/keyboard/engine-data.js.gz | cmp - "$RUNNER_TEMP/published.js"
+          cmp "$RUNNER_TEMP/ipa.tsv" site/keyboard/ipa-completions.tsv
+          git diff --exit-code -- site/keyboard/core-runtime.js

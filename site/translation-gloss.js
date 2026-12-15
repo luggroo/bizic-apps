@@ -1,0 +1,1 @@
+(()=>{document.querySelectorAll('[data-gloss-pdf]').forEach(a=>{const article=a.closest('article');const name=article?'example-'+article.id.replace(/^example-/,''):'all-examples';a.href='translation-pdfs/'+name+'.pdf';a.download=name+'.pdf';});})();

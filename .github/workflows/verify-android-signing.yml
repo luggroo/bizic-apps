@@ -1,0 +1,35 @@
+name: Verify Android signing identity
+
+on: workflow_dispatch
+permissions: {}
+
+jobs:
+  verify:
+    if: github.repository_id == '1469852107' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    environment: android-release
+    timeout-minutes: 5
+    steps:
+      - name: Sign a disposable file and verify the v0.4.6 certificate
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          scratch=$(mktemp -d)
+          trap 'rm -rf -- "$scratch"' EXIT
+          cd "$scratch"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > signing.keystore
+          printf 'Bizic Android signing check, run %s\n' "$GITHUB_RUN_ID" > verification.txt
+          jar --create --file verification.jar verification.txt
+          jarsigner -keystore signing.keystore -storepass:env ANDROID_STORE_PASSWORD \
+            -keypass:env ANDROID_KEY_PASSWORD verification.jar "$ANDROID_KEY_ALIAS" >/dev/null
+          jarsigner -verify verification.jar >/dev/null
+          fingerprint=$(keytool -printcert -jarfile verification.jar -rfc |
+            openssl x509 -outform DER | sha256sum | cut -d' ' -f1)
+          [[ "$fingerprint" == 76a10e80a87bd4a6e5eab23767a303e5c8f7652eaaaa741df10f4c905f20773b ]]
+          echo "Verified Android v0.4.6 signing certificate SHA-256: $fingerprint"

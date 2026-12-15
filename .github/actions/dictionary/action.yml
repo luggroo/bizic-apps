@@ -1,0 +1,12 @@
+name: Locked Bizic inputs
+description: Restore verified dictionary inputs before running any application tools
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: .cache/dictionary
+        key: bizic-inputs-${{ runner.os }}-${{ hashFiles('dictionary.lock.json') }}
+    - shell: bash
+      working-directory: ${{ github.workspace }}
+      run: python3 tools/dictionary.py

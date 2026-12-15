@@ -1,0 +1,239 @@
+name: Validate signed Android 0.4.7 candidate
+
+on: workflow_dispatch
+defaults:
+  run:
+    working-directory: keyboard
+
+env:
+  CANDIDATE: 009abc533ce27f0d90bb987fb3dadba1fd1391d4
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository_id == '1228189660' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      version-code: ${{ steps.metadata.outputs.version-code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ env.CANDIDATE }}
+          persist-credentials: false
+      - name: Check source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install build tools
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35'
+          'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Build the academy and standalone keyboard editions
+        run: |
+          set -euo pipefail
+          mkdir unsigned
+          ./gradlew --no-daemon clean :app:assembleHandwritingRelease :app:assembleTypingOnlyRelease
+          cp app/build/outputs/apk/handwriting/release/*-unsigned.apk unsigned/academy-handwriting.apk
+          cp app/build/outputs/apk/typingOnly/release/*-unsigned.apk unsigned/academy-typing-only.apk
+          cp -r build/platform-reader reader-for-verification
+          ./gradlew --no-daemon clean :app:assembleHandwritingRelease :app:assembleTypingOnlyRelease -PkeyboardOnly=true
+          cp app/build/outputs/apk/handwriting/release/*-unsigned.apk unsigned/keyboard-handwriting.apk
+          cp app/build/outputs/apk/typingOnly/release/*-unsigned.apk unsigned/keyboard-typing-only.apk
+      - name: Verify all four unsigned APKs
+        id: metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          python3 qa/verify-apk.py --reader reader-for-verification --aapt "$aapt" unsigned/academy-handwriting.apk
+          python3 qa/verify-apk.py --reader reader-for-verification --aapt "$aapt" --typing-only unsigned/academy-typing-only.apk
+          python3 qa/verify-apk.py --reader reader-for-verification --aapt "$aapt" --keyboard-only unsigned/keyboard-handwriting.apk
+          python3 qa/verify-apk.py --reader reader-for-verification --aapt "$aapt" --keyboard-only --typing-only unsigned/keyboard-typing-only.apk
+          for apk in unsigned/*.apk; do
+            "$aapt" dump badging "$apk" > "$apk.manifest"
+            grep -q "^package: name='biz.tujia.ime' " "$apk.manifest"
+            if grep -q '^application-debuggable' "$apk.manifest"; then exit 1; fi
+          done
+          for apk in unsigned/*.apk; do diff <(head -1 unsigned/academy-handwriting.apk.manifest) <(head -1 "$apk.manifest"); done
+          version=$(sed -n "1s/.* versionName='\([^']*\)'.*/\1/p" unsigned/academy-handwriting.apk.manifest)
+          version_code=$(sed -n "1s/.* versionCode='\([0-9]*\)'.*/\1/p" unsigned/academy-handwriting.apk.manifest)
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          [[ "$version_code" =~ ^[1-9][0-9]*$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then [[ "$GITHUB_REF_NAME" == "v$version" ]]; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version-code=$version_code" >> "$GITHUB_OUTPUT"
+      - name: Require an upgrade over the current published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_CODE: ${{ steps.metadata.outputs.version-code }}
+        run: |
+          set -euo pipefail
+          repo=luggroo/bizic-apps
+          tag=$(gh release view --repo "$repo" --json tagName --jq .tagName)
+          gh release download "$tag" --repo "$repo" --pattern "bizic-cipu-${tag#v}-keyboard-typing.apk" --output "$RUNNER_TEMP/latest.apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/latest.apk" | grep -F 'certificate SHA-256 digest: 76a10e80a87bd4a6e5eab23767a303e5c8f7652eaaaa741df10f4c905f20773b'
+          "$tools/aapt" dump badging "$RUNNER_TEMP/latest.apk" > "$RUNNER_TEMP/previous.manifest"
+          previous=$(sed -n "1s/.* versionCode='\([0-9]*\)'.*/\1/p" "$RUNNER_TEMP/previous.manifest")
+          [[ "$previous" =~ ^[1-9][0-9]*$ && "$VERSION_CODE" -gt "$previous" ]]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-release
+          path: keyboard/unsigned/*.apk
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-reader-input
+          path: keyboard/reader-for-verification/
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    environment: android-release
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-release
+          path: keyboard/unsigned
+      - name: Install signing tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"'
+      - name: Sign and verify all four editions
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: bash tools/sign-android-release.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-reader-input
+          path: keyboard/reader-for-verification
+      - name: Verify packaged assets in the signed APKs
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 qa/verify-apk.py --reader reader-for-verification "signed/bizic-cipu-$VERSION-academy-handwriting.apk"
+          python3 qa/verify-apk.py --reader reader-for-verification --typing-only "signed/bizic-cipu-$VERSION-academy-typing.apk"
+          python3 qa/verify-apk.py --keyboard-only "signed/bizic-cipu-$VERSION-keyboard-handwriting.apk"
+          python3 qa/verify-apk.py --keyboard-only --typing-only "signed/bizic-cipu-$VERSION-keyboard-typing.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bizic-cipu-v${{ needs.build.outputs.version }}
+          path: keyboard/signed/
+          if-no-files-found: error
+
+  upgrade:
+    needs: [build, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [28, 35]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bizic-cipu-v${{ needs.build.outputs.version }}
+          path: keyboard/signed
+      - name: Download and verify the public upgrade baselines
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir old
+          gh release download v0.3.6 --repo luggroo/bizic-apps --pattern 'tujia-keyboard-0.3.6*.apk' --dir old
+          echo 'fcfa57add4fb90964d98d529001d9cb01b56421b01dcc73e55e9e41a21726964  old/tujia-keyboard-0.3.6.apk' | sha256sum -c
+          echo 'a637bfc0f10154bf639e06e0188acb1f896c1d92b37fd935c3fe69c369f0fdce  old/tujia-keyboard-0.3.6-no-handwriting.apk' | sha256sum -c
+          gh release download v0.4.3 --repo luggroo/bizic-apps --pattern 'bizic-cipu-0.4.3-keyboard-typing.apk' --dir old
+          echo '53758397664f4a132e0b346b8c1738f5e024ee3fb2db3e32d2a6114330717599  old/bizic-cipu-0.4.3-keyboard-typing.apk' | sha256sum -c
+          gh release download v0.4.4 --repo luggroo/bizic-apps --pattern 'bizic-cipu-0.4.4-keyboard-typing.apk' --dir old
+          echo 'df2f6b5d181794c2ca6af4761b7127f9530ce1b5dc0655a07f521d7230424129  old/bizic-cipu-0.4.4-keyboard-typing.apk' | sha256sum -c
+          gh release download v0.4.6 --repo luggroo/bizic-apps --pattern 'bizic-cipu-0.4.6-*.apk' --dir old
+          (cd old && sha256sum --check <<'SUMS'
+          53d17af69afc09788aefaeb804ded8edd5db7ac8bc6e3ec6faa5e8faadbe55f4  bizic-cipu-0.4.6-academy-handwriting.apk
+          6eca76cba2e658b3a23855dcac0b52fe50a0632a56921bca26ef5b9652d43832  bizic-cipu-0.4.6-academy-typing.apk
+          c5d8bacefd04de6c09174a258a56bbd3b107ea88a0b5721648ec1ddfd9c6d370  bizic-cipu-0.4.6-keyboard-handwriting.apk
+          d1f563f151330b562b6081469f87af5af6a646194b90f950f411393ca8d7b771  bizic-cipu-0.4.6-keyboard-typing.apk
+          SUMS
+          )
+          (cd signed && sha256sum -c SHA256SUMS)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the device test fixture
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          tools/build-apk.sh --device-test fixture.apk
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify signed upgrades and visible Han-mode drafts
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          VERSION_CODE: ${{ needs.build.outputs.version-code }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: >-
+            cd keyboard && bash qa/verify-release-upgrade.sh &&
+            adb uninstall biz.tujia.ime &&
+            (TUJIA_E2E_SUITE=han-live device-test/run.sh "signed/bizic-cipu-$VERSION-keyboard-typing.apk" fixture.apk ||
+            { adb logcat -d -b crash; exit 1; })
+
+
+  publisher:
+    if: github.repository_id == '1228189660' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    environment: android-release
+    permissions: {}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Check release credential configuration
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.BIZIC_KEYBOARD_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Configure BIZIC_KEYBOARD_RELEASE_TOKEN in android-release}"
+          gh api repos/luggroo/bizic-apps --jq '.full_name' | grep -Fx 'luggroo/bizic-apps'
