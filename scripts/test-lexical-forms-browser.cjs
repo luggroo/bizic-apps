@@ -250,6 +250,35 @@ async function main() {
       }
       await relatedLink(page, entry, 'ye', 'zh', device.name + ': ' + entry.id + ' related link');
     }
+    // The corrected spelling and IPA of 漫长 both differ from the old row.
+    // Neither a guessed Longshan vowel nor a spelling between slashes is evidence.
+    await page.goto(base + 'entry/?id=han-tujia-360-967778bb863c0e&lang=zh');
+    const head = page.locator('.entry-heading .entry-main-ipa');
+    await head.waitFor();
+    assert.equal((await head.textContent()).trim(), '/ɣie²¹ti⁵³ɣie²¹ka³⁵/');
+    await page.locator('.reading-evidence > summary').click();
+    const readings = await page.locator('[data-records="ipa"]').innerText();
+    assert(readings.includes('hxier div hxier gaf /ɣie²¹ ti⁵³ ɣie²¹ ka³⁵/'));
+    assert(readings.includes('hxir div hxir gaf /rie²¹ ti⁵³ rie²¹ ka³⁵/'));
+    // The scan, pre-correction TSV and corrected entry are three separate readings.
+    assert(readings.includes('原书与原表') && readings.includes('坡脚'));
+    await page.goto(base + 'entry/?id=han-tujia-29-60d5e4e05b1dbb&lang=zh');
+    await page.locator('.reading-evidence > summary').click();
+    const verified = await page.locator('[data-records="ipa"]').innerText();
+    assert(verified.includes('hxief mor zif /ɣe³⁵ mo²¹ tsi³⁵/'));
+    assert(/原书.*nxief mor zif/u.test(verified) && /原表.*hxef mor zif/u.test(verified));
+    assert(!verified.includes('待核'));
+    await page.goto(base + 'entry/?id=han-tujia-554-c06e3ffab03fc0&lang=en');
+    await page.locator('.reading-evidence > summary').click();
+    const night = await page.locator('[data-records="ipa"]').innerText();
+    assert(night.includes('peiv /phei⁵³/') && night.includes('Printed edition') && night.includes('pev /phei⁵³/'));
+    assert(!night.includes('phe⁵³'));
+    // 把子 shares its corrected form with a later, uncorrected record.
+    await page.goto(base + 'entry/?id=han-tujia-11-ef15ea5acf5ef6&lang=en');
+    await page.locator('.reading-evidence > summary').click();
+    const shared = await page.locator('[data-records="ipa"]').innerText();
+    assert(shared.includes('av pav /a⁵³ pha⁵³/'));
+    assert(shared.includes('Previous transcription') && shared.includes('av pav /a⁵³ phe⁵³/'));
     await page.goto(base + 'en/?id=w2060#words?q=' + encodeURIComponent('草'));
     await ready(page, 'w2060');
     assert.equal(await page.evaluate(() => TujiaUI.language), 'en', device.name + ': explicit English entry');

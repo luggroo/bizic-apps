@@ -74,6 +74,22 @@ function synonymEntries(w,candidates){
 }
 function wordForms(w){return [...(typeof reviewedSpelling==='function'?notationValues(w,'ye').flatMap(v=>[reviewedSpelling(w,v.text,'ye'),reviewedSpelling(w,accentForNotation(w,v),'accent')]):[]),...(isSouthernWord(w)?southernNotationValues(w).flatMap(v=>[v.accent,v.poj]):[]),...(w.forms||[w.term]),...Object.keys(NOTATION_LABELS).flatMap(k=>notationValues(w,k).map(x=>x.text)),...notationValues(w,'ye').map(v=>accentForNotation(w,v))]}
 function wordSearchText(w){return [...wordForms(w),w.zh,...(w.glosses||[w.en]),w.alt].join(' ')}
+function previousTranscriptionHTML(a){
+ const source=a.dictionarySource,printed=source?.printedIPA;
+ if(!printed&&(!a.originalTerm||!a.parserCorrection))return '';
+ const label=a.correctionStatus==='unverif'
+  ?'<span data-ui-english="Provisional correction">暂校，原读待核</span>'
+  :'<span data-ui-english="Corrected">校订</span>';
+ const page=(source?.previousYe||printed)&&source.page?` <span data-ui-english="(p. ${E(source.page)})">（第 ${E(source.page)} 页）</span>`:'';
+ const reading=(ye,ipa)=>(ye?`<span data-ui-content data-script="transliteration">${E(ye)}</span> `:'')+
+  `<span data-ui-content data-script="ipa">${ipaReadingHTML(ipa)}</span>`;
+ const previous='<span data-ui-english="Previous transcription">原表</span>';
+ if(!printed)return `${label} · ${previous}${page} ${reading(source?.previousYe,source?.previousIPA||a.originalTerm)}`;
+ const same=source.printedYe===source.previousYe&&printed===source.previousIPA;
+ const book=same?'<span data-ui-english="Printed edition and previous transcription">原书与原表</span>':'<span data-ui-english="Printed edition">原书</span>';
+ const old=source.previousIPA&&!same?`<br>${previous} ${reading(source.previousYe,source.previousIPA)}`:'';
+ return `${label} · ${book}${page} ${reading(source.printedYe,printed)}${old}`;
+}
 function wordSourceGroups(w){
  const groups=new Map();
  // Sheets supply fallback evidence per entry and canonical source. Filter
@@ -90,7 +106,9 @@ function wordSourceGroups(w){
   const key=JSON.stringify([ipa,originalIPA,plainTones(a.term).normalize('NFKC').replace(/\s+/g,'').toLowerCase(),(a.en||'').trim()]);
   const records=groups.get(id).records;
   if(!records.has(key))records.set(key,{term:a.term,ipa,originalIPA,en:a.en,translations:new Set(),locations:new Set(),notes:new Set()});
-  const r=records.get(key);if(a.zh)r.translations.add(a.zh);if(a.locator)r.locations.add(a.locator);if(a.toneReview)r.notes.add(a.toneReview);if(a.parserCorrection)r.notes.add(a.parserCorrection);
+  const r=records.get(key);if(a.zh)r.translations.add(a.zh);if(a.locator)r.locations.add(a.locator);if(a.toneReview)r.notes.add(a.toneReview);
+  if(a.dictionarySource?.previousIPA||a.dictionarySource?.printedIPA)(r.previous??=new Set()).add(previousTranscriptionHTML(a));
+  else if(a.parserCorrection)r.notes.add(a.parserCorrection);
  }
  return [...groups.values()].map(g=>({...g,records:[...g.records.values()]}));
 }
@@ -106,7 +124,7 @@ const entryCitations={
  'stedt-24cc5bbb03':['陈康（1986a）','Chen (1986a)','Body Parts Questionnaire (Tujia A) · Chen 86 TuBQ'],
  'stedt-4fdbdbf516':['陈康（1986b）','Chen (1986b)','Body Parts Questionnaire (Tujia B) · Chen 86 TuMQ'],
  'stedt-7d44caef06':['Matisoff（1994）','Matisoff (1994)','James A. Matisoff · Personal communication'],
- '129i49OLgzuSONFwWnK20mUjMJ5vH86FF':['田禹顺、田辉（2021）','Tian & Tian (2021)','《汉土家语词典》'],
+ '129i49OLgzuSONFwWnK20mUjMJ5vH86FF':['田禹顺、田辉（2021）· 坡脚','Tian & Tian (2021) · Pojiao','《汉土家语词典》'],
  '1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ':['向魁益等（2012）','Xiang et al. (2012)','《保靖县土家语实录》'],
  'yubao-60756':['中国语保（保靖阳朝）','Yubao (Baojing Yangchao)','中国语言资源保护工程 · 保靖阳朝'],
  'yubao-60757':['中国语保（龙山）','Yubao (Longshan)','中国语言资源保护工程 · 龙山'],
@@ -140,6 +158,7 @@ function dictionaryProvenance(w,variants=''){
    return `<div class="citation-record">${terms.length>1?form(r):''}
     <span data-ui-content>${meanings.map(E).join(' · ')}</span>
     ${locator?`<div class="citation-location" data-ui-content>${E(locator)}</div>`:''}
+    ${[...r.previous||[]].map(old=>`<div class="citation-location">${old}</div>`).join('')}
     ${[...r.notes].map(n=>`<p class="notice warn">${E(n)}</p>`).join('')}</div>`;
   }).join('');
   return `<details class="source-word-record" data-source-id="${E(id)}">
@@ -809,7 +828,7 @@ function wordDetail(w){
  const examples=reader?reader.examples(w):typeof wordEntryExamplesHTML==='function'?wordEntryExamplesHTML(w):'';
  const extra=reader?examples+links+provenance:links+examples+provenance;
  const witness=w.attestations?.length===1?w.attestations[0]:null;
- const reviewed=witness?.originalTerm&&witness.parserCorrection;
+ const reviewed=witness?.dictionarySource?.printedIPA||(witness?.originalTerm&&witness.parserCorrection);
  const correctionBadge=reviewed?(witness.correctionStatus==='unverif'?
   '<span class="pill" data-ui-english="Provisional correction">暂校，原读待核</span>':
   '<span class="pill" data-ui-english="Corrected">校订</span>'):'';

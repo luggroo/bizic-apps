@@ -364,6 +364,8 @@ body>aside>nav>.sections,.academy-destinations {display:none}
 }
 /* shared dictionary */
 @media(max-width:600px) {
+  /* Give the paired readings a full line on narrow screens. */
+  body .by-reading:has(>div+div small) {grid-template-columns:minmax(0,1fr);gap:4px}
   body #detail #detail-body .word-entry-form h1.word {font-size:2.375rem}
   body #detail-body .word-entry-definition h2 {font-size:1.4rem}
   body #detail-body .word-entry-examples li {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
