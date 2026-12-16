@@ -1,7 +1,9 @@
 # Website keyboard
 
-The keyboard in `site/keyboard/` is adapted from `luggroo/bizic-apps` commit `d5f9b87`. It uses the same C++ core compiled to a WASI reactor and the same word resources and IPA completions. Handwriting controls and model are not shipped. `engine-data.js.gz` expands in the Pages workflow together with the other compressed site datasets. For a local preview, expand the gzip files as described in `GITHUB_PAGES.md`.
+The keyboard in `site/keyboard/` runs the shared C++ engine compiled to WebAssembly. The page loads `engine-data.js.gz` and the IPA completion table from [the pinned Dictionary inputs](../dictionary.lock.json). Run `make web` for a local preview. See [Pages](../GITHUB_PAGES.md) for the server command.
 
-The input and IPA interfaces use the local engine and word lists. The voice panel calls the TujiaNLP public Gradio ASR and TTS services directly; it sends recordings or text only after the relevant action. Voice availability depends on those services and their access from a visitor's network. The personal word list and settings are stored in the browser, and the current note is retained for the tab session.
+The input and IPA interfaces use the local engine and word lists. The voice panel calls the TujiaNLP public Gradio ASR and TTS services directly. It sends recordings or text only after the relevant action. Voice availability depends on those services and their access from a visitor's network. The personal word list and settings are stored in the browser, and the current note is retained for the tab session.
 
-To update the engine, build the corresponding keyboard revision with WASI SDK 25 using `tools/web-demo/build-core.sh`, then run `tools/web-demo/embed-core.py`. Remove the `pen` data field from the generated JSON (the website does not expose handwriting), gzip the JavaScript with `gzip -n -9`, and update the keyboard UI and IPA completion data together. Retain notices in `site/keyboard/licenses/`.
+## Updating the engine
+
+Use WASI SDK 25 and set `WASI_SDK_PATH`. In a separate checkout, run `make wasm` to rebuild the compact data file and copy the shared runtime and IPA completions. [The build script](../scripts/build-platform-wasm.sh) handles compression. Review the result before running another fetch, which restores pinned files. Update the corresponding Dictionary inputs and the [Apps lock](content-ownership.md), then run `make check-sync` and the browser tests in the [Pages workflow](../.github/workflows/pages.yml). Retain notices in `site/keyboard/licenses/`.

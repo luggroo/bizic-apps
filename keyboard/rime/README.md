@@ -94,7 +94,7 @@ S ʂ     T ʈ     U ʊ     Z ʐ
 
 ## 来源
 
-[毕兹词谱](https://tujia.biz/) · [词表来源快照](https://github.com/luggroo/bizic-dictionary/tree/efa57e49c6de1cc973791e80e4550976ff4fbd3f)。原项目代码与本扩展代码采用 GPL-3.0-only，署名 luggroo。词典数据和第三方材料沿用各自权利条件。供私人试用，公开再分发前请核对数据授权。
+[毕兹学堂](https://www.tujia.biz/) · [构建使用的词库版本](https://github.com/luggroo/bizic-apps/blob/main/dictionary.lock.json) · [早期词表快照](https://github.com/luggroo/bizic-dictionary/tree/efa57e49c6de1cc973791e80e4550976ff4fbd3f)。原项目代码与本扩展代码采用 GPL-3.0-only，署名 luggroo。词典数据和第三方材料沿用各自权利条件。供私人试用，公开再分发前请核对数据授权。
 
 汉语反查排序使用基于 wordfreq 3.1.1 的普通话词频数据（CC BY-SA 4.0），拼音检索键使用 pypinyin。完整署名与许可见压缩包内的 Bizic-mandarin-frequency.txt 和 Bizic-pypinyin-MIT.txt。
 

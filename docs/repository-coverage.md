@@ -1,5 +1,7 @@
 # 原仓库数据覆盖审计
 
+本文记录拆仓前的数据覆盖范围和当时的核对结果。正式网站已迁到 [毕兹学堂](https://www.tujia.biz/)，发布步骤见 [Pages 手册](../GITHUB_PAGES.md)。
+
 核对日期：2026-10-17。
 仓库：[luggroo/bizic-dictionary](https://github.com/luggroo/bizic-dictionary)
 提交：`1f75520c60bb5b359b583f98a4f27469d9f36c2a`。
@@ -34,13 +36,13 @@ Git只包含数据库结构与处理脚本，没有实际表记录。以下内�
 
 已准备 `scripts/src/export-for-pages.mjs`，对 `entries`、`translations`、`languages`、`cognate_groups`、`entry_cognate_groups` 做只读一致性导出。拿到导出文件后，应再按实际内容进行第二阶段逐条核对。
 
-## 发布准备
+## 当时的发布准备
 
 - 未发现已有GitHub Actions发布配置；2026-10-17检查默认Pages网址返回404。
 - 新静态站点放在 `site/`，现有Replit应用继续保留。
 - `.github/workflows/pages.yml` 从 `site/` 发布；不需要数据库、API服务器或付费域名。
 - 设置 GitHub Pages 的 Source 为 GitHub Actions。
-- 正式网址：`https://luggroo.github.io/bizic-dictionary/`。
+- 当时的项目地址为 `https://luggroo.github.io/bizic-dictionary/`。
 - 运行数据库覆盖项在机器审计结果中仍标为 `not_exported`，整体完整状态为 `false`。
 
 ## 验证

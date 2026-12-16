@@ -1,21 +1,24 @@
 # Offline reader snapshot
 
-The Android app loads the production reader from a bundled HTTPS origin. The ZIP is a build input. Its HTML, JavaScript, CSS, local data and fonts ship inside the signed application. The website and native keyboard are built from the same checkout.
+The reader runs at a local HTTPS origin inside the app. Apps supplies the screens and navigation. Run `make fetch-data` to restore the locked Dictionary files before calling individual scripts. See [Android updates](offline-data-updates.md) for the difference between an exported reader and a pinned snapshot.
 
 ## Build
 
 Use Python 3.10 or later, Git, Node.js and pnpm. Install the locked WebView compatibility dependencies and run the exporter from this repository.
 
 ```sh
+make fetch-data
 pnpm --dir scripts/mobile-compat --ignore-workspace install --frozen-lockfile --ignore-scripts
 python3 scripts/export-offline.py out/learning.zip --directory out/learning
 ```
 
-The first build fetches the official Gentium Plus 6.200 ZIP. For a fully offline rebuild, add `--font-archive /path/to/GentiumPlus-6.200.zip`. Both paths verify the same SHA-256 digest. The exported asset directory is optional and must be new. For the Android edition, `make offline` applies the Android content profile, writes a checksum and verifies the complete archive. Gradle stages these assets beneath `assets/learning/`. The generic export below retains the translation guides and full source catalogue.
+The first build fetches the official Gentium Plus 6.200 ZIP. For a fully offline rebuild, add `--font-archive /path/to/GentiumPlus-6.200.zip`. Both paths verify the same SHA-256 digest. The exported asset directory is optional and must be new. For the Android edition, `make offline` applies the Android content profile, writes a checksum and verifies the complete archive. Gradle stages these assets beneath `assets/learning/`. The generic export above retains the translation guides and full source catalogue.
 
 The origin root serves the bundled `index.html`. English also has an `en/index.html` entry point. The Android asset handler can decode prepared gzip files and serve `application/json`, allowing the WebView to parse the response directly. Static hosts can serve the gzip bytes. The shared decoder checks the gzip magic and uses the browser decompressor or the included pako fallback. The native shell serves the read-only `/_app/ime-status.json` from the device. A reader can open keyboard management, enable the IME, choose a keyboard or read the privacy notice through the local `/_app/keyboard`, `/_app/keyboard/enable`, `/_app/keyboard/switch` and `/_app/privacy` actions. Original publications and recordings open in the reader’s external browser after confirmation.
 
 ## Production source and offline coverage
+
+The table describes the generic export. The Android build uses `--android` and excludes publication text chunks, PDF files and external translation guides. Check `offline-manifest.json` for the members of a specific build.
 
 | Area | Source-level behavior | Snapshot |
 | --- | --- | --- |
@@ -29,11 +32,11 @@ The origin root serves the bundled `index.html`. English also has an `en/index.h
 
 At historical production revision `405ef42106377132fc2a2474875e280180360f0a`, the tracked site occupies 23,782,827 bytes. `data.json.gz` is 2,698,614 bytes and contains 148 source records, 8 source variants, 26 corpus records and 1,352 reconstruction inputs. `dictionary.json.gz` is 1,437,661 bytes and contains 9,297 source dictionary records, 10,280 aliases and 567 word IDs with editorial notes. Their top-level keys are disjoint. Their prepared forms are where the duplication occurs. The published build integrates surveys and annotations into 16,577 dictionary entries with 12,539 aliases, 501 corpus records, 153 sources, 8 source variants and 359 merged comparisons.
 
-The Pages output includes 16,577 independently compressed word-entry files totaling 17,366,980 bytes, 83 bulk word files totaling 2,464,072 bytes, a 2,013,328-byte full core and a 1,447,067-byte earlier search index. That revision’s compact search index is 674,665 bytes. Its offline form occupies 1,484,875 bytes, including word classes and source filters. The app also ships 83 batches of complete entries with their notes and 55 source-text chunks. Opening a word hydrates only the selected record. The archive omits the raw input archives, individual-entry gzip files, alternate indexes, the static text/SEO mirror, publication/demo PDFs, audio, videos, verification files and build tools. The complete Charis, Gentium Plus and Tibetan fonts and the vendors’ license notices travel with the reader.
+That historical Pages output included 16,577 independently compressed word-entry files totaling 17,366,980 bytes, 83 bulk word files totaling 2,464,072 bytes, a 2,013,328-byte full core and a 1,447,067-byte earlier search index. That revision’s compact search index is 674,665 bytes. Its offline form occupies 1,484,875 bytes, including word classes and source filters. The app also ships 83 batches of complete entries with their notes and 55 source-text chunks. Opening a word hydrates only the selected record. The archive omits the raw input archives, individual-entry gzip files, alternate indexes, the static text/SEO mirror, publication/demo PDFs, audio, videos, verification files and build tools. The complete Charis, Gentium Plus and Tibetan fonts and the vendors’ license notices travel with the reader.
 
 ## Contract and verification
 
-`offline-manifest.json` lists the export schema, the Pages prepared data version, the dictionary checkout revision, counts and every other member's relative path, byte length, SHA-256 digest and size-report category. Sort order and ZIP timestamps are fixed. This manifest identifies data and dependencies inside the APK. A later network update contract needs a separate signature, declarative schemas and activation rules.
+`offline-manifest.json` lists the export schema, the Pages prepared data version, the Dictionary commit pinned in `dictionary.lock.json`, counts and every other member's relative path, byte length, SHA-256 digest and size-report category. Sort order and ZIP timestamps are fixed. This manifest identifies data and dependencies inside the APK. For the signed update format, see [Android v1](offline-data-updates.md).
 
 Compare an exported snapshot with an independently prepared website directory and exercise the actual mobile reader in a browser.
 

@@ -1,5 +1,7 @@
 # 独立土家语核心与 Rime 适配实验
 
+复现实验前先在仓库根目录运行 `make fetch-data`。各次报告使用的提交和测试样本见报告正文。
+
 [主线集成测试](INTEGRATION.md)记录了 #115 完成后新增的宾动及后缀样本、四路回放、Android 覆盖条件和已知回归。
 
 后续的[内存分项实验](memory/README.md)保留完整规则，给开发会话提供紧凑前缀表，并为 Linux 原生 Rime 增加可选的文件映射词库。
@@ -38,9 +40,9 @@ python3 -B keyboard/experiment/inventory.py
 |---|---|---|---|
 | 词库和预测 | Lexicon 已有按声调、词义、字形和上下文建的索引，JNI、C API 共用。Web 还会为本地排序建索引 | 保留 Lexicon 和手写模型。Session 借用同一个只读实例，按 ID 取词、拼接和记录历史 | 端侧负责打开资产、线程、生命周期、撤销和持久化 |
 | 记音 | 网站转换器使用审订后的记音配置。原 Rime 构建器截取 JS 赋值，独立切分 | 转换器导出 JSON，构建脚本和 C++ 最短可行音节切分以同一映射为输入。已有调号词形按词表保留 | 网站保留文献调值及调查点注释。Rime 词典规范升调 24，直打保留实际输入 |
-| 后缀和快捷码 | Java 和 Web 各维护后缀表、可选调、后续限制。Lua 另写限制，Python 从 JS 提取表 | 一份 [language-rules.json](../tools/data/language-rules.json) 生成 Java、JS、C++ 数据和 Lua 模块。独立会话处理显式链、词干连写和 IPA 直打 | 现有移动界面继续处理触键、连续上屏、用户后缀计数和四向选调 |
+| 后缀和快捷码 | Java 和 Web 各维护后缀表、可选调、后续限制。Lua 另写限制，Python 从 JS 提取表 | 一份 [language-rules.json](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/tools/data/language-rules.json) 生成 Java、JS、C++ 数据和 Lua 模块。独立会话处理显式链、词干连写和 IPA 直打 | 现有移动界面继续处理触键、连续上屏、用户后缀计数和四向选调 |
 | 汉义和排序 | C++、Android、Web、Rime 各有去重或重排。Web 另做多音字证据、借词推断、生僻字分组 | Mixed 在合并前读取义项。先处理直接命中和宾动，再按借词标记、常用字、同义重复、学习排序，同形异义保留不同对象 | 现有 Web 多音证据、推测借词和中文多样性规则未全部迁入，Android 保留紧凑卡片和手写边界分组 |
-| 宾动 | 原 Lua 包可查组合。旧 C++ 预览向临时 TSV 填入伪词条 | 共享 [ov_phrases.py](../tools/ov_phrases.py) 和 [ov-frames.tsv](../tools/data/ov-frames.tsv)，生成按键、标签、来源和有序 ID 的小索引，无词形副本。普通包生成离线 Lua 词典分片 | 用户可见处可标“组合”。词典原文、词条 ID 和审订状态不变 |
+| 宾动 | 原 Lua 包可查组合。旧 C++ 预览向临时 TSV 填入伪词条 | 共享 [ov_phrases.py](../tools/ov_phrases.py) 和 [ov-frames.tsv](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/tools/data/ov-frames.tsv)，生成按键、标签、来源和有序 ID 的小索引，无词形副本。普通包生成离线 Lua 词典分片 | 用户可见处可标“组合”。词典原文、词条 ID 和审订状态不变 |
 | 方言和模糊输入 | 北部词表、IPA 方言位、汉语读音规则原有不同入口 | IPA 索引按 1 北部、2 南部、3 共有筛选和处理南部辅音变体。普通话、西南官话与模糊位继续委托 Lexicon | 南部缺少与北部同等的音节及宾动词表。不能把汉语西南官话开关用作土家语南部选择 |
 
 ### 数据流和维护

@@ -167,13 +167,12 @@ The normal Pages workflow invokes `build-readable-dictionary.cjs` from
 `prepare-search-data.cjs`. The generated `/text/` and `/prepared/` directories
 remain ignored by Git and are included in the deployment artifact.
 
-For an already prepared stage:
+Run `make web` first. The browser checks use Playwright and Chromium.
 
 ```sh
-node scripts/build-readable-dictionary.cjs .local/release-qa/site
-READABLE_SCREENSHOT_DIR=.local/text-expanded/screenshots node scripts/test-readable-dictionary.cjs .local/release-qa/site
-node scripts/test-reader-copy.cjs .local/release-qa/site
-node scripts/test-web-loading.cjs .local/release-qa/site
+READABLE_SCREENSHOT_DIR=.local/text-expanded/screenshots node scripts/test-readable-dictionary.cjs build/web
+node scripts/test-reader-copy.cjs build/web
+node scripts/test-web-loading.cjs build/web
 ```
 
 The full export check compares all selected witness fields and notation links
@@ -199,6 +198,4 @@ receive a separate visual review; the reader-copy check also passes.
 The relevant [Chrome Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/guides)
 is applied through semantic HTML, native navigation, relative font sizing,
 unrestricted zoom, wrapping layouts, system color preferences and no render-time
-data dependency. These checks do not claim full accessibility conformance or
-establish a particular hosted model's domain access. DeepSeek/Gemini must still
-test their own page-reading tools after publication.
+data dependency. Test accessibility and access from each hosted reader separately.
