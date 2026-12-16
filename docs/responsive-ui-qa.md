@@ -1,5 +1,7 @@
 # Responsive dictionary UI and prepared search
 
+These results describe the tested layout. For the current desktop and mobile checks, see the [Apps Pages workflow](https://github.com/luggroo/bizic-apps/blob/main/.github/workflows/pages.yml).
+
 The desktop dictionary uses two aligned word lists from 1180px upward, with row order left to right. Phones keep a single list. Opening a desktop word entry leaves the results available beside a 470px detail pane; narrow screens use a full-screen modal. All seven navigation choices remain visible on mobile.
 
 The implementation began from `59aec21`, incorporated `edde586`, then merged `ae93932` from main in an isolated branch. The concurrent grammar terminology, citation and spelling corrections are retained. Main was not overwritten or force-pushed.
@@ -40,7 +42,3 @@ The follow-up browser pass checked clickable overview totals, section paging, la
 QA found and fixed lazy-detail history restoration, narrow English navigation clipping, an English search false positive caused by a source-note parenthesis, and untranslated corpus collection counts.
 
 Browser layout and interaction checks used Chromium with responsive iframe viewports. A physical phone and Safari/WebKit were not available. Local media files absent from the upstream repository remain unavailable; source recording links are retained. External recordings and all third-party source links were not individually playback-tested. The old cleanup-equivalence suite compares a retired layout with a historical commit and does not apply to this redesign. The grammar DOM audit reuses the assertions from the browser grammar suite without requiring a local browser binary.
-
-![Desktop dictionary at 1280px](ui-qa-desktop.jpg)
-
-![Grouped question words with switchable spelling and IPA](ui-qa-grammar.jpg)

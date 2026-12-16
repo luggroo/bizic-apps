@@ -35,12 +35,11 @@ split into numbered files before reaching the protocol's URL or byte limits.
 The readable pages expose matching canonical URLs. Unicode path components are
 URL-encoded and XML values are escaped.
 
-Run after preparing the readable dictionary and English homepage:
+Build from the Apps root and test the generated files.
 
 ```sh
-node scripts/build-tab-pages.cjs site
-node scripts/build-sitemaps.cjs site
-python3 scripts/test-sitemaps.py site
+make web
+python3 scripts/test-sitemaps.py build/web
 ```
 
 `lastmod` is omitted because a rebuild time is not a reliable per-page content

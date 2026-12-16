@@ -1,15 +1,45 @@
-# 三仓构建
+# 更新 Apps 使用的词库
 
-- 本仓维护语法、界面、读本模板、输入法引擎和应用。语法正文在 grammar/reference-grammar.md，其他模板在同目录。章节 ID、旧锚点和例证顺序属于语法。双花括号内的 evidence 引用指向词库的 data/grammar-only。不要直接编辑取数生成的 docs/reference-grammar.md 或 site 下的例证。
-- 词条、语料、校订、候选表、词例专用回归资料及转写依据由 [bizic-dictionary](https://github.com/luggroo/bizic-dictionary) 维护。首页内嵌数据在构建时重新生成。保留必要的真实词语言回归断言、旧 QA 截图和语法正文内的讨论，尚未逐条替换为合成夹具。
-- [bizic-translator](https://github.com/luggroo/bizic-translator) 维护翻译实验和公开译例。只按展示清单获取网页与 PDF。五个旧 JSON 地址从相应 PDF 还原。原始查询、实验脚本与记录包不进入网站。
+如果 Dictionary 已经改了，网页上还看得到旧释义，先查 [dictionary.lock.json](../dictionary.lock.json) 的 `commit`，再看正式网站上次部署了哪次提交。推送词库以后，网站仍用上次部署的文件。
 
-## 构建和回退
+## 本地开发
 
-运行 make fetch-data 后再启动独立工具。make data、make web、make offline 和 make android 自动取数。make fetch-research 另外恢复词源审计测试资料，make test 自动包含这一步。网站 CI 的专项审计也需要这组数据。运行 python3 tools/test_inputs.py 核对边界。可设置 BIZIC_SOURCES 为本地三仓的共同父目录，按锁定提交读取 Git 对象，忽略工作区修改。
+```sh
+make fetch-data
+python3 tools/test_inputs.py
+```
 
-dictionary.lock.json 的 commit、contentRevision、refreshed 和 files 仍按第一阶段约定。研究文件另列 research。assets.inputs 记录每个上游的完整提交及文件映射，每条映射按上游路径、SHA-256 排列。views 依次记录本地模板、证据路径和输出摘要。pdfJson 记录 PDF 路径和旧 JSON 摘要。工具只写被忽略且未跟踪的受管路径，不在原地校订这些缓存。旧锁的 files 仍可读，跨版本回退应同时还原配套代码和锁。
+[取数脚本](../tools/dictionary.py)按提交读取 Git 对象，缓存放在 `.cache/dictionary/`。它逐项比对 `files` 中的文件，缺失或内容有变就从该提交恢复。词库校订请在 [Dictionary](https://github.com/luggroo/bizic-dictionary) 做。需要词源审计材料时运行 `make fetch-research`，它还会恢复 `research` 列出的文件。`make test` 自动取这部分资料。
 
-词库发布后在完整克隆上运行 python3 tools/dictionary.py --pin ../bizic-dictionary。引用证据或展示变更时另行更新对应的完整提交、文件摘要及输出摘要，再核查 make check-sync 与译者合同。语法和译例的锁不跟随词库版本自动漂移。语法编译脚本直接重建的结果与历史快照有差异，当前保留词库内已发布的 grammar-reviewed-data.js，需单独审校后替换。签名、更新号分配与 Gitee 发行只在词库进行。
+三个仓库在同一个父目录时，可以运行 `BIZIC_SOURCES="$(dirname "$PWD")" make fetch-data`。要用到的提交必须在本地 Git 对象库里。上游工作区里没提交的修改不会带过来。
 
-本阶段保留兼容路径。Git 浅取包含该提交的其他对象，不能当作受控原件的访问隔离。未授权材料不得进入公开仓或缓存。不得用历史快照绕过撤回。
+## 换到已发布的词库版本
+
+1. 在相邻目录准备一份有完整历史的 `bizic-dictionary`。选好已核验的词库提交。需要随包快照时，找到对应的 `Refresh offline dictionary for …` 提交，先检查它的父提交和 Android 发布记录。
+2. 在 Apps 根目录运行下列命令。`--pin` 读取相邻仓库的 `HEAD`，并检查第一父链历史。浅克隆会报错。
+
+```sh
+git -C ../bizic-dictionary log -2 --format='%h %s'
+python3 tools/dictionary.py --pin ../bizic-dictionary
+git diff -- dictionary.lock.json
+python3 tools/test_inputs.py
+make test
+make check-sync
+make web
+```
+
+3. 核对 `commit`、`refreshed` 和 `contentRevision`。遇到脚本识别的快照提交，序号按父提交计算。其他提交按自身第一父链长度计算。对照 Dictionary 四个通道的签名清单，确认联网 APK 内置的序号对应实际发布的内容。只改文档也会增加提交计数，未必有同号更新包。
+4. `--pin` 沿用原文件清单。上游增删分片或改名时，同步检查 `files`、`research`、`.gitignore` 及读取这些文件的代码。输入法或 Android 受影响时，另跑 `make wasm`、`make android` 和 `bash keyboard/rime/test.sh`，依赖见[平台说明](input-method-sync.md)。`make wasm` 会写入受管文件，审查生成结果后再取数。
+5. 合并后按[网站发布步骤](../GITHUB_PAGES.md)部署。已安装的离线版在更换 APK 后更新。联网版还会检查 [Dictionary 发布的资料](offline-data-updates.md)。
+
+要退回上一版，恢复那一版的锁文件和配套代码，重新取数、验证和构建。已发出的 Android 资料序号继续递增。
+
+## 改语法或翻译展示
+
+[语法模板](../grammar/)保留章节、分析、锚点和例证顺序。`{{evidence:…}}` 指向 [Dictionary 的语法引文](https://github.com/luggroo/bizic-dictionary/tree/main/data/grammar-only)。一个引用有时是一整张表。修改原文时沿用原 ID，修改分析时编辑模板。`docs/reference-grammar.md` 是构建结果。
+
+语法引文和 [Translator 的展示文件](https://github.com/luggroo/bizic-translator/tree/main/showcase) 分别锁在 `assets.inputs`。更新对应提交、路径和 SHA-256，再核对 `views` 合成结果及 `pdfJson` 中从 PDF 还原的旧地址。`--pin` 不改这些字段。现有 `grammar-reviewed-data.js` 与重新编译结果有差异，换表前逐条核对。
+
+语法改动要进入 Android 更新包，还要在 Dictionary 更新 `scripts/inputs.lock.json` 和兼容输出。Translator 用 `inputs.lock.json` 取模板和引文。涉及词条 ID、字段、来源、转写或静态路由时，三仓一起跑[兼容检查](translation-skill-contract.md)。
+
+构建只写入受管理的忽略路径。Git 浅取仍可能下载同一提交中的其他文件。未获公开许可的原件请放在受限存储中。

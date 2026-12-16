@@ -26,7 +26,8 @@ Write all public website content for people reading and learning about Tujia.
 
 # Input method and dictionary synchronization
 
-Follow docs/input-method-sync.md when changing the website keyboard or linguistic data. Rebuild affected consumers from the same checkout and verify the website, candidate tables and offline reader with make check-sync. Use the legacy keyboard repository for historical downloads and verified release distribution.
+Apps owns the website, grammar templates and application code. Run `make fetch-data` before calling standalone tools. Edit lexical data, candidate tables and source records in bizic-dictionary. Update `dictionary.lock.json` using docs/content-ownership.md. Keep restored inputs out of Git.
+Follow docs/input-method-sync.md for keyboard changes. Verify the website, candidate tables and offline reader with `make check-sync`. APK downloads are on bizic-apps Releases. Signed language data and the Gitee mirror are published by bizic-dictionary.
 
 # Platform development
 

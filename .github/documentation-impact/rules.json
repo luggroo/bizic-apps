@@ -1,0 +1,415 @@
+{
+  "groups": [
+    {
+      "id": "doc-check",
+      "paths": [
+        ".github/documentation-impact/*",
+        ".github/workflows/documentation-impact.yml"
+      ],
+      "docs": [
+        ".github/documentation-impact/README.md"
+      ]
+    },
+    {
+      "id": "inputs",
+      "paths": [
+        "dictionary.lock.json",
+        "tools/dictionary.py",
+        "tools/pinned.py",
+        "tools/test_inputs.py",
+        ".github/actions/dictionary/*",
+        "grammar/*",
+        "scripts/build-reference-grammar.mjs"
+      ],
+      "docs": [
+        "docs/content-ownership.md"
+      ],
+      "review": "核对 Dictionary 提交、读本序号、语法引用或译例的取数说明。"
+    },
+    {
+      "id": "pages",
+      "paths": [
+        "tools/preview.py",
+        "tools/check-production.py",
+        "tools/test-preview.cjs",
+        ".github/workflows/pages.yml"
+      ],
+      "docs": [
+        "GITHUB_PAGES.md"
+      ]
+    },
+    {
+      "id": "site",
+      "paths": [
+        "site/index.html",
+        "site/en/*",
+        "site/app.js",
+        "site/ui-language.js",
+        "scripts/*localized*",
+        "scripts/build-tab*"
+      ],
+      "docs": [
+        "docs/localized-home.md",
+        "GITHUB_PAGES.md"
+      ]
+    },
+    {
+      "id": "sitemap",
+      "paths": [
+        "site/robots.txt",
+        "site/sitemap*",
+        "scripts/*sitemap*"
+      ],
+      "docs": [
+        "docs/sitemaps.md"
+      ]
+    },
+    {
+      "id": "search",
+      "paths": [
+        "site/*search*",
+        "site/*word*",
+        "scripts/*lexical*"
+      ],
+      "docs": [
+        "docs/readable-dictionary-prototype.md",
+        "docs/translation-skill-contract.md"
+      ]
+    },
+    {
+      "id": "legacy-jobs",
+      "paths": [
+        "docs/disabled-workflows/*"
+      ],
+      "docs": [
+        "docs/phase-one.md"
+      ]
+    },
+    {
+      "id": "android-v1",
+      "paths": [
+        "keyboard/tools/build-content-update.py",
+        "keyboard/tools/content_*.py",
+        "keyboard/tools/SignContent.java",
+        "keyboard/tools/mirror-language-data.py",
+        "keyboard/qa/*elta*",
+        "keyboard/app/src/online/*",
+        "keyboard/app/src/main/*/Content*.java"
+      ],
+      "docs": [
+        "docs/offline-data-updates.md"
+      ],
+      "review": "检查现有 Android 客户端读取、签名、增量和全量回退。接口有变时，核对 Dictionary、Apps 和 Translator 的对应实现。"
+    },
+    {
+      "id": "reader",
+      "paths": [
+        "offline/*",
+        "keyboard/gradle/learning-assets.gradle",
+        "keyboard/tools/prepare_learning_assets.py",
+        "scripts/*offline*",
+        "scripts/*reader*",
+        ".github/workflows/refresh-reader.yml"
+      ],
+      "docs": [
+        "docs/offline-reader.md",
+        "docs/offline-data-updates.md"
+      ]
+    },
+    {
+      "id": "ime",
+      "paths": [
+        "keyboard/shared/*",
+        "keyboard/apple/*",
+        "keyboard/Package.swift",
+        "keyboard/tools/*ipa*",
+        "keyboard/tools/*language*",
+        "keyboard/tools/prepare_keyboard_assets.py",
+        "keyboard/tools/ime_dictionary_index.py",
+        "keyboard/tools/*lexicon*",
+        "keyboard/tools/data/*",
+        "scripts/*ipa*",
+        "scripts/*spelling*",
+        "scripts/*keyboard*",
+        "site/*ipa*",
+        "site/*notation*",
+        "site/spelling-converter/*",
+        ".github/workflows/swift.yml"
+      ],
+      "docs": [
+        "docs/input-method-sync.md",
+        "keyboard/README.md"
+      ],
+      "review": "核对词表、记音和候选的生成步骤。词库归 Dictionary，平台适配归 Apps。"
+    },
+    {
+      "id": "rime",
+      "paths": [
+        "keyboard/rime/*",
+        ".github/workflows/bizic-rime-macos-pkg.yml"
+      ],
+      "docs": [
+        "keyboard/rime/BUILD.md",
+        "keyboard/rime/README.md",
+        "keyboard/rime/native/README.md"
+      ]
+    },
+    {
+      "id": "web-keyboard",
+      "paths": [
+        "site/keyboard/*",
+        "keyboard/tools/web-demo/*",
+        "scripts/build-platform-wasm.sh",
+        ".github/workflows/update-offline-demo.yml",
+        ".github/workflows/keyboard-feature-test.yml"
+      ],
+      "docs": [
+        "docs/website-keyboard.md",
+        "keyboard/tools/web-demo/README.md",
+        "docs/input-method-sync.md"
+      ]
+    },
+    {
+      "id": "android",
+      "paths": [
+        "keyboard/app/build.gradle",
+        "keyboard/app/src/main/*",
+        "keyboard/app/src/handwriting/*",
+        "keyboard/app/src/typingOnly/*",
+        "keyboard/build.gradle",
+        "keyboard/settings.gradle",
+        "keyboard/device-test/*",
+        ".github/workflows/android*.yml",
+        ".github/workflows/device-qa.yml",
+        ".github/workflows/sign-android.yml",
+        ".github/workflows/verify-android-signing.yml"
+      ],
+      "docs": [
+        "keyboard/README.md",
+        "keyboard/qa/README.md",
+        "docs/offline-data-updates.md"
+      ]
+    },
+    {
+      "id": "contract",
+      "paths": [
+        "scripts/*skill-contract*",
+        "scripts/*readable-dictionary*",
+        "scripts/prepare-search-data.cjs",
+        ".github/workflows/check-skill-contract.yml"
+      ],
+      "docs": [
+        "docs/translation-skill-contract.md"
+      ],
+      "review": "逐项核对 Translator 静态分片、来源 ID、词条链接和 Apps 查询结果。"
+    },
+    {
+      "id": "speech",
+      "paths": [
+        "tts/*"
+      ],
+      "docs": [
+        "tts/kokoro/README.md"
+      ]
+    },
+    {
+      "id": "platform",
+      "paths": [
+        "Makefile",
+        "package.json",
+        "pnpm*",
+        "scripts/build-platform-site.py",
+        "scripts/platform_data.py",
+        ".github/workflows/platform-checks.yml"
+      ],
+      "docs": [
+        "README.md",
+        "docs/input-method-sync.md"
+      ]
+    },
+    {
+      "id": "prototype",
+      "paths": [
+        "artifacts/*",
+        "lib/*",
+        "scripts/src/*"
+      ],
+      "docs": [
+        "README.md",
+        "docs/repository-coverage.md"
+      ],
+      "review": "确认改动是否仅涉及早期原型，正式网站从 site/ 构建。"
+    },
+    {
+      "id": "keyboard-qa",
+      "paths": [
+        "keyboard/tests/*",
+        "keyboard/tools/test*",
+        "keyboard/qa/*"
+      ],
+      "docs": [
+        "keyboard/qa/README.md",
+        "docs/input-method-sync.md"
+      ],
+      "fallback": true
+    },
+    {
+      "id": "experiment",
+      "paths": [
+        "keyboard/experiment/*"
+      ],
+      "docs": [
+        "keyboard/experiment/README.md",
+        "keyboard/experiment/INTEGRATION.md"
+      ]
+    },
+    {
+      "id": "keyboard-import",
+      "paths": [
+        "keyboard/tools/import*",
+        "keyboard/tools/*gloss*",
+        "keyboard/tools/*orthography*",
+        "keyboard/tools/*han_*",
+        "keyboard/tools/*loan*",
+        "keyboard/tools/*readings*",
+        "keyboard/tools/*spellings*",
+        "keyboard/tools/prepare_northern*",
+        "keyboard/tools/prepare_plain*",
+        "keyboard/tools/candidate_previews*",
+        "keyboard/tools/generate_session*",
+        "keyboard/tools/ov_*",
+        "keyboard/tools/prediction*",
+        "keyboard/tools/site_*",
+        "keyboard/tools/syllable*"
+      ],
+      "docs": [
+        "docs/input-method-sync.md",
+        "keyboard/qa/README.md"
+      ]
+    },
+    {
+      "id": "demo",
+      "paths": [
+        "keyboard/tools/story-demo/*"
+      ],
+      "docs": [
+        "keyboard/README.md",
+        "keyboard/qa/README.md"
+      ]
+    },
+    {
+      "id": "apk",
+      "paths": [
+        "keyboard/tools/*apk*",
+        "keyboard/tools/sign-*",
+        "keyboard/.github/*",
+        "keyboard/gradlew*",
+        "keyboard/app/src/offline/*",
+        ".github/workflows/*-apks.yml",
+        ".github/workflows/validate-signed-*",
+        ".github/workflows/ipa-diagnostics.yml"
+      ],
+      "docs": [
+        "keyboard/README.md",
+        "keyboard/qa/README.md"
+      ],
+      "review": "检查 APK 构建和测试步骤。keyboard/.github 中的文件是旧配置。"
+    },
+    {
+      "id": "grammar-reader",
+      "paths": [
+        "site/grammar*",
+        "site/brassett*",
+        "site/guides/*",
+        "scripts/*grammar*",
+        "keyboard/tools/grammar-update.cjs"
+      ],
+      "docs": [
+        "docs/content-ownership.md",
+        "docs/offline-reader.md"
+      ]
+    },
+    {
+      "id": "mobile",
+      "paths": [
+        "scripts/mobile-compat/*",
+        "site/mobile*",
+        "site/desktop/*"
+      ],
+      "docs": [
+        "docs/offline-reader.md",
+        "docs/mobile-qa.md"
+      ]
+    },
+    {
+      "id": "display",
+      "paths": [
+        "site/*css",
+        "site/typography*",
+        "site/taste.js",
+        "scripts/prepare-webfonts*"
+      ],
+      "docs": [
+        "docs/typography.md",
+        "docs/website-keyboard.md"
+      ]
+    },
+    {
+      "id": "source-import",
+      "paths": [
+        "scripts/align*",
+        "scripts/assemble*",
+        "scripts/audit-*",
+        "scripts/build-entry*",
+        "scripts/*longshan*",
+        "scripts/group-*",
+        "scripts/import-*",
+        "scripts/normalize-han*",
+        "scripts/apply-gloss*",
+        "scripts/word-search*",
+        "site/homophone*",
+        "site/*pronunciations*",
+        "site/longshan*",
+        "site/semantic*",
+        "site/yubao*",
+        "site/han-tujia*",
+        "site/south*",
+        "site/comparison*",
+        "site/lexical*"
+      ],
+      "docs": [
+        "docs/content-ownership.md",
+        "docs/translation-skill-contract.md"
+      ]
+    },
+    {
+      "id": "browser-qa",
+      "paths": [
+        "scripts/test-*"
+      ],
+      "docs": [
+        "docs/translation-skill-contract.md",
+        "docs/mobile-qa.md",
+        "docs/input-method-sync.md"
+      ],
+      "fallback": true
+    },
+    {
+      "id": "web-build",
+      "paths": [
+        "site/*.js",
+        "site/*.html",
+        "scripts/select-tab*",
+        "scripts/post-merge.sh",
+        "scripts/build-tab*",
+        "scripts/build-localized*",
+        "scripts/build-sitemap*"
+      ],
+      "docs": [
+        "GITHUB_PAGES.md",
+        "docs/readable-dictionary-prototype.md"
+      ],
+      "fallback": true
+    }
+  ]
+}

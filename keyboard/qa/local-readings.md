@@ -1,6 +1,6 @@
 # 从吉首文白读查普通汉字
 
-输入 `ga` 或 `jia` 都能找到「稼」。两张普通汉字候选的释义栏都留白。输入 `ga` 时还能找到土家语的「架」，这张卡的汉义是「吃」。书中「架」的白读例词是「十字架儿」，文读例词是「吵架」；这两条记载用于查汉字，土家语词义由土家语词条提供。[吉首文白读逐项转录](https://github.com/luggroo/bizic-translator/blob/main/data/loan-sources/jishou-li-2002.tsv) · [李启群《吉首方言研究》，民族出版社，2002，第 37–40 页](https://search.worldcat.org/isbn/9787105050574)
+输入 `ga` 或 `jia` 都能找到「稼」。两张普通汉字候选的释义栏都留白。输入 `ga` 时还能找到土家语的「架」，这张卡的汉义是「吃」。书中「架」的白读例词是「十字架儿」，文读例词是「吵架」；这两条记载用于查汉字，土家语词义由土家语词条提供。[吉首文白读逐项转录](https://github.com/luggroo/bizic-dictionary/blob/main/research/loan-phonology/data/loan-sources/jishou-li-2002.tsv) · [李启群《吉首方言研究》，民族出版社，2002，第 37–40 页](https://search.worldcat.org/isbn/9787105050574)
 
 | 汉字或词 | 可输入的拼写举例 | 读音及用法依据 |
 | --- | --- | --- |

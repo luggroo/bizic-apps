@@ -5,19 +5,15 @@ return their title, description, navigation and home content in HTML, including
 when JavaScript is disabled. Each has its own canonical URL and reciprocal
 `hreflang` links. Both URLs are listed in `site/sitemap.xml`.
 
-The English page is generated from `site/index.html` and the existing interface
-translation tables by `scripts/build-localized-home.cjs`. Run it after preparing
-the search data and versioning browser assets:
+Edit `site/index.html` and the interface translation tables. The build generates `en/index.html`, adds the localized home content and versions the browser assets. Test the output with Playwright and Chromium.
 
 ```sh
-node scripts/build-localized-home.cjs site
-node scripts/test-localized-home.cjs site
+make web
+node scripts/test-localized-home.cjs build/web
 ```
 
-The Pages workflow performs these steps before deploying. After editing home
-copy or interface labels, regenerate the checked-in `site/en/index.html` too.
 The English page references the same root scripts, styles, fonts and lazy data
-files; it does not duplicate or preload the dictionary. Relative `<base>` URLs (`./` for Chinese and `../` for English) keep asset
+files. Dictionary records load on demand. Relative `<base>` URLs (`./` for Chinese and `../` for English) keep asset
 requests working on both the custom domain and GitHub Pages subpath previews.
 
 Generated `data-ui-source` attributes retain the Chinese interface strings so

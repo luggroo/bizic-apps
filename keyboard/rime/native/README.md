@@ -1,5 +1,7 @@
 # librime 原生适配实验
 
+运行独立脚本前，先在仓库根目录执行 `make fetch-data`。
+
 通过开发者可加载的 C++ 模块调用共享 `tujia::Session`。Linux 测试使用 Debian 13、librime 1.13.1 和 C++17。模块与宿主的 librime C++ ABI、标准库及编译选项需要匹配。其余平台的二进制加载能力未验证。鼠须管、小狼毫和仓输入法的常规导入步骤见[标准兼容包](../README.md)。
 
 ## 构建和回退

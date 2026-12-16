@@ -2,7 +2,7 @@
 
 打开「毕兹学堂」即可查土家语词形、汉语或英语，也可以切换到「搜全站」查例句和书目。首页提供词典、语法、语料、记音、历史比较和翻译六个入口。词条、南北部参考语法、语料和书目可离线使用。文献原件可通过书目中的外部链接打开。
 
-想在其他安卓应用里打土家语，可从首页的「土家语输入法」卡片查看启用和选用状态，打开键盘管理或试打。系统键盘列表中的名称是「土家语输入法-毕兹学堂」。即使系统当前使用其他键盘，也可以在学堂里查词和阅读。键盘基础词表有 526 个北部土家语词和词组、35,925 项普通汉语候选，另附 14,640 条北部补充词形和记音记录。分词、候选排序、手写识别和后续词推荐都在本机运行。
+想在其他安卓应用里打土家语，可从首页的「土家语输入法」卡片查看启用和选用状态，打开键盘管理或试打。系统键盘列表中的名称是「土家语输入法-毕兹学堂」。即使系统当前使用其他键盘，也可以在学堂里查词和阅读。键盘候选来自 [Dictionary](https://github.com/luggroo/bizic-dictionary)。分词、候选排序、手写识别和后续词推荐都在本机运行。
 
 <img src="qa/results/offline-redesign/home.png" width="320" alt="毕兹学堂中文首页，上方是鸟形标志和搜索框，中间是六个学习入口，下方是显示未启用的土家语输入法卡片。">
 
@@ -22,18 +22,11 @@
 
 首次在隐私说明中同意后，Android 会在网络可用时检查官方资料，此后约每天检查一次。手机优先访问 Gitee 上的 luggroo/bizic-dictionary；如果资料缺失或校验失败，会自动改用 GitHub 同名仓库。辞谱更新词条、例句、参考语法及配套索引，四个版本都更新输入法词库。下载失败时继续使用现有资料。已打开的读本或键盘进程沿用当前版本，下次启动进程时载入新资料。
 
-## 公开版下载与试打（0.4.2）
+## 下载和试打
 
-毕兹辞谱 0.4.2 提供四个安卓安装包，选择一个即可：
+在[最新发布页](https://github.com/luggroo/bizic-apps/releases/latest)按文件名选 APK。`academy` 带词典和输入法，`keyboard` 只装输入法。`typing` 支持打字，`handwriting` 还支持手写。文件名带 `-online` 的版本可以联网更新词库，其他版本随 APK 更新。
 
-| 版本 | 不含手写 | 含手写 |
-| --- | --- | --- |
-| 土家语输入法 | [下载 APK](https://github.com/luggroo/bizic-apps/releases/download/v0.4.2/bizic-cipu-0.4.2-keyboard-typing.apk) | [下载 APK](https://github.com/luggroo/bizic-apps/releases/download/v0.4.2/bizic-cipu-0.4.2-keyboard-handwriting.apk) |
-| 毕兹辞谱（词典与输入法） | [下载 APK](https://github.com/luggroo/bizic-apps/releases/download/v0.4.2/bizic-cipu-0.4.2-academy-typing.apk) | [下载 APK](https://github.com/luggroo/bizic-apps/releases/download/v0.4.2/bizic-cipu-0.4.2-academy-handwriting.apk) |
-
-四个版本使用相同的包名和正式签名，已安装同签名旧版的用户可以直接覆盖安装。[发布说明与校验文件](https://github.com/luggroo/bizic-apps/releases/tag/v0.4.2)
-
-0.4.3 正在测试，尚未作为正式版发布。
+四种离线版共用包名 `biz.tujia.ime`。联网版各有自己的包名和存储目录。要保留原安装的个人词语和设置，核对包名、签名和 `versionCode` 再覆盖安装。
 
 1. 在手机上安装 APK，打开「土家语输入法」。
 2. 点「在系统设置中启用」，开启土家语输入法。回到应用，点「选择土家语键盘」。
@@ -64,7 +57,7 @@
 | 唱一句土家山歌， | bízī sānggō nā zē cáng， | 币子山歌哪遮唱， |
 | 唱得不好别怪我。 | cáng xī rè tái gó tà ǎ lē。 | 唱兮惹太过塔吖咧。 |
 
-[互动 Demo（解压后打开 index.html）](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/shange-demo.zip) · [逐词试打清单](tools/story-demo/shange-spelling.tsv) · [山歌输入演示](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/shange-demo.mp4) · [连续手写](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/continuous-handwriting.mp4) · [吉首文白异读](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/jishou-readings-android.mp4) · [声调与音标演示](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/tone-demo.mp4)
+[互动 Demo（解压后打开 index.html）](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/shange-demo.zip) · [逐词试打清单](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/tools/story-demo/shange-spelling.tsv) · [山歌输入演示](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/shange-demo.mp4) · [连续手写](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/continuous-handwriting.mp4) · [吉首文白异读](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/jishou-readings-android.mp4) · [声调与音标演示](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/tone-demo.mp4)
 
 「记音」输出词表的推荐汉字。像《山歌两首》里的 `sānggō`，键盘按学堂词条直接给「山歌」，汉字上方留白。拼写输出仍显示“山歌”以便选词。候选区每页四格。长按候选可以查看完整释义。土家语词列在前面，普通汉字和汉语词列在后面。可以把几个词的拼写连着打。比如输入 `marmardiexhxif`，先点“女人”下的「麻麻爹」，再为余下的 `hxif` 选“走”下的「诶」。整句候选可用时，也可以一次上屏。
 
@@ -72,7 +65,7 @@
 
 「哥哥」和「山歌」这样的本字词在汉字候选中只占一行。词表把 `gōgō` 释为“哥哥”。故事里的汉译保留原句语气。呼语 `ǎkō’ǎ` 多一个音节，可以选出“哥哥啊”。[学堂“哥哥”词条](https://tujia.biz/?id=w809#dictionary) · [龙山故事原文](https://tujia.biz/?id=tlp-longshan-stories-02-01#corpus)
 
-`an`、`ang` 在音节末尾可以互用。输入 `banricai` 和 `bangricai` 都能选“中午”下的「半日猜」。打 `ga` 能看到“吃”下的「架」。打 `jia` 也能选「架」，字上方留白。李启群《吉首方言研究》第 39 页给「架」的吉首白读 `ka5` 举「十字架儿」，给文读 `tɕia5` 举「吵架」。同页的「庄稼」两读都有，输入 `zhuangga` 或 `zhuangjia` 都可选整个词。[文白异读对照表](https://github.com/luggroo/bizic-translator/blob/main/data/han-registers.xlsx) · [词库借词来源](qa/han-source-review.md)
+`an`、`ang` 在音节末尾可以互用。输入 `banricai` 和 `bangricai` 都能选“中午”下的「半日猜」。打 `ga` 能看到“吃”下的「架」。打 `jia` 也能选「架」，字上方留白。李启群《吉首方言研究》第 39 页给「架」的吉首白读 `ka5` 举「十字架儿」，给文读 `tɕia5` 举「吵架」。同页的「庄稼」两读都有，输入 `zhuangga` 或 `zhuangjia` 都可选整个词。[文白异读对照表](https://github.com/luggroo/bizic-dictionary/blob/main/research/loan-phonology/data/han-registers.xlsx) · [词库借词来源](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/qa/han-source-review.md)
 
 也可以直接打调号。A、E、I、O、U 上方的带调字母和小箭头提示可长按选调；长按后会出现四个带调元音，点一个即可输入。例如输入 `bízīkǎ` 可以查到“土家族”。输出仍按设置里选择的拼写方案。
 
@@ -92,11 +85,11 @@
 
 候选栏每页四项。点一个词或音节，它就进入正文，键盘接着给下一组候选。打到一半也可以选。例如在「记音」下打 `marmardi` 就能点“女人”下的「麻麻爹」，省去词尾的 `ex`。已打出的整词排在补全词前面。手写时也可以随时点整词补全。
 
-在「拼写」下输入 `bizika`，选“土家族”下的 `bízīkǎ`。再点 `mǒng`，正文变为 `bízīkǎ mǒng`。如果选 `mǔn`，正文就用 `mǔn`。词义明确时，上方显示简短汉义。例如输入完整的 `kamong` 可以选“树”下的 `kǎmǒng`。单独预测到 `mǒng` 时汉义留空，因为它还出现在“呻吟”和“线”等词里。龙山有一个读作 `mǒng` 的地支词，选到这个词条时才显示“地支午”。[“树”的词条](https://tujia.biz/?id=w1102) · [龙山调查“午”](https://tujia.biz/?id=yubao-60757-v-2498) · [音节汉义核对](qa/syllable-senses.md)
+在「拼写」下输入 `bizika`，选“土家族”下的 `bízīkǎ`。再点 `mǒng`，正文变为 `bízīkǎ mǒng`。如果选 `mǔn`，正文就用 `mǔn`。词义明确时，上方显示简短汉义。例如输入完整的 `kamong` 可以选“树”下的 `kǎmǒng`。单独预测到 `mǒng` 时汉义留空，因为它还出现在“呻吟”和“线”等词里。龙山有一个读作 `mǒng` 的地支词，选到这个词条时才显示“地支午”。[“树”的词条](https://tujia.biz/?id=w1102) · [龙山调查“午”](https://tujia.biz/?id=yubao-60757-v-2498) · [音节汉义核对](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/qa/syllable-senses.md)
 
 [看安卓记事本里点候选的短片](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/one-tap.mp4) · [网页连续点选](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/web-prediction.mp4) · [网页文白异读](https://github.com/luggroo/bizic-apps/releases/download/v0.3.6/web-readings.mp4) · [查看点按前](qa/results/v0.3.6/web-prediction-before.png) · [查看点按后](qa/results/v0.3.6/web-prediction-after.png)
 
-后续词按跨篇出现的搭配、词类和使用频率推荐。键盘也会参考你在当前输入框里刚选过的搭配。换输入框就清空这段记录。可用的词先显示，余下位置再给常接的音节。训练时排除了演示用的两篇作品。19 组整篇留出测试共 10,404 个词位，首屏下一词有 85 次命中目标词义。1,905 个词位能写出目标汉字，其中有 1,427 个可以点选到明确的词义。在这 1,427 个位置，利用下一词和前缀补全，可以把全拼的 5,481 次按键降到 3,252 次。[评测方法和分组结果](qa/prediction.md) · [1,000 组相邻音节](tools/data/syllable-bigrams-ranked.txt)
+后续词按跨篇出现的搭配、词类和使用频率推荐。键盘也会参考你在当前输入框里刚选过的搭配。换输入框就清空这段记录。可用的词先显示，余下位置再给常接的音节。训练时排除了演示用的两篇作品。19 组整篇留出测试共 10,404 个词位，首屏下一词有 85 次命中目标词义。1,905 个词位能写出目标汉字，其中有 1,427 个可以点选到明确的词义。在这 1,427 个位置，利用下一词和前缀补全，可以把全拼的 5,481 次按键降到 3,252 次。[评测方法和分组结果](qa/prediction.md) · [1,000 组相邻音节](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/tools/data/syllable-bigrams-ranked.txt)
 
 ## 安卓和 iOS 如何共用
 
@@ -114,7 +107,7 @@
 | `shared/bundle` | 两端词库和字形资源、Swift 接口及 iOS 编辑框适配 |
 | `apple/Tests` | Swift 端词条、分词、输出边界和手写回归测试 |
 
-在 Xcode 中将本目录作为本地 Swift Package 加入 iOS 键盘扩展，选择产品 `TujiaInput`。在 `UIInputViewController` 里，先取候选并展示汉义，用户点选后再调用 `commit`。它通过 `textDocumentProxy` 写入词，并返回尚待选择的输入。包支持 iOS 13 起。工程包含可安装的安卓键盘，iOS 提供给键盘扩展使用的程序库。
+在 Apps 根目录运行 `make fetch-data` 后，在 Xcode 中将本目录作为本地 Swift Package 加入 iOS 键盘扩展，选择产品 `TujiaInput`。在 `UIInputViewController` 里，先取候选并展示汉义，用户点选后再调用 `commit`。它通过 `textDocumentProxy` 写入词，并返回尚待选择的输入。包支持 iOS 13 起。工程包含可安装的安卓键盘，iOS 提供给键盘扩展使用的程序库。
 
 ```swift
 import TujiaInput
@@ -153,48 +146,15 @@ final class KeyboardController: UIInputViewController {
 
 ## 构建安卓安装包
 
-使用 Android Studio 打开本目录，或在装有 JDK 17、Android SDK Platform 35、Build Tools 35.0.0、NDK 28.2.13676358 和 CMake 3.22.1 的环境中运行。离线资源校验使用 Python 3.9 或更新版本。工程附带 Gradle Wrapper、输入法词表和学习资源包。
+先在 Apps 根目录运行 `make fetch-data`，再用 Android Studio 打开 `keyboard/`。准备 JDK 17、Android SDK 35、Build Tools 35.0.0、NDK 28.2.13676358 和 CMake 3.22.1。下面的命令从 `keyboard/` 运行。
 
 ```sh
 ./gradlew :app:assembleHandwritingDebug :app:assembleTypingOnlyDebug
 ```
 
-也可以用构建脚本生成测试包。先将 `ANDROID_HOME` 指向 SDK，再运行以下命令。
+加 `-PkeyboardOnly=true` 构建独立输入法，加 `-PautoUpdate=true` 构建联网版。两个参数可合用。离线学习版默认导出读本。`-PpinnedReader=true` 选用随词库取回的快照。联网学习版还会读取锁里的 `refreshed` 标记。完整规则见 [Android 更新](../docs/offline-data-updates.md)。
 
-```sh
-./tools/build-apk.sh build/tujia-keyboard.apk
-```
-
-提交到 main 或打开拉取请求后，GitHub Actions 会运行核心测试、构建 APK 并校验签名。手写版下载 `bizic-keyboard-debug`，仅使用拼音和音标可下载 `bizic-keyboard-typing-only-debug`。手机上连续升级试用版，请使用 Releases 中由同一证书签名的 APK。[构建记录](https://github.com/luggroo/bizic-apps/actions/workflows/android.yml)
-
-开发构建的版本和签名以当前构建配置为准。覆盖安装已发布版本需要使用相同的签名证书，且 versionCode 不低于已安装版本。
-
-共享页面、字体、词典、语法和语料固定在 `learning-content/learning.zip`。它由 `bizic-dictionary` 导出。包内 `offline-manifest.json` 的 `sourceRevision` 记录词典仓库提交，`contentVersion` 标识语言数据版本。构建时先核对 `learning.sha256` 和每个文件的摘要，再将内容打入 APK 的 `assets/learning/`。用户通过安装新版应用更新这些资料。
-
-更新快照时，在词典仓库按 `docs/offline-reader.md` 运行 `scripts/export-offline.py`。核对清单中的来源提交后，将生成的 ZIP 和它的 SHA-256 摘要一起提交到本仓库。固定的快照可供两个安卓变体独立构建。
-
-本地开发分支 `prototype/online-reader` 保留了早期在线资料原型（`338883ca`），供将来的版本参考。本离线版从 `phase1-offline-review` 构建。
-
-```sh
-python3 qa/test_learning_snapshot.py
-aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
-python3 qa/verify-apk.py --aapt "$aapt" --typing-only app/build/outputs/apk/typingOnly/debug/app-typingOnly-debug.apk
-python3 qa/verify-apk.py --aapt "$aapt" app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk
-python3 qa/apk_size.py app/build/outputs/apk/typingOnly/debug/app-typingOnly-debug.apk
-```
-
-### 自动签名
-
-推送与 APK 版本一致的标签（例如版本 `0.3.7` 对应 `v0.3.7`）会触发签名。也可以在主分支手动运行 [Sign Android release APKs](https://github.com/luggroo/bizic-apps/actions/workflows/sign-android.yml)。成功后，从运行页面底部下载包含两个中文名 APK 和 `SHA256SUMS` 的签名产物。发布到 Releases 仍由发布流程处理。
-
-仓库管理员在 **Settings → Secrets and variables → Actions → Repository secrets** 中配置以下项目。密钥库使用正式版签名私钥。工作流会逐包比对证书指纹。
-
-| Secret | 内容 |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | 原始 JKS 或 PKCS12 密钥库文件的 Base64 编码 |
-| `ANDROID_STORE_PASSWORD` | 密钥库密码 |
-| `ANDROID_KEY_ALIAS` | 签名私钥的别名 |
-| `ANDROID_KEY_PASSWORD` | 私钥密码，与密钥库密码相同时可省略 |
+[Android CI](../.github/workflows/android.yml)构建并校验八种调试包。正式 APK 在 [Releases](https://github.com/luggroo/bizic-apps/releases) 下载。调试签名和正式签名不同。旧签名配置保存在 `docs/disabled-workflows/`，推送标签不会启动这些文件。
 
 ## 测试
 
@@ -221,19 +181,8 @@ swift test
 
 土家语权重是毕兹学堂北部语料中可对齐到相应词形和义项的出现次数。没有可判定义项的语料记为 0。普通汉语权重来自 wordfreq 的中文词频估计，保存为 Zipf 值的 100 倍。来源版本、匹配方法、授权文件见 `shared/bundle/Assets/licenses`；手写字形的授权见 `shared/bundle/Assets/handwriting`。
 
-录制工具在 `tools/story-demo`。山歌的无调按键、叶氏拼音、带调号拼写、记音字和简短汉义可在同一份清单里逐词核对。[查看《山歌两首》输入清单](tools/story-demo/shange-spelling.tsv)
+录制工具在 `tools/story-demo`。山歌的无调按键、叶氏拼音、带调号拼写、记音字和简短汉义可在同一份清单里逐词核对。[查看《山歌两首》输入清单](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/tools/story-demo/shange-spelling.tsv)
 
-更新语料时，先把正字及词条例外应用到基础词表，再从毕兹学堂原始数据重建故事词和词频。使用 Python 3 和 Node 运行：
-
-```sh
-python3 tools/apply_orthography.py /path/to/demo/dist
-python3 tools/story-demo/prepare_story.py /path/to/bizic-dictionary /path/to/bizic-translator /path/to/demo/dist
-python3 tools/prepare_han_readings.py /path/to/bizic-translator /path/to/pypinyin-0.55.0-py2.py3-none-any.whl
-python3 tools/import_words.py /path/to/demo/dist --dictionary-site /path/to/bizic-dictionary/site --web /path/to/demo/dist/ranking.js
-python3 tools/import_ngrams.py /path/to/bizic-dictionary/site
-python3 tools/import_syllable_senses.py /path/to/bizic-dictionary/site
-```
-
-如有新的土家语词频，可以将 `id` 和 `frequency` 两列保存为制表符分隔的 UTF-8 文件，重新导入时加上 `--tujia-frequencies 文件路径`。文件中列出的词使用新计数，其余词继续使用语料估计。词 ID 对应 `words.tsv` 的首列，数值为非负整数。
+更新词频、故事词和汉字审订时，先在 [Dictionary](https://github.com/luggroo/bizic-dictionary/blob/main/docs/input-method-sync.md) 核对来源和候选规则。更新 Apps 的[数据锁](../docs/content-ownership.md)后运行 `make check-sync`。词频表使用 `id` 和非负整数 `frequency` 两列，按 UTF-8 保存，用制表符分隔。
 
 安卓系统键盘的生命周期与上屏交互参考了[同文输入法 Trime](https://github.com/osfans/trime)。

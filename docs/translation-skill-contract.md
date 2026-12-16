@@ -1,11 +1,13 @@
 # Translation Skill compatibility contract
 
-The website is the canonical linguistic data source. The translation Skill is a
-separate repository with a versioned static export and independent embedding index.
+[Dictionary](https://github.com/luggroo/bizic-dictionary) maintains the lexical records, source metadata and reviewed transcriptions.
+[Apps](https://github.com/luggroo/bizic-apps) builds the website from a pinned Dictionary commit.
+[Translator](https://github.com/luggroo/bizic-translator) exports its static shards from a single Dictionary revision per run.
+Check both revisions before investigating a difference between a website result and a translation lookup.
 
 ## Published contracts
 
-The production build generates:
+The production build writes these files.
 
 - `/text/catalog.json`: existing static query templates and source discovery.
 - `/text/contract.json`: read-only SHA-256 fingerprints of the canonical
@@ -20,28 +22,19 @@ No browser script loads the contract. There is no per-query server computation.
 
 Preserve existing entry/attestation IDs, source attribution, original spellings,
 tone and dialect scopes, source qualifications and canonical text links. If an
-identity migration is unavoidable, coordinate it with bizic-translator rather than
-allowing an unattended synchronization to reassign prior evidence.
+identity migration is unavoidable, review the mapping with Apps and Translator before updating the shards.
 
-A Git source commit changing only presentation need not invalidate the translation
-lexicon: compare actual content hashes, not only source revision strings.
+For presentation-only updates, compare the file hashes and ID fingerprints before rebuilding the translation lexicon.
 
 ## Test
 
-After the production preparation steps:
+Run the data build at the repository root and check the generated contract.
 
 ```sh
-node scripts/test-skill-contract.cjs site
-node scripts/test-readable-dictionary.cjs site
+make data
+node scripts/test-skill-contract.cjs build/data
 ```
 
-The first test verifies the actual generated contract and injects duplicate IDs,
-source and converter drift and changed URLs. The existing second test checks full
-published entry coverage and follows real text links without JavaScript on desktop
-and mobile. Both are covered by the PR workflow, and the contract by Pages CI.
+For the browser test, install Playwright and Chromium as in the [compatibility workflow](../.github/workflows/check-skill-contract.yml), then run `node scripts/test-readable-dictionary.cjs build/data`. The test follows text links with JavaScript disabled. The [Translator verifier](https://github.com/luggroo/bizic-translator/blob/main/scripts/verify-site-contract.py) checks every shard and source witness against a matching Dictionary checkout.
 
-The companion translator verifier validates every static shard, pronunciation
-representation and source witness against a single pinned dictionary checkout,
-and blocks unattended ID removal or reassignment.
-
-Web modernization tooling must not be a translation Skill runtime dependency.
+Coordinate changes to IDs, notation, fields or routes across all three repositories. Exercise existing Android v1 clients before publishing. Keep the static lookup usable offline.

@@ -1,5 +1,7 @@
 # Android 输入法 QA · 0.3 系列
 
+下列测量保留当时的样本和版本。复测当前 APK 请从 [Apps 的 Android 工作流](https://github.com/luggroo/bizic-apps/blob/main/.github/workflows/android.yml)核对工具版本和参数。
+
 0.3.1 修复了在设备负载较高时连续点同一个键偶尔漏字的问题。原始记录分别标注测量版本和安装包摘要。验收覆盖拼写、记音、连续手写以及宿主收到的文字。安卓端用跨进程测试操作已启用的系统输入法，再从宿主读取正文、选区和编辑动作。词库评测直接调用安卓与 iOS 共用的候选引擎。
 
 | 想了解的问题 | 测试依据 |
@@ -15,7 +17,7 @@
 
 ## 山歌与词库
 
-《山歌两首》第一首共有四行、22 次选词。互动 Demo 的三种自动播放分别核对整首记音汉字、带调号拼写和叶氏拼音。手机上的记事本录像另行记录实际按键和上屏结果。[逐词对照](../tools/story-demo/shange-spelling.tsv)
+《山歌两首》第一首共有四行、22 次选词。互动 Demo 的三种自动播放分别核对整首记音汉字、带调号拼写和叶氏拼音。手机上的记事本录像另行记录实际按键和上屏结果。[逐词对照](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/tools/story-demo/shange-spelling.tsv)
 
 原图的 1,000 对音节有 175 个句首项。叶氏拼音与带调号拼写分别通过 1,000 项顺序核对。0.3.3 的设备用例检查点音节即可提交所选输出形式，并保持已确认词的上下文。
 
@@ -32,9 +34,9 @@ python3 qa/verify-apk.py tujia-keyboard-0.3.3.apk
 
 第二条命令需要已解锁的 Android 测试设备、JDK 和 Android SDK。也可以在 GitHub 运行 Android 15 设备工作流并下载测试证据。[构建与签名检查](../.github/workflows/android.yml) · [Android 15 设备测试](../.github/workflows/device-qa.yml)
 
-## 毕资学堂离线版复验
+## 毕兹学堂离线版复验
 
-在键盘仓库根目录运行下列命令。准备 JDK 17、Android SDK 35、NDK `28.2.13676358`、CMake `3.22.1`、Node 22 及一台已解锁的空白 AVD。用 `adb devices` 查出模拟器序列号，替换示例中的 `emulator-5554`。飞机模式和升级测试分别检查首次安装前的状态，并在结束时卸载自己的测试包。旧版系统切换飞行模式需要 AOSP 的 userdebug 镜像。
+在仓库根目录运行 `make fetch-data`，再到 `keyboard/` 运行下列命令。准备 JDK 17、Android SDK 35、NDK `28.2.13676358`、CMake `3.22.1`、Node 22 及一台已解锁的空白 AVD。用 `adb devices` 查出模拟器序列号，替换示例中的 `emulator-5554`。飞机模式和升级测试分别检查首次安装前的状态，并在结束时卸载自己的测试包。旧版系统切换飞行模式需要 AOSP 的 userdebug 镜像。
 
 ```sh
 export ANDROID_SERIAL=emulator-5554
@@ -43,10 +45,10 @@ typing=app/build/outputs/apk/typingOnly/debug/app-typingOnly-debug.apk
 hand=app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk
 npm install --prefix build/qa-node --no-save --package-lock=false playwright@1.62.1
 NODE_PATH="$PWD/build/qa-node/node_modules" node qa/learning-device.cjs "$ANDROID_SERIAL" "$typing" \
-    ../bizic-dictionary/scripts/test-offline-mobile.cjs build/qa-reader
+    ../scripts/test-offline-mobile.cjs build/qa-reader
 ```
 
-`bizic-dictionary` 路径应指向与内容快照对应的词典代码。测试在关闭网络、输入法尚未启用时安装 APK，核对首次隐私说明首屏的离线声明和默认勾选的操作记录开关，退出后重新启动，再取消勾选并同意进入。接受后，测试在系统 WebView 中使用抽屉、设置与词典，重新打开隐私说明核对已保存的选择，并保存整屏截图。冷启动还会复验同意状态。Android 7 的原厂 WebView 按系统镜像可能为 Chromium 51 或 52，测试使用其支持的 DevTools 命令。设备指纹、浏览器版本、联网状态和逐项结果见 `build/qa-reader/results.json`。
+测试在关闭网络、输入法尚未启用时安装 APK，核对首次隐私说明首屏的离线声明和默认勾选的操作记录开关，退出后重新启动，再取消勾选并同意进入。接受后，测试在系统 WebView 中使用抽屉、设置与词典，重新打开隐私说明核对已保存的选择，并保存整屏截图。冷启动还会复验同意状态。Android 7 的原厂 WebView 按系统镜像可能为 Chromium 51 或 52，测试使用其支持的 DevTools 命令。设备指纹、浏览器版本、联网状态和逐项结果见 `build/qa-reader/results.json`。
 
 跨应用输入测试由独立编辑器接收按键。`learning-ime` 涵盖冷启动候选、分词、两种拼写、模糊音、下词联想、个人词和敏感输入框。`typing-only` 检查候选布局并实测 IPA 补全。
 

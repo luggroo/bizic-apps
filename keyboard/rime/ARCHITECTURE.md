@@ -1,6 +1,6 @@
 # 北部土家语宾动候选
 
-汉语按动词、宾语输入，北部土家语按宾语、动词输出。基本语序见[《土家语参考语法》北部第 2 章](../../docs/reference-grammar.md#north-19-1)。本方案只在构建输入法时生成候选，正式词典、网站、Android 和 Swift 词表保持原样。
+汉语按动词、宾语输入，北部土家语按宾语、动词输出。基本语序见[《土家语参考语法》北部第 2 章](https://github.com/luggroo/bizic-apps/blob/main/grammar/reference-grammar.md#north-19-1)。本方案只在构建输入法时生成候选，正式词典、网站、Android 和 Swift 词表保持原样。
 
 ## 整词与同音词
 
@@ -17,7 +17,7 @@
 - `docs/reference-grammar.md` 北部例句的拼音行和逐词行。列数要一致，形式和释义都要相符。宾语和动词之间可以有数词和量词，如「鸡蛋 两 量词 煎」。
 - 现有键盘的词形、汉语读音与字频表。多音字依词义处理，如「削苹果」读 xiāo。
 
-[ov-frames.tsv](../tools/data/ov-frames.tsv) 维护语义限制。[ov_phrases.py](../tools/ov_phrases.py) 在这些限制内选取词条。
+[ov-frames.tsv](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/tools/data/ov-frames.tsv) 维护语义限制。[ov_phrases.py](../tools/ov_phrases.py) 在这些限制内选取词条。
 
 |规则|适用条件|
 |---|---|
@@ -42,4 +42,4 @@ C++ 兼容性测试在临时目录生成 `kind=phrase` 的词表行，使用空�
 
 `bash keyboard/rime/test.sh` 运行独立反例、固定输入及从投影生成的全量检查。固定用例检验首屏、注释和提交，全量检查遍历所有候选页。覆盖率衡量输入法能否返回预期候选。实际搭配是否自然仍需母语者核实。Linux 上的 librime 测试未覆盖鼠须管、小狼毫及仓输入法的安装、界面和内存占用。
 
-共享后缀及 IPA 键码来自 [language-rules.json](../tools/data/language-rules.json)，Lua 包在构建时读取结构化规则。可选的 [C++ 会话](../experiment/README.md) 通过源词条 ID 渲染组合。
+共享后缀及 IPA 键码来自 [language-rules.json](https://github.com/luggroo/bizic-dictionary/blob/main/keyboard/tools/data/language-rules.json)，Lua 包在构建时读取结构化规则。可选的 [C++ 会话](../experiment/README.md) 通过源词条 ID 渲染组合。
