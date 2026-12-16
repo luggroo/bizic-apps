@@ -74,6 +74,17 @@ function synonymEntries(w,candidates){
 }
 function wordForms(w){return [...(typeof reviewedSpelling==='function'?notationValues(w,'ye').flatMap(v=>[reviewedSpelling(w,v.text,'ye'),reviewedSpelling(w,accentForNotation(w,v),'accent')]):[]),...(isSouthernWord(w)?southernNotationValues(w).flatMap(v=>[v.accent,v.poj]):[]),...(w.forms||[w.term]),...Object.keys(NOTATION_LABELS).flatMap(k=>notationValues(w,k).map(x=>x.text)),...notationValues(w,'ye').map(v=>accentForNotation(w,v))]}
 function wordSearchText(w){return [...wordForms(w),w.zh,...(w.glosses||[w.en]),w.alt].join(' ')}
+function previousTranscriptionHTML(a){
+ if(!a.originalTerm||!a.parserCorrection)return '';
+ const source=a.dictionarySource;
+ const label=a.correctionStatus==='unverif'
+  ?'<span data-ui-english="Provisional correction">暂校，原读待核</span>'
+  :'<span data-ui-english="Corrected">校订</span>';
+ const ye=source?.previousYe?`<span data-ui-content data-script="transliteration">${E(source.previousYe)}</span> `:'';
+ const ipa=source?.previousIPA||a.originalTerm;
+ const page=source?.previousYe && source.page?` <span data-ui-english="(p. ${E(source.page)})">（第 ${E(source.page)} 页）</span>`:'';
+ return `${label} · <span data-ui-english="Previous transcription">原表</span>${page} ${ye}<span data-ui-content data-script="ipa">${ipaReadingHTML(ipa)}</span>`;
+}
 function wordSourceGroups(w){
  const groups=new Map();
  // Sheets supply fallback evidence per entry and canonical source. Filter
@@ -90,7 +101,9 @@ function wordSourceGroups(w){
   const key=JSON.stringify([ipa,originalIPA,plainTones(a.term).normalize('NFKC').replace(/\s+/g,'').toLowerCase(),(a.en||'').trim()]);
   const records=groups.get(id).records;
   if(!records.has(key))records.set(key,{term:a.term,ipa,originalIPA,en:a.en,translations:new Set(),locations:new Set(),notes:new Set()});
-  const r=records.get(key);if(a.zh)r.translations.add(a.zh);if(a.locator)r.locations.add(a.locator);if(a.toneReview)r.notes.add(a.toneReview);if(a.parserCorrection)r.notes.add(a.parserCorrection);
+  const r=records.get(key);if(a.zh)r.translations.add(a.zh);if(a.locator)r.locations.add(a.locator);if(a.toneReview)r.notes.add(a.toneReview);
+  if(a.dictionarySource?.previousIPA)(r.previous??=new Set()).add(previousTranscriptionHTML(a));
+  else if(a.parserCorrection)r.notes.add(a.parserCorrection);
  }
  return [...groups.values()].map(g=>({...g,records:[...g.records.values()]}));
 }
@@ -140,6 +153,7 @@ function dictionaryProvenance(w,variants=''){
    return `<div class="citation-record">${terms.length>1?form(r):''}
     <span data-ui-content>${meanings.map(E).join(' · ')}</span>
     ${locator?`<div class="citation-location" data-ui-content>${E(locator)}</div>`:''}
+    ${[...r.previous||[]].map(old=>`<div class="citation-location">${old}</div>`).join('')}
     ${[...r.notes].map(n=>`<p class="notice warn">${E(n)}</p>`).join('')}</div>`;
   }).join('');
   return `<details class="source-word-record" data-source-id="${E(id)}">
