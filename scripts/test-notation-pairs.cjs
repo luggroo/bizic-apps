@@ -45,7 +45,9 @@ for(const f of ['ipa-normalize.js','notation-profiles.js','notation-ui.js','sout
  assert.deepEqual(pojiao.tones['r|ǎ'],['21']);
  assert.deepEqual(new Set(pojiao.tones['v|à']),new Set(['53','55']));
  assert(pojiao.unresolved.some(row=>row.reason==='原词表标记存疑'));
- assert.equal(shilu.records,3200);
+ // 熊猫 and 一件皮衣 have source IPA but no reviewed Ye spelling.
+ assert.equal(shilu.records,3328);
+ assert.equal(D.dictionaryImports['1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ'].articles,3330);
  assert(shilu.stored>10000);
  assert.deepEqual(shilu.tones['r|ǎ'],['21']);
  assert.deepEqual(report['yubao-60823'].tones['r|a'],['33']);

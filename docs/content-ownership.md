@@ -34,6 +34,17 @@ make web
 
 要退回上一版，恢复那一版的锁文件和配套代码，重新取数、验证和构建。已发出的 Android 资料序号继续递增。
 
+## 核对保靖和他砂的词例与山歌
+
+在 Dictionary 校订词头和例句后，将这里的锁文件指向同一批数据。保靖词汇章的例句和第十一章山歌共享书目，但分开浏览。山歌详情逐行显示 IPA、记音字和汉译。书页链接按该行所在页定位，复制引用使用整首歌的页码范围。词条的来源和例句详情保留校订前的记法。标为待核的他砂词头和只留存档的记录仍由词库管理。
+
+```sh
+make fetch-research web
+node scripts/test-li-qiqun.cjs build/web
+node scripts/test-baojing-examples.cjs build/web
+node scripts/test-baojing-examples-browser.cjs build/web
+```
+
 ## 改语法或翻译展示
 
 [语法模板](../grammar/)保留章节、分析、锚点和例证顺序。`{{evidence:…}}` 指向 [Dictionary 的语法引文](https://github.com/luggroo/bizic-dictionary/tree/main/data/grammar-only)。一个引用有时是一整张表。修改原文时沿用原 ID，修改分析时编辑模板。`docs/reference-grammar.md` 是构建结果。

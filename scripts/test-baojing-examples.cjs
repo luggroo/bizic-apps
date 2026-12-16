@@ -35,6 +35,36 @@ for (const [id, meaning] of [['baojing-shilu-2856','站'],['baojing-shilu-2876',
   assert.equal(dictionary.words.find(w => w.id === id)?.zh, meaning);
 }
 assert.equal(corpus.get(4002).annotation, '原表标音待核');
+const titles = data.corpus.filter(c=>c.id.startsWith('baojing-song-'));
+assert.equal(titles.length,55);
+assert.equal(titles.reduce((n,c)=>n+c.blocks.length,0),1533);
+assert.equal(titles[0].printedPage,177);
+assert.equal(titles.at(-1).lastPrintedPage,298);
+for (const c of titles) {
+  assert(c.source===source && c.externalText && !c.bookSentence && !ids.has(c.id));
+  c.blocks.forEach((b,i)=>{
+    assert.equal(b.number,i+1);
+    assert.equal(b.pdfPage,b.page+15);
+    assert(b.hanzi && b.ipa && b.zh && c.text.includes(b.zh));
+  });
+}
+assert(titles[3].blocks[4].originalIPA.endsWith('xie³⁵'));
+assert(titles[3].blocks[4].ipa.endsWith('ɕie³⁵'));
+const corrected = dictionary.words.filter(w=>w.id.startsWith('baojing-shilu-'));
+const byLine = n=>corrected.find(w=>w.id==='baojing-shilu-'+n);
+assert.equal(corrected.length,3330);
+for (const [line,ye] of [['0145','kuxzardienvdenr'],['0271','gofguixnier'],['2862','xiongf'],
+  ['2956-3','kixzex'],['2966','zunx'],['3433','mienxzar']]) {
+  assert.equal(byLine(line).notations.ye[0].text,ye);
+}
+assert.equal(byLine('0554').notations.ye.length,0);
+assert.equal(byLine('2434').notations.ye.length,0);
+assert.equal(byLine('3272').attestations[0].originalTerm,'tsʻ³⁵xi⁵³tʻai³⁵');
+assert.equal(byLine('3272').term,'tsʰa³⁵ɕi⁵³tʰai³⁵');
+assert(!byLine('2788-2'));
+assert.equal(corpus.get(3950).spellings[0].ye,'soxsirjienfmixlifbuxyif');
+assert.equal(corpus.get(3929).originalIPA.includes('xie⁵⁵'),true);
+assert.equal(corpus.get(3929).ipa.includes('ɕie⁵⁵'),true);
 const prepared = path.join(site, 'prepared/corpus-index.json.gz');
 if (fs.existsSync(prepared)) {
   const index = JSON.parse(zlib.gunzipSync(fs.readFileSync(prepared))).corpus;

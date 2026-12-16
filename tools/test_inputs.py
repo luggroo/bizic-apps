@@ -2,6 +2,10 @@
 import json
 import subprocess
 import unittest
+from unittest import mock
+from tempfile import TemporaryDirectory
+from pathlib import Path
+import dictionary
 
 import pinned
 
@@ -11,6 +15,23 @@ ASSETS = LOCK['assets']
 
 
 class InputTests(unittest.TestCase):
+    def test_pin_revision_from_checkout(self):
+        with TemporaryDirectory() as work:
+            checkout = Path(work)
+            lock = checkout / 'dictionary.lock.json'
+            lock.write_text('{}', encoding='utf8')
+            def git(*args):
+                return subprocess.check_output(['git', '-C', work, *args]).decode().strip()
+            git('init', '-q')
+            git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                'commit', '-q', '--allow-empty', '-m', 'Dictionary revision')
+            with mock.patch.object(dictionary, 'LOCK', lock), mock.patch.object(dictionary, 'fetch') as fetch, \
+                    mock.patch('sys.argv', ['dictionary.py', '--pin', work]):
+                dictionary.main()
+            expected = dict(commit=git('rev-parse','HEAD'), contentRevision=1, refreshed=False)
+            self.assertEqual(json.loads(lock.read_text(encoding='utf8')), expected)
+            fetch.assert_called_once_with(expected, checkout)
+
     def test_locked_outputs(self):
         pinned.materialize(ASSETS)
         for name in pinned.outputs(ASSETS):

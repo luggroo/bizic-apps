@@ -43,7 +43,15 @@ function dialectMatches(item){return !state.dialect||dialectTags(item).has(state
 function wordVarietyInfo(w){if(w.lexicalPrimaryVariety)return w.lexicalPrimaryVariety;const tags=dialectTags(w),loc=String(w.location||'').trim();if(tags.has('保靖阳朝'))return {label:'北部•保靖厦',kind:'yangchao'};if(tags.has('保靖碗米坡'))return {label:'北部•保靖沙沙',kind:'wanmipo'};if(tags.has('保靖'))return {label:loc||'保靖',kind:'baojing'};if(tags.has('龙山')||tags.has('北部'))return {label:'北部•龙山福石',kind:'longshan'};if(tags.has('南部'))return {label:'南部 · 泸溪潭溪',kind:'south'};return {label:loc||w.dialect||'未标明',kind:'other'}}
 function wordVarietyPill(w){const v=wordVarietyInfo(w);return `<span class="pill variety-pill variety-${v.kind}">${E(v.label)}</span>`}
 function bookSentenceURL(c){return (S[c.source]?.originalBook||S[c.source]?.url||'').split('#')[0]+'#page='+c.page}
-function corpusCitation(c){if(c.bookSentence){const url=bookSentenceURL(c);return [c.title,`/${c.originalIPA}/`,c.annotation,(entryCitations[c.source]?.[2]||S[c.source]?.title||'')+'，第 '+c.printedPage+' 页',url].filter(Boolean).join('；')}return [c.title,S[c.source]?.title,'编号 '+c.code,c.page?'PDF 第 '+c.page+' 页':'',S[c.source]?.url,S[c.audio]?.url?'录音：'+S[c.audio].url:''].filter(Boolean).join('；')}
+function corpusCitation(c){
+ if(c.externalText&&c.source==='1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ'&&c.genre==='山歌'){
+  const span=c.printedPage===c.lastPrintedPage?c.printedPage:c.printedPage+'–'+c.lastPrintedPage;
+  return [c.title,'《保靖县土家语实录》第十一章，第 '+span+' 页',bookSentenceURL(c)].join('；');
+ }
+ if(c.bookSentence){
+  const url=bookSentenceURL(c),previous=c.previousIPA||c.sourceRecord?.correctedIPA&&c.originalIPA;
+  const reading=previous?`校订 /${c.ipa}/，校订前 /${previous}/`:`/${c.originalIPA}/`;
+  return [c.title,reading,c.correctionStatus==='unverif'?'原书读音待核':'',c.annotation,(entryCitations[c.source]?.[2]||S[c.source]?.title||'')+'，第 '+c.printedPage+' 页',url].filter(Boolean).join('；')}return [c.title,S[c.source]?.title,'编号 '+c.code,c.page?'PDF 第 '+c.page+' 页':'',S[c.source]?.url,S[c.audio]?.url?'录音：'+S[c.audio].url:''].filter(Boolean).join('；')}
 // Parallel lexical alternatives recorded together; spaces elsewhere retain their phrase meaning.
 const YUBAO_PARALLEL_FORMS={
  'yubao-60756-v-0594':['khu53pa33thi33ma33','thi55thəu55tɕaŋ53'],

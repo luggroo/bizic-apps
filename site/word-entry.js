@@ -94,7 +94,20 @@ function entryRepresentative(spelling,point){
  const units=spelling.normalize('NFC').toLowerCase().split(/[-\s'’·]+/).filter(Boolean).map(read);
  return units.every(Boolean)?units.join(''):'';
 }
+function reviewedEntryIPA(w){
+ // Ye collapses several finals and cannot recover the original tone system.
+ // Keep the reviewed source reading on single-witness entries (e.g. miẽ⁵⁵).
+ const witness=w.attestations?.length===1?w.attestations[0]:null;
+ const reviewed=witness && (witness.id?.startsWith('baojing-shilu-') &&
+   (witness.originalTerm||/iẽ|iuŋ|uo|uẽ/u.test(witness.term)) ||
+   witness.id?.startsWith('li2021-') && witness.correctionStatus);
+ if(!w._reviewedReading && !reviewed)return '';
+ const ipa=wordIPA(w);
+ return ipa.length===1?ipa[0]:'';
+}
 function entryPronunciation(w,groups){
+ const reviewed=reviewedEntryIPA(w);
+ if(reviewed && groups.length===1)return reviewed;
  const accent=w._display?.accent||(!isSouthernWord(w)?groups.map(g=>({text:spellingDisplay==='ye'?yeToAccent(g.text):g.text})):groups);
  const point=entryPoint(wordVarietyInfo(w).label);
  const main=entryRepresentative(accent[0]?.text,point);
