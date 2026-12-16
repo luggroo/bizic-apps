@@ -3,7 +3,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const path=require('node:path'),root=path.resolve(__dirname,'../site');
 const ctx=vm.createContext({window:{},fetch:async name=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8'))}),E:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),normalizeIPA:s=>s});
 vm.runInContext(fs.readFileSync(path.join(root,'longshan-texts.js'),'utf8'),ctx);
-const app=fs.readFileSync(path.join(root,'app.js'),'utf8');vm.runInContext(app.match(/function corpusCollectionKey\(c\)\{[^}]+\}/)[0],ctx);
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+vm.runInContext(app.match(/function (?:isBaojingSong|corpusCollectionKey)\(c\)\{[^}]+\}/g).join('\n'),ctx);
+const baojing={source:'1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ',externalText:true};
+assert.equal(ctx.corpusCollectionKey({...baojing,genre:'山歌'}),'baojing-songs');
+assert.equal(ctx.corpusCollectionKey(baojing),baojing.source);
 (async()=>{
  const data={corpus:[],sources:[]};await ctx.loadLongshanTexts(data);
  const record=data.corpus.find(c=>c.id==='xu-tujia-annotated-2-1-excerpt');
