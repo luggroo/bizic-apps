@@ -38,7 +38,7 @@ make web
 
 [坡脚校订表](https://github.com/luggroo/bizic-dictionary/blob/main/research/han-tujia-errata.tsv)保留每条来源记录的编号和两套拼音、音标。换锁后可用书页 360 的[“漫长”](https://www.tujia.biz/entry/?id=han-tujia-360-967778bb863c0e)核对。当前读音是 `hxier div hxier gaf` /ɣie²¹ ti⁵³ ɣie²¹ ka³⁵/，原表是 `hxir div hxir gaf` /rie²¹ ti⁵³ rie²¹ ka³⁵/。
 
-单条校订记录且只有一种读音时，标题用校后音标。合并多来源的词条继续展示代表音，在“记音与出处”核对各书原记音。按记音和按出处两种视图均列出校订前的拼音和音标。暂校标记来自词库，切换界面语言后仍可见。
+单条校订记录且只有一种读音时，标题用校后音标。合并多来源的词条继续展示代表音，在“记音与出处”核对各书原记音。按记音和按出处两种视图均列出校订前的拼音和音标。[页图核对表](https://github.com/luggroo/bizic-dictionary/blob/main/research/han-tujia-page-checks.tsv)记录的印刷拼音和音标对应 `printedYe` 与 `printedIPA`，同旧表相同时合并显示。第 29 页“悲泣”的原印、校前词表和校后词条分别作 nxief、hxef、hxief。
 
 ## 核对保靖和他砂的词例与山歌
 

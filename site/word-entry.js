@@ -101,7 +101,7 @@ function reviewedEntryIPA(w){
  const reviewed=witness && (witness.id?.startsWith('baojing-shilu-') &&
    (witness.originalTerm||/iẽ|iuŋ|uo|uẽ/u.test(witness.term)) ||
    witness.id?.startsWith('li2021-') && witness.correctionStatus ||
-   witness.id?.startsWith('han-tujia-') && witness.dictionarySource?.previousIPA);
+   witness.id?.startsWith('han-tujia-') && (witness.dictionarySource?.previousIPA||witness.dictionarySource?.printedIPA));
  if(!w._reviewedReading && !reviewed)return '';
  const ipa=wordIPA(w);
  return ipa.length===1?ipa[0]:'';

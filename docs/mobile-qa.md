@@ -41,7 +41,7 @@
 
 ## 可复跑的回归脚本
 
-运行 `node scripts/test-lexical-forms-browser.cjs build/web`，核对手机和桌面的坡脚词条。测试用[“漫长”](https://www.tujia.biz/entry/?id=han-tujia-360-967778bb863c0e)检查第一、第三音节校订后的标题，并展开“记音与出处”核对新旧拼音与音标。
+运行 `node scripts/test-lexical-forms-browser.cjs build/web`，核对手机和桌面的坡脚词条。测试用[“漫长”](https://www.tujia.biz/entry/?id=han-tujia-360-967778bb863c0e)检查第一、第三音节校订后的标题，并展开“记音与出处”核对新旧拼音与音标。另检查“悲泣”原书和旧表分列，以及“夜”第二义的英文标签和原印音标。
 
 需先安装 Playwright 及对应浏览器。测试服务器默认挂载在 `/bizic-dictionary/`，覆盖 GitHub Pages 子目录路径。
 
