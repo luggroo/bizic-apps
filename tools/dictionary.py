@@ -96,8 +96,8 @@ def main():
     args = cli.parse_args()
     lock = json.loads(LOCK.read_text(encoding='utf8'))
     if args.pin:
-        def upstream(*args):
-            return git('-C', str(args.pin.resolve()), *args).decode().strip()
+        def upstream(*git_args):
+            return git('-C', str(args.pin.resolve()), *git_args).decode().strip()
         if upstream('rev-parse', '--is-shallow-repository') != 'false':
             cli.error('Content revision requires full first-parent history')
         sha = upstream('rev-parse', 'HEAD')

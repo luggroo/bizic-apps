@@ -59,6 +59,39 @@ let server;
    await page.selectOption('#ui-language','zh');
    await page.waitForFunction(()=>TujiaUI.language==='zh'&&!SitePages.pending);
    assert((await detail.innerText()).includes('原表标音待核。'));
+   await page.goto(base+'#corpus?corpusCollection=baojing-songs');
+   await page.locator('h1').filter({hasText:'土家语山歌'}).waitFor();
+   assert((await page.locator('.result-head').innerText()).includes('55 篇语料'));
+   const song=page.locator('[data-open="baojing-song-04"]');
+   await song.click();
+   await detail.locator('.song-verse').first().waitFor();
+   assert.equal(await detail.locator('.song-verse').count(),16);
+   const fifth=detail.locator('.song-verse').nth(4);
+   assert((await fifth.innerText()).includes('ɕie³⁵'));
+   assert((await fifth.innerText()).includes('早已盼你我家来'));
+   assert((await fifth.locator('a').getAttribute('href')).endsWith('#page=196'));
+   await fifth.locator('summary').click();
+   assert((await fifth.innerText()).includes('xie³⁵'));
+   assert((await page.evaluate(()=>corpusCitation(C['baojing-song-04']))).includes('第十一章'));
+   await page.locator('#within').fill('早已盼你我家来');
+   await page.locator('#within-find').click();
+   await fifth.locator('mark').first().waitFor();
+   await page.goto(base+'?id=baojing-shilu-3929#words');
+   await detail.locator('summary').filter({hasText:'校订前标音'}).waitFor();
+   assert((await detail.innerText()).includes('ɕie⁵⁵'));
+   await detail.locator('summary').filter({hasText:'校订前标音'}).click();
+   assert((await detail.innerText()).includes('xie⁵⁵'));
+   for(const [id,ipa] of [['baojing-shilu-3433','miẽ⁵⁵tsa²¹'],['baojing-shilu-3272','tsʰa³⁵ɕi⁵³tʰai³⁵'],
+                          ['baojing-shilu-2862','ɕiuŋ³⁵'],['li2021-48-16','jiɛ⁵⁵pʰi⁵⁵jiɛ⁵⁵pʰa⁵⁵']]){
+    await page.goto(base+'?id='+id+'#words');
+    await detail.locator('.entry-main-ipa').filter({hasText:ipa}).waitFor();
+    if(id==='baojing-shilu-3272'){
+     await detail.locator('.entry-sources > summary').click();
+     assert((await detail.innerText()).includes('tsʻ³⁵xi⁵³tʻai³⁵'));
+    }
+   }
+   await page.goto(base+'#words?q='+encodeURIComponent('红色'));
+   await page.locator('button[data-open="baojing-shilu-3433"]').filter({hasText:'miẽ⁵⁵tsa²¹'}).first().waitFor();
    assert.deepEqual(errors,[]);await page.close();
   }
   console.log('PASS: Baojing examples, searches, source pages and migrated links on desktop and mobile');

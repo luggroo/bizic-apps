@@ -198,7 +198,8 @@
     const id=canonicalSource(a.source),entry=entryCitations[id],title=S[id]?.title||id;
     const name=entry?labels(entry[0],entry[1]):E(title);
     const text=[a.term,a.originalIPA&&a.originalIPA!==a.term?'/'+a.originalIPA+'/':''].filter(Boolean).join(' ');
-    forms.set(id+'\n'+text,`<div>${name} <span lang="tji" data-ui-content>${E(text)}</span></div>`);
+    const old=a.originalTerm && a.parserCorrection ? `<br><small>${a.correctionStatus==='unverif'?labels('暂校，原读待核','Provisional correction'):labels('校订','Corrected')} · ${labels('原表','Previous transcription')} <span data-ui-content data-script="ipa">/${E(a.originalTerm)}/</span></small>`:'';
+    forms.set(id+'\n'+text,`<div>${name} <span lang="tji" data-ui-content>${E(text)}</span>${old}</div>`);
    }
    const method=n.method==='derived'?labels('推导','Derived'):n.method==='editorial-correction'?labels('校订','Edited'):'';
    return `<div class="by-reading"><div>${ipaReadingHTML(n.text)} <small>${method}</small></div><div>${[...forms.values()].join('')||labels('未关联出处','No linked source')}</div></div>`;

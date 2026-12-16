@@ -32,6 +32,8 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
   const w=data.words[i],mini=Object.fromEntries(kept.filter(k=>w[k]!==undefined).map(k=>[k,w[k]]));
   const review=wordClassReview(w);if(review)mini._classReview=review;
   mini._loan=ctx.modernChineseLoanInfo(w);mini._ipa=ctx.wordIPA(w);mini._display={};
+  // The compact index omits witnesses. Keep its IPA identical to the detail heading.
+  if(ctx.reviewedEntryIPA(w))mini._reviewedReading=true;
   ctx.currentWord=w;
   for(const mode of (ctx.isSouthernWord(w)?['accent','poj']:['accent','ye'])){
    ctx.mode=mode;vm.runInContext('spellingDisplay=mode;southernDisplay=mode;',ctx);
