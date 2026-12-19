@@ -6,7 +6,28 @@ const YUBAO_LUXI_CORRECTIONS={
  '0435':{original:'dia21',corrected:'tia21',note:'原记音 dia²¹；据录音，声母为清不送气音 [t]，校订为 tia²¹。'},
  '0502':{original:'nɨ21tɕi21pa35',corrected:'li21tɕi21pa35',note:'原记音 nɨ²¹tɕi²¹pa³⁵；据录音，首音节校订为 li²¹。'},
  '0751':{original:'nɨ33ɣɨ35',corrected:'li33ɣɨ35',note:'原记音 nɨ³³ɣɨ³⁵；据录音，首音节校订为 li³³。'},
- '2168':{original:'lɨ21tɕi21',corrected:'li21tɕi21',note:'原记音 lɨ²¹tɕi²¹；据录音，首音节校订为 li²¹。'}
+ '2168':{original:'lɨ21tɕi21',corrected:'li21tɕi21',note:'原记音 lɨ²¹tɕi²¹；据录音，首音节校订为 li²¹。'},
+ '0027':{original:"me21so35",corrected:"me21su35",note:"原记音 me²¹so³⁵；据录音听辨，校订为 me²¹su³⁵。"},
+ '0702':{original:"ko21lu21",corrected:"ku21lu21",note:"原记音 ko²¹lu²¹；据录音听辨，校订为 ku²¹lu²¹。"},
+ '0788':{original:"do33",corrected:"du33",note:"原记音 do³³；据录音听辨，校订为 du³³。"},
+ '0809':{original:"ko13lu55",corrected:"ku13lu55",note:"原记音 ko¹³lu⁵⁵；据录音听辨，校订为 ku¹³lu⁵⁵。"},
+ '0812':{original:"so33lo35",corrected:"su33lu35",note:"原记音 so³³lo³⁵；据录音听辨，校订为 su³³lu³⁵。末音节 u 在语流中略低，可听近 o。"},
+ '0847':{original:"lo13",corrected:"lu13",note:"原记音 lo¹³；据录音听辨，校订为 lu¹³。"},
+ '0850':{original:"lo13",corrected:"lu13",note:"原记音 lo¹³；据录音听辨，校订为 lu¹³。"},
+ '1060':{original:"tsho13",corrected:"tshu13",note:"原记音 tsʰo¹³；据录音听辨，校订为 tsʰu¹³。"},
+ '1269':{original:"tshe35so35",corrected:"tshe35su35",note:"原记音 tsʰe³⁵so³⁵；据录音听辨，校订为 tsʰe³⁵su³⁵。"},
+ '2367':{original:"zo21ŋo35",corrected:"zu21ŋo35",note:"原记音 zo²¹ŋo³⁵；据录音听辨，校订为 zu²¹ŋo³⁵。"},
+ '0637':{original:"zo13ŋo35",corrected:"zu13ŋo35",note:"原记音 zo¹³ŋo³⁵；据录音听辨，校订为 zu¹³ŋo³⁵。与 2367「姐妹」首音节的听辨结果一致。"},
+ '0090':{original:"na13no55so21",corrected:"na13no55su21",note:"原记音 na¹³no⁵⁵so²¹；据录音听辨，校订为 na¹³no⁵⁵su²¹。"},
+ '2792':{original:"thiau13tsi33bo35",corrected:"diau13tsi33bu35",note:"原记音 tʰiau¹³tsi³³bo³⁵；据录音听辨，校订为 diau¹³tsi³³bu³⁵。首、末音节均经校订；另见 0862「打」。"},
+ '0621':{original:"ɡu33ze33",corrected:"ɡʉ33ze33",note:"原记音 ɡu³³ze³³；据录音听辨，校订为 ɡʉ³³ze³³。首音节元音听辨为 [ɯ]（语保记作 ʉ）。另见 0631「姑父」。"},
+ '0148':{original:"mʉ33tʉ35",corrected:"mu33tʉ35",note:"原记音 mʉ³³tʉ³⁵；据录音听辨，校订为 mu³³tʉ³⁵。首音节为 u，末音节听辨为 [ɯ]（语保记作 ʉ）。"},
+ '2692':{original:"a33su35",corrected:"a33sʉ35",note:"原记音 a³³su³⁵；据录音听辨，校订为 a³³sʉ³⁵。末音节元音听辨为 [ɯ]（语保记作 ʉ）。"},
+ '1784':{original:"ji33thu35",corrected:"ji33thʉ35",note:"原记音 ji³³tʰu³⁵；据录音听辨，校订为 ji³³tʰʉ³⁵。另见 0351「脸盆」。"},
+ '2669':{original:"ku21tsu13",corrected:"kʉ21dzʉ13",note:"原记音 ku²¹tsu¹³；据录音听辨，校订为 kʉ²¹dzʉ¹³。两个音节均经校订；另见 0778「掐」。"},
+ '1492':{original:"a33phe33phe33dzu55",corrected:"a33phe33phe33dzʉ55",note:"原记音 a³³pʰe³³pʰe³³dzu⁵⁵；据录音听辨，校订为 a³³pʰe³³pʰe³³dzʉ⁵⁵。另见 0442「抽」。"},
+ '0349':{original:"jau21si21",corrected:"jo21si21",note:"原记音 jau²¹si²¹；据录音听辨，校订为 jo²¹si²¹。首音节韵母校订为 o。"},
+ '0092':{original:"nau55te21niã33",corrected:"lo55tie21nie33",note:"原记音 nau⁵⁵te²¹niã³³；据录音听辨，校订为 lo⁵⁵tie²¹nie³³。实读听辨为 lo⁵⁵tie²¹ȵie³³；按语保符号写作 lo55tie21nie33。"}
 };
 function surveyWordCorrection(raw,point,serial){
  if(point==='60757'&&serial==='1277'&&raw==='khau33khu55la55')return {original:raw,corrected:'khan21khu55la55'};

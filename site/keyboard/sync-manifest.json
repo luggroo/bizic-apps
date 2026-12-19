@@ -61,8 +61,8 @@
     "shared/bundle/Assets/syllable_senses.tsv": "bce836885e75c8bf49a932c01a6792858b7422d16f206b38690e98581489cdd2",
     "shared/bundle/Assets/handwriting-readings.tsv": "13a33e077c79013798e325b15b8a5983bd2a0716d01d9e64b8be2b673040e360",
     "shared/bundle/Assets/handwriting/medians.tsv": "3b8011cbfafefd40a0ba0d242bc246beb5abc159523cf74ffa2e36626f04543e",
-    "learning-content/learning.zip": "fe6ae34a90fc0fdc12d20dd9d2f0287476e465741e7ad90896ac8d0b302e67a1",
-    "learning-content/learning.sha256": "e7b0312631f9eb8f87f887e9a964c8f14595ae62bb780a5179b971118da131f2",
+    "learning-content/learning.zip": "02463775f8205daa477a4d9f745f491a9a8101b832384d33c2006cb9869278fe",
+    "learning-content/learning.sha256": "554969d5bec30ee8429757730ab3eac03f7082cad9114bd949c176122e76a320",
     "tools/build_platform_lexicon.py": "cff45b7f51c2d14a116915d0492d4e76b473103f12a43b50727ad10d595da2ef",
     "tools/data/northern-candidate-reviews.json": "c114c6b0d597d3e8e6dadd4d9798c3d9eaf89b2a5af4a97810883b878ca18d02",
     "tools/data/northern-han-loans.tsv": "7b38af85b2c06d92ccd2f8471f0de27a0d3fb91301d6d7fa5b30f7b20e290b4b",
@@ -94,8 +94,8 @@
     "annotated-books.json": "4a13093d96a815fd3453055753a4c93b121ffbd72fefab5cae2eef586a7f8910",
     "data.json.gz": "d5849ca70678a0672c61404928d54ae0332c10a5c544a54f3824a97f0f3c802c",
     "dictionary.json.gz": "7697e8819618d01b465e297c890931c9c50bc949fdd5a2c703df69c22c8bf71f",
-    "editorial-notes.js": "afd72003da7927c5278aef40998f17b7ce1df0cf831b4e4cc99008a424e74192",
-    "entry-pronunciations.js": "c72e17e325f14e80353f79a7a5612cf7b6889b4333ba541f7c18c03846622061",
+    "editorial-notes.js": "4c0ab68a06a92217e1ba6481208222336adbda81b761f0e07ebba1ce38b37f03",
+    "entry-pronunciations.js": "7335540a88d715f9f9e06742afab535c4093809aee4fe96584254fb4cb95ee95",
     "gloss-reviews.json": "eb249409d445da3350ea900c6e0f96de00f8d6d37e03b20bbd1aa98ac6308b03",
     "grammar-notation.js": "455993460a54cfed1cdc51193524c2ba60b2d81f7bd6fa9b5eceb1f94fbacd00",
     "han-tujia-cross-source-groups.js": "b824bb208ad90db60353349b8720a0311b0f3cef058fb20590bde3bfb4e2f3cd",
@@ -146,7 +146,7 @@
     "yubao-60824-5.json": "239e744c26c0e32b70587b059fb8e8fc92a36ec3fbac9ae5f09ad44ac5841ddb",
     "yubao-english.json": "93403ed5900aca1dcc367638b838cb4505df9b1d202ce2a0719a996d12cfd184",
     "yubao-manifest.json": "cb29eed737f9a085840c1cb0507da8cf97402bbf2989bb5e92dd6d7b55dfbcc0",
-    "yubao.js": "7a2ea54f1f94fcd4f6b5ace1ce4ed6d05d4f261224e546a240ad4cc9fab93f91"
+    "yubao.js": "5bcac4bb53b2b4df05d053db2122503ea67fd367fee3c7c7acf43494d2a2ff30"
   },
   "wasmSHA256": "b13b6a5377ff0a314d244fef297502546042b88c33935bf9e4c828465502afff"
 }
