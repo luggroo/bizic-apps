@@ -44,6 +44,10 @@ function wordVarietyInfo(w){if(w.lexicalPrimaryVariety)return w.lexicalPrimaryVa
 function wordVarietyPill(w){const v=wordVarietyInfo(w);return `<span class="pill variety-pill variety-${v.kind}">${E(v.label)}</span>`}
 function bookSentenceURL(c){return (S[c.source]?.originalBook||S[c.source]?.url||'').split('#')[0]+'#page='+c.page}
 function corpusCitation(c){
+ if(c.textbookLesson){
+  const span=c.printedPage===c.lastPrintedPage?c.printedPage:c.printedPage+'–'+c.lastPrintedPage;
+  return [c.title,c.titleTu||'','《土家语课本》第四册，第 '+span+' 页'].filter(Boolean).join('；');
+ }
  if(c.externalText&&c.source==='1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ'&&c.genre==='山歌'){
   const span=c.printedPage===c.lastPrintedPage?c.printedPage:c.printedPage+'–'+c.lastPrintedPage;
   return [c.title,'《保靖县土家语实录》第十一章，第 '+span+' 页',bookSentenceURL(c)].join('；');

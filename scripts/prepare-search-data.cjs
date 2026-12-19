@@ -135,7 +135,7 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
  write('word-search',wordIndex);
  write('catalogue',{sources:core.sources,sourceVariants:core.sourceVariants,topics:core.topics,folders:core.folders});
  write('corpus',{corpus:core.corpus});
- const corpusFields=['id','title','genre','source','audio','code','dialect','dialects','location','locations','people','survey','ipa','externalText','bookSentence','originalIPA','annotation'];
+ const corpusFields=['id','title','titleTu','genre','source','audio','code','dialect','dialects','location','locations','people','survey','ipa','externalText','bookSentence','textbookLesson','originalIPA','annotation'];
  const corpusTranslations=publishedUI;
  const corpusIndex={corpus:core.corpus.map(c=>({...Object.fromEntries(corpusFields.filter(key=>c[key]!==undefined&&!(Object.hasOwn(corpusReadings,c.id)&&['ipa','originalIPA'].includes(key))).map(key=>[key,c[key]])),text:'',_titleEnglish:corpusTranslations[c.title]||'',_corpusEntry:c.id}))};
  const corpusText=vm.runInContext('corpusSearchText',ctx);

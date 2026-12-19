@@ -4151,5 +4151,8 @@ Object.assign(UI_TRANSLATIONS,{
  "词典下载":"Dictionary download",
  "可查词条":"Searchable entries",
  "剩余词条未能载入。":"The remaining entries could not be loaded.",
- "已载入的词条中暂无匹配。":"No matches among the entries loaded so far."
+ "已载入的词条中暂无匹配。":"No matches among the entries loaded so far.",
+ "《土家语课本》第四册":"Tujia Textbook Vol. 4",
+ "课本课文":"Textbook lesson",
+ "习题":"Exercises"
 });
