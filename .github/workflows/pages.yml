@@ -14,6 +14,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      data_version: ${{ steps.version.outputs.data_version }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/dictionary
@@ -123,6 +125,18 @@ jobs:
           node tools/test-preview.cjs build/preview/bizic-apps
       - name: Verify production root and indexing before packaging
         run: python3 tools/check-production.py site
+      - name: Record the verified data version
+        id: version
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          match = re.search(r'<meta name="prepared-data-version" content="([0-9a-f]+)"', Path('site/index.html').read_text())
+          if not match:
+              raise SystemExit('Missing prepared data version')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('data_version=' + match[1], file=output)
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -159,3 +173,22 @@ jobs:
           fi
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the published data version on www.tujia.biz
+        env:
+          EXPECTED_VERSION: ${{ needs.build.outputs.data_version }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPECTED_VERSION"
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --location --max-time 15 \
+              -H 'Cache-Control: no-cache' \
+              "https://www.tujia.biz/?release=$GITHUB_SHA-$attempt" -o "$RUNNER_TEMP/published-home.html" &&
+              grep -Fq "name=\"prepared-data-version\" content=\"$EXPECTED_VERSION\"" "$RUNNER_TEMP/published-home.html"; then
+              echo "Confirmed the published data version: $EXPECTED_VERSION"
+              exit 0
+            fi
+            echo "Waiting for the production site to serve $EXPECTED_VERSION ($attempt/18)"
+            sleep 10
+          done
+          echo "::error::Deployment finished, but the production site did not serve the new data version"
+          exit 1
