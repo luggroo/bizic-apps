@@ -1,6 +1,6 @@
 # 更新 Apps 使用的词库
 
-如果 Dictionary 已经改了，网页上还看得到旧释义，先查 [dictionary.lock.json](../dictionary.lock.json) 的 `commit`，再看正式网站上次部署了哪次提交。推送词库以后，网站仍用上次部署的文件。
+如果 Dictionary 已经改了，网页上还看得到旧释义，先查 [dictionary.lock.json](../dictionary.lock.json) 的 `commit`，再看正式网站上次部署了哪次提交。仅推送词库不会更新网站；Apps 换锁并更新 `main` 后，须等自动部署通过检查才会上线。
 
 ## 本地开发
 
@@ -30,7 +30,7 @@ make web
 
 3. 核对 `commit`、`refreshed` 和 `contentRevision`。遇到脚本识别的快照提交，序号按父提交计算。其他提交按自身第一父链长度计算。对照 Dictionary 四个通道的签名清单，确认联网 APK 内置的序号对应实际发布的内容。只改文档也会增加提交计数，未必有同号更新包。
 4. `--pin` 沿用原文件清单。上游增删分片或改名时，同步检查 `files`、`research`、`.gitignore` 及读取这些文件的代码。输入法或 Android 受影响时，另跑 `make wasm`、`make android` 和 `bash keyboard/rime/test.sh`，依赖见[平台说明](input-method-sync.md)。`make wasm` 会写入受管文件，审查生成结果后再取数。
-5. 合并后按[网站发布步骤](../GITHUB_PAGES.md)部署。已安装的离线版在更换 APK 后更新。联网版还会检查 [Dictionary 发布的资料](offline-data-updates.md)。
+5. 合并后按[网站发布步骤](../GITHUB_PAGES.md)核对自动部署结果。已安装的离线版在更换 APK 后更新。联网版还会检查 [Dictionary 发布的资料](offline-data-updates.md)。
 
 要退回上一版，恢复那一版的锁文件和配套代码，重新取数、验证和构建。已发出的 Android 资料序号继续递增。
 

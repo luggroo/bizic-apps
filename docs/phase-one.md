@@ -2,7 +2,7 @@
 
 第一阶段从 [Dictionary 1ace561](https://github.com/luggroo/bizic-dictionary/commit/1ace561ee01f164c1847a12ce568cb65cd71c6e3) 取得词库和离线快照。对应的资料序号是 793。现在请查 [dictionary.lock.json](../dictionary.lock.json) 和 [更新步骤](content-ownership.md)。
 
-[Apps #96](https://github.com/luggroo/bizic-apps/pull/96)、[Dictionary #121](https://github.com/luggroo/bizic-dictionary/pull/121) 和 [Translator #8](https://github.com/luggroo/bizic-translator/pull/8) 已合并。`www.tujia.biz` 在 Apps [手动部署](../GITHUB_PAGES.md)。Android [数据发布](offline-data-updates.md)留在 Dictionary。
+[Apps #96](https://github.com/luggroo/bizic-apps/pull/96)、[Dictionary #121](https://github.com/luggroo/bizic-dictionary/pull/121) 和 [Translator #8](https://github.com/luggroo/bizic-translator/pull/8) 已合并。`www.tujia.biz` 在 Apps [部署](../GITHUB_PAGES.md)（现已改为 `main` 更新后自动发布）。Android [数据发布](offline-data-updates.md)留在 Dictionary。
 
 ## 签名与兼容记录
 

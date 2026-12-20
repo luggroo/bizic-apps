@@ -1,6 +1,6 @@
 # 发布 www.tujia.biz
 
-正式网站由 Apps 的 [Bizic Apps production Pages](.github/workflows/pages.yml) 发布。PR 和手动运行都能构建网站。合并到 `main` 后，线上内容会一直保留到下次手动部署。
+正式网站由 Apps 的 [Bizic Apps production Pages](.github/workflows/pages.yml) 发布。PR 和手动运行都能构建网站，但 PR 不会部署。`main` 每次更新都会重新构建，通过全部检查后自动部署到正式域名。手动运行仍可只构建（默认），或勾选 `deploy` 重新发布当前 `main`。
 
 ## 先看本地效果
 
@@ -21,7 +21,7 @@ NODE_PATH="$PWD/build/qa/node_modules" CHROMIUM_EXECUTABLE="$(command -v chromiu
 
 ## 检查准备上线的文件
 
-在 [Actions](https://github.com/luggroo/bizic-apps/actions/workflows/pages.yml) 选择 `main`，先保留 `deploy` 未勾选。工作流取锁定的词库、语法引文和译例，生成正式站点。子路径测试用单独的副本。要查看正式产物，下载 `github-pages`，解压外层 ZIP 后在空目录执行以下命令。
+在 [Actions](https://github.com/luggroo/bizic-apps/actions/workflows/pages.yml) 可以查看 PR 或 `main` 的构建；如需单独构建，可手动选择 `main`，保留 `deploy` 未勾选。工作流取锁定的词库、语法引文和译例，生成正式站点。子路径测试用单独的副本。要查看正式产物，下载 `github-pages`，解压外层 ZIP 后在空目录执行以下命令。
 
 ```sh
 mkdir -p production
@@ -33,6 +33,6 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory production
 
 ## 正式发布
 
-1. 核对 `main` 的提交和 [dictionary.lock.json](dictionary.lock.json)。在同一工作流选择 `main`，勾选部署到 `www.tujia.biz` 的选项。工作流会重新构建，部署前检查仓库、域名和最新提交。
-2. 检查 [首页](https://www.tujia.biz/)、[英文页](https://www.tujia.biz/en/)、词条深链接、搜索和网页键盘。核对 [数据摘要](https://www.tujia.biz/text/contract.json)、`robots.txt`、`sitemap-index.xml` 和 Search Console 验证文件。页面的 canonical 使用 `https://tujia.biz/`。
-3. 如需回退，在 Apps 恢复上一版网站代码和数据锁，合并后从新的 `main` 再部署。域名沿用现有配置。Android 数据包另由 Dictionary 发布。
+1. 核对 `main` 的提交和 [dictionary.lock.json](dictionary.lock.json)。合并或推送到 `main` 后，查看 [Actions](https://github.com/luggroo/bizic-apps/actions/workflows/pages.yml) 对应的自动运行；必须先通过构建、数据完整性、网站检索、浏览器及生产路径检查，再确认 `deploy` 作业成功。正式部署仅限 Apps 仓库、`main`、`www.tujia.biz`，并在部署前核对构建提交仍是最新 `main`。如遇更新的提交，旧构建停止发布，由新提交的自动运行负责部署。需要重试当前 `main` 时，也可手动勾选 `deploy`。
+2. 检查 [例句语料](https://www.tujia.biz/#corpus) 的《土家语课本》第四册（24 课、603 组土汉对照句段）及逐课详情，再检查 [首页](https://www.tujia.biz/)、[英文页](https://www.tujia.biz/en/)、词条深链接、搜索和网页键盘。核对 [数据摘要](https://www.tujia.biz/text/contract.json)、`robots.txt`、`sitemap-index.xml` 和 Search Console 验证文件。页面的 canonical 使用 `https://tujia.biz/`。
+3. 如需回退，在 Apps 恢复上一版网站代码和数据锁，合并后由新的 `main` 自动部署。域名沿用现有配置。Android 数据包另由 Dictionary 发布。

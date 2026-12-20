@@ -1,10 +1,12 @@
 name: Bizic Apps production Pages
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy:
-        description: Deploy to www.tujia.biz after the domain handover
+        description: Deploy to www.tujia.biz (manual rebuild; main pushes deploy automatically)
         type: boolean
         default: false
 permissions:
@@ -64,6 +66,10 @@ jobs:
           node scripts/test-prepared-readers.cjs site
           node scripts/test-prepared-loader.cjs site
           node scripts/test-prepared-version.cjs site
+      - name: Verify all 24 textbook lessons and searchable corpus index
+        run: |
+          test -s site/prepared/corpus-index.json.gz
+          node scripts/test-tujia-textbook-4.cjs site
       - name: Verify keyboard and dictionary synchronization
         run: |
           python3 scripts/check-keyboard-sync.py
@@ -90,7 +96,7 @@ jobs:
           node - <<'JSCODE'
           const {spawnSync}=require('node:child_process');
           let failed=false;
-          for(const test of ['test-localized-home','test-lexical-forms-browser','test-readable-dictionary','test-web-loading','test-word-export-browser','test-language-recovery-browser','test-corpus-timing-browser','test-baojing-examples-browser','test-mobile-navigation','test-keyboard-backspace','test-spelling-converter-copy','test-web-keyboard-chinese','test-reviewed-grammar','test-grammar-scroll-playwright']){
+          for(const test of ['test-localized-home','test-lexical-forms-browser','test-readable-dictionary','test-web-loading','test-word-export-browser','test-language-recovery-browser','test-corpus-timing-browser','test-baojing-examples-browser','test-tujia-textbook-4-browser','test-mobile-navigation','test-keyboard-backspace','test-spelling-converter-copy','test-web-keyboard-chinese','test-reviewed-grammar','test-grammar-scroll-playwright']){
             const result=spawnSync(process.execPath,['scripts/'+test+'.cjs'],{encoding:'utf8',maxBuffer:16*1024*1024});
             process.stdout.write(result.stdout||'');process.stderr.write(result.stderr||'');
             if(result.status!==0){
@@ -121,13 +127,14 @@ jobs:
           path: site
           retention-days: 7
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main' && github.repository_id == '1469852107'
+    if: github.repository_id == '1469852107' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
     concurrency:
       group: production-pages
       cancel-in-progress: false
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -139,7 +146,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname')" = www.tujia.biz
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')" = "$GITHUB_SHA"
+          domain="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname')"
+          if [ "$domain" != www.tujia.biz ]; then
+            echo "::error::Production Pages domain mismatch: expected www.tujia.biz, got $domain"
+            exit 1
+          fi
+          current="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')"
+          if [ "$current" != "$GITHUB_SHA" ]; then
+            echo "::error::Refusing superseded deployment: built $GITHUB_SHA, current main $current"
+            exit 1
+          fi
       - id: deployment
         uses: actions/deploy-pages@v4

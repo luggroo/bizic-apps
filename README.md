@@ -34,7 +34,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 
 - 打开 Android Studio 或单独运行 Swift、Rime 脚本前，先在仓库根目录执行 `make fetch-data`。Android Studio 打开 `keyboard/`。构建参数见[Android 说明](keyboard/README.md#构建安卓安装包)。
 - `make test` 跑本地回归测试，`make check-sync` 核对网站、输入法和读本。另需 C++17 编译器和 JDK 17 或 21。[平台检查](.github/workflows/platform-checks.yml)列出 Rime 和浏览器依赖。
-- [更新词库版本](docs/content-ownership.md)后重新构建。网站上线要在 [Pages](GITHUB_PAGES.md) 手动选择部署。离线用户随新版 APK 更新，联网用户还可单独[更新资料](docs/offline-data-updates.md)。
+- [更新词库版本](docs/content-ownership.md)后重新构建。网站在 `main` 更新且 [Pages](GITHUB_PAGES.md) 检查通过后自动部署。离线用户随新版 APK 更新，联网用户还可单独[更新资料](docs/offline-data-updates.md)。
 - [Kokoro](tts/kokoro/) 在本机合成龙山富石话，模型另行准备。`artifacts/` 和 `lib/` 留存早期原型及其 API。正式网站从 `site/` 构建。
 
 [开发文档](docs/README.md) · [历次 Android 发布](https://github.com/luggroo/bizic-apps/releases)
