@@ -4186,3 +4186,32 @@ Object.assign(UI_TRANSLATIONS,{
  "课本课文":"Textbook lesson",
  "习题":"Exercises"
 });
+Object.assign(UI_TRANSLATIONS,{
+ "《泸溪土家语》":"Luxi Tujia",
+ "《南部土家语研究》":"A Study of Southern Tujia",
+ "《土家语语音研究》":"A Phonological Study of the Tujia Language",
+ "李敬忠（2000）《泸溪土家语》":"Li Jingzhong (2000) · Luxi Tujia",
+ "向亮《南部土家语研究》":"Xiang Liang · A Study of Southern Tujia",
+ "向亮《南部土家语研究》· 南部":"Xiang Liang · Southern Tujia",
+ "向亮《南部土家语研究》· 龙山栏":"Xiang Liang · Longshan column",
+ "张军（2006）《土家语语音研究》":"Zhang Jun (2006) · A Phonological Study of the Tujia Language",
+ "张军（2006）《土家语语音研究》· 婆落寨":"Zhang Jun (2006) · Poluozhai (Southern)",
+ "张军（2006）《土家语语音研究》· 龙山多谷村":"Zhang Jun (2006) · Longshan Duogu",
+ "专著词表":"Monograph wordlist",
+ "短句对照":"Sentence equivalents",
+ "句式实例":"Sentence patterns",
+ "按专著规则转写":"Converted by monograph profile",
+ "分来源声调与语流合并":"Source-specific tone & connected-speech merges",
+ "南部常见声调变体（暂分列）":"Common Southern tone alternations (kept separate)",
+ "南部常见声调变体与同源归并":"Common Southern tone alternations & cognate merging",
+ "原书记号／调值":"Source notation / pitch",
+ "转换处理":"Conversion",
+ "依据与说明":"Basis & notes",
+ "调型交替":"Tone alternation",
+ "音韵机制":"Phonological mechanism",
+ "对应词例":"Examples",
+ "张军 2006（龙山多谷村）与向亮（龙山比较栏）":"Zhang Jun 2006 (Longshan Duogu) & Xiang Liang (Longshan column)",
+ "北部专著对应要点":"Northern monograph conversion rules",
+ "新接入南部文献在转换时合并语流与记音变体（如成音节 m̩ → mu、零声母 /y…/ → yü…、后高鼻化 ũ → on）。声韵相同且汉义同源的词形，除完全同调归并外，亦按文献归纳的六类规则声调变体归入同一词条并并列显示各记音调值（连读变调方向明确者标出底层词形与表层变体，跨文献记录差异并列保留），词条出处完整保留各书原始 IPA。":"Newly integrated Southern monographs merge connected-speech and transcription variants during romanization (such as syllabic m̩ → mu, zero-onset /y…/ → yü…, and back high nasalized ũ → on). Cognate forms sharing identical segments and synonymous meanings are merged both when mapped tones match and across the six systematic tone-alternation patterns documented in the literature, displaying all attested tone readings together (marking underlying and surface sandhi forms where directionality is established, and listing recorded variants across sources) while preserving each source's original IPA in provenance.",
+ "资料：Zhou 南部下都／下且己，STEDT 南部田德生与陈康，中国语保 60824，李敬忠（2000）《泸溪土家语》，向亮《南部土家语研究》，张军（2006）《土家语语音研究》（婆落寨）。具体词形中如有来源未能解析的音节，保留原 IPA。":"Sources: Zhou Southern Cebu/Caji-adi, STEDT Southern Tian and Chen, Yubao 60824, Li Jingzhong (2000) Luxi Tujia, Xiang Liang A Study of Southern Tujia, and Zhang Jun (2006) A Phonological Study of the Tujia Language (Poluozhai). Any syllable lacking a source-specific parse retains its original IPA."
+});

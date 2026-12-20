@@ -1,11 +1,17 @@
 /* Notes and translations travel with the selected entry. */
 'use strict';
 // Attach the analysis to the displayed spelling, including the headword.
+function southernVariantForm(form,mode=southernDisplay){
+ const text=String(form||'');
+ if(!text.includes('|'))return text.normalize('NFC');
+ const [accent,poj]=text.split('|');
+ return (mode==='poj'?poj:accent).normalize('NFC');
+}
 function wordEntryVariants(w){
- const roles=new Map();
+ const roles=new Map(),south=typeof isSouthernWord==='function'&&isSouthernWord(w);
  for(const [role,forms] of Object.entries(w.lexicalToneVariants||{})){
   for(const form of forms){
-   const text=(spellingDisplay==='accent'?yeToAccent(form):form).normalize('NFC');
+   const text=(south?southernVariantForm(form):spellingDisplay==='accent'?yeToAccent(form):form).normalize('NFC');
    if(!roles.has(text))roles.set(text,role);
   }
  }
@@ -129,7 +135,7 @@ function wordEntryReadingsHTML(w,roles,groups){
    const witnesses=new Set((w.notations?.ipa||[]).filter(r=>readings.has(normalizeIPA(r.text).replace(/\s+/g,''))).flatMap(r=>r.attestationIds||[]));
    const places=new Set((w.attestations||[]).filter(a=>witnesses.has(a.id)).map(a=>entryPoint(wordVarietyInfo(a).label)));
    const point=places.size===1?[...places][0]:entryPoint(wordVarietyInfo(w).label);
-   const accent=w._display?.accent?.[index]?.text||(spellingDisplay==='ye'?yeToAccent(text):text);
+   const accent=w._display?.accent?.[index]?.text||(!isSouthernWord(w)&&spellingDisplay==='ye'?yeToAccent(text):text);
    const rep=entryRepresentative(accent,point);
    if(rep&&!ipa.includes(rep))ipa.unshift(rep);
   }

@@ -129,7 +129,10 @@ const entryCitations={
  'yubao-60756':['中国语保（保靖阳朝）','Yubao (Baojing Yangchao)','中国语言资源保护工程 · 保靖阳朝'],
  'yubao-60757':['中国语保（龙山）','Yubao (Longshan)','中国语言资源保护工程 · 龙山'],
  'yubao-60823':['中国语保（保靖碗米坡）','Yubao (Baojing Wanmipo)','中国语言资源保护工程 · 保靖碗米坡'],
- 'yubao-60824':['中国语保（泸溪潭溪）','Yubao (Luxi Tanxi)','中国语言资源保护工程 · 泸溪潭溪']
+ 'yubao-60824':['中国语保（泸溪潭溪）','Yubao (Luxi Tanxi)','中国语言资源保护工程 · 泸溪潭溪'],
+ 'luxi-li-2000':['李敬忠（2000）','Li Jingzhong (2000)','《泸溪土家语》'],
+ 'nanbu-xiang':['向亮','Xiang Liang','《南部土家语研究》'],
+ 'zhang-jun-2006':['张军（2006）','Zhang Jun (2006)','《土家语语音研究》']
 };
 // Older reader shells may lack the shared dictionary views.
 function desktopView(){return typeof desktopReader==='undefined'?null:desktopReader}
@@ -873,11 +876,13 @@ function bookTranscription(c){
  return `<p class="tiny">${label}</p><p data-ui-content>/${E(c.ipa||c.originalIPA)}/</p>${caution}${earlier}${original}`;
 }
 function bookSentenceDetail(c){
- const spelling=(c.spellings||[]).map(s=>s[spellingDisplay==='ye'?'ye':'accent']).filter(Boolean).join(' ~ ');
+ const south=c.dialect==='南部';
+ const spelling=(c.spellings||[]).map(s=>south?s[southernDisplay==='poj'?'poj':'accent']:s[spellingDisplay==='ye'?'ye':'accent']).filter(Boolean).join(' ~ ');
  const sourceURL=bookSentenceURL(c);
  const title=entryCitations[c.source]?.[2]||S[c.source]?.title||'';
- const englishBook=c.source==='1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ'?'Baojing Tujia Records':'Tujia–Chinese Dictionary';
- return `<div class="row"><h2 class="grow" data-ui-content>${E(c.title)}</h2></div><div class="chips">${pill(wordVarietyInfo(c).label)}${pill('例句')}</div><div id="corpus-text">${spelling?`<p class="survey-spelling" data-ui-content>${E(spelling)}</p>`:''}${bookTranscription(c)}${c.hanzi?`<p class="tiny">原表记音汉字</p><p data-ui-content>${E(c.hanzi)}</p>`:''}${c.annotation?'<p class="notice warn">原表标音待核。</p>':''}</div><p class="tiny" data-ui-english="${E(englishBook)}, page ${E(c.printedPage)}">${E(title)}，第 ${E(c.printedPage)} 页</p><div class="detail-actions"><a href="${E(sourceURL)}" target="_blank" rel="noopener noreferrer">查看原书 ↗</a><button data-copy="${E(c.id)}">复制引用</button></div>`;
+ const englishBook={'1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ':'Baojing Tujia Records','luxi-li-2000':'Luxi Tujia','nanbu-xiang':'A Study of Southern Tujia','zhang-jun-2006':'A Phonological Study of the Tujia Language'}[c.source]||'Tujia–Chinese Dictionary';
+ const note=['luxi-li-2000','nanbu-xiang','zhang-jun-2006'].includes(c.source)&&typeof c.annotation==='string'&&c.annotation?`<p class="tiny" data-ui-content>${E(c.annotation)}</p>`:c.annotation?'<p class="notice warn">原表标音待核。</p>':'';
+ return `<div class="row"><h2 class="grow" data-ui-content>${E(c.title)}</h2></div><div class="chips">${pill(wordVarietyInfo(c).label)}${pill('例句')}</div><div id="corpus-text">${spelling?`<p class="survey-spelling" data-ui-content>${E(spelling)}</p>`:''}${bookTranscription(c)}${c.hanzi?`<p class="tiny">原表记音汉字</p><p data-ui-content>${E(c.hanzi)}</p>`:''}${note}</div><p class="tiny" data-ui-english="${E(englishBook)}, page ${E(c.printedPage)}">${E(title)}，第 ${E(c.printedPage)} 页</p><div class="detail-actions"><a href="${E(sourceURL)}" target="_blank" rel="noopener noreferrer">查看原书 ↗</a><button data-copy="${E(c.id)}">复制引用</button></div>`;
 }
 function textbookLessonDetail(c){
  const pages=c.printedPage===c.lastPrintedPage?String(c.printedPage):c.printedPage+'–'+c.lastPrintedPage;

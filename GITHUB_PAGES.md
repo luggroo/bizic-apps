@@ -34,5 +34,5 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory production
 ## 正式发布
 
 1. 核对 `main` 的提交和 [dictionary.lock.json](dictionary.lock.json)。合并或推送到 `main` 后，查看 [Actions](https://github.com/luggroo/bizic-apps/actions/workflows/pages.yml) 对应的自动运行；必须先通过构建、数据完整性、网站检索、浏览器及生产路径检查，再确认 `deploy` 作业成功。正式部署仅限 Apps 仓库、`main`、`www.tujia.biz`，并在部署前核对构建提交仍是最新 `main`。如遇更新的提交，旧构建停止发布，由新提交的自动运行负责部署。需要重试当前 `main` 时，也可手动勾选 `deploy`。
-2. 检查 [例句语料](https://www.tujia.biz/#corpus) 的《土家语课本》第四册（24 课、603 组土汉对照句段）及逐课详情，再检查 [首页](https://www.tujia.biz/)、[英文页](https://www.tujia.biz/en/)、词条深链接、搜索和网页键盘。核对 [数据摘要](https://www.tujia.biz/text/contract.json)、`robots.txt`、`sitemap-index.xml` 和 Search Console 验证文件。页面的 canonical 使用 `https://tujia.biz/`。
+2. 检查 [例句语料](https://www.tujia.biz/#corpus) 的《土家语课本》第四册（24 课、603 组土汉对照句段）及逐课详情，以及李敬忠、向亮、张军三部专著的词条、记音、引用和 454 条南部例句，再检查 [首页](https://www.tujia.biz/)、[英文页](https://www.tujia.biz/en/)、词条深链接、搜索和网页键盘。核对 [数据摘要](https://www.tujia.biz/text/contract.json)、`robots.txt`、`sitemap-index.xml` 和 Search Console 验证文件。页面的 canonical 使用 `https://tujia.biz/`。
 3. 如需回退，在 Apps 恢复上一版网站代码和数据锁，合并后由新的 `main` 自动部署。域名沿用现有配置。Android 数据包另由 Dictionary 发布。

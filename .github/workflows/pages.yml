@@ -66,10 +66,11 @@ jobs:
           node scripts/test-prepared-readers.cjs site
           node scripts/test-prepared-loader.cjs site
           node scripts/test-prepared-version.cjs site
-      - name: Verify all 24 textbook lessons and searchable corpus index
+      - name: Verify textbook lessons, Southern monographs and searchable corpus index
         run: |
           test -s site/prepared/corpus-index.json.gz
           node scripts/test-tujia-textbook-4.cjs site
+          node scripts/test-tujia-southern-books.cjs site
       - name: Verify keyboard and dictionary synchronization
         run: |
           python3 scripts/check-keyboard-sync.py

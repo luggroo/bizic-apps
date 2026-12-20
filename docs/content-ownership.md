@@ -60,3 +60,7 @@ node scripts/test-baojing-examples-browser.cjs build/web
 语法改动要进入 Android 更新包，还要在 Dictionary 更新 `scripts/inputs.lock.json` 和兼容输出。Translator 用 `inputs.lock.json` 取模板和引文。涉及词条 ID、字段、来源、转写或静态路由时，三仓一起跑[兼容检查](translation-skill-contract.md)。
 
 构建只写入受管理的忽略路径。Git 浅取仍可能下载同一提交中的其他文件。未获公开许可的原件请放在受限存储中。
+
+## 南部专著词表与例句
+
+[Dictionary 的三部专著原始词表、对照例句和归并规则](https://github.com/luggroo/bizic-dictionary/tree/main/research/tujia-southern-books)由 Dictionary 维护。Apps 使用锁定版本的数据，并维护对应的南北部记音转换、南部调型变体展示和书页引用；北部比较词表的原始见证不会自动改变输入法候选词表。发布前运行 `node scripts/test-tujia-southern-books.cjs site`，检查三部来源、南部双套拼写、同源归并及 454 条例句。
