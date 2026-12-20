@@ -32,6 +32,10 @@ assert.equal(ctx.grammarSpelling('uo²¹','north','or').accent,'wǒ');
 assert.equal(ctx.grammarSpelling('u³⁵','south').accent,'wú');
 assert.equal(ctx.grammarSpelling('u³⁵','south').poj,'ú');
 assert.equal(ctx.grammarSpelling('ɯ²¹','north').accent,'ǐ');
+for(const source of ['luxi-li-2000','nanbu-xiang','zhang-jun-2006']){
+ assert.equal(ctx.southernSpelling('ũ33',source).accent,'on',source+' nasal back vowel mapping');
+ assert.equal(ctx.southernSpelling('u33',source).accent,'wu',source+' ordinary u keeps written w');
+}
 assert.equal(ctx.southernSpelling('u̵35','stedt-cb523fc3dc').accent,'éu','barred u is a different vowel');
 assert.equal(ctx.southernSpelling('ʔu35','yubao-60824').accent,"'ú",'preserve the glottal onset');
 assert.equal(ctx.grammarSpelling('ku²¹','north').accent,'gǔ','consonant-initial u stays a rime');
@@ -48,7 +52,9 @@ assert.equal(ctx.convertNotation('u55','zhou-ts').rows[0].ipa,ctx.standardBrasse
   const source=a.source==='stedt-cb523fc3dc'&&a.dialect==='北部'?a.source+':north':a.source,p=profiles.find(p=>p.id===source);
   if(a.dialect!=='南部'&&(!p||p.conversionEnabled===false||p.kind!=='ipa'))continue;
   for(const unit of ctx.npIPASyllables(a.correctedTerm||a.term)){
-   const core=a.dialect==='南部'?ctx.southNormalize(unit.core,source):unit.core;if(!/^u/.test(core.normalize('NFD')))continue;
+   // Monograph spelling rules can map a raw u-like symbol to another vowel.
+   const book=a.dialect==='南部'&&['luxi-li-2000','nanbu-xiang','zhang-jun-2006'].includes(source);
+   const core=a.dialect==='南部'?ctx.southNormalize(book?ctx.prepSouthernBookReading(unit.text,source):unit.core,source):unit.core;if(!/^u/.test(core.normalize('NFD')))continue;
    const result=a.dialect==='南部'?ctx.southernSpelling(unit.text,source):ctx.convertNotation(unit.text,source);if(!result||result.error||result.partial)continue;
    const forms=a.dialect==='南部'?[result.accent]:result.rows.map(r=>r.ye).filter(Boolean);for(const form of forms){assert(form.startsWith('w'),a.id+' '+unit.text+' → '+form);checked++;}
   }

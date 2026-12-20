@@ -37,6 +37,8 @@ assert.equal(ctx.grammarSpelling('i','north').accent,'yi');
 assert.equal(ctx.grammarSpelling('iu³⁵','south').accent,'yú');
 assert.equal(ctx.grammarSpelling('iu³⁵','south').poj,'iú');
 assert.equal(ctx.grammarSpelling('ɨ²¹','north').accent,'ǐ','central vowels must not acquire y');
+assert.equal(ctx.southernSpelling('ii33','zhang-jun-2006').accent,'ıi','Zhang Jun ii is central, not an i-initial syllable');
+assert.equal(ctx.southernSpelling('i33','zhang-jun-2006').accent,'yi','Zhang Jun i retains written y');
 assert.equal(ctx.southernSpelling('ʔi35','yubao-60824').accent,"'í",'preserve the glottal onset');
 assert.equal(ctx.southernSpelling('dʑi35','yubao-60824').accent,'jjí','affricates are not /ʑ/');
 assert.equal(ctx.northernSurveySpelling('tɕi55','60757').accent,'jī');
@@ -54,7 +56,10 @@ for(const p of profiles.filter(p=>p.kind==='brassett'))assert.equal(ctx.convertN
   const p=profiles.find(p=>p.id===source);
   if(a.dialect!=='南部'&&(!p||p.conversionEnabled===false||p.kind!=='ipa'))continue;
   for(const unit of ctx.npIPASyllables(a.correctedTerm||a.term)){
-   if(!/^[ijʑ]/.test(unit.core.normalize('NFD')))continue;
+   // Classify the vowel after source-specific interpretation, not from typography.
+   const book=a.dialect==='南部'&&['luxi-li-2000','nanbu-xiang','zhang-jun-2006'].includes(source);
+   const core=book?ctx.southNormalize(ctx.prepSouthernBookReading(unit.text,source),source):unit.core;
+   if(!/^[ijʑ]/.test(core.normalize('NFD')))continue;
    const result=a.dialect==='南部'?ctx.southernSpelling(unit.text,source):ctx.convertNotation(unit.text,source);
    if(!result||result.error||result.partial)continue;
    const forms=a.dialect==='南部'?[result.accent]:result.rows.map(r=>r.ye).filter(Boolean);
