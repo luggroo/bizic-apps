@@ -132,7 +132,8 @@ function inspectAllFiles() {
     }
   }
   for(const [initial,qs] of initials){
-    const url=catalog.templates.initial_zh.replace('{initial}',encodeURIComponent(initial));
+    const url=catalog.exceptional_initials[initial] || catalog.templates.initial_zh.replace('{initial}',encodeURIComponent(initial));
+    assert.equal(decodeURIComponent(new URL(url).pathname),'/'+initialPath(initial),initial+': catalog locates actual initial route');
     const file=path.join(root,decodeURIComponent(new URL(url).pathname));
     const html=fs.readFileSync(file,'utf8');
     const actual=[...html.matchAll(/href="(\/text\/lookup\/zh\/[^\"]+)"/g)].map(m=>decodeURIComponent(m[1]));
@@ -168,7 +169,9 @@ function inspectAllFiles() {
       assert(html.includes(escape(raw)),id+': preserve raw survey transcription as well as normalized IPA');
     }
   }
-  assert(bytes<60*1024*1024,'text deployment budget stays below 60 MiB');
+  // The three new monographs increase the measured complete text export to
+  // 65.6 MiB. Retain a bounded 72 MiB total budget and all per-page limits.
+  assert(bytes<72*1024*1024,'text deployment budget stays below 72 MiB');
   assert(sizes['index.html']<4096,'root directory stays small');
   assert(sizes['entry/w684.html']<60248/2,'Northern sample is less than half the previous HTML size');
   return {files:files.length+1,bytes,gzipEstimateBytes:gzipBytes,sources:expectedSources.size,initials:initials.size,rootBytes:sizes['index.html'],sampleBytes:Object.fromEntries(['lookup/zh/吃.html','entry/w684.html','entry/stedt-rn-43584.html'].map(k=>[k,sizes[k]])),largest:Object.entries(sizes).sort((a,b)=>b[1]-a[1])[0]};
@@ -193,7 +196,7 @@ function inspectFixtures() {
     fs.writeFileSync(path.join(temp,'text/stale.html'),'old');
     fs.writeFileSync(path.join(temp,'index.html'),'<meta name="prepared-data-version" content="fixture">');
     fs.writeFileSync(path.join(temp,'prepared/core.json.gz'),zlib.gzipSync(JSON.stringify({...fixture,corpus:[]})));
-    fs.writeFileSync(path.join(temp,'prepared/entries/x.json.gz'),zlib.gzipSync(JSON.stringify({...original,attestations:original.attestations.map(a=>({...a,zh:'1',term:'raw'}))})));
+    fs.writeFileSync(path.join(temp,'prepared/entries/x.json.gz'),zlib.gzipSync(JSON.stringify({...original,attestations:original.attestations.map(a=>({...a,zh:'1; .点; \\词',term:'raw'}))})));
     fs.writeFileSync(path.join(temp,'prepared/entries/mixed.json.gz'),zlib.gzipSync(JSON.stringify({id:'mixed',attestations:[
       {id:'north-witness',source:'alias',dialect:'北部',term:'NORTH_FORM',zh:'北',en:'NORTHERN_ENGLISH'},
       {id:'south-witness',source:'foreign',dialect:'南部',term:'SOUTH_FORM',zh:'南',en:'SOUTHERN_ENGLISH'},
@@ -205,6 +208,12 @@ function inspectFixtures() {
     buildReadableDictionary({root:temp});
     assert(!fs.existsSync(path.join(temp,'text/stale.html')));
     assert(fs.readFileSync(path.join(temp,'text/lookup/zh/1.html'),'utf8').includes('data-entry-id="x"'),'numeric query does not collide with browse pagination');
+    const catalog=JSON.parse(fs.readFileSync(path.join(temp,'text/catalog.json'),'utf8'));
+    for(const [initial,query] of [['.','.点'],['\\','\\词']]){
+      assert.equal(decodeURIComponent(new URL(catalog.exceptional_initials[initial]).pathname),'/'+initialPath(initial));
+      const html=fs.readFileSync(path.join(temp,initialPath(initial)),'utf8');
+      assert(html.includes(encodeURIComponent(queryPath(query).split('/').at(-1))),'unsafe initial reaches its exact query');
+    }
     const complete=fs.readFileSync(path.join(temp,'text/all/north.html'),'utf8')+fs.readFileSync(path.join(temp,'text/all/south.html'),'utf8');
     const north=complete.match(/data-dialect="北部"[^>]*>([\s\S]*?)<\/pre>/)[1],south=complete.match(/data-dialect="南部"[^>]*>([\s\S]*?)<\/pre>/)[1];
     assert(north.includes('nórth') && north.includes('NORTHERN_ENGLISH') && !north.includes('sòuth') && !north.includes('SOUTHERN_ENGLISH'));
