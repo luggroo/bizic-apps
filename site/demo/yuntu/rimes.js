@@ -39,19 +39,19 @@ const dateOpts=(text,val)=>'<option value="">'+text+'</option>'+stages.map((x,i)
 function rangeBlock(u,han){
  const a=age(u,han),rows=evidenceFor(u).filter(r=>!r.han||r.han===han),review=rows.filter(r=>r.full&&!['applied','default'].includes(r.status)),others=rows.filter(r=>!r.full&&r.status==='pending');
  const allNotes=review.length?review:others;
- const label=u.han?'该汉语形态及其土家反映方案成立时（并非给整个共同词族创始年代定界）':'所列本字与义项、对应方案成立时';
- return '<section><h3>年代范围 · '+esc(ageLabel(u,han))+'</h3>'+(u.key&&!han&&specificDateHans(u).length?para('分字界',deepAgeText(u)):'')+'<div class="date-endpoints"><div><small>最早</small><b>'+esc(stages[a.lo])+'</b><small>'+(a.actualLower?'历时依据':a.lower?'按规则补齐':'未给定')+'</small></div><div><small>最晚</small><b>'+esc(stages[a.hi])+'</b><small>'+(a.actualUpper?'历时依据':a.upper?'按规则补齐':'未给定')+'</small></div></div><div class="age-band" aria-label="'+esc(ageLabel(u,han))+'">'+stages.map((v,i)=>'<span class="'+(i>=a.lo&&i<=a.hi?'in':'')+'">'+v+'</span>').join('')+'</div>'+
- (a.conflict?'<p class="muted">两个判据不相容；须回查本字、义项和规则，不强行确定年代。</p>':a.completed?'<p><small>'+label+'的条件范围；已核历时依据优先，缺界按研究规则补齐。补齐并非独立音变实证，不改变词源置信度。</small></p>':'<p class="muted">未列为正式年代候选。</p>')+
- (a.linked?'<p>并纳入同一汉土对读 '+bn(by.get(a.linked))+' 的证据；同一汉土对读使用相同关系置信度。</p>':'')+
+ const label=u.han?'仅针对此字音对应成立的年代':'以此字音与义项对应成立为前提';
+ return '<section><h3>年代范围 · '+esc(ageLabel(u,han))+'</h3>'+(u.key&&!han&&specificDateHans(u).length?para('分字界',deepAgeText(u)):'')+'<div class="date-endpoints"><div><small>最早</small><b>'+esc(stages[a.lo])+'</b><small>'+(a.actualLower?'音变依据':a.lower?'规则补齐':'未定')+'</small></div><div><small>最晚</small><b>'+esc(stages[a.hi])+'</b><small>'+(a.actualUpper?'音变依据':a.upper?'规则补齐':'未定')+'</small></div></div><div class="age-band" aria-label="'+esc(ageLabel(u,han))+'">'+stages.map((v,i)=>'<span class="'+(i>=a.lo&&i<=a.hi?'in':'')+'">'+v+'</span>').join('')+'</div>'+
+ (a.conflict?'<p class="muted">判据冲突，须复核本字、义项与音变规则。</p>':a.completed?'<p><small>'+label+'；历时音变依据优先，缺界按规则补齐（仅供参考）。</small></p>':'<p class="muted">未列为正式断代候选。</p>')+
+ (a.linked?'<p>并参同组对读 '+bn(by.get(a.linked))+' 证据。</p>':'')+
  a.applied.map(r=>'<p><strong>'+esc(r.rule+' '+(ruleBy.get(r.rule)?.name||r.rule)+' · '+dateText(r))+'</strong>　'+esc(r.note)+'</p>').join('')+
- (allNotes.length?'<details><summary>逐项年代审查（未收窄的条件） · '+allNotes.length+' 项</summary>'+allNotes.map(r=>'<p><b>'+esc((r.reviewType||ruleBy.get(r.rule)?.name||r.rule))+'</b>　'+esc(r.note)+'</p>').join('')+'</details>':'')+'</section>'
+ (allNotes.length?'<details><summary>其余年代审查项 · '+allNotes.length+' 项</summary>'+allNotes.map(r=>'<p><b>'+esc((r.reviewType||ruleBy.get(r.rule)?.name||r.rule))+'</b>　'+esc(r.note)+'</p>').join('')+'</details>':'')+'</section>'
 }
 const rated=u=>inChron(u)&&originMatches(u,direction)&&endsMatch(u,fromFilter,toFilter)&&periodMatch(u,period)&&(!tier||tier===u.level);
-const chronchip=u=>u.chron==='suspect'?'<em class="chronchip" title="疑近代借词，不计入默认候选统计">疑近代</em>':'';
+const chronchip=u=>u.chron==='suspect'?'<em class="chronchip" title="疑近代借词，默认不计入统计">疑近代</em>':'';
 const chip=u=>'<em class="conf '+u.level+'" aria-label="关系置信度'+levels[u.level]+'">'+levels[u.level]+'</em>';
 const badge=u=>(u.out?'<span class="badge out">'+esc(u.out)+'</span>':'<span><span class="ob '+ageClass(u)+'">'+shortAge(u)+'</span>'+chip(u)+chronchip(u)+'</span>');
 function rationale(u){
- return '<section><b>关系置信度 · '+levels[u.level]+'</b><p>'+esc(u.relationshipRationale||'尚待词源关系复核。')+'</p><small>评价汉字和土家目标词是否真的有历史词源关系，不评估借入／传承路径；同源的藏缅证据可加分，不同根的竞争方案才影响判断。</small></section>'+rangeBlock(u)+(u.chronReason?'<section><b>原分层记录（供核）</b>'+para('说明',u.chronReason)+(u.chron==='suspect'?'<small>此项不计入默认候选统计，可选「含疑近代」查看。</small>':'')+'</section>':'')
+ return '<section><b>关系置信度 · '+levels[u.level]+'</b><p>'+esc(u.relationshipRationale||'尚待复核。')+'</p><small>仅评估汉土词源关系，不区分借入与继承；同源藏缅证据可作旁证，异根方案则降级。</small></section>'+rangeBlock(u)+(u.chronReason?'<section><b>原分层记录</b>'+para('说明',u.chronReason)+(u.chron==='suspect'?'<small>默认不计入统计，可切换「含疑近代」查看。</small>':'')+'</section>':'')
 }
 const ico=name=>'<svg class="icon" aria-hidden="true"><use href="#ic-'+name+'"/></svg>';
 function axes(){
@@ -88,7 +88,7 @@ const numberIPA=s=>s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/gu,c=>'⁰¹²³⁴�
 const ipaSourceText=u=>{const raw=Object.values(u.sourceIPA||{}).join('|'),num=numberIPA([u.ipa,u.n,u.form,u.att,raw].join('|'));return [raw,num,num.replace(/(tɕ|tʂ|ts|[ptk])h/gu,'$1ʰ')].join('|')};
 function sourceReadings(u){
  const a=u.sourceIPA;if(!a)return '';
- return '<details class="ipa-source"><summary>查看北部原记音</summary>'+para('目标节',a.ipa||a.form)+para('原记录',a.n||a.att)+para('比较对象',a.tbTarget)+'<small>正文采用 tujia.biz 代表 IPA。原记音保留材料中的调值和记号。</small></details>';
+ return '<details class="ipa-source"><summary>北部原记音</summary>'+para('目标节',a.ipa||a.form)+para('原记录',a.n||a.att)+para('比较对象',a.tbTarget)+'<small>正文已统一为 tujia.biz 代表音标，此处保留原文献调值与记号。</small></details>';
 }
 const phoneticFold=x=>normalized(x).normalize('NFD').replace(/[¹²³⁴⁵⁶⁷⁸⁹⁰ˈˌ]/gu,'').replace(/\p{M}/gu,'').replaceAll('ʰ','h').replaceAll('ɛ','e').replaceAll('ɑ','a').replaceAll('ɐ','a').replaceAll('ɔ','o').replaceAll('ɿ','i').replaceAll('ʅ','i').replaceAll('ɯ','u').replaceAll('ɨ','i').replaceAll('ə','e').replaceAll('ɘ','e').replaceAll('ɲ','ny').replaceAll('ɳ','ny').replaceAll('ʦ','ts').replaceAll('ʨ','tx').replaceAll('ɕ','x').replaceAll('ʃ','sh').replaceAll('ŋ','ng').replaceAll('ȵ','ny').replaceAll('ɣ','gh');
 const phoneticQuery=q=>q.length>0&&/^[\p{Script=Latin}\p{M}ʰɿʅɤɯəˈˌ-]+$/u.test(q);
@@ -101,7 +101,7 @@ const matchCache=D.map(u=>normalized([u.z,u.h,u.id,u.word,u.ipa,ipaSourceText(u)
 const Xtxt=X.map(x=>normalized([x[0],x[1],x[2],x[3],x[5],x[6],x[7].join('/'),x[11].join('/')].join('|')));
 let exact=false,broad=false;let tab='chart',mode='grid',sh='',subset='',page=0,active=null,pinned=false,full=false,ipp=false,matched=[],filtered=[];
 const tabs={chart:'候选韵图',deep:'上古韵图',overview:'十六摄总览',xiang:'乡话滂定',audit:'逐字反查',out:'排除记录',pick:'摘与折',zhang:'知章组'};
-const qs={wx:'乡话候选',metal:'金银',new:'十六摄增补',round:'本轮探索',four:'魂文 · 仙先',qing:'次清阳声',checked:'全部入声',compare:'同母同调',asp:'全清送气'};
+const qs={wx:'乡话候选',metal:'金银',new:'十六摄增补',round:'新增探索',four:'魂文 · 仙先',qing:'次清阳声',checked:'全部入声',compare:'同母同调',asp:'全清送气'};
 function button(label,path,selected){return '<button data-cmd="'+esc(path)+'"'+(selected?' class="on" aria-pressed="true"':'')+'>'+esc(label)+'</button>'}
 function options(id,label,ar){$(id).innerHTML='<option value="">'+label+'</option>'+ar.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');$(id).value=''}
 options('ini','全部声母',[...I]);options('tone','四声',[...T]);options('op','开合',['開','合']);options('deg','等第',[...'一二三四']);options('root','全部韵系',uniq([...S].flatMap(k=>X.filter(x=>x[4]==k).map(x=>x[13]))));
@@ -120,10 +120,10 @@ function pos(){
 }
 function bn(u){if(!u)return '';return '<button class="tag '+(u.out?'out':ageClass(u))+'" data-id="'+u.id+'">'+esc(u.z+' '+(u.gy||'')+' '+u.id)+(u.out?' · 排除':' · '+shortAge(u)+chip(u)+chronchip(u))+'</button>'}
 const para=(title,text)=>text?'<p><strong>'+title+'</strong>　'+esc(text)+'</p>':'';
-function region(z){return Z[z]?'<section><details><summary>地方汉语 · 同字异读</summary><p>'+esc(Z[z])+'</p><small>SiongDict 调号。字音归并可能含异义项。</small></details></section>':''}
+function region(z){return Z[z]?'<section><details><summary>地方汉语异读</summary><p>'+esc(Z[z])+'</p><small>据 SiongDict，数字为调号；同字可能兼收异义。</small></details></section>':''}
 function ext(x,open){
  if(!x)return '';
- return '<section><details '+(open?'open':'')+'><summary>外比与旧案索引 · 按义召回</summary><small>检索线索，不表示与土家语同源。旧评仅指原表比较。</small>'+x[10].map(n=>'<p>'+esc(B[n])+'</p>').join('')+(x[10].length?'':'<p>未检出可列的外语项。</p>')+para('相关定位',x[11].join(' ／ '))+'</details></section>'
+ return '<section><details '+(open?'open':'')+'><summary>外比与旧案线索</summary><small>按义检索所得，非同源定论。</small>'+x[10].map(n=>'<p>'+esc(B[n])+'</p>').join('')+(x[10].length?'':'<p>暂无外比线索。</p>')+para('相关定位',x[11].join(' ／ '))+'</details></section>'
 }
 const reads11=r=>r.reads.map(([p,a,t,n,z,f,raw])=>'<span class="x-read'+(f?' far':'')+'" title="'+esc(z+' · 原录 '+raw)+'">'+esc(p)+' <b>'+esc(a)+'</b> <small>'+esc(t+(n?' · '+n:''))+'</small></span>').join('');
 const xof=u=>XI.find(r=>r.links.includes(u.id));
@@ -132,9 +132,9 @@ const compare11=u=>{
  let r=xof(u);
  let parts='<section><h3>汉语比较</h3><p>'+esc(c[1]||[u.z,u.gy,u.cut,u.asp].filter(Boolean).join(' · '))+'</p>';
  if(r)parts+='<details><summary>乡话读音 · '+esc(r.z)+' · '+r.i+'母</summary>'+reads11(r)+'<p>'+esc(r.why)+'</p></details>';
- parts+='</section><section><h3>藏缅比较</h3>'+para('比较对象',u.tbTarget||[u.ipa,u.word].filter(Boolean).join(' · '))+'<small>只解释其他词素的材料列入排除。备选的声韵规律与词源比较另判。</small>';
+ parts+='</section><section><h3>藏缅比较</h3>'+para('比较对象',u.tbTarget||[u.ipa,u.word].filter(Boolean).join(' · '))+'<small>仅对应其他词素者列入排除；备选项仍须另核声韵对应。</small>';
  for(const [label,val,cl] of [['备选',u.take,'pass'],['排除',u.drop,'']]){
-  parts+='<div class="tbline '+cl+(val?'':' empty')+'"><b>'+label+'</b>'+esc(val||(u.take||u.drop?'暂无':'现有材料未列具体比较'))+'</div>'
+  parts+='<div class="tbline '+cl+(val?'':' empty')+'"><b>'+label+'</b>'+esc(val||(u.take||u.drop?'暂无':'暂缺'))+'</div>'
  }
  parts+='</section>';
  if(u.review||c[3]||links.length)parts+='<section>'+para('辨义与切分',u.review)+para('判断',c[3])+links.map(([t,url])=>'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(t)+'</a>').join('')+'</section>'
@@ -146,8 +146,8 @@ let xdata=[];
 function xView(){
  let ds=xdata=XI.filter(r=>xfilter==='远'?r.far:xfilter==='近'?!r.far:xfilter==='入图'?r.links.some(id=>id.startsWith('W')&&by.has(id)&&!by.get(id).out&&inChron(by.get(id))):!xfilter||xfilter===r.i);
  $('count').textContent=ds.length+' 个归并字头 · '+ds.reduce((a,r)=>a+r.js.length,0)+' 条《广韵》字音';
- $('guide').textContent='湘西七点为主，城步、龙胜用浅棕色标为远点。点击反切看底表，点击词卡看备选与排除依据。';
- return '<div class="info"><h3>滂母读 b-　·　定母读 l-</h3><p>湘西七点共 23 字，滂母 8 字、定母 15 字。加入两处远点后新增 6 字。一个地方读音可挂多个反切，不能据此认定每个反切都发生了同一种音变。</p><details><summary>原表与反查范围</summary><p>按 <a target="_blank" rel="noopener" href="https://github.com/xiang9916/SiongDict/releases/tag/v0.5-rc.11">SiongDict v0.5-rc.11</a> 音典分区「鄉話」的九点查同音字组，逐字拆分。项目《广韵》底表滂母 653 行、定母 1,022 行。按字头和简体索引提取 b、l 起首，逐点换算调值，原注只归本点。扑／撲合为一字，蕩的简化联带字盪不再重复，卤不直接认作定母。无可识别字头及无相应小韵者不计。远点只供对照。</p><p>逐组扩义检索项目底表样本、土家词典 57,427 条实录、李启群词典及 PNT。重复来源不加权，词中出现近音节仍须核切分。土家目标节带尾的读法不入主图。<a href="https://github.com/lexibank/suntb" target="_blank" rel="noopener">孙表</a> 为孙宏开等 1991 的 CLDF 转写。原有田、读、卤等卡仅作对照，不自动算作乡话来源。</p></details></div>'+
+ $('guide').textContent='以湘西七点为主，城步、龙胜标浅棕色作远点对照。点击反切看底表，点击词卡看依据。';
+ return '<div class="info"><h3>滂母读 b-　·　定母读 l-</h3><p>湘西七点共收 23 字（滂母 8 字、定母 15 字），加入两处远点增 6 字。一地读音可对应多个反切，须逐项核查。</p><details><summary>收字与检索说明</summary><p>据 <a target="_blank" rel="noopener" href="https://github.com/xiang9916/SiongDict/releases/tag/v0.5-rc.11">SiongDict v0.5-rc.11</a>「鄉話」九点字表提取 b-、l- 声母字，对照《广韵》滂母（653 条）与定母（1,022 条）逐点换算调值。扑／撲合为一字，蕩的简化联带字盪不重计，卤不径归定母；无确切字头或相应小韵者不录。</p><p>依扩义检索土家语词典（57,427 条实录）、李启群词典及 PNT；目标音节带韵尾者不入主图。<a href="https://github.com/lexibank/suntb" target="_blank" rel="noopener">孙表</a>为孙宏开等（1991）CLDF 转写。既有「田、读、卤」词卡仅作对照。</p></details></div>'+
  '<div class="buttons" id="xBtns">'+Object.entries({'':'全部','近':'湘西有录','远':'仅远点','滂':'滂母 b-','定':'定母 l-','入图':'乡话候选'}).map(([k,v])=>button(v,'xfilter|'+k,k===xfilter)).join('')+button('导出反查 CSV','csv')+'</div><div class="x-grid">'+ds.map(r=>'<article class="x-row"><div class="bar"><h3>'+esc(r.z)+'　'+r.i+'母</h3><small class="muted">'+(r.far?'仅远点':'湘西 '+uniq(r.reads.filter(a=>!a[5]).map(a=>a[0])).length+' 点')+'</small></div><div>'+r.js.map(j=>'<button class="thin" data-a="'+j+'">'+esc(X[j][1]+' · '+X[j][3]+' · '+X[j][6])+'</button>').join('')+'</div><div>'+reads11(r)+'</div>'+para('扩展义',r.field)+para('土家语',r.tj)+para('汉语比较',r.why)+para('藏缅比较',r.other)+'<div>'+r.links.map(k=>bn(by.get(k))).join('')+'</div></article>').join('')+'</div>'
 }
 
@@ -174,30 +174,30 @@ function proposalSection(u,han){
  if(entries.length<2)return '';
  entries.sort((a,b)=>Number(b.active)-Number(a.active)||Number(a.excluded)-Number(b.excluded));
  const distinct=new Set(entries.map(e=>normalized(e.han))).size;
- return '<section class="proposal-box"><h3>同一目标词：'+distinct+' 个字方案</h3><small>按已经登记的对读词组与祖词索引归并，保留不同读音、义项及未成立方案；同字跨韵图不另算一个字源。</small>'+entries.map(e=>'<article class="'+(e.active?'current':'')+'"><div class="proposal-head"><button type="button" '+e.attr+'><b>'+esc(e.han)+'</b>　'+esc(e.ancient)+'</button><small>'+esc(e.scope+' · '+e.id+(e.active?' · 当前方案':''))+'</small></div><p><b>'+esc(e.form)+'</b>　'+esc(e.meaning)+'</p><p><b>'+esc(e.badge)+'</b>'+(e.age?'　'+esc(e.age):'')+'</p><p class="muted">'+esc(e.reason||'见该词卡')+'</p></article>').join('')+'</section>';
+ return '<section class="proposal-box"><h3>同一目标词：'+distinct+' 个字方案</h3><small>按已录词组与祖词索引归并，并列不同读音、义项及排除方案。</small>'+entries.map(e=>'<article class="'+(e.active?'current':'')+'"><div class="proposal-head"><button type="button" '+e.attr+'><b>'+esc(e.han)+'</b>　'+esc(e.ancient)+'</button><small>'+esc(e.scope+' · '+e.id+(e.active?' · 当前':''))+'</small></div><p><b>'+esc(e.form)+'</b>　'+esc(e.meaning)+'</p><p><b>'+esc(e.badge)+'</b>'+(e.age?'　'+esc(e.age):'')+'</p><p class="muted">'+esc(e.reason||'见该词卡')+'</p></article>').join('')+'</section>';
 }
 
 function card(u){
  let same=D.filter(v=>v.id!=u.id&&v.group==u.group),x=X[gb.get(key(u.num,u.z))],c=u.comp;
  let heading=esc(u.z)+'　<span class="ipa">'+esc(u.ipa)+'</span>　'+badge(u);
- let html='<section><h3>'+esc(u.word)+'</h3><p>'+esc(u.def)+'</p>'+para('北部',u.n)+para('南部',u.s)+sourceReadings(u)+'<p class="source">代表读法取自'+esc(u.place)+'。'+(u.out?'此条不计入主图。':'异形仅供对照，不另计数。')+'</p></section>';
+ let html='<section><h3>'+esc(u.word)+'</h3><p>'+esc(u.def)+'</p>'+para('北部',u.n)+para('南部',u.s)+sourceReadings(u)+'<p class="source">代表音取自'+esc(u.place)+(u.out?'（未入主图）。':'。')+'</p></section>';
  html+=proposalSection(u);if(!u.out)html+=rationale(u);
  html+=deepDetail(u);
  html+=compare11(u);
 
  if(u.group==='摘取')html+='<section><button data-cmd="tab|pick" class="thin">打开摘、折四地对读</button></section>';
- if(u.examples.length)html+='<section><b>用例与辨义对照</b>'+u.examples.map(([zh,ye,p,z,r,rawIPA])=>'<article>'+esc(zh)+'<br><b>'+esc(ye)+'</b>'+(rawIPA?'<br><small>原记 '+esc(rawIPA)+'</small>':'')+'<br><small>'+esc(r=='引文'?z:r=='他砂'?'他砂 · 李 '+z:'坡脚 · 「'+z+'」'+p)+'</small></article>').join('')+'</section>';
- html+='<section>'+para(u.num?'原表':'暂列位置',[(u.sh?u.key+' · '+u.t+'声 '+u.y+'韵':'待定位'),u.asp,u.layer].join('　'))+para('旧标',u.grade)+para('说明',u.note)+'<p class="source">'+esc(u.src)+'</p>'+(u.orig?'<details><summary>完整原记录 · 异读不计</summary><small>'+esc(u.orig.join(' ／ '))+'</small></details>':'')+(x?'<button class="thin spaced" data-a="'+gb.get(key(u.num,u.z))+'">查看该字音的反查记录</button>':'')+'</section>';
+ if(u.examples.length)html+='<section><b>用例与辨义</b>'+u.examples.map(([zh,ye,p,z,r,rawIPA])=>'<article>'+esc(zh)+'<br><b>'+esc(ye)+'</b>'+(rawIPA?'<br><small>原记 '+esc(rawIPA)+'</small>':'')+'<br><small>'+esc(r=='引文'?z:r=='他砂'?'他砂 · 李 '+z:'坡脚 · 「'+z+'」'+p)+'</small></article>').join('')+'</section>';
+ html+='<section>'+para(u.num?'韵位':'暂列位置',[(u.sh?u.key+' · '+u.t+'声 '+u.y+'韵':'待定位'),u.asp,u.layer].join('　'))+para('旧标',u.grade)+para('说明',u.note)+'<p class="source">'+esc(u.src)+'</p>'+(u.orig?'<details><summary>完整原记录</summary><small>'+esc(u.orig.join(' ／ '))+'</small></details>':'')+(x?'<button class="thin spaced" data-a="'+gb.get(key(u.num,u.z))+'">查看该字音的反查记录</button>':'')+'</section>';
  if(x&&x[11].some(t=>t.startsWith('分层对照')))html+='<section>'+para('田氏分层',x[11].filter(t=>t.startsWith('分层对照')).join(' ／ '))+'</section>';
- if('知徹澄孃章昌常書船'.includes(u.i))html+='<section><button class="thin" data-cmd="tab|zhang">知章组 · 复核本字和声母</button></section>';
+ if('知徹澄孃章昌常書船'.includes(u.i))html+='<section><button class="thin" data-cmd="tab|zhang">知章组声母复核</button></section>';
  return [heading,[u.id,u.gy,u.cut,u.num?'小韵 '+u.num:''].filter(Boolean).join(' · '),html+region(x?x[2]:u.h)+ext(x,false)]
 }
 function acard(x){
  const xr=XI.find(r=>r.js.includes(X.indexOf(x)));
  let h=(idMap.get(key(x[0],x[1]))||[]).map(bn).join('');
- let html=(xr?'<section><h3>乡话反查</h3>'+reads11(xr)+para('汉语比较',xr.why)+para('土家语',xr.tj)+para('藏缅比较',xr.other)+'</section>':'')+'<section><b>检索范围</b>'+para('扩展',x[7].join('、')||'未提取到独立扩展词')+'<p class="source">简繁、异读与复合词共用义项检索。字面命中 '+x[12]+' 条原记录，按有无尾与近声条件再筛。样本只作检索，不参加主图计数。</p>'+h+'</section>';
+ let html=(xr?'<section><h3>乡话反查</h3>'+reads11(xr)+para('汉语比较',xr.why)+para('土家语',xr.tj)+para('藏缅比较',xr.other)+'</section>':'')+'<section><b>检索范围</b>'+para('扩展义',x[7].join('、')||'无')+'<p class="source">字面命中 '+x[12]+' 条记录（按无韵尾及近声条件筛选，仅供参考）。</p>'+h+'</section>';
  for(let k of [8,9]){
-  let [n,b,m,s]=x[k];html+='<section><h3>'+(k==8?'字面直查':'义场扩查')+'　'+b+' 条近声</h3><small>口韵整式 '+n+' · 其中近声且单节短释 '+m+' · 展示 '+s.length+'</small>'+s.map(j=>{let [g,t,p,loc,br,e,l,ns,oldIPA]=L[j];return '<article><b>'+esc(t)+'</b>　'+esc(g)+'<br><small>'+(oldIPA?'原记 '+esc(oldIPA)+' · ':'')+esc(br+' · '+p+' '+loc+' · '+e)+(ns>1?' · 复合待切':'')+(l&&l!='—'?' · '+esc(l.slice(0,50)):'')+'</small></article>'}).join('')+'</section>'
+  let [n,b,m,s]=x[k];html+='<section><h3>'+(k==8?'字面检索':'扩义检索')+'　'+b+' 条近声</h3><small>无尾形式 '+n+' · 单节近声 '+m+' · 展示 '+s.length+'</small>'+s.map(j=>{let [g,t,p,loc,br,e,l,ns,oldIPA]=L[j];return '<article><b>'+esc(t)+'</b>　'+esc(g)+'<br><small>'+(oldIPA?'原记 '+esc(oldIPA)+' · ':'')+esc(br+' · '+p+' '+loc+' · '+e)+(ns>1?' · 复合待切':'')+(l&&l!='—'?' · '+esc(l.slice(0,50)):'')+'</small></article>'}).join('')+'</section>'
  }
  return [esc(x[1])+'　<span class="ipa">'+esc(x[3])+'</span>',x[5].slice(0,5)+' · '+x[6]+' · 小韵 '+x[0],html+ext(x,true)+region(x[2])]
 }
@@ -299,7 +299,7 @@ function overview(){
  let r=X.filter(x=>s.length>1||x[4]==s),d=live.filter(u=>rated(u)&&(s.length>1||u.sh==s)),c=[r.length,uniq(r.map(x=>x[0])).length,r.filter(x=>x[7].length).length,r.filter(x=>x[8][1]).length,r.filter(x=>x[9][1]).length,r.filter(x=>x[10].length).length,d.length,d.filter(u=>u.id[0]=='G').length];
  a+='<tr><th>'+s+'</th>'+c.map((v,i)=>'<td>'+(s.length>1?fmt(v):button(fmt(v),'ov|'+s+'|'+i))+'</td>').join('')+'<td>'+(s.length>1?fmt(d.filter(u=>age(u).dated).length):button(fmt(d.filter(u=>age(u).dated).length),'ovDeep|'+s))+'</td><td>'+(s.length>1?'组内去重后 '+count(d)+' 组':uniq(d.map(u=>u.z)).join('、'))+'</td></tr>'
  }
- return a+'</tbody></table></div><div class="info"><h3>按摄看声母空格</h3><p class="muted">只计符合上方三项筛选的入图位置。浅灰为底表没有该组合，白底横线为有字音、没有入图候选。点格子进入反查。</p><div class="scroll spaced"><table class="summary g12">'+grid.head+'<tbody>'+[...S].map(s=>{let pool=new Set(X.filter(x=>x[4]==s).map(x=>x[3][0]));return '<tr><th>'+s+'</th>'+grid.cols.map(i=>{let n=live.filter(u=>rated(u)&&u.sh==s&&i.includes(u.i)).length;return [...i].some(j=>pool.has(j))?'<td style="background:'+(n?'#e2f2eb':'white')+'">'+button(n||'—','slot|'+s+i)+'</td>':'<td class="off"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></div>'
+ return a+'</tbody></table></div><div class="info"><h3>按摄看声母分布</h3><p class="muted">仅计符合当前筛选条件的入图字位。浅灰表示《广韵》底表无该组合，白底横线表示有字音而无候选；点击单元格可进入反查。</p><div class="scroll spaced"><table class="summary g12">'+grid.head+'<tbody>'+[...S].map(s=>{let pool=new Set(X.filter(x=>x[4]==s).map(x=>x[3][0]));return '<tr><th>'+s+'</th>'+grid.cols.map(i=>{let n=live.filter(u=>rated(u)&&u.sh==s&&i.includes(u.i)).length;return [...i].some(j=>pool.has(j))?'<td style="background:'+(n?'#e2f2eb':'white')+'">'+button(n||'—','slot|'+s+i)+'</td>':'<td class="off"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></div>'
 }
 function pick(){
  return '<div class="pair"><div class="info"><h2>先查他历切「摘」</h2><p>透母青四入，原训涉及取树实。送气舌尖塞音可直接对读。知母耕二入陟革切也有手取义。两案都要检验借词层的元音和声调。</p><p>他砂李316-12 同一条有摘辣子、摘花、揪糍粑团和揪拧。Zhou #80 保持 <b>*tʰɤ³</b>，不能因北部记 ie 就改归 *e。</p><p>'+bn(by.get('G46'))+bn(by.get('G47'))+'</p></div><div class="info"><h2>折取义成立，折本要分开</h2><p>章母旨热切有拗折义。攀折花木可通向采摘，但借入时的声母仍须旁证。斯氏前古典及西汉栏均拟 *tat，早期塞音路径可以检验。常母常列切是断义，不能套全清送气判据。</p><p>坡脚第 478 页折本与第 701 页摘同为 tʰiɛ³⁵，树枝折了却用 kʰuɔ²¹。最有判别力的是同一人主动折下树枝与摘花是否同词。</p><p>'+bn(by.get('G59'))+bn(by.get('G60'))+'</p></div><div class="scroll"><table class="summary"><thead><tr><th>语保点</th><th>0787 摘</th><th>0785 折</th><th>2717 摘菜</th><th>2422 掰玉米</th></tr></thead><tbody>'+[
@@ -350,13 +350,13 @@ function ocAxisLabel(p){return deepColOrder==='voice'?ocVoice(p):deepColOrder===
 function ocRimeLabel(p){return deepRimeMode==='phonetic'?(p.rime||'待定位'):(p.traditional||'韵部未定')}
 function deepPositionPara(r){
  let ps=allOcPositions(r);
- if(!ps.length)return '<small>上古韵图位置未核；保留原比较记录。</small>';
+ if(!ps.length)return '<small>上古韵位未核，保留原比较记录。</small>';
  return '<div class="oc-pos-list">'+ps.map(p=>'<div><b>'+esc(p.han||r.han)+'</b>　'+esc(p.oc||'未定')+'　<small>'+esc([p.system,p.initial||'声母待定',p.traditional||'',p.rime||'韵型待定'].filter(Boolean).join(' · '))+'</small>'+((p.source||p.tradSource)?'<p class="muted">'+esc([p.source,p.tradSource].filter(Boolean).join(' ／ '))+'</p>':'')+((p.note||p.tradNote)?'<p>'+esc([p.note,p.tradNote].filter(Boolean).join('；'))+'</p>':'')+'</div>').join('')+'</div>'
 }
 function deepCard(r,position){
  let p=ocPositions(r)[position], ps=ocPositions(r);
  const h=esc(p?.han||r.han)+'　'+deepBadge(r,p?.han);
- const html='<section><h3> '+esc(r.gloss)+'</h3><p class="deep-form">'+esc(r.form)+'</p>'+sourceReadings(r)+para('索引',r.id)+para(r.grade==='X'?'三向比较状态':'关系置信度',p?deepLabels[relCode(r,p.han)]:relText(r))+para('关系判断',relRationale(r,p?.han))+''+(r.cards.length?'<div>'+r.cards.map(k=>bn(by.get(k))).join('')+'</div>':'')+'</section>'+proposalSection(r,p?.han)+rangeBlock(r,p?.han)+'<section><h3>上古汉语</h3>'+para('比较拟音',r.oc)+deepPositionPara(r)+para('中古读法备查',r.mc)+'</section><section><h3>藏缅同根比较</h3>'+para('词根与反映',r.tb)+para('判断',r.why)+'</section>'+(r.att?'<section><h3>南北方言实录／原始索引</h3><p>'+esc(r.att)+'</p></section>':'')+'<section><h3>出处</h3><p>'+esc(r.src)+'</p>'+deepLinks(r)+'</section>';
+ const html='<section><h3> '+esc(r.gloss)+'</h3><p class="deep-form">'+esc(r.form)+'</p>'+sourceReadings(r)+para('索引',r.id)+para(r.grade==='X'?'三向比较状态':'关系置信度',p?deepLabels[relCode(r,p.han)]:relText(r))+para('关系判断',relRationale(r,p?.han))+''+(r.cards.length?'<div>'+r.cards.map(k=>bn(by.get(k))).join('')+'</div>':'')+'</section>'+proposalSection(r,p?.han)+rangeBlock(r,p?.han)+'<section><h3>上古汉语</h3>'+para('比较拟音',r.oc)+deepPositionPara(r)+para('中古音备查',r.mc)+'</section><section><h3>藏缅同根比较</h3>'+para('词根与反映',r.tb)+para('判断',r.why)+'</section>'+(r.att?'<section><h3>南北方言实录／原始索引</h3><p>'+esc(r.att)+'</p></section>':'')+'<section><h3>出处</h3><p>'+esc(r.src)+'</p>'+deepLinks(r)+'</section>';
  return [h,r.key+' · '+r.id+(p?' · '+ocRimeLabel(p):''),html]
 }
 function deepMatrix(ds){
@@ -375,7 +375,7 @@ function deepMatrix(ds){
  ys.sort((a,b)=>{const an=a.includes('未定')||a.includes('待定位'),bn=b.includes('未定')||b.includes('待定位');return an-bn||rank(a,rorder)-rank(b,rorder)||a.localeCompare(b,'zh',{numeric:true})});
  const hasUnknown=ys.some(y=>y.includes('未定')||y.includes('待定位'));
  const cell=(v)=>'<button type="button" class="oc-cell dg-'+relCode(v.r,v.p.han)+'" data-deep="'+esc(v.r.key)+'" data-pos="'+v.j+'" aria-label="'+esc((v.p.han||v.r.han)+' '+v.r.gloss+' '+v.p.oc+' 关系置信度'+deepLabels[relCode(v.r,v.p.han)])+'"><span class="oc-cell-head"><b>'+esc(v.p.han||v.r.han)+'</b>'+deepBadge(v.r,v.p.han)+'</span><span class="oc-pron">'+esc(v.p.oc||'未定位')+'</span><span class="oc-tj">'+esc(v.r.form.split(/[；;]/)[0])+'</span><span class="oc-meaning">'+esc(v.r.gloss)+'</span><small class="'+ageClass(v.r,v.p.han)+'">'+shortAge(v.r,v.p.han)+'</small>'+(v.p.status&&v.p.status!=='verified'&&v.p.status!=='matched'?'<small class="oc-uncertain">'+esc(({citation:'文献拟音',tentative:'待核拟位',late:'后起字/义追拟',reference:'读法参考',ambiguous:'异读待择'})[v.p.status]||v.p.status)+'</small>':'')+'</button>';
- let html='<div class="oc-notes"><small>'+positions.length+' 个字音定位 · '+new Set(positions.map(v=>v.r.key)).size+' 条比较进入韵图'+(unplaced.length?' · '+unplaced.length+' 条另列':'')+'。多读或多字方案可占多个格；比较条目按原编号去重。</small></div>';
+ let html='<div class="oc-notes"><small>'+positions.length+' 个字音定位 · '+new Set(positions.map(v=>v.r.key)).size+' 条比较入图'+(unplaced.length?' · '+unplaced.length+' 条另列':'')+'（多读或多字方案可占多格，条目按原编号去重）。</small></div>';
  if(positions.length)html+='<div class="scroll oc-matrix-scroll"><table class="oc-matrix"><thead><tr><th class="oc-sticky">'+(deepRimeMode==='phonetic'?'B–S 韵型':'郑张韵部')+'<small>声母</small></th>'+cols.map(c=>'<th scope="col">'+esc(c)+'<small>'+esc(uniq(positions.filter(v=>v.c===c).map(v=>v.p.base||v.p.initial||'?')).join(' · '))+'</small></th>').join('')+'</tr></thead><tbody>'+ys.map(y=>'<tr><th scope="row" class="oc-sticky">'+esc(y)+'<small>'+new Set(positions.filter(v=>v.y===y).map(v=>v.r.key)).size+' 条</small></th>'+cols.map(c=>{let pool=positions.filter(v=>v.y===y&&v.c===c);return '<td class="oc-grid-cell'+(pool.length?' filled':'')+'">'+(pool.length?pool.map(cell).join(''):'<span class="oc-dash">—</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>';
  if(unplaced.length)html+='<h3>待核位置 · '+unplaced.length+' 条</h3><div class="oc-unplaced">'+unplaced.map(r=>'<button class="item" data-deep="'+esc(r.key)+'"><b>'+esc(r.han)+'</b>　'+deepBadge(r)+'　<small>'+shortAge(r)+'</small><p>'+esc(r.form)+'</p><small>'+esc(r.gloss+' · '+r.oc)+'</small></button>').join('')+'</div>';
  return html
@@ -385,7 +385,7 @@ function deepLinks(r){return r.refs.map(([label,url])=>'<a class="deep-ref" targ
 function deepBadge(r,han){const pill=(h,prefix='')=>'<span class="deep-grade dg-'+relCode(r,h)+'">'+esc(prefix)+deepLabels[relCode(r,h)]+'</span>';return !han&&r.relationshipByHan?Object.keys(r.relationshipByHan).map(h=>pill(h,h+' ')).join(' '):pill(han)}
 function deepDetail(u){
  let ds=deepLinked(u);if(!ds.length)return '';
- return '<section class="deep-related"><h3>共同词族复核</h3><small>高、中、低只比较汉土词源关系；三向音证是判断材料。'+(u.out?'原卡已排除；三向关系若有独立证据仍可单独比较。':'不以继承／借入标签归类；年代仅由已核限制收窄。')+'</small>'+ds.map(r=>'<article>'+deepBadge(r)+' <b>'+esc(r.han)+' · '+esc(r.form)+'</b>'+para('上古汉语',r.oc)+para('藏缅',r.tb)+para('关系判断',relRationale(r))+para('词族证据',r.why)+para('年代范围',deepAgeText(r))+para('文献',r.src)+deepLinks(r)+'</article>').join('')+(ds.some(r=>deepChartRows.includes(r))?'<button data-cmd="deepFind|'+u.id+'" class="thin">转入上古韵图对读</button>':'')+'</section>'
+ return '<section class="deep-related"><h3>共同词族复核</h3><small>高、中、低仅指汉土词源置信度，不区分借入与继承。'+(u.out?'主图已排除，此处单列三向比较。':'')+'</small>'+ds.map(r=>'<article>'+deepBadge(r)+' <b>'+esc(r.han)+' · '+esc(r.form)+'</b>'+para('上古汉语',r.oc)+para('藏缅',r.tb)+para('关系判断',relRationale(r))+para('词族证据',r.why)+para('年代范围',deepAgeText(r))+para('文献',r.src)+deepLinks(r)+'</article>').join('')+(ds.some(r=>deepChartRows.includes(r))?'<button data-cmd="deepFind|'+u.id+'" class="thin">转入上古韵图对读</button>':'')+'</section>'
 }
 function deepSearchNorm(s){
  return normalized(s).replaceAll('虱','蝨').replaceAll('梦','夢').replaceAll('织','織').replaceAll('鱼','魚').replaceAll('灭','滅').replaceAll('膚','肤').replaceAll('鹵','卤').replaceAll('銀','银').replaceAll('發','发').replaceAll('隻','只').replaceAll('節','节').replaceAll('過','过')
@@ -402,19 +402,19 @@ function deepFilter(){
 }
 function renderDeepResults(){
  const ds=deepShown=deepFilter();renderSearchPreview(deepQ,ds);
- $('deepStats').textContent=ds.length+' 条比较 · '+new Set(ds.map(r=>r.root)).size+' 个目标索引'+(deepGrade==='X'?'（未确认共同词根）':'（不同方案同根不另计）');
+ $('deepStats').textContent=ds.length+' 条比较 · '+new Set(ds.map(r=>r.root)).size+' 个词根'+(deepGrade==='X'?'（未确认共同词根）':'（同根异案不重计）');
  $('count').textContent=new Set(ds.map(r=>r.root)).size+' 个词根 · '+ds.length+' 条比较';
  $('apply').textContent='查看结果 · '+ds.length+' 条';
  $('fCount').textContent=[deepGrade,deepAge,deepScope,deepPeriod,deepFrom,deepTo].filter(Boolean).length||'';
  $('saveTable').hidden=!ds.length;
- if(!ds.length){$('deepResults').innerHTML='<div class="blank">没有符合当前条件的记录。试试切换等级或搜索其他读法。</div>';return}
+ if(!ds.length){$('deepResults').innerHTML='<div class="blank">无符合条件的记录。</div>';return}
  if(deepMode==='grid'&&deepGrade!=='X'){$('deepResults').innerHTML=deepMatrix(ds);return}
- $('deepResults').innerHTML='<div class="deep-scroll"><table class="deep-table"><thead><tr><th>词根 · 土家语</th><th>汉字及古音</th><th>藏缅同根证据</th><th>关系置信度</th><th>最早／最晚</th><th>判断与来源</th></tr></thead><tbody>'+ds.map(r=>'<tr><td><div class="deep-root">'+esc(r.id)+'</div><b>'+esc(r.gloss)+'</b><p class="deep-form">'+esc(r.form)+'</p>'+(r.att?'<details><summary>原始南北音证／实录</summary><p>'+esc(r.att)+'</p></details>':'')+(r.cards.length?'<div class="deep-cardlinks">'+r.cards.map(k=>bn(by.get(k))).join('')+'</div>':'')+'</td><td><div class="deep-word">'+esc(r.han)+'</div><p>'+esc(r.oc)+'</p><small title="中古定位仅作索引，不能代替上古声韵比较">'+esc(r.mc)+(r.position!==r.mc?' · '+esc(r.position):'')+'</small><details><summary>上古韵图位置</summary>'+deepPositionPara(r)+'</details></td><td><p>'+esc(r.tb)+'</p></td><td>'+deepBadge(r)+'</td><td><button class="'+ageClass(r)+'" data-deep="'+esc(r.key)+'">'+esc(deepAgeText(r))+'</button><small>'+esc(ageRules(r)||'未断代')+'</small></td><td>'+para('关系判断',relRationale(r))+'<p>'+esc(r.why)+'</p><details><summary>文献与词源编号</summary><p>'+esc(r.src)+'</p><div>'+deepLinks(r)+'</div></details></td></tr>').join('')+'</tbody></table></div>'
+ $('deepResults').innerHTML='<div class="deep-scroll"><table class="deep-table"><thead><tr><th>词根 · 土家语</th><th>汉字及古音</th><th>藏缅同根证据</th><th>关系置信度</th><th>最早／最晚</th><th>判断与来源</th></tr></thead><tbody>'+ds.map(r=>'<tr><td><div class="deep-root">'+esc(r.id)+'</div><b>'+esc(r.gloss)+'</b><p class="deep-form">'+esc(r.form)+'</p>'+(r.att?'<details><summary>原始南北实录</summary><p>'+esc(r.att)+'</p></details>':'')+(r.cards.length?'<div class="deep-cardlinks">'+r.cards.map(k=>bn(by.get(k))).join('')+'</div>':'')+'</td><td><div class="deep-word">'+esc(r.han)+'</div><p>'+esc(r.oc)+'</p><small title="中古音仅作索引，不代上古比较">'+esc(r.mc)+(r.position!==r.mc?' · '+esc(r.position):'')+'</small><details><summary>上古韵位</summary>'+deepPositionPara(r)+'</details></td><td><p>'+esc(r.tb)+'</p></td><td>'+deepBadge(r)+'</td><td><button class="'+ageClass(r)+'" data-deep="'+esc(r.key)+'">'+esc(deepAgeText(r))+'</button><small>'+esc(ageRules(r)||'未断代')+'</small></td><td>'+para('关系判断',relRationale(r))+'<p>'+esc(r.why)+'</p><details><summary>文献与词源编号</summary><p>'+esc(r.src)+'</p><div>'+deepLinks(r)+'</div></details></td></tr>').join('')+'</tbody></table></div>'
 }
 function deepView(){
  const n=g=>deepChartRows.filter(r=>g?relCodes(r).includes(g):r.grade!=='X').length,rootcount=new Set(deepChartRows.filter(r=>r.grade!=='X').map(r=>r.root)).size;
- return '<section class="info deep-intro"><h3>深层共同词根 · 汉语 × 贝锦语 × 其他藏缅语</h3><p>从已提出的土家语—藏缅比较反查汉语同族词，而不是以中古字音筛借词。允许祖层鼻尾、塞尾与复声母。高、中、低沿用主图同一标准：只判断汉字与土家词是否有真实历史关系，不判断传播路径。本页列有独立证据的三向词族比较，包含过去保留在主图中的共同词族支持；不设继承／汉借主归类。同一词的年代范围以已核音变为优先，两端不足则按既定补齐规则估计。</p><div class="deep-totals">'+[['', '候选比较',n('')],['A','高',n('A')],['B','中',n('B')],['C','低',n('C')],['X','未合根',n('X')]].map(([g,l,num])=>'<button data-cmd="deepGrade|'+g+'" aria-pressed="'+(deepGrade===g)+'" class="'+(deepGrade===g?'on':'')+'"><b>'+num+'</b><small>'+l+'</small></button>').join('')+'</div><p class="muted">候选 '+rootcount+' 个目标索引；同一祖词不同汉字方案不重复算祖词；具体字方案置信度不一致时可进入不同等级筛选，未合根另列。待定整词与单支实录不提升为 PBz。</p><details><summary>分级、来源与边界</summary><p><b>高：</b>关系有可靠的语义、实际词形和成组音韵证据；可来自传承、借入或不明路径。<b>中：</b>关系可辩护，但有需要独立检验的声韵或义项问题。<b>低：</b>存在实质音义不合、切分不明或更强的不同根方案，可能是假同源。<b>未合根：</b>三方未确认同一词根，不参加正向图统计；不代表已否定汉土两方关系。</p><p>本轮交叉检索 <a href="https://github.com/larc-iu/stedt" target="_blank" rel="noopener">STEDT</a> 含汉字的 714 份词源注释，并与 <a href="https://github.com/lexibank/sagartst/blob/master/cldf/forms.csv" target="_blank" rel="noopener">Sagart 等（2019）同源编码</a> 中与其他语支同组的 126 个上古汉语条目对照；以 PBz/PNT 拟音、既有比较表（Bizic-v14、High-vowel-selected）及原站审查为入口。进一步将 STEDT 四套土家方言词表的词源编号与上述注释直接联结，原始交集有 96 个词源组、318 条带词形的反映。该交集并不是独立同源词计数，含复合词、重录、可疑合并及可能的借词，仅采用有可追溯目标词素的比较。数据库分组是检索证据，不等于已建立每项音变。保留语义漂移假说，不将不同语言的个别形式拼成规律。各比较来源、目标节和疑点随行。</p><p>明确近代借词不纳入。疑近代路径保留且另标，本族“十”与晚近 sɿ 型读法严格分开。全清送气、阳声脱鼻作为本站近古／近代的分界证据，范围另判。</p></details></section>'+
- '<div class="oc-toolbar">'+button('上古韵图','deepMode|grid',deepMode==='grid'&&deepGrade!=='X')+button('逐条对读','deepMode|list',deepMode==='list'||deepGrade==='X')+(deepMode==='grid'&&deepGrade!=='X'?'<span class="oc-sep"></span>'+button('郑张韵部','deepRime|traditional',deepRimeMode==='traditional')+button('B–S 拟音韵型','deepRime|phonetic',deepRimeMode==='phonetic')+'<span class="oc-sep"></span>'+button('按部位','deepOrder|place',deepColOrder==='place')+button('按清浊','deepOrder|voice',deepColOrder==='voice')+button('逐声母','deepOrder|single',deepColOrder==='single'):'')+'</div>'+ (deepMode==='grid'&&deepGrade!=='X'?'<p class="oc-explain muted">默认图使用郑张韵部及声母；缺乏汉语内部证据的特殊提案可逐字改用其他经核拟音，例如七（质部不变）。郑张拟音不直接用作断代依据；B–S 图仅定位核实过的 Baxter–Sagart 2015 表内拟音；未收或存疑的其他体系拟音另列，不混入该图。按部位或清浊归组只为排列，卡内保留完整复声母、前缀、咽化与后缀，不预设它们的演化。后起字的追拟另标，异读未定者另列；点击字卡看两套读法及三向证据。郑张拟音来自 <a href="https://github.com/Hulenkius/RIME_OC_collections/blob/main/OC_zhengzhang.dict.yaml" target="_blank" rel="noopener">韵典网转录词表</a>，按《上古音系》p.168 分部；<a href="https://ocbaxtersagart.lsait.lsa.umich.edu/" target="_blank" rel="noopener">Baxter–Sagart 2015</a>。</p>':'')+'<div class="deep-controls"><select aria-label="按材料范围筛选" id="deepScope">'+Object.entries({'':'全部材料',pbz:'PBz 索引',pnt:'北部 PNT 索引',linked:'原图有词卡',unlinked:'独立新增词根'}).map(([k,v])=>'<option value="'+k+'"'+(k===deepScope?' selected':'')+'>'+v+'</option>').join('')+'</select><select id="deepAge" aria-label="年代范围筛选">'+Object.entries({'':'全部年代',...ageFilters}).map(([k,v])=>'<option value="'+k+'"'+(k===deepAge?' selected':'')+'>'+v+'</option>').join('')+'</select><select id="deepPeriod" aria-label="所涉时期">'+dateOpts('时期 · 全部',deepPeriod)+'</select><select id="deepFrom" aria-label="最早年代">'+dateOpts('最早 · 全部',deepFrom)+'</select><select id="deepTo" aria-label="最晚年代">'+dateOpts('最晚 · 全部',deepTo)+'</select><select id="deepSort" '+(deepMode==='grid'&&deepGrade!=='X'?'hidden':'')+' aria-label="排序">'+Object.entries({grade:'按置信度',root:'按词根索引',mc:'按中古声母、韵摄'}).map(([k,v])=>'<option value="'+k+'"'+(k===deepSort?' selected':'')+'>'+v+'</option>').join('')+'</select>'+button('导出当前三向表 CSV','deepCsv')+'<span id="deepStats" class="muted" aria-live="polite"></span></div><div id="deepResults"></div>'
+ return '<section class="info deep-intro"><h3>深层共同词根 · 汉语 × 贝锦语 × 藏缅语</h3><p>由土家语—藏缅比较反查汉语同族词，容许祖语鼻尾、塞尾及复声母。高、中、低沿用主图关系置信度，不区分借入与继承；年代范围以历时音变依据优先，缺界按规则补齐。</p><div class="deep-totals">'+[['', '候选比较',n('')],['A','高',n('A')],['B','中',n('B')],['C','低',n('C')],['X','未合根',n('X')]].map(([g,l,num])=>'<button data-cmd="deepGrade|'+g+'" aria-pressed="'+(deepGrade===g)+'" class="'+(deepGrade===g?'on':'')+'"><b>'+num+'</b><small>'+l+'</small></button>').join('')+'</div><p class="muted">共 '+rootcount+' 个词根（同根异字方案不重计）；未合根另列。</p><details><summary>分级、来源与说明</summary><p><b>高：</b>义项、词形与音韵对应均有可靠旁证。<b>中：</b>关系可考，局部声韵或词义尚待检验。<b>低：</b>音义不合、切分不明或存在更强的异根方案。<b>未合根：</b>三向比较未立，不计入主图。</p><p>材料交叉检索自 <a href="https://github.com/larc-iu/stedt" target="_blank" rel="noopener">STEDT</a> 含汉字的 714 份词源注释与 <a href="https://github.com/lexibank/sagartst/blob/master/cldf/forms.csv" target="_blank" rel="noopener">Sagart 等（2019）</a> 126 个跨语支同源项，以 PBz／PNT 拟音及既有比较表（Bizic-v14、High-vowel-selected）为入口。STEDT 四套土家方言词表与之交集得 96 个词源组、318 条反映，经剔除重录与切分不明项后，仅录目标词素可追溯者。</p><p>明确近代借词不收，疑近代词另标（如固有「十」与晚近 sɿ 型读法分列）。</p></details></section>'+
+ '<div class="oc-toolbar">'+button('上古韵图','deepMode|grid',deepMode==='grid'&&deepGrade!=='X')+button('逐条对读','deepMode|list',deepMode==='list'||deepGrade==='X')+(deepMode==='grid'&&deepGrade!=='X'?'<span class="oc-sep"></span>'+button('郑张韵部','deepRime|traditional',deepRimeMode==='traditional')+button('B–S 拟音韵型','deepRime|phonetic',deepRimeMode==='phonetic')+'<span class="oc-sep"></span>'+button('按部位','deepOrder|place',deepColOrder==='place')+button('按清浊','deepOrder|voice',deepColOrder==='voice')+button('逐声母','deepOrder|single',deepColOrder==='single'):'')+'</div>'+ (deepMode==='grid'&&deepGrade!=='X'?'<p class="oc-explain muted">默认依郑张尚芳《上古音系》（p.168）分部及声母排列（词表据<a href="https://github.com/Hulenkius/RIME_OC_collections/blob/main/OC_zhengzhang.dict.yaml" target="_blank" rel="noopener">韵典网转录</a>），不作直接断代依据；切换 B–S 视图则仅列核实过的 <a href="https://ocbaxtersagart.lsait.lsa.umich.edu/" target="_blank" rel="noopener">Baxter–Sagart 2015</a> 拟音，未收或存疑者另列。归组仅为排表，词卡内保留完整复声母、词缀与咽化记号。</p>':'')+'<div class="deep-controls"><select aria-label="按材料范围筛选" id="deepScope">'+Object.entries({'':'全部材料',pbz:'PBz 索引',pnt:'北部 PNT 索引',linked:'主图有词卡',unlinked:'独立新增词根'}).map(([k,v])=>'<option value="'+k+'"'+(k===deepScope?' selected':'')+'>'+v+'</option>').join('')+'</select><select id="deepAge" aria-label="年代范围筛选">'+Object.entries({'':'全部年代',...ageFilters}).map(([k,v])=>'<option value="'+k+'"'+(k===deepAge?' selected':'')+'>'+v+'</option>').join('')+'</select><select id="deepPeriod" aria-label="所涉时期">'+dateOpts('时期 · 全部',deepPeriod)+'</select><select id="deepFrom" aria-label="最早年代">'+dateOpts('最早 · 全部',deepFrom)+'</select><select id="deepTo" aria-label="最晚年代">'+dateOpts('最晚 · 全部',deepTo)+'</select><select id="deepSort" '+(deepMode==='grid'&&deepGrade!=='X'?'hidden':'')+' aria-label="排序">'+Object.entries({grade:'按置信度',root:'按词根索引',mc:'按中古声母、韵摄'}).map(([k,v])=>'<option value="'+k+'"'+(k===deepSort?' selected':'')+'>'+v+'</option>').join('')+'</select>'+button('导出当前三向表 CSV','deepCsv')+'<span id="deepStats" class="muted" aria-live="polite"></span></div><div id="deepResults"></div>'
 }
 function deepCsv(){
  let xs=[['比较号','原始索引','土家形式','词义','汉字','上古音','上古声母/韵部/拟音韵型','中古音','藏缅同源','关系置信度','关系判断','最早阶段','最晚阶段','年代范围','适用规则','断代依据','判断','南北方言实录','土家形式原记','南北实录原记','参考','原图卡','网址'],...deepShown.map(r=>[r.key,r.id,r.form,r.gloss,r.han,r.oc,ocPositionText(r),r.mc,r.tb,relText(r),relRationale(r),stages[age(r).lo],stages[age(r).hi],deepAgeText(r),ageRules(r),ageNotes(r),r.why,r.att,r.sourceIPA?.form||r.form,r.sourceIPA?.att||r.att,r.src,r.cards.join(' '),r.refs.map(v=>v[1]).join(' ')])];
@@ -445,10 +445,10 @@ function renderChronAudit(){
  const ct=all.map(r=>age(auditObject(r))), lower=ct.filter(a=>a.actualLower).length,upper=ct.filter(a=>a.actualUpper).length,both=ct.filter(a=>a.completed).length,dated=ct.filter(a=>a.dated).length;
  const bound=rule?(rule.bound[0]!=null?'最早 '+stages[rule.bound[0]]:rule.bound[1]!=null?'最晚 '+stages[rule.bound[1]]:'逐项检验'):'范围交集';
  const choices=chronSelection==='ALL'?{'':'全部范围',...ageFilters}:{'':'全部审查状态',...auditStates};
- el.innerHTML='<div class="chron-summary"><div><b>'+all.length+'</b><small>逐词审查（主图 '+live.length+'／上古图 '+(all.length-live.length)+'）</small></div><div><b>'+dated+'</b><small>有音变界</small></div><div><b>'+lower+'</b><small>有最早音变界</small></div><div><b>'+upper+'</b><small>有最晚音变界</small></div><div><b>'+both+'</b><small>两端已给定</small></div></div><div class="chron-rules"><button class="chron-rule'+(!rule?' chosen':'')+'" data-rule="ALL" aria-pressed="'+(!rule)+'"><small>总览 · 双边</small><b>全部比较的年代范围</b><span>'+all.length+' 条 · '+dated+' 有音变界</span></button>'+CHRON_DATA.rules.map(r=>{
+ el.innerHTML='<div class="chron-summary"><div><b>'+all.length+'</b><small>逐词审查（主图 '+live.length+'／上古图 '+(all.length-live.length)+'）</small></div><div><b>'+dated+'</b><small>有音变界</small></div><div><b>'+lower+'</b><small>有最早界</small></div><div><b>'+upper+'</b><small>有最晚界</small></div><div><b>'+both+'</b><small>两端已定</small></div></div><div class="chron-rules"><button class="chron-rule'+(!rule?' chosen':'')+'" data-rule="ALL" aria-pressed="'+(!rule)+'"><small>总览</small><b>全部比较的年代范围</b><span>'+all.length+' 条 · '+dated+' 条有音变界</span></button>'+CHRON_DATA.rules.map(r=>{
   const label=r.bound[0]!=null?'最早 '+stages[r.bound[0]]:r.bound[1]!=null?'最晚 '+stages[r.bound[1]]:'逐项检验';
   return '<button class="chron-rule'+(r.id===chronSelection?' chosen':'')+'" data-rule="'+r.id+'" aria-pressed="'+(r.id===chronSelection)+'"><small>'+r.id+' · '+label+'</small><b>'+esc(r.name)+'</b><span>'+(n(r.id,'applied')+n(r.id,'default'))+' 项采用／补齐 · '+n(r.id,'pending')+' 未收窄</span></button>'
- }).join('')+'</div>'+(rule?'<section class="chron-expl"><h3>'+esc(rule.id+' · '+rule.name)+'</h3><p><b>条件性时间界：</b> '+esc(bound)+'。'+esc(rule.scope)+'</p><p>'+esc(rule.test)+'</p><div>'+rule.sources.map(([t,url])=>url?'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(t)+'</a>':'<small>'+esc(t)+'</small>').join(' · ')+'</div></section>':'<section class="chron-expl"><p>每条候选均检查了声母、清浊与送气、唇齿音、鼻尾、韵母和其他历时信息，并以所列汉字／词根方案为条件计算范围。无音变界时，最早依是否保留藏缅候选在固有／上古中取值，最晚依官话音是否可合在近古／近代中取值。元音高度仅能在可靠证明旧音保留时给最晚界，不能给最早界；不把一次现代近形等同于历史创新。</p><p>最早取所有有效下限中的最晚者；最晚取有效上限中的最早者。若两者矛盾，列出冲突以供复核。</p></section>')+
+ }).join('')+'</div>'+(rule?'<section class="chron-expl"><h3>'+esc(rule.id+' · '+rule.name)+'</h3><p><b>断代界限：</b>'+esc(bound)+'。'+esc(rule.scope)+'</p><p>'+esc(rule.test)+'</p><div>'+rule.sources.map(([t,url])=>url?'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(t)+'</a>':'<small>'+esc(t)+'</small>').join(' · ')+'</div></section>':'<section class="chron-expl"><p>逐词考察声母、清浊送气、轻唇化、鼻尾、韵母与词义存续，以此字源方案成立为前提推算年代范围。缺界时按规则补齐：无最早界者依藏缅候选补固有或上古，无最晚界者依官话相合度补近古或近代。多项音变界取交集（下限取最晚、上限取最早），冲突项另标以待复核。</p></section>')+
  '<div class="chron-ctrl"><select id="chronScope" aria-label="材料范围">'+Object.entries({'':'两图全部',main:'候选韵图',deep:'上古韵图'}).map(([k,v])=>'<option value="'+k+'"'+(chronScope===k?' selected':'')+'>'+v+'</option>').join('')+'</select><select id="chronStatus" aria-label="审查状态">'+Object.entries(choices).filter(([k])=>k!=='overview').map(([k,v])=>'<option value="'+k+'"'+(k===chronStatus?' selected':'')+'>'+v+'</option>').join('')+'</select><select id="chronPeriod" aria-label="所涉时期">'+dateOpts('时期 · 全部',chronPeriod)+'</select><select id="chronFrom" aria-label="最早界">'+dateOpts('最早 · 全部',chronFrom)+'</select><select id="chronTo" aria-label="最晚界">'+dateOpts('最晚 · 全部',chronTo)+'</select><input id="chronQ" placeholder="搜字、土家形式、读音或词号" value="'+esc(chronQuery)+'" aria-label="断代矩阵搜索"><button data-cmd="chronCsv">导出当前审查 CSV</button></div><div id="chronTable"></div>';
  for(const b of el.querySelectorAll('button[data-rule]'))b.onclick=()=>{chronSelection=b.dataset.rule;chronStatus='';renderChronAudit()};
  $('chronStatus').onchange=()=>{chronStatus=$('chronStatus').value;renderChronTable()};
@@ -459,10 +459,10 @@ function renderChronAudit(){
 }
 function renderChronTable(){
  const ds=filteredChron(),all=chronSelection==='ALL';
- $('chronTable').innerHTML='<p class="muted">'+ds.length+' 条记录 · '+new Set(ds.map(r=>r.scope+':'+auditInfo(r).group)).size+' 个词组/目标根</p><div class="scroll chron-scroll"><table class="chron-table"><thead><tr><th>汉字 · 目标词</th><th>上古／中古与类别</th>'+(all?'<th>最早</th><th>最晚</th><th>采用的音变／补齐依据</th>':'<th>土家语实录</th><th>附近汉语读法</th><th>审查与限制</th>')+'</tr></thead><tbody>'+ds.map(r=>{
+ $('chronTable').innerHTML='<p class="muted">'+ds.length+' 条记录 · '+new Set(ds.map(r=>r.scope+':'+auditInfo(r).group)).size+' 个词组／词根</p><div class="scroll chron-scroll"><table class="chron-table"><thead><tr><th>汉字 · 目标词</th><th>上古／中古与类别</th>'+(all?'<th>最早</th><th>最晚</th><th>音变／补齐依据</th>':'<th>土家语实录</th><th>邻近汉语</th><th>审查结果</th>')+'</tr></thead><tbody>'+ds.map(r=>{
  const o=auditInfo(r),u=o.u,b=r.scope==='deep'?'data-deep="'+u.key+'"':'data-id="'+u.id+'"',a=age(u,r.han),review=evidenceFor(u).filter(x=>x.full&&!['applied','default'].includes(x.status));
  const lead='<tr><td><button '+b+'><b>'+esc(o.han)+'</b>　'+esc(o.form)+'</button><p>'+esc(o.meaning)+'</p><small>'+esc(r.id+' · '+o.grade)+'</small>'+para('关系判断',o.relationship)+'</td><td>'+esc(o.ancient)+'<p class="muted">'+esc(r.klass||'')+'</p></td>';
- return lead+(all?'<td class="'+(a.lower?'age-bounded':'age-open')+'">'+stages[a.lo]+(!a.actualLower?'<small> · 补齐</small>':'')+'</td><td class="'+(a.upper?'age-bounded':'age-open')+'">'+stages[a.hi]+(!a.actualUpper?'<small> · 补齐</small>':'')+'</td><td>'+(a.conflict?'<b>范围冲突</b>':a.applied.length?a.applied.map(x=>'<p><b>'+esc(x.rule+' '+dateText(x))+'</b>　'+esc(x.note)+'</p>').join(''):'<b>未收窄</b>')+(review.length?'<details><summary>逐项审查 · '+review.length+'</summary>'+review.map(x=>'<p><b>'+esc(x.reviewType||x.rule)+'</b>　'+esc(x.note)+'</p>').join('')+'</details>':'')+'</td>':'<td>'+esc(o.loc||o.form)+'</td><td>'+esc(o.local||'当地字音未录；不作排除证据')+'</td><td><small class="audit-state '+r.status+'">'+auditStates[r.status]+'</small>　'+(r.status==='applied'||r.status==='linked'||r.status==='default'?'<b>'+esc(dateText(r)+' · 合计 '+ageLabel(u))+'</b>':'')+'<p>'+esc(r.note)+'</p></td>')+'</tr>'
+ return lead+(all?'<td class="'+(a.lower?'age-bounded':'age-open')+'">'+stages[a.lo]+(!a.actualLower?'<small> · 补齐</small>':'')+'</td><td class="'+(a.upper?'age-bounded':'age-open')+'">'+stages[a.hi]+(!a.actualUpper?'<small> · 补齐</small>':'')+'</td><td>'+(a.conflict?'<b>范围冲突</b>':a.applied.length?a.applied.map(x=>'<p><b>'+esc(x.rule+' '+dateText(x))+'</b>　'+esc(x.note)+'</p>').join(''):'<b>未收窄</b>')+(review.length?'<details><summary>其余审查项 · '+review.length+'</summary>'+review.map(x=>'<p><b>'+esc(x.reviewType||x.rule)+'</b>　'+esc(x.note)+'</p>').join('')+'</details>':'')+'</td>':'<td>'+esc(o.loc||o.form)+'</td><td>'+esc(o.local||'当地未录')+'</td><td><small class="audit-state '+r.status+'">'+auditStates[r.status]+'</small>　'+(r.status==='applied'||r.status==='linked'||r.status==='default'?'<b>'+esc(dateText(r)+' · 合计 '+ageLabel(u))+'</b>':'')+'<p>'+esc(r.note)+'</p></td>')+'</tr>'
  }).join('')+'</tbody></table></div>';
 }
 function chronCsv(){
@@ -485,7 +485,7 @@ function filteredRelRows(){
 function renderRelAudit(){
  const e=$('relationshipAudit');if(!e)return;
  const all=allRelRows();
- e.innerHTML='<h3>逐条关系审查</h3><p>主图 '+live.length+' 条，上古图 '+(all.length-live.length)+' 条；同一词可能在两图重复出现。这里包含疑近代候选，按关系等级筛选，不按借入途径筛选。并列字的分级不同可同时命中不同等级。</p>'+
+ e.innerHTML='<h3>逐条关系审查</h3><p>主图 '+live.length+' 条，上古图 '+(all.length-live.length)+' 条（含疑近代词；同一词可兼见于两图）。</p>'+
  '<div class="rel-ctrl"><select id="relScope" aria-label="关系审查范围"><option value="">两图全部</option><option value="main">候选韵图</option><option value="deep">上古韵图</option></select><select id="relGrade" aria-label="关系置信度"><option value="">全部等级</option>'+Object.entries(levels).map(([k,v])=>'<option value="'+k+'">'+v+'置信</option>').join('')+'</select><input type="search" id="relQuery" aria-label="逐条关系审查搜索" placeholder="搜字、土家语音、词义、依据或编号"><button data-cmd="relCsv">导出当前审查 CSV</button><span id="relStats" class="muted" aria-live="polite"></span></div><div id="relTable"></div>';
  $('relScope').value=relScope;$('relGrade').value=relGrade;$('relQuery').value=relQuery;
  $('relScope').onchange=()=>{relScope=$('relScope').value;renderRelTable()};$('relGrade').onchange=()=>{relGrade=$('relGrade').value;renderRelTable()};$('relQuery').oninput=()=>{relQuery=$('relQuery').value;renderRelTable()};renderRelTable()
@@ -493,9 +493,9 @@ function renderRelAudit(){
 function renderRelTable(){
  const ds=relReviewShown=filteredRelRows();
  $('relStats').textContent=ds.length+' 条';
- $('relTable').innerHTML=ds.length?'<div class="rel-scroll"><table class="rel-table"><thead><tr><th>候选字 · 词号</th><th>土家目标节 · 义项</th><th>音证与藏缅比较</th><th>关系置信度</th><th>逐条判据</th></tr></thead><tbody>'+ds.map(r=>{
+ $('relTable').innerHTML=ds.length?'<div class="rel-scroll"><table class="rel-table"><thead><tr><th>候选字 · 词号</th><th>土家目标节 · 义项</th><th>音证与藏缅比较</th><th>关系置信度</th><th>判据</th></tr></thead><tbody>'+ds.map(r=>{
  const u=r.u,deep=r.scope==='deep',buttonAttr=deep?'data-deep':'data-id',badgeHtml=deep?deepBadge(u):chip(u)+chronchip(u);
- return '<tr><td><button class="rel-cardlink" '+buttonAttr+'="'+esc(r.id)+'"><b>'+esc(r.han)+'</b></button><small>'+esc(r.id)+' · '+(deep?'上古图':'主图')+'</small><small>'+esc(r.ancient)+'</small></td><td><b>'+esc(r.form)+'</b><p>'+esc(r.gloss)+'</p><small class="muted">'+esc(deep?deepAgeText(u):ageLabel(u))+'</small></td><td>'+ (r.att?'<p>'+esc(r.att)+'</p>':'')+'<details><summary>藏缅比较与出处</summary><p>'+esc(r.tb||'尚无具体藏缅比较')+'</p><p class="muted">'+esc(r.src)+'</p></details></td><td>'+badgeHtml+'</td><td>'+esc(r.rationale)+'</td></tr>'
+ return '<tr><td><button class="rel-cardlink" '+buttonAttr+'="'+esc(r.id)+'"><b>'+esc(r.han)+'</b></button><small>'+esc(r.id)+' · '+(deep?'上古图':'主图')+'</small><small>'+esc(r.ancient)+'</small></td><td><b>'+esc(r.form)+'</b><p>'+esc(r.gloss)+'</p><small class="muted">'+esc(deep?deepAgeText(u):ageLabel(u))+'</small></td><td>'+ (r.att?'<p>'+esc(r.att)+'</p>':'')+'<details><summary>藏缅比较与出处</summary><p>'+esc(r.tb||'暂缺')+'</p><p class="muted">'+esc(r.src)+'</p></details></td><td>'+badgeHtml+'</td><td>'+esc(r.rationale)+'</td></tr>'
  }).join('')+'</tbody></table></div>':'<p class="muted">无符合条件的记录。</p>';
 }
 function relCsv(){
@@ -543,13 +543,13 @@ function drawWork(){
  if(tab==='deep'){
  for(const k of ['bands','quick','form'])$(k).hidden=true;
  $('modes').innerHTML=$('after').innerHTML='';
- $('guide').textContent='按上古声母 × 韵部看汉藏词族；可切换拟音韵型及逐条对读。关系置信度与年代范围独立。';
+ $('guide').textContent='按上古声母 × 韵部排列汉藏词族，可切换 B–S 拟音或逐条对读。';
  $('box').innerHTML=deepView();
  if($('box').querySelector('.deep-controls')){
    const box=$('box'), controls=box.querySelector('.deep-controls'), sidebar=$('deepFacets');
    $('modes').appendChild(box.querySelector('.oc-toolbar'));
    const intro=box.querySelector('.deep-intro'), note=box.querySelector('.oc-explain');
-   let more=document.createElement('details');more.className='deep-more';more.innerHTML='<summary>上古图读法与来源</summary>';
+   let more=document.createElement('details');more.className='deep-more';more.innerHTML='<summary>上古韵图说明与来源</summary>';
    sidebar.innerHTML='<section><h3>关系置信度</h3></section>';
    sidebar.firstElementChild.appendChild(intro.querySelector('.deep-totals'));
    $('guide').innerHTML='';more.appendChild(intro);if(note)more.appendChild(note);$('guide').appendChild(more);
@@ -565,12 +565,12 @@ function drawWork(){
   for(let k of ['bands','quick','form'])$(k).hidden=true;
   $('modes').innerHTML='';$('after').innerHTML='';
   $('count').textContent='知组与章组 · 九母复核';
-  $('guide').textContent='以土家语为主，分开核对七个乡话点、五个附近汉语点和上古音。';Z7();return}
+  $('guide').textContent='以土家语为主，对照七个乡话点、五个邻近汉语点及上古音。';Z7();return}
  for(let id of ['bands','quick','form'])$(id).hidden=over||spec;
  $('modes').innerHTML='';$('after').innerHTML='';$('box').innerHTML='';
  if(over||spec){
- $('count').textContent=over?'逐摄覆盖与空格':'摘、折四个字音 · 主图保留三处，合计一组';
- $('guide').textContent=over?'前六栏以字音行为单位，同一行可同时命中直查和扩查。点击数字进入对应摄，按条件继续查。':'点击下方字音可看原例、出处和竞争分析。';
+ $('count').textContent=over?'十六摄分布总览':'摘、折四音对读（主图留三处，计一组）';
+ $('guide').textContent=over?'前六栏按《广韵》字音行统计，点击数字可转入对应韵摄筛选。':'点击下方字音可查看原例、出处及竞争分析。';
  if(over)$('modes').innerHTML=colButtons();
  $('box').innerHTML=over?overview():pick();return}
  $('quick').innerHTML=button('全部','sub|',!subset)+Object.entries(qs).filter(([k])=>!['metal','new','round','four','qing','asp'].includes(k)).filter(([k])=>!aud||!['wx','metal','new','round','compare','asp'].includes(k)).filter(([k])=>!out||!['compare','wx','metal'].includes(k)).map(([k,n])=>button(n,'sub|'+k,subset==k)).join('');
@@ -593,13 +593,13 @@ function drawWork(){
  renderSearchPreview($('q').value,ds);
  const label=(sh?sh+'摄 · ':'')+(subset?qs[subset]+' · ':'')+(!aud&&!out&&chronology==='suspect'?'疑近代 · ':'');
  $('count').textContent=label+(aud?fmt(ds.length)+' 字音 · '+fmt(uniq(ds.map(j=>X[j][0])).length)+' 小韵':out?ds.length+' 条排除记录':count(ds)+' 组 · '+ds.length+' 条 · '+slots(ds)+' 个字音');
- $('guide').textContent=aud?'字音按《广韵》小韵排列。点字头看候选样本和外比。结果只供反查，近声数与借词数分别统计。':out?'本栏只保留排除理由。原读有尾的口鼻变体分列，正文只使用无尾的目标节。':(subset==='compare'?'同母同调比较限同开合、异韵系的不同词组，可跨摄。':'数字为各摄条数。点行首可依次定位本行有字的列，点字查看证据。')+'　※ 表示最晚年代按规则补齐。';
+ $('guide').textContent=aud?'按《广韵》小韵排列，点字头看检索样本与外比线索。':out?'本栏列出排除条目及理由。':(subset==='compare'?'限同声母、同开合、同声调而异韵系的词组对照。':'数字为各摄条数；点行首定位有字列，点字查看证据。')+'　※ 表示最晚年代按规则补齐。';
 
  if(!aud&&!out)$('modes').innerHTML=Object.entries({grid:'韵系',tones:'分四声',list:'逐条'}).map(([k,n])=>button(n,'mode|'+k,k==mode).replace('>'+n,'>'+ico(({grid:'grid',tones:'sound',list:'list'})[k])+n)).join('')+(mode=='list'?'':colButtons()+(colOrder==='single'?button('全38母','full',full):'')+button('音标','ipp',!ipp));
  let drop=tab==='chart'&&exact?D.filter(u=>u.out&&[u.z,u.h.split(' ')[0]].map(normalized).includes(q)):[];
  if(drop.length)$('guide').innerHTML+='　'+button('查看排除 · '+drop.map(u=>u.z+' '+u.out).join('、'),'exitsearch');
  if(tab==='chart'&&q&&chronology!=='all'&&chronology!=='suspect'){const hidden=live.filter((u,j)=>u.chron==='suspect'&&mainQueryMatch(u,D.indexOf(u),q)&&(!exact||[u.z,u.h.split(' ')[0]].map(normalized).includes(q)));if(hidden.length)$('guide').innerHTML+='　'+button('查看疑近代 · '+uniq(hidden.map(u=>u.z)).join('、'),'chron|suspect')}
- if(!ds.length){$('saveTable').hidden=true;$('box').innerHTML='<div class="blank">此条件下没有记录。'+(!aud?' '+button('反查底表','search'):'')+' '+button('清除筛选','clearAll')+'</div>';return}
+ if(!ds.length){$('saveTable').hidden=true;$('box').innerHTML='<div class="blank">无符合条件的记录。'+(!aud?' '+button('反查底表','search'):'')+' '+button('清除筛选','clearAll')+'</div>';return}
  $('box').innerHTML=aud?auditTable(ds):out||mode=='list'?list(ds):mat(ds);
  if(!aud)$('after').innerHTML=''
 }
