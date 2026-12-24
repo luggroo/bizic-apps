@@ -453,17 +453,25 @@ table.g12 thead th.groupLabel:nth-child(odd){background:#e7f1ee}
  #weaving img{aspect-ratio:1372/138;height:auto;object-fit:contain}
 }
 
-/* Desktop type: slightly smaller reading scale; keep small annotations legible
-   and leave the mobile layout and six-motif artwork unchanged. */
+/* Compact desktop research layout. At the default 16px browser setting,
+   ordinary text uses about 10–13px; headings and the key Han glyphs retain
+   a little more size. The phone layout and woven header are unchanged. */
 @media(min-width:901px){
- :root{font-size:95%}
- .front h1{font-size:clamp(1.8rem,2.25vw,2.65rem)}
- .cell button.origin strong,.oc-cell-head b{font-size:1.4rem}
- .cell button.origin .pron{font-size:.97rem}
- .big{font-size:1.55rem}
- .ipa{font-size:1.18rem}
- .audit button{font-size:1.3rem}
+ :root{font-size:81.25%}
+ .front h1{font-size:clamp(1.8rem,2.05vw,2.2rem)}
+ h2{font-size:1.15rem}
+ h3{font-size:1rem}
+ #nav button{font-size:1rem}
+ #bands b{font-size:1.05rem}
+ .cell button.origin strong,.oc-cell-head b{font-size:1.15rem}
+ .cell button.origin .pron{font-size:.95rem}
+ .big{font-size:1.2rem}
+ .ipa{font-size:1rem}
+ .audit button{font-size:1.05rem}
+ #detail header .big{font-size:1.3rem}
+ #detail header .ipa{font-size:1rem}
+ .note,.pair p,#detail .tag,#zall .zbadge,#zall .zlabel,#zall h2 button{font-size:1rem}
  .cell button.origin .tone,.cell button.origin i,.oc-cell small.age-bounded,
  .oc-cell small.age-open,.conf,.cell .conf,.deep-grade,
- .oc-cell-head .deep-grade,table.g12 tbody th small{font-size:max(.75rem,12px)}
+ .oc-cell-head .deep-grade,table.g12 tbody th small{font-size:max(.81rem,10px)}
 }
