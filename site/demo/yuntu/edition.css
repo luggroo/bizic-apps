@@ -432,6 +432,11 @@ table.g12 thead th.groupLabel:nth-child(odd){background:#e7f1ee}
 .textile-source img{display:block;width:100%;height:auto}
 .textile-source figcaption{margin:1rem 0;color:var(--ink);line-height:1.8}
 .textile-source a{text-decoration:underline}
+.chron-figure{margin:12px 0 16px}
+.chron-figure-scroll{overflow-x:auto;border:1px solid var(--line);background:#fff;padding:8px;scrollbar-width:thin;scrollbar-color:#adbdb3 var(--pale)}
+.chron-figure img{display:block;width:100%;min-width:820px;height:auto}
+.chron-figure figcaption{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:.86rem;color:var(--dim)}
+.chron-figure a{text-decoration:underline;white-space:nowrap}
 @media(min-width:731px) and (max-width:1100px){
  #weaving{flex-basis:min(47%,445px)}
  #weaving img{aspect-ratio:956/166}
