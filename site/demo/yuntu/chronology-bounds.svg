@@ -45,8 +45,8 @@
     <rect x="24" y="154" width="1146" height="24" fill="#F1F4F7"/>
     <rect x="24" y="154" width="4" height="24" fill="#1E5668"/>
     <text x="36" y="170.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="700" fill="#1E5668" letter-spacing="0.03em">上限判据（不早于）· 反映该期及之后的汉语创新（[ ……及以后）</text>
-    <text x="36" y="201.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">*r-→l- / *l-→d-、dr-</text>
-    <text x="318" y="201.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="400" fill="#5A6778" text-anchor="end">淋、茶、田、讀</text>
+    <text x="36" y="201.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">上古 *l- → d-、dr-</text>
+    <text x="318" y="201.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="400" fill="#5A6778" text-anchor="end">田、跌、茶、讀</text>
     <rect x="562" y="186" width="608" height="22" fill="#CFE5EC"/>
     <path d="M 569 186 L 562 186 L 562 208 L 569 208" fill="none" stroke="#1E5668" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
     <text x="574" y="201.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="600" fill="#174857">上古晚段及以后</text>
