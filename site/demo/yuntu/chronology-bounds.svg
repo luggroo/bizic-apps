@@ -61,7 +61,7 @@
     <path d="M 777 246 L 770 246 L 770 268 L 777 268" fill="none" stroke="#1E5668" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
     <text x="782" y="261.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="600" fill="#174857">近古及以后</text>
     <text x="36" y="291.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">非 -ong 保留鼻尾／鼻化</text>
-    <text x="318" y="291.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="400" fill="#5A6778" text-anchor="end">磴／凳 /tʰẽ³⁵/</text>
+    <text x="318" y="291.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="400" fill="#5A6778" text-anchor="end">凳 /tʰẽ²¹/</text>
     <rect x="900" y="276" width="270" height="22" fill="#CFE5EC"/>
     <path d="M 907 276 L 900 276 L 900 298 L 907 298" fill="none" stroke="#1E5668" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
     <text x="912" y="291.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="600" fill="#174857">近古晚段及以后</text>
@@ -152,7 +152,7 @@
     <path d="M 777 867 L 770 867 L 770 889 L 777 889" fill="none" stroke="#162834" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
     <path d="M 893 867 L 900 867 L 900 889 L 893 889" fill="none" stroke="#162834" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
     <text x="835" y="882.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">近古（早段）</text>
-    <text x="36" y="930.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">磴 /tʰẽ³⁵/</text>
+    <text x="36" y="930.5" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">凳 /tʰẽ²¹/</text>
     <text x="904" y="910" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="600" fill="#1E5668">保留鼻化</text>
     <text x="1026" y="910" font-family="&quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, &quot;Hiragino Sans GB&quot;, sans-serif" font-size="12" font-weight="600" fill="#914320" text-anchor="end">全清送气</text>
     <rect x="900" y="915" width="130" height="22" fill="#2F4858"/>
