@@ -103,7 +103,7 @@
     <rect x="330" y="530" width="440" height="22" fill="#F4DBD0"/>
     <path d="M 763 530 L 770 530 L 770 552 L 763 552" fill="none" stroke="#914320" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
     <text x="758" y="545.5" font-family="&quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, &quot;Lucida Grande&quot;, &quot;Noto Sans&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="12" font-weight="600" fill="#914320" text-anchor="end">中古及以前</text>
-    <text x="36" y="575.5" font-family="&quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, &quot;Lucida Grande&quot;, &quot;Noto Sans&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">阳声脱鼻（收紧例）</text>
+    <text x="36" y="575.5" font-family="&quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, &quot;Lucida Grande&quot;, &quot;Noto Sans&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">脱鼻后参与高化</text>
     <text x="318" y="575.5" font-family="&quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, &quot;Lucida Grande&quot;, &quot;Noto Sans&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="12" font-weight="400" fill="#5A6778" text-anchor="end">裝、涎、瘡</text>
     <rect x="330" y="560" width="440" height="22" fill="#F4DBD0"/>
     <path d="M 763 560 L 770 560 L 770 582 L 763 582" fill="none" stroke="#914320" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
@@ -113,7 +113,7 @@
     <rect x="330" y="590" width="440" height="22" fill="#FAF0E8" stroke="#C48F68" stroke-width="1.1" stroke-dasharray="4,3"/>
     <path d="M 763 590 L 770 590 L 770 612 L 763 612" fill="none" stroke="#8E5B36" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
     <text x="758" y="605.5" font-family="&quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, &quot;Lucida Grande&quot;, &quot;Noto Sans&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="12" font-weight="600" fill="#8E5B36" text-anchor="end">中古及以前（声调）</text>
-    <text x="36" y="635.5" font-family="&quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, &quot;Lucida Grande&quot;, &quot;Noto Sans&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">阳声脱鼻（一般例）</text>
+    <text x="36" y="635.5" font-family="&quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, &quot;Lucida Grande&quot;, &quot;Noto Sans&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#1F2D3D">阳声脱鼻（未高化）</text>
     <text x="318" y="635.5" font-family="&quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, &quot;Lucida Grande&quot;, &quot;Noto Sans&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="12" font-weight="400" fill="#5A6778" text-anchor="end">看、田</text>
     <rect x="330" y="620" width="570" height="22" fill="#F4DBD0"/>
     <path d="M 893 620 L 900 620 L 900 642 L 893 642" fill="none" stroke="#914320" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
