@@ -62,7 +62,7 @@ let server,base=process.env.BASE_URL;
    const optionalMedia=r.status()===404&&r.request().method()==='HEAD'&&url.pathname.startsWith(new URL('media/',base).pathname);
    // The legacy history page references source-map thumbnails not included in
    // every prepared dictionary snapshot. Report them separately from reader loading.
-   const sourceMap=r.status()===404&&r.request().resourceType()==='image'&&url.pathname.startsWith(new URL('maps/',base).pathname);
+   const sourceMap=r.status()===404&&url.pathname.startsWith(new URL('maps/',base).pathname)&&url.pathname.endsWith('.png');
    if(sourceMap)console.warn('Missing legacy source map thumbnail: '+url.pathname);
    if(r.status()>=400&&url.origin===new URL(base).origin&&!optionalMedia&&!sourceMap)failures.push(r.status()+' '+r.url());
   });
