@@ -375,38 +375,72 @@ function wordView(){
 }
 function wordIndexPartial(){return typeof wordBatches!=='undefined'&&wordBatches.partial;}
 function wordEmpty(){return wordIndexPartial()?'<div class="empty">已载入的词条中暂无匹配。</div>':empty();}
+const DIALECT_ATLAS_WORDS=[
+ {zh:'水',en:'water',forms:[['han-tujia-640-1157158f6b8876','cě','tsʰɤ²¹'],['yubao-60823-v-0062','ce','tsʰɤ³³'],['yubao-60756-v-0062','cē','tsʰə⁵⁵'],['stedt-rn-289399','cé','tsʰe³⁵']]},
+ {zh:'火',en:'fire',forms:[['han-tujia-254-a7eb430c80597d','mì','mi⁵³'],['han-tujia-254-a7eb430c80597d','mì','mi⁵³'],['han-tujia-254-a7eb430c80597d','mì','mi⁵³'],['stedt-rn-288488--south','mī','mi⁵⁵']]},
+ {zh:'雨',en:'rain',forms:[['w1513','mézě','mɤ³⁵tsɤ²¹'],['baojing-shilu-0087','miézě','mie¹³tsɤe³¹'],['yubao-60756-v-0009','mōzē','mɔ⁵⁵tsə⁵⁵'],['stedt-rn-289397','ré','ze³⁵']]},
+ {zh:'风',en:'wind',forms:[['han-tujia-171-c98a2854a6b411','résù','zɤ³⁵su⁵³'],['yubao-60823-v-0005','résī','zɤe¹³sɿ⁵⁵'],['yubao-60756-v-0005','rěsǐ','zə³³sɿ³³'],['luxi-li-2000-w-0007','rènìn','ze²¹nĩ²¹']]},
+ {zh:'山',en:'mountain',forms:[['han-tujia-471-97f09e74a3c8ef','kùzà','kʰu⁵³tsa⁵³'],['baojing-shilu-0143','kùzǎ','kʰu⁵³tsa³¹'],['yubao-60756-v-0032','kùzǎ','kʰu⁵³tsa³³'],['stedt-rn-289412','rā','za⁵⁵']]},
+ {zh:'天',en:'sky',forms:[['w1489','mé','mɤ³⁵'],['baojing-shilu-0002','mié','mie¹³'],['yubao-60756-v-1201','mǒ','mɔ³³'],['stedt-rn-289390','mè','me²¹']]},
+ {zh:'人',en:'person',forms:[['w1421','lò','luɔ⁵³'],['baojing-shilu-0236','lō','lo⁵⁵'],['stedt-rn-288655','nò','ȵɔ⁵³'],['stedt-rn-289596','nia','nia³³']]},
+ {zh:'手',en:'hand',forms:[['w1019','jié','tɕiɛ³⁵'],['yubao-60823-v-0475','jié','tɕie¹³'],['yubao-60756-v-0475','jiě','tɕe³³'],['stedt-rn-127363','àjjiē','a²¹dʑie⁵⁵']]},
+ {zh:'树',en:'tree',forms:[['w1102','kǎmǒng','kʰa²¹mɔŋ²¹'],['yubao-60823-v-0142','kamú','kʰa³³mu¹³'],['yubao-60756-v-0142','kàmǔ','kʰa⁵³mu³³'],['zhang-jun-2006-s-0335','kǒmòn','kʰo¹³mõ²¹']]},
+ {zh:'鱼',en:'fish',forms:[['w2139','sóng','sɔŋ³⁵'],['yubao-60823-v-0249','sóng','sũ¹³'],['yubao-60756-v-0249','sǒng','sɔŋ³³'],['yubao-60824-v-0249','sìngıì','si²¹ŋɨ²¹']]},
+ {zh:'狗',en:'dog',forms:[['w828','hàliě','xa⁵³liɛ²¹'],['baojing-shilu-0469','háliè','xa¹³lie⁵³'],['yubao-60756-v-0277','hāliē','xa⁵⁵lie⁵⁵'],['stedt-rn-289485','cē','tsʰe⁵⁵']]},
+ {zh:'鸡',en:'chicken',forms:[['w1878','rǎ','za²¹'],['yubao-60823-v-0282','ra','za³³'],['yubao-60756-v-0282','rǎ','za³³'],['stedt-rn-289498','qī','tɕʰi⁵⁵']]},
+ {zh:'肉',en:'meat',forms:[['w2059','sǐ','sɿ²¹'],['yubao-60823-v-2004','si','sɿ³³'],['yubao-60756-v-2004','sī','sɿ⁵⁵'],['stedt-rn-127299','sí','si³⁵']]},
+ {zh:'酒',en:'wine',forms:[['w1900','ré','zɤ³⁵'],['yubao-60823-v-2061','ré','zɤe¹³'],['yubao-60756-v-2061','rě','zə³³'],['stedt-rn-289716','rè','ze²¹']]},
+ {zh:'吃',en:'eat',forms:[['w684','gá','ka³⁵'],['yubao-60823-v-0439','gá','ka¹³'],['yubao-60756-v-0439','gǎ','ka³³'],['stedt-rn-43584','hxé','ɣe³⁵']]},
+ {zh:'喝',en:'drink',forms:[['w874','hǔ','ɸu²¹'],['yubao-60823-v-0440','hu','xu³³'],['yubao-60756-v-0440','hǔ','xu³³'],['stedt-rn-127329','zzeu','dzʉ³³']]},
+ {zh:'睡',en:'sleep',forms:[['w1621','nié','ȵiɛ³⁵'],['yubao-60823-v-0867','nié','nie¹³'],['yubao-60756-v-0867','niě','ȵe³³'],['yubao-60824-v-0867','niè','nie²¹']]},
+ {zh:'走',en:'walk',forms:[['w949','hxí','ɣɨ³⁵'],['baojing-shilu-2855','hxéi','ɣei³⁵'],['yubao-60756-v-0800','hxě','ɣə³³'],['stedt-rn-289903','hxì','ɣɨ²¹']]},
+ {zh:'哭',en:'cry',forms:[['w2685','zí','tsɿ³⁵'],['yubao-60823-v-0922','jí','tɕi¹³'],['yubao-60756-v-0922','jǐ','tɕi³³'],['stedt-rn-127314','zzì','dzi²¹']]},
+ {zh:'我',en:'I',forms:[['w1585','ngá','ŋa³⁵'],['yubao-60823-v-1129','ngá','ŋa¹³'],['yubao-60756-v-1129','ngǎ','ŋa³³'],['stedt-rn-290269','ngo','ŋo³³']]}
+];
+let dictAtlasIndex=Math.floor(Math.random()*DIALECT_ATLAS_WORDS.length);
+function atlasReading([id,fallbackSpell,fallbackIpa]){
+ const w=W[id];
+ const spell=(w&&typeof notationHead==='function'&&notationHead(w))||fallbackSpell;
+ const ipa=(w&&typeof entryPronunciation==='function'&&entryPronunciation(w,completeSpellings(w)))||fallbackIpa;
+ return {spell,ipa};
+}
 function dictHomeAtlas(){
  const mapSrc=window.AcademyReader?'wuling-relief.webp':'desktop/wuling-relief.webp';
+ const ex=DIALECT_ATLAS_WORDS[dictAtlasIndex%DIALECT_ATLAS_WORDS.length];
+ const [ls,ss,bx,lx]=ex.forms.map(atlasReading);
+ const fmt=r=>r.ipa?`${r.spell} /${r.ipa}/`:r.spell;
  const rows=[
-  ['龙山','c-ls','北部 · 龙山福石','龙山、靛房、他砂、坡脚','cě /tsʰɤ²¹/'],
-  ['保靖碗米坡','c-ss','北部 · 保靖沙沙','保靖碗米坡','ce /tsʰɤ³³/'],
-  ['保靖阳朝','c-bx','北部 · 保靖厦','保靖仙仁、阳朝','cē /tsʰə⁵⁵/'],
-  ['南部','c-lx','南部 · 泸溪潭溪','泸溪潭溪','cé /tsʰe³⁵/']
+  ['龙山','c-ls','北部 · 龙山福石','龙山、靛房、他砂、坡脚',fmt(ls)],
+  ['保靖碗米坡','c-ss','北部 · 保靖沙沙','保靖碗米坡',fmt(ss)],
+  ['保靖阳朝','c-bx','北部 · 保靖厦','保靖仙仁、阳朝',fmt(bx)],
+  ['南部','c-lx','南部 · 泸溪潭溪','泸溪潭溪',fmt(lx)]
  ];
  const pins=[
-  ['left','32.88%','20.85%','c-ls','龙山·福石','cě','龙山'],
+  ['left','32.88%','20.85%','c-ls','龙山·福石',ls.spell,'龙山'],
   ['','36.63%','29.31%','c-ls','靛房','','龙山'],
   ['','38.63%','35.63%','c-ls','他砂','','龙山'],
   ['left','35.53%','39.00%','c-ls','坡脚','','龙山'],
   ['left geo-only','25.2%','49.5%','','八面山 · 里耶','',''],
-  ['left','35.94%','58.88%','c-ss','保靖·沙沙','ce','保靖碗米坡'],
-  ['','42.74%','63.54%','c-bx','保靖·仙仁','cē','保靖阳朝'],
+  ['left','35.94%','58.88%','c-ss','保靖·沙沙',ss.spell,'保靖碗米坡'],
+  ['','42.74%','63.54%','c-bx','保靖·仙仁',bx.spell,'保靖阳朝'],
   ['','53.21%','57.5%','c-ls','永顺·大坝/芙蓉镇','','龙山'],
-  ['left','54.55%','88.08%','c-lx','南部 · 泸溪潭溪','cé','南部'],
+  ['left','54.55%','88.08%','c-lx','南部 · 泸溪潭溪',lx.spell,'南部'],
   ['geo-only','78%','24%','','武陵源','','']
  ];
  return `<section class="dict-home-atlas" aria-label="方言点地理分布">
   <div class="dialect-picker">
-   <div class="dp-head"><span>按方言点浏览</span><span>例词「水」</span></div>
-   ${rows.map(([dialect,dot,name,places,ex])=>`<button type="button" class="dp-row" data-pick-dialect="${E(dialect)}"><i class="dot ${dot}" aria-hidden="true"></i><b>${E(name)}</b><span class="places">${E(places)}</span><span class="ex" data-ui-content lang="tji">${E(ex)}</span></button>`).join('')}
+   <div class="dp-head"><span>按方言点浏览</span><span class="dp-example"><span data-ui-english="Example: “${E(ex.en)}”">例词「${E(ex.zh)}」</span><button type="button" id="shuffle-atlas-word" class="dp-shuffle" data-ui-english="Next" aria-label="换一个例词">换一个</button></span></div>
+   ${rows.map(([dialect,dot,name,places,form])=>`<button type="button" class="dp-row" data-pick-dialect="${E(dialect)}"><i class="dot ${dot}" aria-hidden="true"></i><b>${E(name)}</b><span class="places">${E(places)}</span><span class="ex" data-ui-content lang="tji">${E(form)}</span></button>`).join('')}
   </div>
-  <div class="dh-map-frame">
-   <img src="${mapSrc}" width="1200" height="1028" alt="土家语方言调查点地形图">
-   ${pins.map(([cls,left,top,dot,label,ex,dialect])=>{
-    const style=`left:${left};top:${top}`;
-    const inner=`${dot?`<span class="pin-dot ${dot}" aria-hidden="true"></span>`:''}<span class="pin-label">${E(label)}${ex?`<small data-ui-content lang="tji">${E(ex)}</small>`:''}</span>`;
-    return dialect?`<button type="button" class="pin${cls?' '+cls:''}" style="${style}" data-pick-dialect="${E(dialect)}">${inner}</button>`:`<span class="pin${cls?' '+cls:''}" style="${style}">${inner}</span>`;
-   }).join('')}
+  <div class="dh-map-plate">
+   <div class="dh-map-frame">
+    <img src="${mapSrc}" width="1200" height="1028" alt="土家语方言调查点地形图">
+    ${pins.map(([cls,left,top,dot,label,form,dialect])=>{
+     const style=`left:${left};top:${top}`;
+     const inner=`${dot?`<span class="pin-dot ${dot}" aria-hidden="true"></span>`:''}<span class="pin-label">${E(label)}${form?`<small data-ui-content lang="tji">${E(form)}</small>`:''}</span>`;
+     return dialect?`<button type="button" class="pin${cls?' '+cls:''}" style="${style}" data-pick-dialect="${E(dialect)}">${inner}</button>`:`<span class="pin${cls?' '+cls:''}" style="${style}">${inner}</span>`;
+    }).join('')}
+   </div>
   </div>
  </section>`;
 }
@@ -432,6 +466,12 @@ function refreshWordResults(){
   if(state.q.trim()||state.browseWords||!results.querySelector('.word-card')){
    results.innerHTML=wordResults();bindMain();
    const next=selected?[...results.querySelectorAll('[data-open]')].find(b=>b.dataset.open===selected):control?document.getElementById(control):null;
+   next?.focus({preventScroll:true});
+  }else if(results.querySelector('.dict-home-atlas')){
+   const picked=focused?.dataset.pickDialect;
+   results.querySelector('.dict-home-atlas').outerHTML=dictHomeAtlas();
+   bindMain();
+   const next=control==='shuffle-atlas-word'?document.getElementById(control):picked?[...results.querySelectorAll('.dict-home-atlas [data-pick-dialect]')].find(b=>b.dataset.pickDialect===picked):null;
    next?.focus({preventScroll:true});
   }
  }
@@ -803,7 +843,7 @@ function setView(v,keep=false,patch={}){
  else window.scrollTo({top:0,behavior:'instant'});
 }
 function bindMain(){
- document.querySelectorAll('[data-pick-dialect]').forEach(el=>el.onclick=()=>{state.dialect=el.dataset.pickDialect;state.browseWords=true;state.page=1;render()});document.querySelectorAll('[data-corpus-collection]').forEach(b=>b.onclick=()=>{state.corpusCollection=b.dataset.corpusCollection;state.page=1;state.genre="";render();window.scrollTo({top:0,behavior:"smooth"})});if($('#shuffle-words'))$('#shuffle-words').onclick=()=>{randomWordItems(D.words.filter(wordMatches),true);render()};if($('#browse-all-words'))$('#browse-all-words').onclick=()=>{state.browseWords=true;state.page=1;render()};if($('#discover-words'))$('#discover-words').onclick=()=>{state.browseWords=false;state.q='';state.page=1;render()};const form=$('#search-form:not(.academy-search)');if(form){const search=language=>{state.senses=state.senseOrigin='';state.q=$('#query').value.trim();state.searchLanguage=state.view==='words'?language:'';state.page=1;if(state.view==='grammar'&&state.q&&typeof grammarTocMobileViewport==='function'&&grammarTocMobileViewport())grammarSetMobileTocExpanded(false);render()};form.onsubmit=e=>{e.preventDefault();search(e.submitter?.dataset.searchLanguage||'')};form.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='query'&&!e.isComposing){e.preventDefault();search('')}};document.querySelectorAll('#search-form button,[data-search-language]').forEach(button=>button.onclick=e=>{e.preventDefault();search(button.dataset.searchLanguage||'')})};document.querySelectorAll('[data-filter]').forEach(el=>el.onchange=()=>{state[el.dataset.filter]=el.value;state.page=1;render()});if($('#hide-whole-loans'))$('#hide-whole-loans').onchange=e=>{state.hideWholeLoans=e.target.checked;state.page=1;render()};if($('#exact'))$('#exact').onchange=e=>{state.exact=e.target.checked;state.page=1;render()};if($('#reset'))$('#reset').onclick=()=>{if(state.view==='corpus'){state.q='';state.genre='';state.dialect='';state.page=1;render()}else setView(state.view)};if($('#export-words'))$('#export-words').onclick=e=>exportWords(e.currentTarget);if($('#export-sources'))$('#export-sources').onclick=()=>download('tujia-catalogue.json',D.sources.filter(sourceMatches).map(({text,...s})=>s));if($('#export-reconstructions'))$('#export-reconstructions').onclick=()=>download('proto-bizic-comparison.json',D.reconstructions.filter(reconstructionMatches));}
+ document.querySelectorAll('[data-pick-dialect]').forEach(el=>el.onclick=()=>{state.dialect=el.dataset.pickDialect;state.browseWords=true;state.page=1;render()});if($('#shuffle-atlas-word'))$('#shuffle-atlas-word').onclick=()=>{const atlas=document.querySelector('.dict-home-atlas');if(!atlas)return;dictAtlasIndex=(dictAtlasIndex+1)%DIALECT_ATLAS_WORDS.length;atlas.outerHTML=dictHomeAtlas();bindMain();window.TujiaUI?.refresh();$('#shuffle-atlas-word')?.focus({preventScroll:true})};document.querySelectorAll('[data-corpus-collection]').forEach(b=>b.onclick=()=>{state.corpusCollection=b.dataset.corpusCollection;state.page=1;state.genre="";render();window.scrollTo({top:0,behavior:"smooth"})});if($('#shuffle-words'))$('#shuffle-words').onclick=()=>{randomWordItems(D.words.filter(wordMatches),true);render()};if($('#browse-all-words'))$('#browse-all-words').onclick=()=>{state.browseWords=true;state.page=1;render()};if($('#discover-words'))$('#discover-words').onclick=()=>{state.browseWords=false;state.q='';state.page=1;render()};const form=$('#search-form:not(.academy-search)');if(form){const search=language=>{state.senses=state.senseOrigin='';state.q=$('#query').value.trim();state.searchLanguage=state.view==='words'?language:'';state.page=1;if(state.view==='grammar'&&state.q&&typeof grammarTocMobileViewport==='function'&&grammarTocMobileViewport())grammarSetMobileTocExpanded(false);render()};form.onsubmit=e=>{e.preventDefault();search(e.submitter?.dataset.searchLanguage||'')};form.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='query'&&!e.isComposing){e.preventDefault();search('')}};document.querySelectorAll('#search-form button,[data-search-language]').forEach(button=>button.onclick=e=>{e.preventDefault();search(button.dataset.searchLanguage||'')})};document.querySelectorAll('[data-filter]').forEach(el=>el.onchange=()=>{state[el.dataset.filter]=el.value;state.page=1;render()});if($('#hide-whole-loans'))$('#hide-whole-loans').onchange=e=>{state.hideWholeLoans=e.target.checked;state.page=1;render()};if($('#exact'))$('#exact').onchange=e=>{state.exact=e.target.checked;state.page=1;render()};if($('#reset'))$('#reset').onclick=()=>{if(state.view==='corpus'){state.q='';state.genre='';state.dialect='';state.page=1;render()}else setView(state.view)};if($('#export-words'))$('#export-words').onclick=e=>exportWords(e.currentTarget);if($('#export-sources'))$('#export-sources').onclick=()=>download('tujia-catalogue.json',D.sources.filter(sourceMatches).map(({text,...s})=>s));if($('#export-reconstructions'))$('#export-reconstructions').onclick=()=>download('proto-bizic-comparison.json',D.reconstructions.filter(reconstructionMatches));}
 function updateWordExportButton(button){
  for(const control of new Set([button,$('#export-words')]))if(control){
   control.disabled=wordExportPending||wordIndexPartial();control.setAttribute('aria-busy',String(wordExportPending));
