@@ -90,7 +90,7 @@
 #language-atlas {
   display: grid;
   grid-template-columns: minmax(0, 1.58fr) minmax(410px, 1fr);
-  gap: clamp(24px, 3.4vw, 50px);
+  gap: clamp(12px, 1.25vw, 18px);
   padding: clamp(14px, 3vh, 38px) 0;
 }
 #language-atlas > * {
@@ -432,12 +432,23 @@
   margin: 20px 0 13px;
 }
 #language-atlas .atlas-term {
+  justify-content: flex-start;
   gap: 8px;
-  padding-inline-end: 10px;
+  padding-inline: 10px;
 }
-#language-atlas .atlas-term > span:last-child {
+#language-atlas .atlas-term > label {
+  flex: none;
+}
+#language-atlas .atlas-term .term-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+#language-atlas .atlas-proto {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 5px;
   min-width: 0;
-  text-align: end;
   overflow-wrap: anywhere;
 }
 #language-atlas .select {
@@ -466,9 +477,10 @@
   font-size: 17px;
 }
 #language-atlas .atlas-term select {
-  font-size: 24px;
+  font-size: 21px;
   line-height: 1.35;
-  padding-left: 18px;
+  padding-left: 12px;
+  padding-right: 32px;
 }
 #language-atlas .atlas-term span,
 #language-atlas .atlas-sub span {
@@ -477,7 +489,7 @@
 }
 #language-atlas .atlas-term b {
   font: 500 22px var(--latin);
-  margin-left: 5px;
+  max-width: 100%;
   color: var(--ink);
 }
 #language-atlas .tr {
@@ -610,7 +622,6 @@
 }
 @media (max-width: 1150px) {
   #language-atlas {
-    gap: 20px;
     grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr);
   }
   #language-atlas .strip h2 {
