@@ -132,12 +132,15 @@ async function main(){
     const label=tab.querySelector('.atlas-tab-label'),link=tab.querySelector('a'),small=tab.querySelector('small');
     const range=document.createRange();range.selectNodeContents(label);
     const name=range.getBoundingClientRect(),jump=link.getBoundingClientRect(),r=tab.getBoundingClientRect();
+    const icon=link.querySelector('svg').getBoundingClientRect();
     return {width:r.width,fit:name.left>=r.left-1&&name.right<=jump.left+1,
      compact:jump.height<=32&&jump.width<=28&&Math.abs((jump.top+jump.bottom-name.top-name.bottom)/2)<5,
+     gap:icon.left-name.right,
      font:getComputedStyle(small).fontFamily,language:label.textContent};
    });
    return {tabs,overflow:document.documentElement.scrollWidth>innerWidth+1,
     ipa:getComputedStyle(root.querySelector('.tr:not(.head) span:last-child')).fontFamily,
+    protoInset:box('.atlas-term').right-box('.atlas-term > span:last-child').right,
     top:Math.abs(box('#mapbox').top-box('#atlas-tabs').bottom),
     bottom:Math.abs(box('#mapbox').bottom-box('.read').bottom),
     left:Math.abs(box('#mapbox').left-box('#atlas-tabs').left),
@@ -146,9 +149,10 @@ async function main(){
   assert.equal(layout.overflow,false,`${width}px ${language}: overflow`);
   assert.deepEqual(layout.tabs.map(t=>t.language),language==='en'?['History','Grammar','Notation']:['历史比较','参考语法','记音对应']);
   assert.match(layout.ipa,/^"Charis SIL"/);
+  assert.ok(layout.protoInset>=9,`${width}px ${language}: reconstruction inset`);
   for(const tab of layout.tabs){
    assert.match(tab.font,/^"Gentium Plus"/);
-   assert.ok(tab.fit&&tab.compact,`${width}px ${language}: ${JSON.stringify(tab)}`);
+   assert.ok(tab.fit&&tab.compact&&tab.gap>=0&&tab.gap<=8,`${width}px ${language}: ${JSON.stringify(tab)}`);
    assert.ok(Math.abs(tab.width-layout.tabs[0].width)<1);
   }
   if(width>795)assert.ok(layout.top<1&&layout.bottom<1,`${width}px ${language}: ${JSON.stringify(layout)}`);
