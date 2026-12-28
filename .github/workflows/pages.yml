@@ -95,11 +95,12 @@ jobs:
       - name: Test loading, lexical forms, exports, audio timing and mobile navigation
         env:
           NODE_PATH: /tmp/bizic-grammar-qa/node_modules
+          REQUIRE_LOCAL_SONGTI: "1"
         run: |
           node - <<'JSCODE'
           const {spawnSync}=require('node:child_process');
           let failed=false;
-          for(const test of ['test-localized-home','test-lexical-forms-browser','test-readable-dictionary','test-web-loading','test-word-export-browser','test-language-recovery-browser','test-corpus-timing-browser','test-baojing-examples-browser','test-tujia-textbook-4-browser','test-mobile-navigation','test-keyboard-backspace','test-spelling-converter-copy','test-web-keyboard-chinese','test-reviewed-grammar','test-grammar-scroll-playwright']){
+          for(const test of ['test-unified-typography','test-localized-home','test-lexical-forms-browser','test-readable-dictionary','test-web-loading','test-word-export-browser','test-language-recovery-browser','test-corpus-timing-browser','test-baojing-examples-browser','test-tujia-textbook-4-browser','test-mobile-navigation','test-keyboard-backspace','test-spelling-converter-copy','test-web-keyboard-chinese','test-reviewed-grammar','test-grammar-scroll-playwright']){
             const result=spawnSync(process.execPath,['scripts/'+test+'.cjs'],{encoding:'utf8',maxBuffer:16*1024*1024});
             process.stdout.write(result.stdout||'');process.stderr.write(result.stderr||'');
             if(result.status!==0){

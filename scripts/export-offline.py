@@ -151,7 +151,7 @@ def build_reader(root, output):
     data_files = ['icon.svg', 'yangque-logo.svg', 'brassett/grammar.json',
                   'notation-coverage.json', 'xu-ipa-site-mapping.json', 'xu-ipa-site-mapping.md',
                   'xu-transcription-notes.md', 'translation-gloss.js', 'translation-guide.js',
-                  'translation-guide.css', 'vendor/pako-LICENSE.txt', 'vendor/opencc-dictionary-LICENSE.txt']
+                  'translation-guide.css', 'typography.css', 'vendor/pako-LICENSE.txt', 'vendor/opencc-dictionary-LICENSE.txt']
     for name in set(eager + lazy + data_files):
         copy(name)
     for name in ('ui-language.js', 'translation-guide.js'):

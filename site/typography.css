@@ -1,0 +1,34 @@
+/* Shared text fonts. Restrict the local Song serif face to Han and CJK
+   punctuation so English embedded in Chinese text still uses the UI sans. */
+@font-face {
+  font-family: "Bizic Songti";
+  src: local("Songti SC Regular"), local("Songti SC"), local("STSongti-SC-Regular"),
+       local("STSong"), local("Source Han Serif SC Regular"), local("Source Han Serif SC"),
+       local("Noto Serif CJK SC Regular"), local("Noto Serif CJK SC"), local("SimSun");
+  font-weight: 100 500;
+  font-display: swap;
+  unicode-range: U+2E80-2FFF,U+3000-303F,U+31C0-31EF,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE10-FE1F,U+FE30-FE4F,U+FF00-FFEF,U+20000-323AF;
+}
+@font-face {
+  font-family: "Bizic Songti";
+  src: local("Songti SC Bold"), local("STSongti-SC-Bold"),
+       local("Source Han Serif SC Bold"), local("Noto Serif CJK SC Bold"),
+       local("Songti SC Regular"), local("Songti SC"), local("STSong"),
+       local("Source Han Serif SC"), local("Noto Serif CJK SC"), local("SimSun");
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+2E80-2FFF,U+3000-303F,U+31C0-31EF,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE10-FE1F,U+FE30-FE4F,U+FF00-FFEF,U+20000-323AF;
+}
+@font-face{font-family:"Gentium Plus";src:url("fonts/GentiumPlus-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Gentium Plus";src:url("fonts/GentiumPlus-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:"Gentium Plus";src:url("fonts/GentiumPlus-Italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"Gentium Plus";src:url("fonts/GentiumPlus-BoldItalic.woff2") format("woff2");font-style:italic;font-weight:700;font-display:swap}
+@font-face{font-family:"Charis SIL";src:url("fonts/Charis-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Charis SIL";src:url("fonts/Charis-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:"Site Tibetan";src:url("fonts/NotoSerifTibetan.woff") format("woff");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0F00-0FFF,U+200C-200D,U+25CC}
+:root {
+  --ui-font: "Bizic Songti", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --han: var(--ui-font);
+  --tujia-font: "Gentium Plus", "Charis SIL", var(--ui-font);
+  --ipa-font: "Charis SIL", "Gentium Plus", var(--ui-font);
+}

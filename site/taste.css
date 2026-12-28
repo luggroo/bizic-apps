@@ -215,7 +215,7 @@ main a:not(.metric):visited,#detail-body a:visited,.site-footer a:visited{color:
 .citation-line.citation-long{display:block}
 .citation-long .citation-forms,.citation-long .citation-forms>.word{display:block}
 .citation-long .citation-forms{margin-top:2px}
-.citation-example-count{display:inline-block;font:12px/1.5 system-ui,sans-serif;color:var(--muted);margin-left:9px;white-space:nowrap}
+.citation-example-count{display:inline-block;font:12px/1.5 var(--ui-font);color:var(--muted);margin-left:9px;white-space:nowrap}
 .citation-long .citation-example-count{margin:3px 0 0}
 .citation-examples{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}
 .citation-examples strong{font-size:12px;font-weight:600}
@@ -238,7 +238,7 @@ main a:not(.metric):visited,#detail-body a:visited,.site-footer a:visited{color:
 .sense-link{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;width:100%;background:var(--surface);color:var(--green);padding:12px 14px;margin:12px 0;text-align:left;font-weight:600;line-height:1.45}
 #detail-body .sense-link{width:fit-content;max-width:100%}
 .sense-link small,.sense-block small{margin-left:auto;color:var(--muted);font-weight:400}
-.sense-reading{font:normal 1.1em/1.45 'Gentium Plus',Georgia,serif;overflow-wrap:anywhere}
+.sense-reading{font:normal 1.1em/1.45 var(--tujia-font);overflow-wrap:anywhere}
 .sense-overview{max-width:780px;margin:16px auto 40px}
 .sense-overview h2{font-size:23px;margin:22px 0 15px}.sense-overview h2 small{font-size:14px;color:var(--muted);font-weight:400}
 .sense-block{margin:0 0 22px}

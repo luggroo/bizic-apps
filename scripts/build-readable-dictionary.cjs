@@ -25,7 +25,16 @@ const href = name => '/' + name.split('/').map(encodeURIComponent).join('/');
 const link = (name, label = '') => `${label ? escape(label)+' ' : ''}<a href="${href(name)}">${ORIGIN+href(name)}</a>`;
 const anchoredLink = (name, anchor, label) => `${escape(label)} <a href="${href(name)}#${encodeURIComponent(anchor)}">${ORIGIN+href(name)}#${encodeURIComponent(anchor)}</a>`;
 const sourceUrl = value => /^https?:\/\//i.test(value || '') ? `<a href="${escape(value)}">${escape(value)}</a>` : '';
-const style = ':root{color-scheme:light dark}body{max-width:72ch;margin:1em auto;padding:0 .75em;font:1em/1.5 system-ui,sans-serif;background:Canvas;color:CanvasText;overflow-wrap:anywhere}pre{white-space:pre-wrap;font:inherit}a{color:LinkText;overflow-wrap:anywhere}:focus-visible{outline:2px solid currentColor;outline-offset:2px}h1{font-size:1.4em}h2,h3{font-size:1.1em}footer{margin-top:1.5em}';
+// The compact text export is intentionally asset-free. Reuse the local
+// Han face from the shared sheet, omitting extra full-name aliases and weights
+// to keep the thousands of pages inside their existing size budget.
+const commonHanFace = fs.readFileSync(path.join(__dirname,'../site/typography.css'),'utf8').match(/@font-face\s*\{\s*font-family:\s*"Bizic Songti";([^}]+)\}/)[1];
+const commonHanSources = [...commonHanFace.matchAll(/local\("([^"]+)"\)/g)]
+  .map(m=>m[1]).filter(name=>!/(?:Regular|Bold)$/.test(name)).map(name=>'local("'+name+'")').join(',');
+const commonHanRange = commonHanFace.match(/unicode-range:\s*([^;]+)/)[1];
+// No URL(), script, or external stylesheet is introduced to the text routes.
+const textHan = '@font-face{font-family:H;src:'+commonHanSources+';unicode-range:'+commonHanRange+'}';
+const style = textHan+':root{color-scheme:light dark}body{max-width:72ch;margin:1em auto;padding:0 .75em;font:1em/1.5 H,system-ui,sans-serif;background:Canvas;color:CanvasText;overflow-wrap:anywhere}pre{white-space:pre-wrap;font:inherit}a{color:LinkText;overflow-wrap:anywhere}:focus-visible{outline:2px solid currentColor;outline-offset:2px}h1{font-size:1.4em}h2,h3{font-size:1.1em}footer{margin-top:1.5em}';
 function page(title, body, version) {
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="text-scale" content="scale"><meta name="color-scheme" content="light dark"><meta name="prepared-data-version" content="${escape(version)}"><title>${escape(title)}</title><style>${style}</style><body><nav><a class="skip-link" href="#main-heading">跳到正文</a> · <a href="/text/">文本目录</a></nav><main><h1 id="main-heading" tabindex="-1">${escape(title)}</h1>${body}</main><footer>资料版本 ${escape(version)}</footer></body></html>\n`;
 }
