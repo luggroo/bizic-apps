@@ -117,7 +117,47 @@ async function main(){
  assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\/knowledge[-.]/.test(r.name))),false);
  await nav('knowledge');
  const atlas=page.locator('#language-atlas');
+ // The atlas labels use the shared spelling font, links have separate compact
+ // hit targets, and the two columns of the history preview have common edges.
+ const atlasLayout=async(width,height,language)=>{
+  await page.setViewportSize({width,height});
+  if(await page.locator('#ui-language').inputValue()!==language){
+   await page.selectOption('#ui-language',language);await ready('knowledge');
+   await page.waitForFunction(lang=>document.querySelector('#atlas-tabs .atlas-tab-label')?.textContent===(lang==='en'?'History':'历史比较'),language);
+  }
+  await page.evaluate(()=>document.fonts.ready);
+  const layout=await atlas.evaluate(root=>{
+   const box=s=>root.querySelector(s).getBoundingClientRect();
+   const tabs=[...root.querySelectorAll('#atlas-tabs>div')].map(tab=>{
+    const label=tab.querySelector('.atlas-tab-label'),link=tab.querySelector('a'),small=tab.querySelector('small');
+    const range=document.createRange();range.selectNodeContents(label);
+    const name=range.getBoundingClientRect(),jump=link.getBoundingClientRect(),r=tab.getBoundingClientRect();
+    return {width:r.width,fit:name.left>=r.left-1&&name.right<=jump.left+1,
+     compact:jump.height<=32&&jump.width<=28&&Math.abs((jump.top+jump.bottom-name.top-name.bottom)/2)<5,
+     font:getComputedStyle(small).fontFamily,language:label.textContent};
+   });
+   return {tabs,overflow:document.documentElement.scrollWidth>innerWidth+1,
+    ipa:getComputedStyle(root.querySelector('.tr:not(.head) span:last-child')).fontFamily,
+    top:Math.abs(box('#mapbox').top-box('#atlas-tabs').bottom),
+    bottom:Math.abs(box('#mapbox').bottom-box('.read').bottom),
+    left:Math.abs(box('#mapbox').left-box('#atlas-tabs').left),
+    right:Math.abs(box('#mapbox').right-box('#atlas-tabs').right)};
+  });
+  assert.equal(layout.overflow,false,`${width}px ${language}: overflow`);
+  assert.deepEqual(layout.tabs.map(t=>t.language),language==='en'?['History','Grammar','Notation']:['历史比较','参考语法','记音对应']);
+  assert.match(layout.ipa,/^"Charis SIL"/);
+  for(const tab of layout.tabs){
+   assert.match(tab.font,/^"Gentium Plus"/);
+   assert.ok(tab.fit&&tab.compact,`${width}px ${language}: ${JSON.stringify(tab)}`);
+   assert.ok(Math.abs(tab.width-layout.tabs[0].width)<1);
+  }
+  if(width>795)assert.ok(layout.top<1&&layout.bottom<1,`${width}px ${language}: ${JSON.stringify(layout)}`);
+  else assert.ok(layout.left<1&&layout.right<1,`${width}px ${language}: mobile edges`);
+ };
+ for(const language of ['zh','en'])for(const width of [320,390,820,1024,1440])await atlasLayout(width,900,language);
+ await atlasLayout(390,844,'zh');
  await captureAtlas('history');
+ await tap('#atlas-tabs [data-reader="history"]');await ready('history');await back('knowledge');
  assert.equal(await atlas.locator('#atlas-points button').count(),0);
  assert.equal(await atlas.locator('#atlas-points .pt:visible').count(),8);
  // Probe both sides in projected map units, independently of the label layout.
