@@ -413,9 +413,10 @@ window.LanguageAtlas = (() => {
       ].slice(0, 4);
       return (
         '<div class="atlas-term">' +
+        '<label class="term-label" for="word" data-ui-english="Compare">比较词</label>' +
         choice +
-        '<span>' +
-        (proto ? '原始土家语 <b data-script="ipa">' + proto + '</b>' : '北部方言对照') +
+        '<span class="atlas-proto">' +
+        (proto ? '<span data-ui-english="Proto-Tujia">原始土家语</span><b data-script="ipa">' + proto + '</b>' : '北部方言对照') +
         '</span></div>' +
         '<div class="matrix"><div class="tr head"><span>方言</span><span>调查点</span><span>读音</span></div>' +
         rows
