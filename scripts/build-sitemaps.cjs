@@ -1,9 +1,9 @@
 // Sitemaps describe published HTML; they never cause the app to load dictionary data.
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const ORIGIN='https://tujia.biz',NS='http://www.sitemaps.org/schemas/sitemap/0.9';
+const ORIGIN='https://www.tujia.biz',NS='http://www.sitemaps.org/schemas/sitemap/0.9';
 const TABS=['words','knowledge','grammar','notation','history','corpus','mobile'];
-const PRIMARY_PAGES=['index.html','keyboard/index.html','translation.html','en/index.html','text/all/north.html','text/all/south.html',...TABS.flatMap(tab=>[tab+'.html','en/'+tab+'.html'])];
+const PRIMARY_PAGES=['index.html','keyboard/index.html','translation.html','translation-en.html','en/index.html','text/all/north.html','text/all/south.html',...TABS.flatMap(tab=>[tab+'.html','en/'+tab+'.html'])];
 const escape=value=>value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const decode=value=>value.replace(/&(?:amp|quot|apos|#39);/g,s=>({'&amp;':'&','&quot;':'"','&apos;':"'",'&#39;':"'"}[s]));
 const DIRECTORY_URLS=new Map([['index.html','/'],['keyboard/index.html','/keyboard/'],['en/index.html','/en/'],['text/index.html','/text/']]);
@@ -61,8 +61,6 @@ function buildSitemaps(root){
  fs.writeFileSync(path.join(root,'sitemap-index.xml'),index);
  const primaryUrls=PRIMARY_PAGES.map(address);
  for(const url of primaryUrls)if(!seen.has(url))throw Error('Primary sitemap page is not indexable: '+url);
- // The keyboard shortcut shares the homepage's canonical URL.
- primaryUrls.push(address('index.html')+'#keyboard');
  const [primary]=chunkUrls(primaryUrls);
  fs.writeFileSync(path.join(root,'sitemap.xml'),primary);
  return {primary:{file:'sitemap.xml',urls:primaryUrls.length,bytes:Buffer.byteLength(primary)},counts,urls:seen.size,sitemaps:maps.map(map=>({file:map.name,bytes:Buffer.byteLength(map.xml)})),indexFile:'sitemap-index.xml',indexBytes:Buffer.byteLength(index)};

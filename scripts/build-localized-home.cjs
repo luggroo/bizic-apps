@@ -46,8 +46,8 @@ function buildLocalizedHome(root){
  html=html.replace('<html lang="zh-CN"','<html lang="en"').replace('<base href="./">','<base href="../">').replace('data-home-language="zh"','data-home-language="en"')
   .replace(/href="#(home|words|sources|corpus)"/g,'href="en/#$1"')
   .replace('<option value="en">','<option value="en" selected>')
-  .replace('rel="canonical" href="https://tujia.biz/"','rel="canonical" href="https://tujia.biz/en/"')
-  .replace('property="og:url" content="https://tujia.biz/"','property="og:url" content="https://tujia.biz/en/"')
+  .replace('rel="canonical" href="https://www.tujia.biz/"','rel="canonical" href="https://www.tujia.biz/en/"')
+  .replace('property="og:url" content="https://www.tujia.biz/"','property="og:url" content="https://www.tujia.biz/en/"')
   .replace('property="og:locale" content="zh_CN"','property="og:locale" content="en_US"');
  const directory=path.join(root,'en');fs.mkdirSync(directory,{recursive:true});
  fs.writeFileSync(path.join(directory,'index.html'),html);

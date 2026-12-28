@@ -3,7 +3,8 @@
 `/` serves the Chinese homepage and `/en/` serves the English homepage. Both
 return their title, description, navigation and home content in HTML, including
 when JavaScript is disabled. Each has its own canonical URL and reciprocal
-`hreflang` links. Both URLs are listed in `site/sitemap.xml`.
+`hreflang` links using `https://www.tujia.biz`. Both URLs are listed in `site/sitemap.xml`.
+Generated reader pages retain their static canonical paths during hash-only navigation.
 
 Edit `site/index.html` and the interface translation tables. The build generates `en/index.html`, adds the localized home content and versions the browser assets. Test the output with Playwright and Chromium.
 

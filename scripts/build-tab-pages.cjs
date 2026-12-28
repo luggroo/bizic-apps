@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{
      return {main:main.innerHTML,title:document.title,heading:main.querySelector('h1').textContent,css:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>e.href)};
     });
     assert(snapshot.main.length>200&&snapshot.heading.trim());
-    const canonical='https://tujia.biz/'+prefix+tab+'.html';
+    const canonical='https://www.tujia.biz/'+prefix+tab+'.html';
     let html=source.replace(/<title>[\s\S]*?<\/title>/,'<title>'+escape(snapshot.title)+'</title>')
      .replace(/<main id="main">[\s\S]*?<\/main>/,()=>'<main id="main">'+snapshot.main+'</main><template id="site-home-content">'+home+'</template>')
      .replace('href="./" lang="zh-CN"', 'href="'+tab+'.html" lang="zh-CN"')
@@ -44,8 +44,8 @@ const server=http.createServer((req,res)=>{
      .replace(/(<link rel="canonical" href=")[^"]+/, '$1'+canonical)
      .replace(/(<meta property="og:url" content=")[^"]+/, '$1'+canonical)
      .replace(/(<meta property="og:title" content=")[^"]+/, '$1'+escape(snapshot.title))
-     .replace(/(<link rel="alternate" hreflang="(?:zh-CN|x-default)" href=")[^"]+/g,'$1https://tujia.biz/'+tab+'.html')
-     .replace(/(<link rel="alternate" hreflang="en" href=")[^"]+/g,'$1https://tujia.biz/en/'+tab+'.html');
+     .replace(/(<link rel="alternate" hreflang="(?:zh-CN|x-default)" href=")[^"]+/g,'$1https://www.tujia.biz/'+tab+'.html')
+     .replace(/(<link rel="alternate" hreflang="en" href=")[^"]+/g,'$1https://www.tujia.biz/en/'+tab+'.html');
     for(const css of snapshot.css){const relative=css.slice(base.length);if(css.startsWith(base)&&!html.includes('href="'+relative+'"'))html=html.replace('</head>','<link rel="stylesheet" href="'+escape(relative)+'"></head>');}
     // The hash initializes the existing router; the canonical URL remains the HTML file.
     html=html.replace('</head>',`<script>if(!location.hash&&!new URLSearchParams(location.search).has('id'))history.replaceState(null,'',location.pathname+location.search+'#${tab}');</script></head>`);
@@ -56,11 +56,13 @@ const server=http.createServer((req,res)=>{
   }
   const nojs=await browser.newContext({javaScriptEnabled:false});
   const page=await nojs.newPage();
-  for(const item of results){await page.goto(base+item.file);assert.equal(await page.locator('#main h1').first().textContent(),item.heading);assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://tujia.biz/'+item.file);}
+  for(const item of results){await page.goto(base+item.file);assert.equal(await page.locator('#main h1').first().textContent(),item.heading);assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://www.tujia.biz/'+item.file);}
   await nojs.close();
   const context=await browser.newContext();const interactive=await context.newPage();
-  for(const item of results){await interactive.goto(base+item.file);await interactive.waitForFunction(t=>window.fastReady&&navigationReady&&!SitePages.pending&&state.view===t,item.file.split('/').at(-1).replace('.html',''),{timeout:90000});assert.equal(await interactive.locator('link[rel=canonical]').getAttribute('href'),'https://tujia.biz/'+item.file);}
+  for(const item of results){await interactive.goto(base+item.file);await interactive.waitForFunction(t=>window.fastReady&&navigationReady&&!SitePages.pending&&state.view===t,item.file.split('/').at(-1).replace('.html',''),{timeout:90000});assert.equal(await interactive.locator('link[rel=canonical]').getAttribute('href'),'https://www.tujia.biz/'+item.file);}
   await interactive.locator('aside button[data-view=home]').click();await interactive.waitForSelector('#home-quote');
+  // Hash-only navigation does not change the canonical static document.
+  assert.equal(await interactive.locator('link[rel=canonical]').getAttribute('href'),'https://www.tujia.biz/'+results.at(-1).file);
   await context.close();console.log(JSON.stringify({result:'PASS',pages:results,checks:'Both languages, static content, canonical URLs, interactive startup and return home'}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

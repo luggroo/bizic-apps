@@ -46,7 +46,7 @@ function inspectAllFiles() {
     assert.equal(metadataLinks.length,1,name+': only the canonical metadata link is present');
     assert(/^<link rel="canonical" href="[^"]+">$/.test(metadataLinks[0]),name+': canonical is not an asset dependency');
     const canonical=new URL(decode(metadataLinks[0].match(/href="([^"]+)"/)[1]));
-    assert.equal(canonical.origin,'https://tujia.biz');
+    assert.equal(canonical.origin,'https://www.tujia.biz');
     assert.equal(decodeURIComponent(canonical.pathname),name==='index.html'?'/text/':'/text/'+name);
     assert.equal(canonical.search+canonical.hash,'');
     assert(!/<[^>]+\b(?:hidden|style="display:\s*none")|<details\b/i.test(html),name+': evidence is visible');

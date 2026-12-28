@@ -90,8 +90,12 @@ def finish(root):
         return match.group(1) + name + '?v=' + digest + '"'
     for page in (page, root / 'entry/index.html'):
         page.write_text(re.sub(r'(src="|href=")([^"?]+\.(?:js|css))(?:\?[^" ]*)?"', version, page.read_text()))
-    for name in ('build-localized-home', 'build-tab-pages', 'build-sitemaps'):
+    for name in ('build-localized-home', 'build-tab-pages'):
         run('node', SCRIPTS / (name + '.cjs'), root)
+    # Imported translation HTML is pinned in the Translator repository. Normalize
+    # its SEO metadata (and any older templates) before building the sitemaps.
+    run('python3', SCRIPTS / 'normalize-sitemap-seo.py', root)
+    run('node', SCRIPTS / 'build-sitemaps.cjs', root)
 
 
 if __name__ == '__main__':
