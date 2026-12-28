@@ -2037,7 +2037,6 @@ var UI_TRANSLATIONS=Object.assign(globalThis.UI_TRANSLATIONS||{},{
   "土家语文献与语料": "Tujia texts and references",
   "打开 Drive 文件夹 ↗": "Open Drive folder ↗",
   "主导航": "Main navigation",
-  "图片与音频": "Images and audio",
   "正在载入知识索引…": "Loading the language library…",
   "条目详情": "Entry details",
   "关闭详情": "Close details",

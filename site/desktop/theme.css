@@ -21,7 +21,7 @@ body :is(.hero h1,.hero h1 .ui-secondary,#main>h1,.section-head h2,.grammar-read
 body :is(.tiny,.sub,.eyebrow,.search-scope,.site-footer,.result-head button,.section-head button,.guide-tabs a,.display-settings>summary) {color:var(--muted)}
 body :is(input,textarea,select,button,.card,table,details,dialog,.display-panel) {border-color:var(--line)}
 body :is(.card,.display-panel,.dialog-head,dialog,.grammar-toc,.grammar-article,.grammar-reading,.grammar-layout,.grammar-toc-wrap,.translation-main textarea,.translation-main select) {background-color:var(--paper)}
-body :is(.media-switch,.grammar-toc button,.grammar-toc a,.metric,.metric b,.card-title,.filters select,.pagination button,.display-panel select) {color:var(--ink)}
+body :is(.grammar-toc button,.grammar-toc a,.metric,.metric b,.card-title,.filters select,.pagination button,.display-panel select) {color:var(--ink)}
 body .metric b {color:var(--accent)!important}
 body :is(.notice:not(.warn),.card.corpus-card,.grammar-formula,.citation-body,.survey-ipa,.lyric-player,.filters,.filetype,th,.prompt-builder,.pagination button:hover,.card:hover) {background-color:var(--surface);border-color:var(--line)}
 body :is(.grammar-entry-grid .card,.grammar-reading .grammar-page-navigation a,.grammar-toc button,.corpus-card,.word-card,.sense-link) {box-shadow:none;border-color:var(--line)}

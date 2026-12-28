@@ -61,7 +61,6 @@ var UI_TRANSLATIONS={
  "土家语文献与语料": "Tujia texts and references",
  "打开 Drive 文件夹 ↗": "Open Drive folder ↗",
  "主导航": "Main navigation",
- "图片与音频": "Images and audio",
  "条目详情": "Entry details",
  "关闭详情": "Close details",
  "搜索": "Search",
