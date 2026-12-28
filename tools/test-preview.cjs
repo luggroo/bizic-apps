@@ -30,7 +30,7 @@ const server = http.createServer((req,res)=>{
       await page.route('**/*',route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort());
       await page.goto(base);
       assert.match(await page.locator('meta[name=robots]').first().getAttribute('content'),/noindex/);
-      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://tujia.biz/');
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://www.tujia.biz/');
       await page.waitForFunction(()=>window.fastReady && window.TujiaUI);
       await page.selectOption('#ui-language','en');
       await page.waitForFunction(()=>TujiaUI.language==='en');

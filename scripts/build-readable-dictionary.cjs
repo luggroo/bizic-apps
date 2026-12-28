@@ -205,7 +205,7 @@ function buildReadableDictionary({root}) {
   const report = {version,entries:entries.length,witnesses:0,queries:queries.size,corpus:corpus.length,groups:{},files:0,bytes:0,largest:{bytes:0}};
   function write(name,html) {
     if(name.endsWith('.html')){
-      const canonical=ORIGIN+(name==='text/index.html'?'/text/':href(name));
+      const canonical='https://www.tujia.biz'+(name==='text/index.html'?'/text/':href(name));
       html=html.replace('<title>',`<link rel="canonical" href="${escape(canonical)}"><title>`);
     }
     const dest=path.join(root,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);

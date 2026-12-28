@@ -6,7 +6,7 @@ import sys
 root = Path(sys.argv[1])
 if (root / 'CNAME').exists():
     sys.exit('Manage the custom domain in the Pages settings')
-for name, url in [('index.html', 'https://tujia.biz/'), ('en/index.html', 'https://tujia.biz/en/')]:
+for name, url in [('index.html', 'https://www.tujia.biz/'), ('en/index.html', 'https://www.tujia.biz/en/')]:
     home = (root / name).read_text(encoding='utf8')
     if f'<link rel="canonical" href="{url}">' not in home or 'noindex' in home.lower():
         sys.exit(f'Unexpected production SEO metadata in {name}')
