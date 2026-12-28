@@ -55,6 +55,18 @@ def web_reader(root):
             continue
         if page == root / 'index.html':
             html = mobile_home(html)
+        elif page.name in ('translation.html', 'translation-en.html'):
+            # The translation guides are pinned inputs. Adapt only the web navigation.
+            label = 'Language reference' if page.name == 'translation-en.html' else '语言知识'
+            icon = re.search(r'<button data-view="knowledge">(<svg.*?</svg>)',
+                             (root / 'index.html').read_text())[1]
+            spelling = re.search(r'"knowledge":"([^"]+)"', (root / 'ui-language.js').read_text())[1]
+            html = re.sub(r'(<a class="nav-entry" href="[^"]+)#grammar">.*?</a>',
+                          lambda m: m[1] + '#knowledge">' + icon +
+                          '<span class="bilingual-label"><span class="ui-secondary">'
+                          f'<span data-zh="语言知识" data-en="Language reference">{label}</span></span>'
+                          f'<small class="tujia-ui" lang="tji">{spelling}</small></span></a>', html)
+            html = re.sub(r'<a class="nav-entry" href="[^"]+#(?:notation|history)">.*?</a>', '', html)
         html = re.sub(r'<p class="site-disclosure">.*?</p>', '', html, flags=re.S)
         style = f'<link rel="stylesheet" media="screen" href="{prefix}desktop/theme.css">'
         if page in (root / 'index.html', root / 'translation.html', root / 'translation-en.html'):

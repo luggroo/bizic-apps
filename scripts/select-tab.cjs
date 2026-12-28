@@ -2,6 +2,10 @@
 module.exports=async function selectTab(page,view,action='click'){
  const settings=page.locator('.display-settings[open]>summary');
  if(await settings.isVisible())await settings[action]();
+ if(['history','grammar','notation'].includes(view)){
+  if(!await page.locator('#language-atlas').isVisible())await selectTab(page,'knowledge',action);
+  return page.locator('#atlas-tabs [data-reader="'+view+'"]')[action]();
+ }
  const nav=page.locator('body>aside>nav');
  const item='[data-view="'+view+'"]';
  if(await page.locator('#main .academy-destinations').isVisible()){

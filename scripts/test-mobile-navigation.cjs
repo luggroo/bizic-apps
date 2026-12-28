@@ -37,10 +37,16 @@ async function main(){
   return page;
  };
  let page=await newPage();
+ const captureAtlas=async name=>{
+  if(!process.env.QA_SCREENSHOTS)return;
+  fs.mkdirSync(process.env.QA_SCREENSHOTS,{recursive:true});
+  await page.screenshot({path:path.join(process.env.QA_SCREENSHOTS,'knowledge-'+name+'.png'),fullPage:true});
+ };
+ const navItem=view=>['history','grammar','notation'].includes(view)?'knowledge':view;
  const ready=async view=>{
   await page.waitForFunction(v=>typeof D!=='undefined'&&D&&state.view===v&&window.fastReady&&navigationReady&&!SitePages.pending&&SitePages.isReady(state,currentDetail)&&!!document.querySelector('#main h1'),view,{timeout:90000});
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  assert.equal(await page.locator('aside nav .active').getAttribute('data-view'),view);
+  assert.equal(await page.locator('aside nav .active').getAttribute('data-view'),navItem(view));
  };
  const detailReady=async(expected=null)=>{
   await page.waitForFunction(wanted=>{
@@ -97,14 +103,72 @@ async function main(){
  }
 
  await visit('#home','home');
+ const tujiaLabel='[data-view=knowledge] [data-ui-tujia=knowledge]';
+ assert.equal(await page.locator('aside nav '+tujiaLabel).first().textContent(),'bíxí mǒ áhxī');
+ if(await page.locator('.academy-destinations').count())assert.equal(await page.locator('.academy-destinations '+tujiaLabel).textContent(),'bíxí mǒ áhxī');
+ const changeSpelling=async mode=>page.locator('#spelling-control [data-spelling-display=north]').evaluate((node,value)=>{
+  node.value=value;node.dispatchEvent(new Event('change',{bubbles:true}));
+ },mode);
+ await changeSpelling('ye');
+ assert.equal(await page.locator('aside nav '+tujiaLabel).first().textContent(),'bifxif mor afhxix');
+ await changeSpelling('accent');
+ const oldTabs='[data-view=grammar],[data-view=notation],[data-view=history]';
+ assert.equal(await page.locator('aside nav,.academy-destinations').locator(oldTabs).count(),0);
+ assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\/knowledge[-.]/.test(r.name))),false);
+ await nav('knowledge');
+ const atlas=page.locator('#language-atlas');
+ await captureAtlas('history');
+ assert.equal(await atlas.locator('#atlas-points button').count(),0);
+ assert.equal(await atlas.locator('#atlas-points .pt:visible').count(),8);
+ await tap('#atlas-tabs [data-pane="1"]');
+ assert.deepEqual(await atlas.locator('.grammarIndex a').allTextContents(),['北部 龙山语法','北部 保靖厦语法','南部 泸溪语法']);
+ assert.equal(await atlas.locator('.grammarIndex small,.grammarIndex p').count(),0);
+ await captureAtlas('grammar');
+ for(const [i,dialect] of ['north','xiaren','south'].entries()){
+  await atlas.locator('.grammarIndex a').nth(i).tap();await ready('grammar');
+  assert.equal(await page.evaluate(()=>state.grammarDialect),dialect);
+  await back('knowledge');
+ }
+ await tap('#atlas-legend [data-zone="0"]');await tap('#atlas-tabs [data-pane="0"]');
+ const points=['他砂','拉西峒','小龙热'];
+ assert.deepEqual(await atlas.locator('.tr[aria-pressed=true]:visible span:nth-child(2)').allTextContents(),points);
+ await tap('#atlas-tabs [data-pane="2"]');
+ assert.deepEqual(await atlas.locator('thead th.sel').allTextContents(),points);
+ assert.equal(await atlas.locator('tbody td.sel').count(),12);
+ await captureAtlas('tones');
+ await tap('#language-atlas [data-section="2"]');
+ assert(await atlas.locator('.titles dd').evaluateAll(items=>items.length&&items.every(dd=>dd.clientWidth>150)));
+ assert.deepEqual(await atlas.locator('dt').evaluateAll(items=>items.map(dt=>dt.firstChild.textContent)),['龙山他砂','龙山拉西峒','古丈小龙热']);
+ await tap('#atlas-legend [data-zone="1"]');await tap('#atlas-tabs [data-pane="1"]');
+ assert.equal(await atlas.locator('.wanGrammar article>a[href^="#corpus"]').count(),2);
+ await tap('#atlas-clear');await tap('#atlas-tabs [data-pane="0"]');
+ if(process.env.QA_SCREENSHOTS){
+  await page.setViewportSize({width:1320,height:870});
+  await captureAtlas('wide');
+  await page.selectOption('#ui-language','en');await ready('knowledge');
+  await page.setViewportSize({width:320,height:740});
+  await captureAtlas('en');
+  await tap('#atlas-tabs [data-pane="2"]');
+  await captureAtlas('en-sources');
+  await tap('#language-atlas [data-section="0"]');
+  await captureAtlas('en-tones');
+  await tap('#atlas-tabs [data-pane="0"]');
+  await page.selectOption('#ui-language','zh');await ready('knowledge');
+  await page.setViewportSize({width:390,height:844});
+ }
+ await back('home');
+ pass('Language reference, grammar links, grouped Husi readings and sources');
+ if(process.env.QA_FOCUS==='knowledge'){
+  assert.deepEqual(errors,[]);assert.deepEqual(badAssets,[]);return;
+ }
  if(await page.locator('.academy-destinations').count()){
-  for(const view of ['words','grammar','notation','history','corpus','mobile','keyboard']){
+  for(const view of ['words','knowledge','corpus','mobile','keyboard']){
    await tap('.academy-destinations [data-view="'+view+'"]');await ready(view);
    await back('home');
   }
   pass('Home directory opens each reader and survives Back');
  }
- for(const view of ['words','grammar','notation','history','corpus','home']){
+ for(const view of ['words','knowledge','grammar','notation','history','corpus','home']){
   await nav(view);
   assert((await page.locator('#main').innerText()).length>40,view+' content');
  }
@@ -133,7 +197,7 @@ async function main(){
  assert(!meanings.some(x=>/English.*here/.test(x)),'editorial notes do not create false matches');
  assert.equal(await page.locator('.word-card-english').first().evaluate(el=>[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim()),'here','exact gloss ranks first');
  const searchURL=page.url();
- await nav('history');await back('words');
+ await nav('history');await back('knowledge');await back('words');
  assert.equal(await page.inputValue('#query'),'here');
  assert.equal(await page.evaluate(()=>state.searchLanguage),'en');
  assert.deepEqual(await page.locator('.word-card-meaning').allTextContents(),meanings);
@@ -274,15 +338,21 @@ async function main(){
   await page.setViewportSize({width,height:844});
   for(const lang of ['zh','en']){
    await page.selectOption('#ui-language',lang);
-   for(const view of ['home','words','grammar','notation','history','corpus']){
+   for(const view of ['home','words','knowledge','grammar','notation','history','corpus']){
     await nav(view);
+    if(view==='knowledge'){
+     await tap('#atlas-tabs [data-pane="2"]');
+     await tap('#language-atlas [data-section="0"]');
+     assert(await atlas.locator('table.north').evaluate(el=>el.getBoundingClientRect().right<=innerWidth),lang+' tones at '+width);
+     await tap('#atlas-tabs [data-pane="0"]');
+    }
     if(view==='words'&&await page.locator('.filter-disclosure:not([open])').count())await tap('.filter-disclosure>summary');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,lang+' '+view+' overflows at '+width);
     const menu=page.locator('aside nav>.sections');
     const compact=width<=900&&await menu.count();
     if(view==='home'&&await menu.count()){
      const links=page.locator('.academy-destinations>:visible');
-     assert.equal(await links.count(),8);
+     assert.equal(await links.count(),6);
      if(compact){
       assert.equal(await menu.locator('summary').isVisible(),false);
       assert.equal(await page.locator('aside>.brand').isVisible(),false);
@@ -304,7 +374,7 @@ async function main(){
     }
     if(compact&&view!=='home'){
      const visible=await page.locator('aside nav>button:visible,aside nav>a:visible').evaluateAll(items=>items.map(el=>el.dataset.view));
-     assert.deepEqual(visible,['home',view]);
+     assert.deepEqual(visible,['home',navItem(view)]);
      const overview=page.locator('aside nav>button[data-view=home]');
      assert.equal((await overview.locator('.ui-secondary').innerText()).trim(),lang==='zh'?'总览':'Overview');
      const left=await overview.boundingBox(),current=await page.locator('aside nav>.active').boundingBox();
@@ -312,8 +382,8 @@ async function main(){
      assert.equal(await menu.getAttribute('open'),null);
      await menu.locator('summary').tap();
      await menu.locator('button').first().waitFor();
-     assert.equal(await menu.locator('button:visible,a:visible').count(),9);
-     assert.equal(await menu.locator('.active').getAttribute('data-view'),view);
+     assert.equal(await menu.locator('button:visible,a:visible').count(),7);
+     assert.equal(await menu.locator('.active').getAttribute('data-view'),navItem(view));
     }
     const navClipped=await page.locator('aside nav button, aside nav a.nav-repo-link').evaluateAll(items=>items.some(b=>b.scrollWidth>b.clientWidth+2));
     assert.equal(navClipped,false,lang+' navigation clips at '+width);

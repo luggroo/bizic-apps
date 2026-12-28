@@ -331,7 +331,7 @@ html[lang=en] body>aside>nav :is(button,a.nav-entry,a.nav-repo-link,summary) .bi
     order:4;width:min(var(--home-grid),calc(100% - 2 * var(--inset)));margin:0 auto auto
   }
   :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations {
-    order:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;
+    order:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;
     width:100%;margin:36px 0 0;
     padding:28px max(var(--inset),calc(50% - var(--home-half))) 22px;
     background:var(--bg);border-top:1px solid var(--line);box-sizing:border-box
@@ -503,7 +503,7 @@ body>aside>nav>.sections,.academy-destinations {display:none}
   #main .academy-destinations .tujia-ui {font-size:13px;line-height:1.25;margin:0 0 2px}
   #main .academy-destinations>*>span {min-width:0;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
   @media(min-width:680px) {
-    #main .academy-destinations {grid-template-columns:repeat(4,minmax(0,1fr));gap:0 20px}
+    #main .academy-destinations {grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px}
     #main .academy-destinations>:nth-child(-n+4) {border-top:0}
   }
   body .shell>.site-footer {padding-inline:var(--inset)}

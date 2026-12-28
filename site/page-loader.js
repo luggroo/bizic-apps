@@ -20,6 +20,7 @@ const SitePages=(()=>{
  };
  const assets=JSON.parse(document.getElementById('site-assets')?.textContent||'{}');
  const packaged=document.documentElement?.dataset?.edition==='offline';
+ if(!packaged)definitions.knowledge={files:['knowledge-map.js','knowledge.js'],css:['knowledge.css']};
  const localAssets=new Map();
  const reads=new Map(),loaded=new Set(),groups=new Map(),readyGroups=new Set(),data=new Map(),readyData=new Set();
  let requestSerial=0,waiting=false,deferred=null;
@@ -101,6 +102,7 @@ const SitePages=(()=>{
     const first=wordBatches.enabled&&!next.senses&&lookup&&(next.page||1)===1&&(!id||W?.[id]);
     parts.add(first?'word-search-first':'word-search');
    }
+   if(view==='knowledge'&&!packaged)modules.add('knowledge');
    if(view==='grammar')modules.add('grammar');
    if(view==='notation'){modules.add('catalogue');parts.add('notation-pairs');}
    if(view==='sources'){modules.add('catalogue');parts.add('catalogue');}
@@ -129,7 +131,7 @@ const SitePages=(()=>{
    if(modules.has('grammar'))modules.add('grammar-en');
    if(modules.has('corpus'))modules.add('corpus-en');
   }
-  if([...modules].some(name=>name!=='keyboard'))parts.add('catalogue');
+  if([...modules].some(name=>name!=='keyboard'&&name!=='knowledge'))parts.add('catalogue');
   return {modules:[...modules],parts:[...parts]};
  }
  function isReady(next,id){const n=needs(next,id);return n.modules.every(x=>readyGroups.has(x))&&n.parts.every(x=>readyData.has(x));}

@@ -2,6 +2,12 @@
 
 正式网站由 Apps 的 [Bizic Apps production Pages](.github/workflows/pages.yml) 发布。PR 和手动运行都能构建网站，但 PR 不会部署。`main` 每次更新都会重新构建，通过全部检查后自动部署到正式域名。手动运行仍可只构建（默认），或勾选 `deploy` 重新发布当前 `main`。
 
+## 语言知识
+
+网页首页、主导航和翻译页通过 `#knowledge` 进入「语言知识」。手机首页将它放在「词汇检索」右侧。原有的 `#grammar`、`#notation` 和 `#history` 链接仍能直接打开各自的页面。网页标签「bíxí mǒ áhxī」与离线版分别在 `site/ui-language.js` 的 `knowledge` 和 `offlineKnowledge` 中维护。
+
+打开语言知识时才加载 `site/knowledge.js`、`site/knowledge.css`、`site/knowledge-map.js` 和地形底图 `site/knowledge-terrain.webp`。地图的方言区、行政界线和河流与底图共用投影范围。预览时可对照图注检查来源，切换方言后检查读音、调值和书目是否同步变化。
+
 ## 先看本地效果
 
 首次构建先按 [README](README.md#在电脑上看网站) 准备 Playwright 和 Chromium。

@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const ORIGIN='https://tujia.biz',NS='http://www.sitemaps.org/schemas/sitemap/0.9';
-const TABS=['words','grammar','notation','history','corpus','mobile'];
+const TABS=['words','knowledge','grammar','notation','history','corpus','mobile'];
 const PRIMARY_PAGES=['index.html','keyboard/index.html','translation.html','en/index.html','text/all/north.html','text/all/south.html',...TABS.flatMap(tab=>[tab+'.html','en/'+tab+'.html'])];
 const escape=value=>value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const decode=value=>value.replace(/&(?:amp|quot|apos|#39);/g,s=>({'&amp;':'&','&quot;':'"','&apos;':"'",'&#39;':"'"}[s]));

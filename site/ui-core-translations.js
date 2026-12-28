@@ -1,5 +1,6 @@
 /* Navigation and home labels; other labels load with the reader tools. */
 var UI_TRANSLATIONS={
+ "语言知识": "Language reference",
  "中国内地下载（Gitee）": "Mainland China download (Gitee)",
  "全球下载（GitHub）": "Global download (GitHub)",
  "手机应用": "Mobile apps",

@@ -82,6 +82,10 @@ LABELS = {
 }
 
 ICON_PATHS = {
+    # The three readers now appear inside Knowledge, not in the web navigation.
+    'grammar': '<rect x="9" y="2.5" width="6" height="5" rx="1"/><path d="M12 7.5v5M5 12.5h14M5 12.5v3M12 12.5v3M19 12.5v3"/><rect x="2" y="15.5" width="6" height="5" rx="1"/><rect x="9" y="15.5" width="6" height="5" rx="1"/><rect x="16" y="15.5" width="6" height="5" rx="1"/>',
+    'notation': '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4 10.5-10.5Z"/><path d="m14.5 5.5 3 3"/>',
+    'history': '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
     'knowledge': '<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="m15 6 4-1 3 14-4 1z"/>',
     'keyboard': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M8 15h8"/>',
     'settings': '<path d="M4 6h5m4 0h7M4 12h9m4 0h3M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
