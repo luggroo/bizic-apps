@@ -162,6 +162,11 @@ async function main(){
  };
  for(const language of ['zh','en'])for(const width of [320,390,820,1024,1440])await atlasLayout(width,900,language);
  await atlasLayout(390,844,'zh');
+ assert.equal(await atlas.locator('#atlas-content .ref').count(),0);
+ await atlas.locator('#word').selectOption('八');
+ assert.match(await atlas.locator('#atlas-content .ref').textContent(),/Zhou/);
+ await atlas.locator('#word').selectOption('一');
+ assert.equal(await atlas.locator('#atlas-content .ref').count(),0);
  await captureAtlas('history');
  await tap('#atlas-tabs [data-reader="history"]');await ready('history');await back('knowledge');
  assert.equal(await atlas.locator('#atlas-points button').count(),0);
