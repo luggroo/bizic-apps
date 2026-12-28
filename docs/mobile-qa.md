@@ -55,7 +55,7 @@ BROWSER=webkit node scripts/test-mobile-navigation.cjs
 
 `CHROMIUM_EXECUTABLE` 可指定 Chromium 可执行文件；`PLAYWRIGHT_BROWSERS_PATH` 可指定浏览器目录。`BASE_URL=https://luggroo.github.io/bizic-dictionary/` 可对线上地址复跑。`QA_FOCUS=notation` 可单独复跑记音弹窗和转换状态场景。
 
-`QA_FOCUS=knowledge` 单独复跑语言知识页：中英文 320、390、820、1024、1440px 的标签字体、跳转图标间距、拟音与比较词间距、地图与栏目的共同边缘、无横向溢出；另检查历史比较预览的内部来源提示已移除，而有明确文献出处的比较仍保留引文。
+`QA_FOCUS=knowledge` 单独复跑语言知识页：中英文 320、390、820、1024、1440px 的标签字体、跳转图标间距、拟音与比较词间距、两标签及下拉框的垂直对齐（320px 下逐个选择所有比较词）、地图与栏目的共同边缘、无横向溢出；另检查历史比较预览的内部来源提示已移除，而有明确文献出处的比较仍保留引文。
 
 `test-search.cjs` 增加了英文校注、嵌套括号以及普通义项限定的回归检查；`test-ui-language.cjs` 已去掉被删除的收藏功能假设，并断言收藏、笔记入口不再出现。
 

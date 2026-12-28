@@ -7,7 +7,7 @@
 - Ordinary English, including headings: system UI sans-serif. The local Han face is restricted to Han/CJK Unicode ranges so a mixed line does not switch its English to a serif font.
 - The shared `site/typography.css` owns the local and same-origin font declarations. Main pages, web input, translation guides and comparative rimes import it; rare rimes glyphs keep their existing unicode-range supplement. The compact text routes embed only a compact local Han face and remain asset-free.
 - No new font downloads are required. On a device without an installed Song-style font, the browser uses its normal CJK fallback. The offline reader includes the same shared sheet; native keyboard and PDF rendering are independent.
-- Language knowledge atlas tabs use the shared Gentium Plus spelling font; IPA comparison forms use Charis SIL. Compact, equal-width tabs keep the spelling above the translated label and the boxed external-link icon adjacent to it.
+- Language knowledge atlas tabs use the shared Gentium Plus spelling font; IPA comparison forms use Charis SIL. Compact, equal-width tabs keep the spelling above the translated label and the boxed external-link icon adjacent to it. Comparison labels and the word picker share the first row’s vertical center; long IPA forms can wrap without moving either label.
 - Language records, spellings, transliteration rules, glosses and search logic are unchanged.
 
 `site/typography.js` annotates rendered notation from dictionary records and existing column labels. It runs inside the localization refresh, while its observer is disconnected. Explicit slash-delimited IPA within linguistic content is tagged without changing text. The existing observer continues to handle newly rendered pages, details and spelling changes.
