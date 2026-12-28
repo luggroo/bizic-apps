@@ -114,6 +114,26 @@ body>aside>nav :is(button,a.nav-entry,a.nav-repo-link).active .ui-secondary {fon
 body>aside>nav :is(button,a.nav-entry,a.nav-repo-link).active .tujia-ui {color:var(--accent)}
 body>aside>nav :is(button,a.nav-entry,a.nav-repo-link,summary) .bilingual-label>.ui-secondary {font-size:13.5px;line-height:1.25}
 body>aside>nav :is(button,a.nav-entry,a.nav-repo-link,summary) .bilingual-label>.tujia-ui {font-size:12px;line-height:1.2;color:var(--muted);margin:0}
+/* The overflow-scrolling top bar must not clip the reader submenu. */
+#knowledge-nav {display:none}
+@media(min-width:901px) {
+  body>aside>nav>.knowledge-nav-trigger:after {
+    content:'';width:6px;height:6px;margin:0 1px 3px 7px;
+    border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)
+  }
+  #knowledge-nav:not([hidden]) {
+    display:flex;flex-direction:column;position:fixed;z-index:2;
+    min-width:190px;max-width:calc(100vw - 16px);padding:5px 0;
+    background:var(--paper);border:1px solid var(--border);border-radius:0 0 4px 4px;
+    box-shadow:0 8px 18px #33242318
+  }
+  #knowledge-nav>a {
+    display:block;padding:9px 15px;color:var(--ink);text-decoration:none;line-height:1.25
+  }
+  #knowledge-nav>a:is(:hover,:focus-visible) {color:var(--accent);background:var(--selected)}
+  #knowledge-nav .ui-secondary {font-size:14px}
+  #knowledge-nav .tujia-ui {font-size:12px;color:var(--muted)}
+}
 body>.shell {margin-left:0;background:var(--bg)}
 body>.shell>header,body.word-detail-open>.shell>header {
   z-index:46;box-sizing:border-box;min-height:0;gap:10px;justify-content:flex-end;align-items:center;
