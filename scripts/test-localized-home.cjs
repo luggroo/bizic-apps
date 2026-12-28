@@ -5,11 +5,6 @@ const {chromium}=require('playwright');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'../site'));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2'};
 const titles={zh:'土家语词典、语法与语料｜毕兹学堂',en:'Tujia Dictionary, Grammar & Texts | Bizic Academy 毕兹学堂'};
-const grammarLabels={
- zh:['北部－龙山语法','北部－保靖厦语法','南部－泸溪语法'],
- en:['N · Longshan Husi grammar','N · Baojing Xia grammar','S · Luxi grammar']
-};
-const homeGrammarLabels=async page=>(await page.locator('#main [data-grammar-dialect]').allInnerTexts()).map(text=>text.trim().replace(/\s*→$/,''));
 const mount='/bizic-dictionary/';
 let server,base=process.env.BASE_URL;
 (async()=>{
@@ -45,14 +40,14 @@ let server,base=process.env.BASE_URL;
    assert.equal(await p.locator('link[hreflang=en]').getAttribute('href'),'https://tujia.biz/en/');
    assert.equal(await p.locator('link[hreflang="zh-CN"]').getAttribute('href'),'https://tujia.biz/');
    assert.equal(await p.locator('link[hreflang="x-default"]').getAttribute('href'),'https://tujia.biz/');
-   const body=await p.locator('#main').innerText();
-   assert.deepEqual(await homeGrammarLabels(p),grammarLabels[lang],`all three ${lang} grammar entries appear in order without JavaScript`);
-   assert(body.includes(lang==='en'?'two-way Northern and Southern Tujia translation':'北部、南部土家语双向翻译'));
-   assert(await p.locator('.translation-callout').evaluate(e=>e.parentElement.lastElementChild===e));
+   assert.equal(await p.locator('#main .metrics, #main .translation-callout, #main [data-grammar-dialect]').count(),0);
+   assert.equal(await p.locator('#home-quote').getAttribute('aria-label'),lang==='en'?'Tujia example sentence':'土家语例句');
+   assert.equal((await p.locator('#home-quote .hq-b-next').innerText()).trim(),lang==='en'?'Another':'换一句');
+   assert((await p.locator('#home-quote .hq-b-gloss').innerText()).includes(lang==='en'?'moth eyebrow':'初三初四蛾眉夜'));
+   assert((await p.locator('#home-quote .hq-b-src').innerText()).includes(lang==='en'?'Northern · Longshan · Proverb':'北部 · 龙山 · 俗语谚语'));
    assert.equal(await p.locator('nav .nav-repo-link').getAttribute('href'),'/translation.html');
    assert.equal(await p.locator('nav .nav-repo-link').getAttribute('target'),null);
    assert((await p.locator('nav .nav-repo-link').innerText()).includes(lang==='en'?'Translation skill':'翻译技能'));
-   assert((await p.locator('.translation-callout h2').innerText()).includes(lang==='en'?'Tujia translation':'土家语翻译'));
    await p.locator('[data-ui-language-link="'+(lang==='en'?'zh':'en')+'"]').click();
    assert.equal(await p.title(),titles[lang==='en'?'zh':'en']);
    await p.close();
@@ -73,13 +68,20 @@ let server,base=process.env.BASE_URL;
   assert.equal(await p.title(),titles.en);assert.equal(new URL(p.url()).pathname,new URL('en/',base).pathname);
   assert(!requests.some(url=>url.includes('/prepared/')),'both homepages remain independent of dictionary downloads');
   assert(!requests.some(url=>url.startsWith(new URL('en/',base).pathname)&&/\.(?:js|css|gz)$/.test(url)),'English entry reuses root assets');
+  assert.equal(await p.evaluate(()=>window.HOME_QUOTES_COUNT),100);
   await screenshot(p,'home-en-desktop');
    for(const lang of ['zh','en']){
     await p.selectOption('#ui-language',lang);assert.equal(await p.title(),titles[lang]);
     assert((await p.locator('.hero h1').innerText()).includes(lang==='en'?'Bizic Academy':'毕兹学堂'));
     assert.equal(await p.locator('#query').getAttribute('aria-label'),lang==='en'?'Search':'搜索');
-    assert.deepEqual(await homeGrammarLabels(p),grammarLabels[lang],`all three grammar entries update when switching to ${lang}`);
-    assert((await p.locator('.translation-callout p').innerText()).includes(lang==='en'?'two-way Northern and Southern Tujia translation':'北部、南部土家语双向翻译'));
+    assert.equal((await p.locator('#home-quote .hq-b-next').innerText()).trim(),lang==='en'?'Another':'换一句');
+    const beforeQuote=await p.locator('#home-quote .hq-b-tji').innerText();
+    assert(beforeQuote.trim().length>3);
+    await p.locator('#home-quote .hq-b-next').click();
+    assert.notEqual(await p.locator('#home-quote .hq-b-tji').innerText(),beforeQuote);
+    const chipTexts=(await p.locator('.hero .chips button').allInnerTexts()).map(t=>t.trim());
+    assert.equal(chipTexts.length,8);
+    assert.deepEqual(chipTexts.slice(0,4),lang==='en'?['Water','Negation','Tasha','Wedding laments']:['水','否定','他砂','哭嫁歌']);
     await p.setViewportSize({width:320,height:900});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     if(await p.locator('.academy-destinations').count()){
      const name=lang==='en'?'Example texts':'例句语料';

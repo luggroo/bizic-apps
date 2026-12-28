@@ -395,7 +395,9 @@ const server=http.createServer((req,res)=>{
   let p=await page(),requests=[],attempts=0;p.on('request',r=>requests.push(r.url()));
   await p.route('**/prepared/**',route=>route.abort());
   await p.goto(base);await p.waitForFunction(()=>window.fastReady);
-  assert.equal(await p.locator('.metric b').first().innerText(),wordCount.toLocaleString('en-US'));
+  assert.equal(await p.evaluate(()=>D._counts.words),wordCount);
+  assert.equal(await p.evaluate(()=>window.HOME_QUOTES_COUNT),100);
+  assert((await p.locator('#home-quote .hq-b-tji').innerText()).trim().length>3);
   assert(!requests.some(url=>/\.json\.gz|editorial-notes|grammar-reviewed-data/.test(url)),'home does not request reader data or reader scripts');
   await p.locator('.display-settings > summary').click();
   await p.locator('#spelling-control [data-spelling-display="north"]').selectOption('ye');

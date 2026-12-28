@@ -287,9 +287,10 @@ async function main(){
       assert.equal(await menu.locator('summary').isVisible(),false);
       assert.equal(await page.locator('aside>.brand').isVisible(),false);
       assert.deepEqual(await page.locator('#main>:visible').evaluateAll(items=>items.map(el=>el.className)),['hero']);
-      assert.equal(await page.locator('.hero>:visible:not(.hero-brand,.sub,form,.academy-destinations),.site-footer:visible').count(),0);
+      assert.equal(await page.locator('.hero>:visible:not(.hero-brand,.sub,form,.home-quote-slot,.academy-destinations),.site-footer:visible').count(),0);
       assert(await page.locator('.hero .hero-brand').isVisible());
       assert(await page.locator('.hero .sub').isVisible());
+      assert(await page.locator('.hero #home-quote').isVisible());
       assert(await page.locator('.hero #query').isVisible());
       const labels=items=>items.map(el=>{
        const label=el.querySelector('span').cloneNode(true);

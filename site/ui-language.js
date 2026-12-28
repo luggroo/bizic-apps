@@ -221,6 +221,7 @@
     window.TujiaTypography?.refresh(node => textMemory.get(node)?.source || node.nodeValue);
     roots.forEach(root => { if (root.isConnected) translateTree(root); });
     window.refreshWordClassLabels?.();
+    window.refreshHomeSpotlight?.();
     if(typeof localizeKeyboardTools==='function' && document.querySelector('.keyboard-tools'))localizeKeyboardTools();
     document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
     document.querySelector('.keyboard-frame')?.contentWindow?.postMessage({type:'site-language',language},location.origin);

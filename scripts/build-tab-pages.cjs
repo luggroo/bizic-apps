@@ -60,7 +60,7 @@ const server=http.createServer((req,res)=>{
   await nojs.close();
   const context=await browser.newContext();const interactive=await context.newPage();
   for(const item of results){await interactive.goto(base+item.file);await interactive.waitForFunction(t=>window.fastReady&&navigationReady&&!SitePages.pending&&state.view===t,item.file.split('/').at(-1).replace('.html',''),{timeout:90000});assert.equal(await interactive.locator('link[rel=canonical]').getAttribute('href'),'https://tujia.biz/'+item.file);}
-  await interactive.locator('aside button[data-view=home]').click();await interactive.waitForSelector('.translation-callout');
+  await interactive.locator('aside button[data-view=home]').click();await interactive.waitForSelector('#home-quote');
   await context.close();console.log(JSON.stringify({result:'PASS',pages:results,checks:'Both languages, static content, canonical URLs, interactive startup and return home'}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

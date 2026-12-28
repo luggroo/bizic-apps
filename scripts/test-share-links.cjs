@@ -112,7 +112,7 @@ async function travel(p,direction){
  const sectionPage=await page(p.w.location.href);assert.equal(sectionPage.w.document.querySelector('.reviewed-grammar').dataset.section,'103.2');sectionPage.close();
  const anchored=await page(base+'?lang=zh#grammar/north/103?grammarAnchor=chapter-103-1');
  assert.equal(anchored.w.document.querySelector('.reviewed-grammar').dataset.section,'103.2');anchored.close();
- for(const view of ['words','corpus']){p.run('setView("home")');await settle(p);p.w.document.querySelector('.metrics a[href="#'+view+'"]').click();await settle(p);assert.equal(p.run('state.view'),view);}
+ for(const view of ['words','corpus']){p.run('setView("home")');await settle(p);(p.w.document.querySelector('.academy-destinations [data-view="'+view+'"]')||p.w.document.querySelector('aside nav [data-view="'+view+'"]')).click();await settle(p);assert.equal(p.run('state.view'),view);}
  // Existing non-record overlays still round-trip without an ID query parameter.
  p.run('setView("notation")');await settle(p);p.run('npShowEvidence("zhou-ts","onset","n")');await tick();
  assert.equal(p.run('currentOverlay.type'),'notation-pair');

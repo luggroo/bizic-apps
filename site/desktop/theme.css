@@ -63,13 +63,27 @@ body #detail-corpus-search button:hover {background:var(--selected);color:var(--
   body .result-head button {max-width:none;white-space:nowrap}
 }
 
-/* Home hero brand lockup (shared across desktop & mobile) */
-.hero-brand {display:inline-flex;align-items:center;justify-content:center;gap:16px;margin:0}
-.hero-logo {width:52px;height:auto;flex:none}
-.hero-brand-titles {display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}
-.hero-brand-titles>.tujia-ui {display:block;font-size:18px;line-height:1.2;color:var(--accent);letter-spacing:.02em;margin:0}
-.hero-brand h1 {margin:0;font:600 clamp(30px,4vw,46px)/1.18 var(--han);letter-spacing:.08em;color:var(--ink)}
-body .hero .sub {margin:14px auto 26px;font-size:16.5px;color:var(--muted);letter-spacing:.06em;max-width:38em}
+/* Home hero brand lockup & rotating corpus quote (Scheme I) */
+.hero-brand {display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:0;box-sizing:border-box}
+.hero-brand-left {display:flex;align-items:center;gap:18px;min-width:0}
+.hero-logo {width:79px;height:54px;flex:none;display:block}
+.hero-brand-titles {display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;gap:8px;min-width:0}
+.hero-brand-titles>.tujia-ui {display:block;font-family:var(--tujia-font);font-size:16px;line-height:1;color:var(--accent);letter-spacing:.01em;margin:0}
+.hero-brand h1 {margin:0 0 0 -1px;font:600 32px/1 var(--han);letter-spacing:.06em;color:var(--ink)}
+body .hero .hero-brand .sub {margin:0;padding-bottom:2px;font:400 14px/1.2 var(--ui-font);color:var(--muted);letter-spacing:0;text-align:right}
+.home-quote-slot {
+  display:block;box-sizing:border-box;margin:0;padding:2px 0 2px 16px;
+  border:0;border-left:2px solid var(--accent);background:none;text-align:left
+}
+.hq-b-top {display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.hq-b-tji {margin:0;font-family:var(--tujia-font);font-size:19px;line-height:1.45;color:var(--ink);min-width:0;overflow-wrap:break-word}
+.hq-b-next {
+  flex:none;background:none;border:0;border-radius:0;padding:2px 0;margin:0;min-height:28px;
+  font:400 12.5px/1.2 var(--ui-font);color:var(--muted);cursor:pointer;white-space:nowrap;text-align:right
+}
+body .hq-b-next:hover {background:none;border-color:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.hq-b-zh {margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;font-family:var(--ui-font);font-size:14px;line-height:1.5;color:var(--muted)}
+.hq-b-src {font-size:12px;color:var(--soft)}
 
 /* Inner navigation shell */
 body>aside {
@@ -109,7 +123,17 @@ body .shell>header .display-settings>summary {padding-left:0;white-space:nowrap}
 body .shell>header .display-panel {border-color:var(--border);box-shadow:0 8px 22px #33242315}
 body .shell>main {max-width:1360px;margin-inline:auto;padding-inline:var(--inset)}
 body .shell>.translation-main {max-width:1000px}
-body .shell>.site-footer {max-width:1360px;margin-inline:auto;padding-inline:var(--inset);border-top:1px solid var(--line);padding-block:20px 28px}
+body .shell>.site-footer {
+  max-width:1360px;margin:0 auto;padding-inline:var(--inset);border-top:0;padding-block:0 26px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;box-sizing:border-box
+}
+body .shell>.site-footer::before {
+  content:"";flex:0 0 100%;width:100%;height:32px;margin:0 0 10px;
+  background:url("bagou.webp") no-repeat center / 192px 32px,
+    linear-gradient(to right,var(--line),#c2884c calc(50% - 96px),transparent calc(50% - 96px),
+      transparent calc(50% + 96px),#c2884c calc(50% + 96px),var(--line)) no-repeat center / 100% 1px
+}
+body .shell>.site-footer p {margin:0}
 body[data-view=words] #main>.eyebrow,body[data-view=words] #main>h1 {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 body[data-view=words] #search-form {margin-top:0}
 body[data-view=words] :is(.searchbar,.search-languages) {max-width:720px}
@@ -265,85 +289,68 @@ html[lang=en] body>aside>nav :is(button,a.nav-entry,a.nav-repo-link,summary) .bi
     padding:0;gap:12px;background:transparent;border:0;box-shadow:none
   }
   body>aside~.shell>main {padding-top:26px;padding-bottom:88px}
-  /* Desktop HOME: no top-left site name, no aside nav bar, centered hero + calm 4x2 directory */
-  body[data-view=home]>aside {display:none}
-  body[data-view=home]>aside~.shell {padding-top:0}
-  body[data-view=home]>aside~.shell>header {
-    position:relative;inset:auto;width:100%;height:calc(52px + var(--strip));
-    padding:var(--strip) var(--inset) 0;
+  /* Desktop HOME: Scheme I 880px unified left-right Swiss grid filling 100dvh */
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) {--home-grid:880px;--home-half:440px}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations))>aside {display:none}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations))>aside~.shell {
+    padding-top:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)
+  }
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations))>aside~.shell>header {
+    position:relative;inset:auto;flex:none;width:100%;height:calc(48px + var(--strip));
+    padding:var(--strip) max(var(--inset),calc(50% - var(--home-half))) 0;
     background:var(--paper) var(--taitai) repeat-x center top / 68px var(--strip);
     border:0
   }
-  body[data-view=home]>aside~.shell>main {max-width:none;padding:0 0 72px}
-  body[data-view=home] .hero {
-    display:flex;flex-direction:column;align-items:center;text-align:center;
-    width:100%;margin:0;padding:42px 0 0;
-    background:var(--paper);border:0;border-bottom:1px solid var(--line)
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations))>aside~.shell>main {
+    flex:1 0 auto;display:flex;flex-direction:column;width:100%;max-width:none;min-height:0;padding:0
   }
-  body[data-view=home] .hero-brand {order:1;padding-inline:var(--inset)}
-  body[data-view=home] .hero .sub {order:2;padding-inline:var(--inset)}
-  body[data-view=home] .hero .academy-search {order:3;width:min(680px,calc(100% - 2 * var(--inset)));margin:0 auto 14px}
-  body[data-view=home] .hero .chips {order:4;display:flex;justify-content:center;gap:4px 18px;margin:0 auto 38px;padding-inline:var(--inset)}
-  body[data-view=home] .hero .chips::before {content:"例";font-size:13px;color:var(--muted);align-self:center}
-  html[lang=en] body[data-view=home] .hero .chips::before {content:"Try"}
-  body[data-view=home] .hero .chips button {
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero {
+    flex:1 0 auto;display:flex;flex-direction:column;align-items:stretch;text-align:left;
+    width:100%;margin:0;padding:0;background:var(--paper);border:0
+  }
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero>.hero-brand {
+    order:1;width:min(var(--home-grid),calc(100% - 2 * var(--inset)));
+    margin:auto auto 26px;padding:28px 0 20px;border-bottom:1px solid var(--line)
+  }
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero>:is(.academy-search,#search-form) {
+    order:2;width:min(var(--home-grid),calc(100% - 2 * var(--inset)));margin:0 auto 12px;box-sizing:border-box
+  }
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero>.chips {
+    order:3;width:min(var(--home-grid),calc(100% - 2 * var(--inset)));
+    display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px 16px;
+    margin:0 auto 30px;padding:0;box-sizing:border-box
+  }
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero>.chips::before {content:"例";font-size:13px;color:var(--muted);align-self:center}
+  html[lang=en] :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero>.chips::before {content:"Try"}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero>.chips button {
     background:none;border:0;border-radius:0;padding:2px 0;min-height:32px;font-size:14px;color:var(--accent);
     text-decoration:underline dotted 1px rgba(146,55,41,.42);text-underline-offset:5px;cursor:pointer
   }
-  body[data-view=home] .hero .chips button:hover {background:none;color:var(--wine);text-decoration-style:solid}
-  body[data-view=home] #main .academy-destinations {
-    order:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 44px;
-    width:100%;margin:0;
-    padding:28px max(var(--inset),calc(50% - 648px)) 32px;
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero>.chips button:hover {background:none;color:var(--wine);text-decoration-style:solid}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .hero>.home-quote-slot {
+    order:4;width:min(var(--home-grid),calc(100% - 2 * var(--inset)));margin:0 auto auto
+  }
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations {
+    order:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;
+    width:100%;margin:36px 0 0;
+    padding:28px max(var(--inset),calc(50% - var(--home-half))) 22px;
     background:var(--bg);border-top:1px solid var(--line);box-sizing:border-box
   }
-  body[data-view=home] #main .academy-destinations::after {display:none}
-  body[data-view=home] #main .academy-destinations>* {
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations::after {display:none}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations>* {
     display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
     flex:none;max-width:none;min-height:0;margin:0;padding:14px 0 6px;
     border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;text-align:left;cursor:pointer
   }
-  body[data-view=home] #main .academy-destinations>*:hover .ui-secondary,
-  body[data-view=home] #main .academy-destinations>*:hover>span {color:var(--accent)}
-  body[data-view=home] #main .academy-destinations .academy-tile-icon {display:none}
-  body[data-view=home] #main .academy-destinations .tujia-ui {font-size:16px;color:var(--accent);margin:0 0 3px;line-height:1.3}
-  body[data-view=home] #main .academy-destinations>*>span {font:500 16.5px/1.35 var(--han);letter-spacing:.05em;color:var(--ink)}
-  body[data-view=home] .shell>main>:not(.hero) {
-    max-width:1296px;margin-inline:auto;padding-inline:var(--inset);box-sizing:border-box
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations>*:hover .ui-secondary,
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations>*:hover>span {color:var(--accent)}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations .academy-tile-icon {display:none}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations .tujia-ui {font-size:16px;color:var(--accent);margin:0 0 3px;line-height:1.3}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) #main .academy-destinations>*>span {font:500 16.5px/1.35 var(--han);letter-spacing:.05em;color:var(--ink)}
+  :is(body[data-view=home]:has(#main>.hero),body:has(#main .academy-destinations)) .shell>.site-footer {
+    flex:none;width:min(var(--home-grid),calc(100% - 2 * var(--inset)));
+    max-width:none;padding-inline:0;padding-block:4px 24px
   }
-  body[data-view=home] .metrics {justify-content:center;gap:36px;padding-block:24px 8px;margin-top:0}
-  body[data-view=home] .metrics a.metric {padding:0;border:0;background:none}
-  body[data-view=home] .metrics a.metric::after {content:none}
-  body[data-view=home] .metrics a.metric b {font-size:20px!important;margin-right:6px}
-  body[data-view=home] .grammar-entry-grid,
-  body[data-view=home] #main>.grid:not(.corpus-grid) {display:block;border-top:1px solid var(--ink)}
-  body[data-view=home] .grid:not(.corpus-grid) .card,
-  body[data-view=home] .grammar-entry-grid .card {
-    display:grid;grid-template-columns:minmax(14rem,22rem) 1fr;align-items:baseline;gap:4px 24px;
-    background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:15px 4px;min-height:0
-  }
-  body[data-view=home] .grid:not(.corpus-grid) .card::before,
-  body[data-view=home] .grammar-entry-grid .card::before {display:none}
-  body[data-view=home] .grid:not(.corpus-grid) .card .card-title {font:600 18px/1.4 var(--han);text-align:left;padding:0}
-  body[data-view=home] .grid:not(.corpus-grid) .card p {margin:0;color:var(--muted);font-size:14px}
-  body[data-view=home] .grid:not(.corpus-grid) .card:hover {background:var(--surface)}
-  body[data-view=home] .grid:not(.corpus-grid) .card:hover .card-title {text-decoration:underline;text-underline-offset:5px}
-  body[data-view=home] .corpus-grid {display:flex;flex-direction:column;gap:0;border-top:1px solid var(--ink)}
-  body[data-view=home] .corpus-grid .corpus-card {
-    background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;
-    padding:13px 4px;display:flex;flex-direction:column-reverse;align-items:stretch;gap:2px
-  }
-  body[data-view=home] .corpus-grid .corpus-card:hover {background:var(--surface)}
-  body[data-view=home] .corpus-grid .corpus-card .row {margin:0;font-size:13px}
-  body[data-view=home] .corpus-grid .corpus-card-content {flex-direction:row;align-items:baseline;justify-content:flex-start;gap:16px;padding:0;min-height:0}
-  body[data-view=home] .corpus-grid .corpus-card-content .card-title {font:600 18px/1.4 var(--han)}
-  body[data-view=home] .corpus-grid .corpus-card-content .tiny {display:none}
-  body[data-view=home] .corpus-grid .corpus-card:hover .card-title {text-decoration:underline;text-underline-offset:5px}
-  body[data-view=home] .section-head {margin-top:34px}
-  body[data-view=home] .section-head button {font-size:14px}
-  body[data-view=home] .translation-callout {margin-top:34px;border-top:1px solid var(--ink);padding-top:20px;background:transparent;border-inline:0;border-bottom:0;border-radius:0}
-  body[data-view=home] .translation-skill-link>[aria-hidden] {display:none}
-  body[data-view=home] .translation-copy p {max-width:44em;text-wrap:pretty}
 }
 
 /* Display settings alignment & filter/modal/editorial polish */
@@ -372,9 +379,9 @@ body>aside>nav>.sections,.academy-destinations {display:none}
   .hero .academy-search-field {flex:1;min-width:0;margin:0}
   .hero .academy-search-scope {margin:0;width:224px;flex:none}
   html[lang=en] .hero .academy-search-scope {width:308px}
-  .hero .academy-search-scope>div {height:100%;margin:0 -3px}
+  .hero .academy-search-scope>div {height:100%;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   html #main .hero .academy-search-scope button {
-    border-radius:3px;min-height:50px;margin:0 3px;padding:6px 10px;
+    border-radius:3px;min-height:50px;margin:0;width:100%;padding:6px 10px;
     font-family:inherit;font-size:13.5px;line-height:1.2
   }
   #main .hero .academy-search-scope button:hover {filter:brightness(.95)}
@@ -402,9 +409,9 @@ body>aside>nav>.sections,.academy-destinations {display:none}
     width:auto;max-width:none;min-height:44px;height:auto;padding:2px 0 4px;flex:none;
     background:none;box-shadow:none;border-radius:0
   }
-  /* Mobile home: hide top-left brand & nav bar, show centered .hero-brand + .sub above search */
+  /* Mobile home: hide top-left brand & nav bar, show Scheme I masthead + quote + 2x4 directory */
   html:root body:has(#main .academy-destinations)>aside {
-    padding:var(--strip) 0 0;min-height:calc(var(--bar) + var(--strip));
+    flex:none;padding:var(--strip) 0 0;min-height:calc(var(--bar) + var(--strip));
     background:var(--paper) var(--taitai) repeat-x center top / 68px var(--strip);border-bottom:0
   }
   html:root body:has(#main .academy-destinations)>aside>.brand,
@@ -441,22 +448,32 @@ body>aside>nav>.sections,.academy-destinations {display:none}
   html:root body>aside>nav :is(button,a.nav-entry,a.nav-repo-link,summary) .bilingual-label>.tujia-ui {font-size:12px}
 
   body .shell>main {padding-top:14px}
-  /* Mobile home: centered hero-brand + subtitle + search + 2x4 directory */
+  /* Mobile home: Scheme I masthead + search + quote + 2x4 directory filling 100dvh */
   #main:has(.academy-destinations)>:not(.hero),
   #main:has(.academy-destinations)~.site-footer,
-  #main>.hero>:not(.hero-brand,.sub,form,.academy-destinations) {display:none}
-  body:has(#main .academy-destinations) {--inset:clamp(14px,5vw,20px);background:var(--bg)}
-  body .shell>main:has(.academy-destinations) {padding:0 0 18px}
-  #main>.hero {
-    display:flex;flex-direction:column;align-items:center;text-align:center;
-    margin:0;padding:12px var(--inset) 0;background:var(--paper);border:0
+  #main>.hero>:not(.hero-brand,.sub,form,.home-quote-slot,.academy-destinations) {display:none}
+  body:has(#main .academy-destinations) {
+    --inset:clamp(14px,5vw,20px);min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)
   }
-  #main>.hero .hero-brand {gap:12px;max-width:100%}
-  #main>.hero .hero-logo {width:clamp(36px,10vw,44px)}
-  #main>.hero .hero-brand-titles>.tujia-ui {font-size:clamp(14px,4vw,17px)}
-  #main>.hero .hero-brand h1 {font-size:clamp(26px,8vw,34px);letter-spacing:.06em;overflow-wrap:anywhere}
-  #main>.hero .sub {margin:6px 0 14px;font-size:clamp(13.5px,3.8vw,15.5px);letter-spacing:.03em;color:var(--muted)}
-  #main>.hero .academy-search {width:100%;max-width:460px;margin:0}
+  body:has(#main .academy-destinations)>.shell {flex:1 0 auto;display:flex;flex-direction:column}
+  body .shell>main:has(.academy-destinations) {
+    flex:1 0 auto;display:flex;flex-direction:column;width:100%;min-height:0;padding:0
+  }
+  #main>.hero {
+    flex:1 0 auto;display:flex;flex-direction:column;align-items:stretch;text-align:left;
+    margin:0;padding:6px var(--inset) 0;background:var(--paper);border:0
+  }
+  #main>.hero>.hero-brand {
+    order:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+    gap:7px;width:100%;max-width:none;margin:auto 0 14px;padding:4px 0 11px;border-bottom:1px solid var(--line)
+  }
+  #main>.hero .hero-brand-left {gap:13px;width:100%}
+  #main>.hero .hero-logo {width:58px;height:40px}
+  #main>.hero .hero-brand-titles {gap:4px}
+  #main>.hero .hero-brand-titles>.tujia-ui {font-size:13.5px;line-height:1.1}
+  #main>.hero .hero-brand h1 {font-size:clamp(22px,6.4vw,25px);line-height:1.1;letter-spacing:.05em;overflow-wrap:anywhere}
+  body #main>.hero .hero-brand .sub {margin:0;padding:0;font-size:12.5px;line-height:1.35;letter-spacing:0;color:var(--muted);text-align:left}
+  #main>.hero .academy-search {order:2;width:100%;max-width:none;margin:0}
   #main .academy-search-field {border-radius:3px;margin:0;min-height:48px;gap:0;background:var(--paper);border:1px solid rgba(146,55,41,.38)}
   #main .academy-search-field input {min-width:0;padding:10px 12px;font-size:16px}
   #main .academy-search-field input::placeholder {color:var(--soft);font-size:15px}
@@ -466,10 +483,13 @@ body>aside>nav>.sections,.academy-destinations {display:none}
   #main .academy-search-scope button>svg {display:none}
   #main .academy-search-scope button>span {display:flex;flex-direction:column;align-items:center;text-align:center;overflow-wrap:anywhere;line-height:1.2}
   #main .academy-search-scope button .tujia-ui {font-size:13px;margin:0}
+  #main>.hero>.home-quote-slot {order:3;width:100%;margin:16px 0 auto;padding:2px 0 2px 12px}
+  #main>.hero .hq-b-tji {font-size:15.5px;line-height:1.4}
+  #main>.hero .hq-b-zh {margin-top:4px;font-size:13px;line-height:1.45}
   #main .academy-destinations {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;
+    order:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;
     width:calc(100% + 2 * var(--inset));margin:16px calc(-1 * var(--inset)) 0;
-    padding:8px var(--inset) 12px;box-sizing:border-box;
+    padding:8px var(--inset) 16px;box-sizing:border-box;
     background:var(--bg);border-top:1px solid var(--line)
   }
   #main .academy-destinations::after {grid-column:1/-1;margin:8px 0 0;height:30px;background-size:180px 30px,100% 1px}
