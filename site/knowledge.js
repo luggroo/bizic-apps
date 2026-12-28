@@ -273,9 +273,9 @@ window.LanguageAtlas = (() => {
 </section>
 <section class="reading">
 <div id="atlas-tabs" role="group" aria-label="阅读栏目">
-<div><button data-ui-english="History" data-pane="0" title="预览历史比较" aria-pressed="true"><small class="tujia-ui" data-ui-tujia="history" lang="tji">niězūbǎzū niē sǎ</small>历史比较</button><a href="#history" data-reader="history" aria-label="打开完整历史比较" title="打开完整历史比较" ><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></a></div>
-<div><button data-ui-english="Grammar" data-pane="1" title="预览参考语法" aria-pressed="false"><small class="tujia-ui" data-ui-tujia="grammar" lang="tji">sǎ qímō lǐ</small>参考语法</button><a href="#grammar" data-reader="grammar" aria-label="打开完整参考语法" title="打开完整参考语法" ><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></a></div>
-<div><button data-ui-english="Notation" data-pane="2" title="预览记音对应" aria-pressed="false"><small class="tujia-ui" data-ui-tujia="notation" lang="tji">sǎ qímō á</small>记音对应</button><a href="#notation" data-reader="notation" aria-label="打开完整记音对应" title="打开完整记音对应" ><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></a></div>
+<div><button data-pane="0" title="预览历史比较" aria-pressed="true"><small class="tujia-ui" data-ui-tujia="history" lang="tji">niězūbǎzū niē sǎ</small><span class="atlas-tab-label" data-ui-english="History">历史比较</span></button><a href="#history" data-reader="history" aria-label="打开完整历史比较" title="打开完整历史比较" ><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<div><button data-pane="1" title="预览参考语法" aria-pressed="false"><small class="tujia-ui" data-ui-tujia="grammar" lang="tji">sǎ qímō lǐ</small><span class="atlas-tab-label" data-ui-english="Grammar">参考语法</span></button><a href="#grammar" data-reader="grammar" aria-label="打开完整参考语法" title="打开完整参考语法" ><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<div><button data-pane="2" title="预览记音对应" aria-pressed="false"><small class="tujia-ui" data-ui-tujia="notation" lang="tji">sǎ qímō á</small><span class="atlas-tab-label" data-ui-english="Notation">记音对应</span></button><a href="#notation" data-reader="notation" aria-label="打开完整记音对应" title="打开完整记音对应" ><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </div>
 <div id="atlas-content" aria-live="polite"></div>
 </section>
@@ -415,7 +415,7 @@ window.LanguageAtlas = (() => {
         '<div class="atlas-term">' +
         choice +
         '<span>' +
-        (proto ? '原始土家语 <b>' + proto + '</b>' : '北部方言对照') +
+        (proto ? '原始土家语 <b data-script="ipa">' + proto + '</b>' : '北部方言对照') +
         '</span></div>' +
         '<div class="matrix"><div class="tr head"><span>方言</span><span>调查点</span><span>读音</span></div>' +
         rows
@@ -433,7 +433,7 @@ window.LanguageAtlas = (() => {
               regions[z][0] +
               '</span><span>' +
               name +
-              '</span><span data-ui-content>' +
+              '</span><span data-ui-content data-script="ipa">' +
               (vals[k] || '—') +
               '</span></button>',
           )
@@ -481,7 +481,7 @@ window.LanguageAtlas = (() => {
               author +
               ' · ' +
               locator +
-              '</small><div class="utterance">' +
+              '</small><div class="utterance" data-script="ipa">' +
               ipa +
               '</div><p>' +
               zh +
@@ -535,7 +535,7 @@ window.LanguageAtlas = (() => {
             ex.translation +
             '</p>'
           : '<div class="gramrows">' +
-            ex.table.map(([t, v]) => '<div><b>' + t + '</b>' + v + '</div>').join('') +
+            ex.table.map(([t, v]) => '<div><b' + (t.startsWith('/') ? ' data-script="ipa"' : '') + '>' + t + '</b>' + v + '</div>').join('') +
             '</div>') +
         '<p class="ref">' +
         ex.ref +
