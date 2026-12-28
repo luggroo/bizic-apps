@@ -110,7 +110,7 @@ const server=http.createServer((req,res)=>{
     await phone.locator('.sections>summary').tap();
     await phone.locator('.sections .nav-entry.active').waitFor();
     assert.equal(await phone.locator('.sections a:visible').count(),7);
-    assert.equal(await phone.locator('.sections a[href$="#knowledge"] .tujia-ui').textContent(),'sǎ áhxī-mǒ-hxē');
+    assert.equal(await phone.locator('.sections a[href$="#knowledge"] .tujia-ui').textContent(),'bíxí mǒ áhxī');
     assert.equal(await phone.locator('.sections a[href$="#grammar"],.sections a[href$="#notation"],.sections a[href$="#history"]').count(),0);
     await phone.locator('.sections a').first().tap();
     await phone.locator('.academy-destinations').waitFor();

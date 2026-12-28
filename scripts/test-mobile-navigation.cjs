@@ -104,12 +104,13 @@ async function main(){
 
  await visit('#home','home');
  const tujiaLabel='[data-view=knowledge] [data-ui-tujia=knowledge]';
- assert.equal(await page.locator('aside nav '+tujiaLabel).first().textContent(),'sǎ áhxī-mǒ-hxē');
+ assert.equal(await page.locator('aside nav '+tujiaLabel).first().textContent(),'bíxí mǒ áhxī');
+ if(await page.locator('.academy-destinations').count())assert.equal(await page.locator('.academy-destinations '+tujiaLabel).textContent(),'bíxí mǒ áhxī');
  const changeSpelling=async mode=>page.locator('#spelling-control [data-spelling-display=north]').evaluate((node,value)=>{
   node.value=value;node.dispatchEvent(new Event('change',{bubbles:true}));
  },mode);
  await changeSpelling('ye');
- assert.equal(await page.locator('aside nav '+tujiaLabel).first().textContent(),'sar afhxix-mor-hxex');
+ assert.equal(await page.locator('aside nav '+tujiaLabel).first().textContent(),'bifxif mor afhxix');
  await changeSpelling('accent');
  const oldTabs='[data-view=grammar],[data-view=notation],[data-view=history]';
  assert.equal(await page.locator('aside nav,.academy-destinations').locator(oldTabs).count(),0);
