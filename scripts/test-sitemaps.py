@@ -63,7 +63,7 @@ primary_urls = read_urlset(root / 'sitemap.xml', allowed_fragment=keyboard_tab)
 expected_primary = {'https://tujia.biz/', 'https://tujia.biz/translation.html', 'https://tujia.biz/en/',
                     'https://tujia.biz/text/all/north.html', 'https://tujia.biz/text/all/south.html',
                     'https://tujia.biz/keyboard/', keyboard_tab}
-for tab in ['words','grammar','notation','history','corpus','mobile']:
+for tab in ['words','knowledge','grammar','notation','history','corpus','mobile']:
     expected_primary.update(['https://tujia.biz/'+tab+'.html', 'https://tujia.biz/en/'+tab+'.html'])
 assert len(primary_urls) == len(set(primary_urls))
 assert set(primary_urls) == expected_primary

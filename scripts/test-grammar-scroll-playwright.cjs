@@ -107,7 +107,8 @@ async function main(){
   assert.equal(await page.locator('.grammar-switch button[data-grammar-dialect="xiaren"]').getAttribute('aria-pressed'),'true');
   // The generic grammar navigation always opens Longshan, even after visiting Xiaren.
   // Explicit Xiaren links continue to open their requested section.
-  await page.locator('aside nav [data-view="grammar"]').dispatchEvent('click');
+  await page.locator('aside nav [data-view="knowledge"]').dispatchEvent('click');
+  await page.locator('#atlas-tabs [data-reader=grammar]').click();
   await page.waitForFunction(()=>state.grammarDialect==='north'&&state.chapter==='101');
   assert.equal(await page.locator('.grammar-switch button[data-grammar-dialect="north"]').getAttribute('aria-pressed'),'true');
   await page.goto(base+'?lang=zh#grammar/xiaren/303/5');

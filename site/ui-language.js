@@ -119,7 +119,7 @@
     if (host.firstChild !== label) host.prepend(label);
   }
   function decorate() {
-    for (const key of ['home','words','grammar','keyboard','mobile','notation','history','corpus','sources']) {
+    for (const key of ['home','words','knowledge','grammar','keyboard','mobile','notation','history','corpus','sources']) {
       const target = document.querySelector('nav [data-view="'+key+'"] > span');
       if (target && !target.querySelector('[data-ui-tujia]')) {
         const small = document.createElement('small');

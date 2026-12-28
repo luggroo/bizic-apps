@@ -7,7 +7,7 @@ const contains=(s,q)=>searchNormalize(s).includes(searchNormalize(q));
 const DEFAULT_STATE={view:'home',keyboardTool:'typing',q:'',scheme:'',pos:'',topic:'',dialect:'',kind:'',status:'',genre:'',collection:'',category:'',sourceFilter:'',dataset:'',priority:'',batch:'',chapter:'1',grammarAnchor:'',grammarSection:'',grammarDialect:'north',grammarSourceScope:'',page:1,exact:false,hideWholeLoans:false,searchLanguage:'',browseWords:false,senses:'',senseOrigin:'',corpusCollection:''};
 let state={...DEFAULT_STATE}, currentDetail=null,currentOverlay=null;
 let wordExportPending=false;
-const titles={mobile:'手机应用',keyboard:'输入法',notation:'记音对应与补全',home:'总览',words:'词汇检索',topics:'语法与专题',corpus:'例句语料',sources:'全部文献',history:'历史比较',grammar:'参考语法'};
+const titles={knowledge:'语言知识',mobile:'手机应用',keyboard:'输入法',notation:'记音对应与补全',home:'总览',words:'词汇检索',topics:'语法与专题',corpus:'例句语料',sources:'全部文献',history:'历史比较',grammar:'参考语法'};
 const descriptions={notation:'',words:'',topics:'按主题浏览研究文献。',corpus:'阅读故事、民歌与日常对话。',sources:'',history:'比较各方言的词形与历史重建。',grammar:''};
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',2400)}
 function pill(t,w=false){return `<span class="pill${w?' warn':''}">${E(t)}</span>`}
@@ -448,6 +448,7 @@ function globalView(){const chapters=Object.values(DIALECT_GRAMMARS).flat().filt
 // The URL records the selected page and its controls. History also keeps the
 // scroll position and the single detail overlay, so Back works on phones.
 const ROUTE_FIELDS={
+ knowledge:[],
  home:['q'],
  words:['q','senses','senseOrigin','scheme','pos','dialect','category','sourceFilter','page','exact','hideWholeLoans','searchLanguage','browseWords'],
  sources:['q','topic','dialect','kind','status','priority','batch','grammarSourceScope','page'],
@@ -458,7 +459,7 @@ const ROUTE_FIELDS={
  mobile:[],
  keyboard:['keyboardTool']
 };
-if(window.AcademyReader){ROUTE_FIELDS.settings=[];ROUTE_FIELDS.knowledge=[];titles.settings='设置';titles.knowledge='语言知识';}
+if(window.AcademyReader){ROUTE_FIELDS.settings=[];titles.settings='设置';}
 let navigationReady=false,restoringNavigation=false,closingDetail=false,navigationSerial=0,lastNavigationToken='';
 const navigationPositions=new Map();
 function cleanViewState(value){
@@ -737,7 +738,8 @@ function render(){
  state=cleanViewState(state);
  if(navigationReady&&!restoringNavigation&&location.hash!==viewHash())closeDetailSilently();
  if($('#spelling-control'))$('#spelling-control').innerHTML=commonSpellingSelector();
- document.querySelectorAll('aside>nav button').forEach(b=>{const active=b.dataset.view===state.view;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const navView=!window.AcademyReader&&['grammar','history','notation'].includes(state.view)?'knowledge':state.view;
+ document.querySelectorAll('aside>nav button').forEach(b=>{const active=b.dataset.view===navView;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  const nav=$('aside>nav'),active=nav.querySelector('.active');
  if(active&&nav.scrollWidth>nav.clientWidth){
   const box=nav.getBoundingClientRect(),button=active.getBoundingClientRect();
@@ -745,9 +747,11 @@ function render(){
   else if(button.right>box.right)nav.scrollLeft+=button.right-box.right;
  }
  $('#crumb').textContent=titles[state.view]||'知识检索';
- const views={mobile:mobileAppView,keyboard:keyboardView,home:()=>state.q?globalView():overview(),words:wordView,sources:sourcesView,corpus:corpusView,history:()=>historyView(),grammar:()=>grammarView(),notation:()=>notationView()};
+ const views={knowledge:()=>'<h1 class="visually-hidden">语言知识</h1><div id="language-atlas"></div>',mobile:mobileAppView,keyboard:keyboardView,home:()=>state.q?globalView():overview(),words:wordView,sources:sourcesView,corpus:corpusView,history:()=>historyView(),grammar:()=>grammarView(),notation:()=>notationView()};
  if(window.AcademyReader){views.settings=()=>AcademyReader.settingsTitle;views.knowledge=()=>AcademyReader.knowledgePage;}
+ if(window.LanguageAtlas)LanguageAtlas.unmount();
  $('#main').innerHTML=views[state.view]();
+ if(state.view==='knowledge'&&!window.AcademyReader)LanguageAtlas.mount($('#language-atlas'));
  if(state.view==='keyboard')bindKeyboardTools();
  bindMain();if(typeof bindNotationView==='function')bindNotationView();if(window.tasteRefresh)tasteRefresh();if(window.TujiaUI)TujiaUI.refresh();
  finishNavigation(previous);

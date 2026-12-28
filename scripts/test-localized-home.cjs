@@ -93,7 +93,7 @@ let server,base=process.env.BASE_URL;
      assert(await tile.isVisible());
      assert.equal((await tile.innerText()).trim().split('\n').at(-1),name);
      const captions=p.locator('.academy-destinations > * > span, .academy-search-scope button > span');
-     assert.equal(await captions.count(),10);
+     assert.equal(await captions.count(),8);
      assert(await captions.evaluateAll(items=>items.every(el=>el.firstChild.matches?.('.tujia-ui')&&el.firstChild.textContent.trim())));
      assert.equal(await p.locator('aside nav>.sections>summary').isVisible(),false);
     }
@@ -107,7 +107,7 @@ let server,base=process.env.BASE_URL;
      const bar=document.querySelector('body>aside').getBoundingClientRect();
      const main=document.querySelector('.shell>main').getBoundingClientRect();
      const items=[...document.querySelectorAll('aside>nav>button,aside>nav>a')].map(el=>el.getBoundingClientRect());
-     return bar.bottom<=main.top+2 && items.length===9 && items.every((r,i)=>r.width>0 && (!i||r.left>=items[i-1].right-2));
+     return bar.bottom<=main.top+2 && items.length===7 && items.every((r,i)=>r.width>0 && (!i||r.left>=items[i-1].right-2));
     }),'desktop navigation occupies its own horizontal top bar');
     assert.match(await p.locator('body>aside').evaluate(el=>getComputedStyle(el).backgroundImage),/taitai\.webp/);
    }
@@ -124,7 +124,7 @@ let server,base=process.env.BASE_URL;
    await p.locator('#close').click();await p.waitForSelector('dialog[open]',{state:'hidden'});
    await p.locator('[data-ui-language-link=en]').click();await p.waitForSelector('.word-card');await ready(p);
    assert.equal(await p.evaluate(()=>state.q),'吃');assert.equal(await p.evaluate(()=>TujiaUI.language),'en');
-   await p.locator('aside [data-view=grammar]').click();await p.waitForSelector('.grammar-reading-title');await ready(p);
+   await p.locator('aside [data-view=knowledge]').click();await p.locator('#atlas-tabs [data-reader=grammar]').click();await p.waitForSelector('.grammar-reading-title');await ready(p);
    assert.equal(new URL(p.url()).pathname,new URL('en/',base).pathname);
    const chapter=p.locator('.grammar-toc a[href^="#grammar/"]').first();
    if(await chapter.count()){await chapter.click();await ready(p);assert.equal(new URL(p.url()).pathname,new URL('en/',base).pathname);}

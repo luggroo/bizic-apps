@@ -38,7 +38,7 @@ const { chromium, webkit } = require('playwright');
       for (const language of ['en','zh','en','zh']) await page.locator('#ui-language').selectOption(language);
       await page.waitForTimeout(100);
       assert.equal(await page.locator('aside>nav [data-view="words"] .ui-secondary').innerText(), '词汇检索');
-      assert.equal(await page.locator('aside>nav>:is(button,a) [data-ui-tujia]').count(), 9);
+      assert.equal(await page.locator('aside>nav>:is(button,a) [data-ui-tujia]').count(), 7);
       const sections = page.locator('.sections>summary .tujia-ui');
       if (await sections.count()) {
         assert.equal(await sections.textContent(), 'yě jínkī');
