@@ -1,12 +1,8 @@
-@font-face {
-  font-family: "Charis SIL";
-  src: url("fonts/Charis-Regular.woff2") format("woff2");
-  font-weight: 400;
-}
-
+@import url("typography.css");
+body {font-family:var(--ui-font)}
+.pinyin, .pinyin td {font-family:var(--tujia-font)}
 .ipa, .ipa td {
-  font-family: "Charis SIL", serif;
+  font-family: var(--ipa-font);
 }
 
-@font-face{font-family:"Site Tibetan";src:url("fonts/NotoSerifTibetan.woff") format("woff");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0F00-0FFF,U+200C-200D,U+25CC}
-:lang(bo),.tibetan{font-family:"Site Tibetan","Noto Serif Tibetan",serif}
+:lang(bo),.tibetan{font-family:"Site Tibetan",var(--ui-font)}

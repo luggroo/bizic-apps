@@ -31,6 +31,8 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory production
 
 产物允许搜索引擎抓取。测试时只在本机提供访问。
 
+浏览器检查会验证普通英文、汉字、土家语拼音和 IPA 的实际字形字体（`scripts/test-unified-typography.cjs`）。CI 安装 Noto Serif CJK；正式站点优先使用访问者设备已有的宋体，不下载新的中文字体。
+
 ## 正式发布
 
 1. 核对 `main` 的提交和 [dictionary.lock.json](dictionary.lock.json)。合并或推送到 `main` 后，查看 [Actions](https://github.com/luggroo/bizic-apps/actions/workflows/pages.yml) 对应的自动运行；必须先通过构建、数据完整性、网站检索、浏览器及生产路径检查，再确认 `deploy` 作业成功。正式部署仅限 Apps 仓库、`main`、`www.tujia.biz`，并在部署前核对构建提交仍是最新 `main`。如遇更新的提交，旧构建停止发布，由新提交的自动运行负责部署。需要重试当前 `main` 时，也可手动勾选 `deploy`。

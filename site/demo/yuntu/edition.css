@@ -1,8 +1,9 @@
+@import url("../../typography.css");
 :root {
   --paper:#f9f8f2; --pale:#f4f3eb; --sheet:#fffef9; --ink:#202d2a; --dim:#606c66;
   --line:#d5d7cb; --rule:#afb7ab; --teal:#21574d; --soft:#e5ede6; --seal:#ae3b28;
-  --body:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
-  --song:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --body:var(--ui-font);
+  --song:var(--ui-font);
   --side:clamp(218px,16vw,258px);--gutter:clamp(20px,2.2vw,42px);
 }
 body{font:1rem/1.65 var(--body);color:var(--ink);background:var(--paper);margin:0}
@@ -38,7 +39,7 @@ h1{font:700 clamp(1.85rem,2.6vw,2.85rem)/1.3 var(--song);letter-spacing:.068em;c
 .search-row input{min-height:0;height:100%;color:var(--ink);font-size:1rem;border:0;padding:0;background:none;outline:0}
 .search-row input::placeholder{color:#69736d;font-size:.92rem}
 #q::-webkit-search-cancel-button{display:none}
-.search-row kbd{font:14px/20px Georgia;text-align:center;border:1px solid var(--line);width:20px;border-radius:3px}
+.search-row kbd{font:14px/20px var(--ui-font);text-align:center;border:1px solid var(--line);width:20px;border-radius:3px}
 .search-row:has(input:not(:placeholder-shown)) kbd,.folded #searchPreview{display:none}
 #clearSearch{padding:0;min-height:30px;border:0}
 #searchPreview{position:absolute;top:100%;right:0;width:min(590px,90vw);max-height:62dvh;overflow:auto;box-shadow:0 12px 35px #102c241f;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);padding:14px;overscroll-behavior:contain}
@@ -70,7 +71,7 @@ h1{font:700 clamp(1.85rem,2.6vw,2.85rem)/1.3 var(--song);letter-spacing:.068em;c
 .strength{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 #axes .strength button{font-size:.89rem;padding:5px 0;border:1px solid var(--line);background:transparent}
 #axes .strength button:hover{border-color:var(--teal)}
-.strength small{display:block;font:normal .82rem/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.strength small{display:block;font:normal .82rem/1.5 var(--ui-font);font-variant-numeric:tabular-nums}
 .strength .high span,.conf.high,.dg-A{color:#185f4e}.strength .mid span,.conf.mid,.dg-B{color:#92641d}.strength .low span,.conf.low,.dg-C{color:#a54634}
 .mobile-top{order:1;margin:0 0 10px;gap:16px}
 #count{font:normal .92rem/1.55 var(--body);color:var(--dim);font-variant-numeric:tabular-nums;margin-right:auto}
@@ -131,7 +132,7 @@ table.g12 .cell button.origin.sel,.oc-matrix .oc-cell.sel{box-shadow:inset 0 0 0
 .cell button.origin strong{font:700 1.47rem/1.27 var(--song);color:#263732}
 .cell button.origin .tone{font:.75rem/1.25 var(--body);max-width:40px;color:#64766d}
 .cell button.origin .tone:empty{display:none}
-.cell button.origin .pron{color:#1c554b;overflow-wrap:anywhere;display:block;font:normal 1rem/1.45 var(--body)}
+.cell button.origin .pron{color:#1c554b;overflow-wrap:anywhere;display:block;font:normal 1rem/1.45 var(--ipa-font)}
 .cell button.origin i,.oc-cell small.age-bounded,.oc-cell small.age-open{font:normal .755rem/1.45 var(--body);padding:2px 0 0;display:block;color:var(--dim)!important;background:transparent!important}
 .conf,.cell .conf,.deep-grade,.oc-cell-head .deep-grade{vertical-align:baseline;padding:0 2px;margin:0 0 0 3px;border:0;font-size:.77rem;font-weight:600;border-radius:1px}
 .conf.high,.deep-grade.dg-A{background:#e1eee6;color:#155842}.conf.mid,.deep-grade.dg-B{background:#f6eddb;color:#805712}.conf.low,.deep-grade.dg-C{background:#f6e6df;color:#9b4532}
@@ -166,7 +167,7 @@ table.g12 .cell button.origin.sel,.oc-matrix .oc-cell.sel{box-shadow:inset 0 0 0
 #detail:not(.pin) section small{display:block;margin-top:6px}
 #detail header,.ref-head{padding:20px 24px;background:#f0f2e9;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:4}
 #detail header .big{font:700 1.65rem/1.35 var(--song)}
-#detail header .ipa{font:400 1.15rem var(--body)}
+#detail header .ipa{font:400 1.15rem var(--ipa-font)}
 #detail header .ob,#detail header em{font-family:var(--body)}
 #detail header small{margin-top:4px}
 #detail header button,#refClose{padding:3px 6px;border:0}
@@ -349,7 +350,7 @@ footer button{margin-left:auto;color:var(--teal);border:0}
 @font-face{font-family:'Rimes Supplement';src:url(han28.woff2) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+28018-28FFF}
 @font-face{font-family:'Rimes Supplement';src:url(han29.woff2) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+2900B-29FE7}
 @font-face{font-family:'Rimes Supplement';src:url(han2a.woff2) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+2A010-2A6CB}
-:root{--song:"Rimes Supplement","Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;--body:"Rimes Supplement","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+:root{--song:"Rimes Supplement",var(--ui-font);--body:var(--song)}
 @font-face{font-family:'Rimes Supplement';src:url(component.woff2) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+31858}
 /* Express the year endpoints even after a selection. */
 .limits label{font-size:.8rem;color:var(--dim);display:grid;min-width:0;gap:4px}

@@ -96,7 +96,7 @@ def check(site, archive):
                 assert mobile(source['_textChunk']) == production(source['_textChunk']), source['id']
         assert all('fonts/' + f in paths for f in ['Charis-Regular.woff2','Charis-Bold.woff2','NotoSerifTibetan.woff',
                                                    *(f'GentiumPlus-{style}.woff2' for style in ['Regular','Bold','Italic','BoldItalic'])])
-        assert all(name in paths for name in ['vendor/pako_inflate.min.js', *([] if android else ['translation.html','translation-en.html']), 'brassett/grammar.json',
+        assert all(name in paths for name in ['typography.css', 'vendor/pako_inflate.min.js', *([] if android else ['translation.html','translation-en.html']), 'brassett/grammar.json',
                                                'grammar-reviewed-data.js','grammar-xiaren-data.js','notation-profiles.js'])
         print('PASS', json.dumps(dict(manifest['counts'], wordBatches=len(batches), verifiedFiles=len(paths) - 1)))
 

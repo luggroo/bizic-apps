@@ -14,6 +14,8 @@ python3 scripts/export-offline.py out/learning.zip --directory out/learning
 
 The first build fetches the official Gentium Plus 6.200 ZIP. For a fully offline rebuild, add `--font-archive /path/to/GentiumPlus-6.200.zip`. Both paths verify the same SHA-256 digest. The exported asset directory is optional and must be new. For the Android edition, `make offline` applies the Android content profile, writes a checksum and verifies the complete archive. Gradle stages these assets beneath `assets/learning/`. The generic export above retains the translation guides and full source catalogue.
 
+The shared typography stylesheet (`typography.css`) is bundled alongside the existing Gentium, Charis and Tibetan fonts. Han characters prefer an installed Song-style serif face; when unavailable, the device CJK font provides the fallback. No additional CJK font is bundled.
+
 The origin root serves the bundled `index.html`. English also has an `en/index.html` entry point. The Android asset handler can decode prepared gzip files and serve `application/json`, allowing the WebView to parse the response directly. Static hosts can serve the gzip bytes. The shared decoder checks the gzip magic and uses the browser decompressor or the included pako fallback. The native shell serves the read-only `/_app/ime-status.json` from the device. A reader can open keyboard management, enable the IME, choose a keyboard or read the privacy notice through the local `/_app/keyboard`, `/_app/keyboard/enable`, `/_app/keyboard/switch` and `/_app/privacy` actions. Original publications and recordings open in the reader’s external browser after confirmation.
 
 ## Production source and offline coverage

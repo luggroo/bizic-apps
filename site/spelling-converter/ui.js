@@ -91,6 +91,8 @@ globalThis.BizicConverter = (() => {
       setOptions(to, engine.schemes, model.to, schemes, model.from);
       input.lang = 'tji';
       output.lang = 'tji';
+      input.dataset.script = model.from === 'ipa' ? 'ipa' : 'transliteration';
+      output.dataset.script = model.to === 'ipa' ? 'ipa' : 'transliteration';
       input.placeholder = examples[model.from];
       clear.textContent = t('clear');
       copyButton.textContent = t('copy');

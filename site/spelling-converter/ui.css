@@ -9,7 +9,7 @@
   --spl-warning: #6f4716;
   --spl-warning-bg: #fff2d9;
   color: var(--spl-text);
-  font: 1rem/1.5 system-ui, sans-serif;
+  font: 1rem/1.5 var(--ui-font, system-ui, sans-serif);
 }
 [data-theme="dark"] .spl-converter {
   color-scheme: dark;
@@ -117,7 +117,7 @@
 .spl-converter textarea, .spl-output {
   display: block;
   box-sizing: border-box;
-  font-family: "Charis SIL", "Noto Sans", system-ui, sans-serif;
+  font-family: var(--tujia-font, system-ui, sans-serif);
   font-size: 1.375rem;
   line-height: 1.55;
   letter-spacing: .01em;
@@ -133,7 +133,7 @@
 .spl-converter textarea:focus-visible, .spl-output:focus-visible { outline-offset: -3px; border-radius: 6px; }
 .spl-converter textarea::placeholder { color: var(--spl-subtle); opacity: .8; }
 .spl-output { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
-.spl-output.is-empty { font: .9375rem/1.6 system-ui, sans-serif; color: var(--spl-subtle); }
+.spl-output.is-empty { font: .9375rem/1.6 var(--ui-font, system-ui, sans-serif); color: var(--spl-subtle); }
 .spl-output mark {
   color: var(--spl-warning);
   background: var(--spl-warning-bg);
@@ -170,3 +170,5 @@
   .spl-pane-head, .spl-pane-foot { min-height: 44px; padding-block: 0; }
   .spl-pane-foot:has(.spl-feedback:empty) { display: none; }
 }
+
+.spl-converter textarea[data-script="ipa"], .spl-output[data-script="ipa"]:not(.is-empty) {font-family:var(--ipa-font, system-ui, sans-serif)}

@@ -199,7 +199,7 @@ html[data-edition] .academy-backdrop[hidden] { display:none; }
 
 #academy-home { width:100%; }
 .academy-masthead { margin:4px auto 0; text-align:center; }
-html[data-edition] #academy-home .academy-masthead small { color:var(--academy-muted); font:italic 15px/1.35 "Gentium Plus",Georgia,serif; }
+html[data-edition] #academy-home .academy-masthead small { color:var(--academy-muted); font:italic 15px/1.35 var(--tujia-font); }
 html[data-edition] #academy-home h1 { margin:0; color:var(--academy-ink); font:650 34px/1.3 var(--han); letter-spacing:.035em; }
 html[data-edition] #academy-home .academy-slogan { margin:5px 0 18px; color:var(--academy-muted); text-align:center; font-size:15px; line-height:1.55; }
 #academy-home-search { margin:0; padding-top:32px; background:url("taitai.webp") repeat-x center top / 74px 13px; }
@@ -404,7 +404,6 @@ html[data-edition] .academy-app[data-academy-home="no"] #main a:not(.metric), ht
 html[data-edition] body.academy-app {
   --accent:var(--academy-accent); --link:var(--academy-accent); --wine:var(--academy-ink);
   --selected:var(--academy-soft); --border:var(--academy-line); --surface:var(--academy-surface);
-  --han:"Songti SC","Noto Serif CJK SC",serif;
 }
 /* shared dictionary */
 .academy-app .match-languages section>header {display:flex;position:static;background:transparent;align-items:center}

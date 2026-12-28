@@ -18,18 +18,9 @@ html[lang="en"] .filters select{max-width:100%}html[lang="en"] button{overflow-w
 /* Keep a translated page label from shrinking underneath adjacent controls. */
 @media(max-width:600px){#crumb{min-width:min-content}}
 
-/* Full, same-origin fonts. Gentium Plus is spelling; Charis is phonetic text.
-   The Pages build installs the pinned upstream Gentium Plus release. */
-@font-face{font-family:"Gentium Plus";src:url("fonts/GentiumPlus-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:"Gentium Plus";src:url("fonts/GentiumPlus-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:"Gentium Plus";src:url("fonts/GentiumPlus-Italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
-@font-face{font-family:"Gentium Plus";src:url("fonts/GentiumPlus-BoldItalic.woff2") format("woff2");font-style:italic;font-weight:700;font-display:swap}
-@font-face{font-family:"Charis SIL";src:url("fonts/Charis-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:"Charis SIL";src:url("fonts/Charis-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-:root{--tujia-font:"Gentium Plus","Charis SIL",Georgia,serif;--ipa-font:"Charis SIL",Charis,"Gentium Plus",serif}
 .tujia-ui,.brand small.tujia-ui,.word,.notation-form,.example-transcription,.lyric-tujia,.survey-spelling,[lang="tji"],[data-script="transliteration"],.external-text-block details>p,.external-glosses>div>span:first-child,textarea[data-notation-field="ye"],textarea[data-notation-field="accent"],textarea[data-notation-field="brassett"]{font-family:var(--tujia-font);letter-spacing:normal;font-kerning:normal}
 .ipa,.ipa td,.word-ipa,.external-ipa,.survey-ipa,.example .form,.np-cell,[data-script="ipa"],textarea[data-notation-field="ipa"],.survey-spelling+p{font-family:var(--ipa-font);letter-spacing:normal;font-kerning:normal}
-/* An unconverted dictionary headword and legacy inline Georgia declarations
+/* An unconverted dictionary headword and explicit phonetic headings
    must not override the semantic notation kind. */
 .word[data-script="ipa"],h1[data-script="ipa"]{font-family:var(--ipa-font)!important}
 .word,.word-card .word-card-title,.word-card .word-ipa,.notation-form,.example-transcription,.lyric-tujia,.survey-spelling{line-height:1.55}

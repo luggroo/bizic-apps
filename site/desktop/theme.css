@@ -4,7 +4,6 @@
   --bg:#F6F1E7; --paper:#FFFEFA; --surface:#F0E6D6; --ink:#342A29; --muted:#71655E; --soft:#91847B;
   --line:rgba(52,42,41,.12); --border:#D7C6B4; --accent:#923729; --green:#923729; --gold:#975934;
   --link:#78392E; --wine:#5C3027; --selected:#F8EAD6; --ivory:#FFFEFA; --ghost-bg:#F7ECDC;
-  --han:"Songti SC",STSong,"Source Han Serif SC","Noto Serif CJK SC",SimSun,serif;
   --mast:72px; --strip:11px; --inset:clamp(20px,4vw,72px);
   --taitai:url("taitai.webp");
   --rule:var(--line); --page:var(--paper); --red:var(--accent); --active:#B74933;
@@ -119,10 +118,10 @@ body .result-head {margin-top:0;border-color:var(--border);font-size:14px}
 
 /* shared dictionary */
 body #main .match-heading {color:var(--muted);line-height:1.5;margin:15px 0 2px;font-size:14px;font-weight:500}
-body .match-heading small,body .example-title small,body .reading-evidence small {color:var(--muted);font:400 13px/1.5 system-ui}
+body .match-heading small,body .example-title small,body .reading-evidence small {color:var(--muted);font:400 13px/1.5 var(--ui-font)}
 .match-languages section>header {height:auto;padding:0;gap:0 10px;justify-content:start;flex-wrap:wrap;margin-top:10px}
 #main .match-languages h2 {margin:0;font:600 17px/1.4 var(--han);padding:8px 0}
-.match-languages small {font:400 13px system-ui;color:var(--muted)}
+.match-languages small {font:400 13px var(--ui-font);color:var(--muted)}
 .match-languages header a {font-size:14px;line-height:44px;text-underline-offset:3px}
 .match-languages header button {margin-left:auto;font-size:14px;min-height:44px;background:none;color:var(--link);padding:0;border:0}
 #main .match-languages .match-heading {margin-top:8px}
@@ -147,7 +146,7 @@ body .word-card-meaning .word-card-english.tiny {color:var(--muted);font-size:13
 body .word-card-content:hover {background:var(--surface)}
 body .word-card-content[aria-pressed=true] {background:var(--selected);box-shadow:inset 3px 0 var(--accent)}
 body .word-card-content[aria-pressed=true] .word-card-title {color:var(--accent)}
-body .word-card-content:after {content:'›';position:absolute;right:7px;color:#9d8775;font:20px/1 serif}
+body .word-card-content:after {content:'›';position:absolute;right:7px;color:#9d8775;font:20px/1 var(--ui-font)}
 body .word-card-content {position:relative}
 body .word-card-dialect {display:flex;flex-wrap:wrap;gap:4px}
 body .word-card-dialect .variety-pill,body #detail-body .entry-heading .variety-pill {font-size:13px;line-height:1.5;padding:1px 6px;border-radius:3px}
@@ -205,7 +204,7 @@ body #detail-body .word-entry-examples .word-example-meaning {font-size:16px;col
 .word-entry-examples:has([data-pages][aria-pressed=true]) .on-demand,.word-entry-examples li:is(:hover,:focus-within) .on-demand {opacity:1;pointer-events:auto}
 body #detail-body .word-entry-form .reading-evidence {padding:0;margin:0;border:0;border-radius:0;border-top:1px solid var(--border);background:transparent}
 body #detail-body .word-entry-form .reading-evidence>summary {display:flex;align-items:baseline;gap:9px;list-style:none;cursor:pointer;padding:16px 0}
-body #detail-body .word-entry-form .reading-evidence>summary:after {content:'+';margin-left:auto;color:var(--link);font:20px/1 serif}
+body #detail-body .word-entry-form .reading-evidence>summary:after {content:'+';margin-left:auto;color:var(--link);font:20px/1 var(--ui-font)}
 body #detail-body .word-entry-form .reading-evidence[open]>summary:after {content:'−'}
 body #detail-body .word-entry-form .sense-link {padding:12px 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;margin:0}
 body #detail-body .entry-gloss {align-items:baseline}
