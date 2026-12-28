@@ -400,17 +400,13 @@ function dictHomeAtlas(){
    <div class="dp-head"><span>按方言点浏览</span><span>例词「水」</span></div>
    ${rows.map(([dialect,dot,name,places,ex])=>`<button type="button" class="dp-row" data-pick-dialect="${E(dialect)}"><i class="dot ${dot}" aria-hidden="true"></i><b>${E(name)}</b><span class="places">${E(places)}</span><span class="ex" data-ui-content lang="tji">${E(ex)}</span></button>`).join('')}
   </div>
-  <div class="dh-map-col">
-   <div class="dh-map-head"><div><strong>武陵山—酉水流域方言调查点</strong><span>点击地点可筛选该方言词条</span></div><span class="dh-map-src">SRTM 30m 真实高程</span></div>
-   <div class="dh-map-frame">
-    <img src="${mapSrc}" width="1200" height="1028" alt="武陵山与酉水流域暖纸色真实高程地形图">
-    ${pins.map(([cls,left,top,dot,label,ex,dialect])=>{
-     const style=`left:${left};top:${top}`;
-     const inner=`${dot?`<span class="pin-dot ${dot}" aria-hidden="true"></span>`:''}<span class="pin-label">${E(label)}${ex?`<small data-ui-content lang="tji">${E(ex)}</small>`:''}</span>`;
-     return dialect?`<button type="button" class="pin${cls?' '+cls:''}" style="${style}" data-pick-dialect="${E(dialect)}">${inner}</button>`:`<span class="pin${cls?' '+cls:''}" style="${style}">${inner}</span>`;
-    }).join('')}
-   </div>
-   <div class="dh-map-foot"><span>28°02′–29°41′N · 108°49′–110°47′E · 300m 等高线</span><span>北部（龙山 · 保靖）与南部（泸溪）核心调查点</span></div>
+  <div class="dh-map-frame">
+   <img src="${mapSrc}" width="1200" height="1028" alt="土家语方言调查点地形图">
+   ${pins.map(([cls,left,top,dot,label,ex,dialect])=>{
+    const style=`left:${left};top:${top}`;
+    const inner=`${dot?`<span class="pin-dot ${dot}" aria-hidden="true"></span>`:''}<span class="pin-label">${E(label)}${ex?`<small data-ui-content lang="tji">${E(ex)}</small>`:''}</span>`;
+    return dialect?`<button type="button" class="pin${cls?' '+cls:''}" style="${style}" data-pick-dialect="${E(dialect)}">${inner}</button>`:`<span class="pin${cls?' '+cls:''}" style="${style}">${inner}</span>`;
+   }).join('')}
   </div>
  </section>`;
 }
