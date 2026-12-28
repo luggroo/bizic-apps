@@ -32,7 +32,7 @@ function topicCards(topics){return `<div class="grid">${topics.map((t,i)=>`<arti
 function corpusMetadataLabels(values){return values.filter(Boolean).map(value=>`<span>${E(value)}</span>`).join(' · ')}
 function corpusCards(items){return `<div class="grid corpus-grid">${items.map(c=>`<article class="card corpus-card"><div class="row"><span class="num grow">${corpusMetadataLabels([...(c.locations||[]),c.genre])}</span></div><button class="corpus-card-content" data-open="${E(c.id)}" aria-label="阅读：${E(c.title)}"><span class="card-title"${c.bookSentence||isBaojingSong(c)||c.textbookLesson?' data-ui-content':''}>${E(c.title)}</span>${c.textbookLesson&&c.titleTu?`<span class="tiny" data-ui-content>${E(c.titleTu)}</span>`:''}${c.survey||c.bookSentence?`<span class="survey-ipa" data-ui-content>/${E(c.ipa||c.originalIPA)}/</span>`:''}${c.bookSentence&&c.annotation?'<span class="tiny">原表标音待核</span>':''}<span class="tiny">阅读 →</span></button>${state.q.trim()?corpusSearchSnippet(c,state.q):''}${S[c.audio]?.media?`<audio controls preload="none" hidden data-media-src="${E(S[c.audio].media)}" aria-label="${E(c.title)}录音"></audio>`:''}</article>`).join('')}</div>`}
 
-function overview(){if(window.SITE_HOME_HTML)return window.SITE_HOME_HTML;return `<section class="hero"><h1>土家语词典、语法与语料</h1><p class="sub">查词、读语法、看语料。</p>${search('词形、汉语、英语或研究主题…')}<div class="chips">${['水','否定','他砂','哭嫁歌'].map(x=>`<button data-query="${x}">${x}</button>`).join('')}</div></section><div class="metrics"><a class="metric" href="#words" data-view="words"><b>${D.words.length.toLocaleString()}</b><span>词条</span></a><a class="metric" href="#corpus" data-view="corpus"><b>${D.corpus.length}</b><span>语料</span></a></div><div class="section-head"><h2>参考语法</h2></div>${grammarEntryCards()}<div class="section-head"><h2>读土家语</h2><button data-view="corpus">全部语料 →</button></div>${corpusCards(D.corpus.filter(c=>['1.1','3.2','6.3'].includes(c.code)))}<section class="translation-callout" aria-labelledby="translation-title"><div class="translation-copy"><h2 id="translation-title">土家语翻译</h2><p>借助大语言模型，可以在土家语与多种语言之间双向翻译，支持北部和南部土家语。能翻译哪些语言、译文质量如何，取决于模型对相应语言的掌握程度。</p><p class="translation-requirement">适用环境：能运行代码，并能读取翻译技能、词典和语法资料的 AI 工具。</p><div class="translation-actions"><a class="translation-skill-link" href="/translation.html">使用方法与翻译例子 <span aria-hidden="true">→</span></a></div></div></section>` }
+function overview(){if(window.SITE_HOME_HTML)return window.SITE_HOME_HTML;return `<section class="hero"><div class="hero-brand"><img class="hero-logo" src="yangque-logo.svg?v=yangque-k01-191822" width="52" height="40" alt=""><div class="hero-brand-titles"><small class="tujia-ui" data-ui-tujia="brand" lang="tji">bízīsǎ áhxī</small><h1>毕兹学堂</h1></div></div><p class="sub">土家语词典、语法和语料</p>${search('词形、汉语、英语或研究主题…')}<div class="chips">${['水','否定','他砂','哭嫁歌'].map(x=>`<button data-query="${x}">${x}</button>`).join('')}</div></section><div class="metrics"><a class="metric" href="#words" data-view="words"><b>${D.words.length.toLocaleString()}</b><span>词条</span></a><a class="metric" href="#corpus" data-view="corpus"><b>${D.corpus.length.toLocaleString()}</b><span>语料</span></a></div><div class="section-head"><h2>参考语法</h2></div>${grammarEntryCards()}<div class="section-head"><h2>读土家语</h2><button data-view="corpus">全部语料</button></div>${corpusCards(D.corpus.filter(c=>['1.1','3.2','6.3'].includes(c.code)))}<section class="translation-callout" aria-labelledby="translation-title"><div class="translation-copy"><h2 id="translation-title">土家语翻译</h2><p>配合本词典与语法资料，可用支持代码运行的 AI 工具进行北部、南部土家语双向翻译。</p><div class="translation-actions"><a class="translation-skill-link" href="/translation.html">使用方法与翻译例子 <span aria-hidden="true">→</span></a></div></div></section>` }
 
 function removeExcludedSource(data){
  const id='1a5k-8h7ZWLI2nZtJGIec5JWSznl4e9Tk';
@@ -375,13 +375,52 @@ function wordView(){
 }
 function wordIndexPartial(){return typeof wordBatches!=='undefined'&&wordBatches.partial;}
 function wordEmpty(){return wordIndexPartial()?'<div class="empty">已载入的词条中暂无匹配。</div>':empty();}
+function dictHomeAtlas(){
+ const mapSrc=window.AcademyReader?'wuling-relief.webp':'desktop/wuling-relief.webp';
+ const rows=[
+  ['龙山','c-ls','北部 · 龙山福石','龙山、靛房、他砂、坡脚','cě /tsʰɤ²¹/'],
+  ['保靖碗米坡','c-ss','北部 · 保靖沙沙','保靖碗米坡','ce /tsʰɤ³³/'],
+  ['保靖阳朝','c-bx','北部 · 保靖厦','保靖仙仁、阳朝','cē /tsʰə⁵⁵/'],
+  ['南部','c-lx','南部 · 泸溪潭溪','泸溪潭溪','cé /tsʰe³⁵/']
+ ];
+ const pins=[
+  ['left','32.88%','20.85%','c-ls','龙山·福石','cě','龙山'],
+  ['','36.63%','29.31%','c-ls','靛房','','龙山'],
+  ['','38.63%','35.63%','c-ls','他砂','','龙山'],
+  ['left','35.53%','39.00%','c-ls','坡脚','','龙山'],
+  ['left geo-only','25.2%','49.5%','','八面山 · 里耶','',''],
+  ['left','35.94%','58.88%','c-ss','保靖·沙沙','ce','保靖碗米坡'],
+  ['','42.74%','63.54%','c-bx','保靖·仙仁','cē','保靖阳朝'],
+  ['','53.21%','57.5%','c-ls','永顺·大坝/芙蓉镇','','龙山'],
+  ['left','54.55%','88.08%','c-lx','南部 · 泸溪潭溪','cé','南部'],
+  ['geo-only','78%','24%','','武陵源','','']
+ ];
+ return `<section class="dict-home-atlas" aria-label="方言点地理分布">
+  <div class="dialect-picker">
+   <div class="dp-head"><span>按方言点浏览</span><span>例词「水」</span></div>
+   ${rows.map(([dialect,dot,name,places,ex])=>`<button type="button" class="dp-row" data-pick-dialect="${E(dialect)}"><i class="dot ${dot}" aria-hidden="true"></i><b>${E(name)}</b><span class="places">${E(places)}</span><span class="ex" data-ui-content lang="tji">${E(ex)}</span></button>`).join('')}
+  </div>
+  <div class="dh-map-col">
+   <div class="dh-map-head"><div><strong>武陵山—酉水流域方言调查点</strong><span>点击地点可筛选该方言词条</span></div><span class="dh-map-src">SRTM 30m 真实高程</span></div>
+   <div class="dh-map-frame">
+    <img src="${mapSrc}" width="1200" height="1028" alt="武陵山与酉水流域暖纸色真实高程地形图">
+    ${pins.map(([cls,left,top,dot,label,ex,dialect])=>{
+     const style=`left:${left};top:${top}`;
+     const inner=`${dot?`<span class="pin-dot ${dot}" aria-hidden="true"></span>`:''}<span class="pin-label">${E(label)}${ex?`<small data-ui-content lang="tji">${E(ex)}</small>`:''}</span>`;
+     return dialect?`<button type="button" class="pin${cls?' '+cls:''}" style="${style}" data-pick-dialect="${E(dialect)}">${inner}</button>`:`<span class="pin${cls?' '+cls:''}" style="${style}">${inner}</span>`;
+    }).join('')}
+   </div>
+   <div class="dh-map-foot"><span>28°02′–29°41′N · 108°49′–110°47′E · 300m 等高线</span><span>北部（龙山 · 保靖）与南部（泸溪）核心调查点</span></div>
+  </div>
+ </section>`;
+}
 function wordResults(){
  const reader=desktopView();
  let items=D.words.filter(wordMatches);
  const grouped=state.q.trim()&&reader?.groupResults(items);
  if(state.q.trim()&&!grouped)items=rankedWords(items);
  const discovery=!state.q.trim()&&!state.browseWords;
- if(discovery){const chosen=randomWordItems(items);return `<div class="section-head"><h2>遇见几个土家语词</h2><button id="shuffle-words">换一组</button></div>`+(chosen.length?wordTable(chosen):wordEmpty())+`<div class="detail-actions"><button id="browse-all-words">浏览全部词汇 →</button></div>`}
+ if(discovery){const chosen=randomWordItems(items);return dictHomeAtlas()+`<div class="section-head"><h2>遇见几个土家语词</h2><button id="shuffle-words">换一组</button></div>`+(chosen.length?wordTable(chosen):wordEmpty())+`<div class="detail-actions"><button id="browse-all-words">浏览全部词汇 →</button></div>`}
  if(state.browseWords&&!state.q.trim()){const collator=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'base'});items=items.map(w=>({w,key:notationHead(w)})).sort((a,b)=>collator.compare(a.key,b.key)).map(x=>x.w)}
  const pg=pager(items.length,WORD_PAGE_SIZE);
  const start=(state.page-1)*WORD_PAGE_SIZE;
@@ -768,7 +807,7 @@ function setView(v,keep=false,patch={}){
  else window.scrollTo({top:0,behavior:'instant'});
 }
 function bindMain(){
- document.querySelectorAll('[data-corpus-collection]').forEach(b=>b.onclick=()=>{state.corpusCollection=b.dataset.corpusCollection;state.page=1;state.genre="";render();window.scrollTo({top:0,behavior:"smooth"})});if($('#shuffle-words'))$('#shuffle-words').onclick=()=>{randomWordItems(D.words.filter(wordMatches),true);render()};if($('#browse-all-words'))$('#browse-all-words').onclick=()=>{state.browseWords=true;state.page=1;render()};if($('#discover-words'))$('#discover-words').onclick=()=>{state.browseWords=false;state.q='';state.page=1;render()};const form=$('#search-form:not(.academy-search)');if(form){const search=language=>{state.senses=state.senseOrigin='';state.q=$('#query').value.trim();state.searchLanguage=state.view==='words'?language:'';state.page=1;if(state.view==='grammar'&&state.q&&typeof grammarTocMobileViewport==='function'&&grammarTocMobileViewport())grammarSetMobileTocExpanded(false);render()};form.onsubmit=e=>{e.preventDefault();search(e.submitter?.dataset.searchLanguage||'')};form.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='query'&&!e.isComposing){e.preventDefault();search('')}};document.querySelectorAll('#search-form button,[data-search-language]').forEach(button=>button.onclick=e=>{e.preventDefault();search(button.dataset.searchLanguage||'')})};document.querySelectorAll('[data-filter]').forEach(el=>el.onchange=()=>{state[el.dataset.filter]=el.value;state.page=1;render()});if($('#hide-whole-loans'))$('#hide-whole-loans').onchange=e=>{state.hideWholeLoans=e.target.checked;state.page=1;render()};if($('#exact'))$('#exact').onchange=e=>{state.exact=e.target.checked;state.page=1;render()};if($('#reset'))$('#reset').onclick=()=>{if(state.view==='corpus'){state.q='';state.genre='';state.dialect='';state.page=1;render()}else setView(state.view)};if($('#export-words'))$('#export-words').onclick=e=>exportWords(e.currentTarget);if($('#export-sources'))$('#export-sources').onclick=()=>download('tujia-catalogue.json',D.sources.filter(sourceMatches).map(({text,...s})=>s));if($('#export-reconstructions'))$('#export-reconstructions').onclick=()=>download('proto-bizic-comparison.json',D.reconstructions.filter(reconstructionMatches));}
+ document.querySelectorAll('[data-pick-dialect]').forEach(el=>el.onclick=()=>{state.dialect=el.dataset.pickDialect;state.browseWords=true;state.page=1;render()});document.querySelectorAll('[data-corpus-collection]').forEach(b=>b.onclick=()=>{state.corpusCollection=b.dataset.corpusCollection;state.page=1;state.genre="";render();window.scrollTo({top:0,behavior:"smooth"})});if($('#shuffle-words'))$('#shuffle-words').onclick=()=>{randomWordItems(D.words.filter(wordMatches),true);render()};if($('#browse-all-words'))$('#browse-all-words').onclick=()=>{state.browseWords=true;state.page=1;render()};if($('#discover-words'))$('#discover-words').onclick=()=>{state.browseWords=false;state.q='';state.page=1;render()};const form=$('#search-form:not(.academy-search)');if(form){const search=language=>{state.senses=state.senseOrigin='';state.q=$('#query').value.trim();state.searchLanguage=state.view==='words'?language:'';state.page=1;if(state.view==='grammar'&&state.q&&typeof grammarTocMobileViewport==='function'&&grammarTocMobileViewport())grammarSetMobileTocExpanded(false);render()};form.onsubmit=e=>{e.preventDefault();search(e.submitter?.dataset.searchLanguage||'')};form.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='query'&&!e.isComposing){e.preventDefault();search('')}};document.querySelectorAll('#search-form button,[data-search-language]').forEach(button=>button.onclick=e=>{e.preventDefault();search(button.dataset.searchLanguage||'')})};document.querySelectorAll('[data-filter]').forEach(el=>el.onchange=()=>{state[el.dataset.filter]=el.value;state.page=1;render()});if($('#hide-whole-loans'))$('#hide-whole-loans').onchange=e=>{state.hideWholeLoans=e.target.checked;state.page=1;render()};if($('#exact'))$('#exact').onchange=e=>{state.exact=e.target.checked;state.page=1;render()};if($('#reset'))$('#reset').onclick=()=>{if(state.view==='corpus'){state.q='';state.genre='';state.dialect='';state.page=1;render()}else setView(state.view)};if($('#export-words'))$('#export-words').onclick=e=>exportWords(e.currentTarget);if($('#export-sources'))$('#export-sources').onclick=()=>download('tujia-catalogue.json',D.sources.filter(sourceMatches).map(({text,...s})=>s));if($('#export-reconstructions'))$('#export-reconstructions').onclick=()=>download('proto-bizic-comparison.json',D.reconstructions.filter(reconstructionMatches));}
 function updateWordExportButton(button){
  for(const control of new Set([button,$('#export-words')]))if(control){
   control.disabled=wordExportPending||wordIndexPartial();control.setAttribute('aria-busy',String(wordExportPending));

@@ -32,6 +32,7 @@ var UI_TRANSLATIONS={
  "谚语": "Proverbs",
  "土家语翻译": "Tujia translation",
  "翻译": "Translation",
+ "配合本词典与语法资料，可用支持代码运行的 AI 工具进行北部、南部土家语双向翻译。": "Pair this dictionary and reference grammar with a code-capable AI tool for two-way Northern and Southern Tujia translation.",
  "借助大语言模型，可以在土家语与多种语言之间双向翻译，支持北部和南部土家语。能翻译哪些语言、译文质量如何，取决于模型对相应语言的掌握程度。": "Language models can translate between Tujia and multiple other languages in either direction, covering both Northern and Southern Tujia. Which languages work, and how well, depends on the model's ability in each language.",
  "适用环境：能运行代码，并能读取翻译技能、词典和语法资料的 AI 工具。": "Compatible AI tools must be able to run code and read the translation skill, dictionary and grammar materials.",
  "翻译技能": "Translation skill",
@@ -67,6 +68,9 @@ var UI_TRANSLATIONS={
  "{count} 份相关资料": "{count} related sources",
  "阅读 →": "Read →",
  "查词、读语法、看语料。": "Look up words, explore grammar and read texts.",
+ "收录北部与南部土家语，词条保留各家原始记音与出处。": "Covers Northern and Southern Tujia. Entries keep each source’s original transcription and citation.",
+ "全部语料": "All texts",
+ "{dialect}语法": "{dialect} grammar",
  "词条": "Entries",
  "文献": "Sources",
  "读土家语": "Read Tujia",
@@ -522,4 +526,4 @@ var UI_TRANSLATIONS={
  "相关词条未能载入，请重试。": "Related entries could not be loaded. Please try again.",
  "正在准备词汇检索…": "Preparing word search…"
 };
-Object.assign(UI_TRANSLATIONS,{'《保靖县土家语实录》':'Baojing Tujia Records','{count} 条例句':'{count} examples','{count} 条例句 · 查看篇目 →':'{count} examples · View examples →','原表标音':'Source transcription','原表记音汉字':'Source characters','原表标音待核':'Source transcription needs checking','原表标音待核。':'The source transcription needs checking.','查看原书 ↗':'View source page ↗'});
+Object.assign(UI_TRANSLATIONS,{'《保靖县土家语实录》':'Baojing Tujia Records','{count} 条例句':'{count} examples','{count} 条例句 · 查看篇目 →':'{count} examples · View examples →','原表标音':'Source transcription','原表记音汉字':'Source characters','原表标音待核':'Source transcription needs checking','原表标音待核。':'The source transcription needs checking.','查看原书 ↗':'View source page ↗','土家语词典、语法和语料':'Tujia Dictionary, Grammar and Texts','按方言点浏览':'Browse by dialect point','例词「水」':'Example: water','北部 · 龙山福石':'N · Longshan Husi','北部 · 保靖沙沙':'N · Baojing Sasa','北部 · 保靖厦':'N · Baojing Xia','龙山、靛房、他砂、坡脚':'Longshan, Dianfang, Tasha, Pojiao','保靖仙仁、阳朝':'Baojing Xianren, Yangchao','武陵山—酉水流域方言调查点':'Wuling Mountains – Youshui River dialect survey points','点击地点可筛选该方言词条':'Click a location to filter dictionary entries','SRTM 30m 真实高程':'SRTM 30m elevation','武陵山与酉水流域暖纸色真实高程地形图':'Warm-paper SRTM elevation relief map of the Wuling Mountains and Youshui River basin','方言点地理分布':'Geographic distribution of dialect points','龙山·福石':'Longshan Husi','八面山 · 里耶':'Bamianshan · Liye','保靖·沙沙':'Baojing Sasa','保靖·仙仁':'Baojing Xianren','永顺·大坝/芙蓉镇':'Yongshun Daba / Furong','武陵源':'Wulingyuan','28°02′–29°41′N · 108°49′–110°47′E · 300m 等高线':'28°02′–29°41′N · 108°49′–110°47′E · 300m contours','北部（龙山 · 保靖）与南部（泸溪）核心调查点':'Core Northern (Longshan, Baojing) and Southern (Luxi) survey points','例':'Try','全部栏目':'All sections'});

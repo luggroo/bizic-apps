@@ -128,7 +128,7 @@
       }
     }
     const hero = document.querySelector('.hero h1');
-    if (hero && !hero.querySelector('[data-ui-tujia]')) {
+    if (hero && !hero.querySelector('[data-ui-tujia]') && !hero.closest('.hero-brand')) {
       const small = document.createElement('small');
       small.className = 'tujia-ui hero-tujia';
       small.dataset.uiTujia = 'home';

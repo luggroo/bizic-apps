@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const browsers=require('playwright');
 const root=path.resolve(__dirname,'../site');
 const mount='/bizic-dictionary/';
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2'};
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json','.woff2':'font/woff2'};
 let server,browser;
 const checks=[];
 async function main(){
@@ -282,11 +282,14 @@ async function main(){
     const compact=width<=900&&await menu.count();
     if(view==='home'&&await menu.count()){
      const links=page.locator('.academy-destinations>:visible');
-     assert.equal(await links.count(),compact?8:0);
+     assert.equal(await links.count(),8);
      if(compact){
       assert.equal(await menu.locator('summary').isVisible(),false);
+      assert.equal(await page.locator('aside>.brand').isVisible(),false);
       assert.deepEqual(await page.locator('#main>:visible').evaluateAll(items=>items.map(el=>el.className)),['hero']);
-      assert.equal(await page.locator('.hero>:visible:not(form,.academy-destinations),.site-footer:visible').count(),0);
+      assert.equal(await page.locator('.hero>:visible:not(.hero-brand,.sub,form,.academy-destinations),.site-footer:visible').count(),0);
+      assert(await page.locator('.hero .hero-brand').isVisible());
+      assert(await page.locator('.hero .sub').isVisible());
       assert(await page.locator('.hero #query').isVisible());
       const labels=items=>items.map(el=>{
        const label=el.querySelector('span').cloneNode(true);
@@ -328,6 +331,19 @@ async function main(){
   }
  }
  pass('84 page/language/viewport combinations (320–1280 px) without page overflow or arrow-only filter labels');
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  await page.evaluate(()=>{document.documentElement.style.fontSize='150%'});
+  for(const lang of ['zh','en']){
+   await page.selectOption('#ui-language',lang);
+   for(const view of ['home','words','corpus']){
+    await nav(view);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,lang+' '+view+' 1.5x overflows at '+width);
+   }
+  }
+ }
+ await page.evaluate(()=>{document.documentElement.style.fontSize=''});
+ pass('Mobile 1.5x large-font check (320 & 390 px, zh/en, home/words/corpus) without overflow');
  for(const width of [320,390,1280]){
   // Isolate the keyboard iframe from the previous reader's history and memory.
   await page.close();

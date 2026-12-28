@@ -55,6 +55,7 @@ def web_reader(root):
             continue
         if page == root / 'index.html':
             html = mobile_home(html)
+        html = re.sub(r'<p class="site-disclosure">.*?</p>', '', html, flags=re.S)
         style = f'<link rel="stylesheet" media="screen" href="{prefix}desktop/theme.css">'
         if page in (root / 'index.html', root / 'translation.html', root / 'translation-en.html'):
             style += '<script defer src="desktop/navigation.js"></script>'

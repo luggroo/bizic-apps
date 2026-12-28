@@ -38,14 +38,16 @@ let server,base=process.env.BASE_URL;
    assert.equal(await p.locator('.brand-logo').evaluate(img=>new URL(img.src).pathname),new URL('yangque-logo.svg',base).pathname);
    assert((await p.locator('meta[name=description]').getAttribute('content')).startsWith(lang==='en'?'Search Northern and Southern Tujia vocabulary':'查询北部与南部土家语词汇'));
    assert.equal(await p.locator('html').getAttribute('lang'),lang==='en'?'en':'zh-CN');
-   assert((await p.locator('.hero h1').innerText()).includes(lang==='en'?'Tujia Dictionary':'土家语词典'));
+   assert((await p.locator('.hero h1').innerText()).includes(lang==='en'?'Bizic Academy':'毕兹学堂'));
+   assert(!(await p.locator('.hero h1').innerText()).includes('gě lāi xié'));
+   assert((await p.locator('.hero .sub').innerText()).includes(lang==='en'?'Tujia Dictionary, Grammar and Texts':'土家语词典、语法和语料'));
    assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://tujia.biz/'+(lang==='en'?'en/':''));
    assert.equal(await p.locator('link[hreflang=en]').getAttribute('href'),'https://tujia.biz/en/');
    assert.equal(await p.locator('link[hreflang="zh-CN"]').getAttribute('href'),'https://tujia.biz/');
    assert.equal(await p.locator('link[hreflang="x-default"]').getAttribute('href'),'https://tujia.biz/');
    const body=await p.locator('#main').innerText();
    assert.deepEqual(await homeGrammarLabels(p),grammarLabels[lang],`all three ${lang} grammar entries appear in order without JavaScript`);
-   assert(body.includes(lang==='en'?'Compatible AI tools must be able to run code and read the translation skill, dictionary and grammar materials.':'适用环境：能运行代码，并能读取翻译技能、词典和语法资料的 AI 工具。'));
+   assert(body.includes(lang==='en'?'two-way Northern and Southern Tujia translation':'北部、南部土家语双向翻译'));
    assert(await p.locator('.translation-callout').evaluate(e=>e.parentElement.lastElementChild===e));
    assert.equal(await p.locator('nav .nav-repo-link').getAttribute('href'),'/translation.html');
    assert.equal(await p.locator('nav .nav-repo-link').getAttribute('target'),null);
@@ -72,59 +74,59 @@ let server,base=process.env.BASE_URL;
   assert(!requests.some(url=>url.includes('/prepared/')),'both homepages remain independent of dictionary downloads');
   assert(!requests.some(url=>url.startsWith(new URL('en/',base).pathname)&&/\.(?:js|css|gz)$/.test(url)),'English entry reuses root assets');
   await screenshot(p,'home-en-desktop');
-  for(const lang of ['zh','en']){
-   await p.selectOption('#ui-language',lang);assert.equal(await p.title(),titles[lang]);
-   assert((await p.locator('.hero h1').innerText()).includes(lang==='en'?'Tujia Dictionary':'土家语词典'));
-   assert.equal(await p.locator('#query').getAttribute('aria-label'),lang==='en'?'Search':'搜索');
-   assert.deepEqual(await homeGrammarLabels(p),grammarLabels[lang],`all three grammar entries update when switching to ${lang}`);
-   assert.equal(await p.locator('.translation-requirement').innerText(),lang==='en'?'Compatible AI tools must be able to run code and read the translation skill, dictionary and grammar materials.':'适用环境：能运行代码，并能读取翻译技能、词典和语法资料的 AI 工具。');
-   await p.setViewportSize({width:320,height:900});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   if(await p.locator('.academy-destinations').count()){
-    const name=lang==='en'?'Example texts':'例句语料';
-    const tile=p.locator('.academy-destinations [data-view=corpus]');
-    assert(await tile.isVisible());
-    assert.equal((await tile.innerText()).trim().split('\n').at(-1),name);
-    const captions=p.locator('.academy-destinations > * > span, .academy-search-scope button > span');
-    assert.equal(await captions.count(),10);
-    assert(await captions.evaluateAll(items=>items.every(el=>el.firstChild.matches?.('.tujia-ui')&&el.firstChild.textContent.trim())));
-    assert.equal(await p.locator('aside nav>.sections>summary').isVisible(),false);
+   for(const lang of ['zh','en']){
+    await p.selectOption('#ui-language',lang);assert.equal(await p.title(),titles[lang]);
+    assert((await p.locator('.hero h1').innerText()).includes(lang==='en'?'Bizic Academy':'毕兹学堂'));
+    assert.equal(await p.locator('#query').getAttribute('aria-label'),lang==='en'?'Search':'搜索');
+    assert.deepEqual(await homeGrammarLabels(p),grammarLabels[lang],`all three grammar entries update when switching to ${lang}`);
+    assert((await p.locator('.translation-callout p').innerText()).includes(lang==='en'?'two-way Northern and Southern Tujia translation':'北部、南部土家语双向翻译'));
+    await p.setViewportSize({width:320,height:900});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if(await p.locator('.academy-destinations').count()){
+     const name=lang==='en'?'Example texts':'例句语料';
+     const tile=p.locator('.academy-destinations [data-view=corpus]');
+     assert(await tile.isVisible());
+     assert.equal((await tile.innerText()).trim().split('\n').at(-1),name);
+     const captions=p.locator('.academy-destinations > * > span, .academy-search-scope button > span');
+     assert.equal(await captions.count(),10);
+     assert(await captions.evaluateAll(items=>items.every(el=>el.firstChild.matches?.('.tujia-ui')&&el.firstChild.textContent.trim())));
+     assert.equal(await p.locator('aside nav>.sections>summary').isVisible(),false);
+    }
+    await screenshot(p,'home-'+lang+'-mobile');await p.setViewportSize({width:1280,height:900});
    }
-   await screenshot(p,'home-'+lang+'-mobile');await p.setViewportSize({width:1280,height:900});
-  }
-  console.log('PASS: locale preference, reversible pretranslated text/attributes, mobile layout and shared assets');
-  await p.goto(base+'en/#words?q='+encodeURIComponent('吃'));await p.waitForSelector('.word-card');await ready(p);
-  if(await p.locator('link[href*="desktop/theme.css"]').count()){
-   assert.equal(await p.locator('aside a[href*="drive.google.com/drive/folders"]').count(),0);
-   assert(await p.evaluate(()=>{
-    const sidebar=document.querySelector('body>aside').getBoundingClientRect();
-    const main=document.querySelector('.shell>main').getBoundingClientRect();
-    const items=[...document.querySelectorAll('aside>nav>button,aside>nav>a')].map(el=>el.getBoundingClientRect());
-    return sidebar.right<=main.left && items.length===9 && items.every((r,i)=>r.width>0 && (!i||r.top>=items[i-1].bottom));
-   }),'desktop navigation occupies its own column');
-   assert.match(await p.locator('.shell>header').evaluate(el=>getComputedStyle(el).backgroundImage),/taitai\.webp/);
-  }
-  assert.equal(await p.title(),'Tujia Dictionary | Bizic Academy 毕兹学堂');
-  const dialects=p.locator('[data-filter=dialect] option');
-  assert.deepEqual((await dialects.allTextContents()).slice(1,6).map(text=>text.trim()),['N (Bizi, Miji)','N · Longshan Husi','N · Baojing Sasa','N · Baojing Xia','S · Luxi Tanxi']);
-  await p.locator('.word-card-content').first().click();await p.waitForSelector('dialog[open] #detail-body h2');await ready(p);
-  const id=new URL(p.url()).searchParams.get('id');assert(id);
-  const chinese=await p.locator('[data-ui-language-link=zh]').getAttribute('href');
-  assert.equal(new URL(chinese,base).searchParams.get('id'),id);assert(new URL(chinese,base).hash.includes('q='));
-  await p.goto(new URL(chinese,base).href);await p.waitForSelector('dialog[open] #detail-body h2');await ready(p);
-  assert.equal(await p.evaluate(()=>TujiaUI.language),'zh');assert.equal(new URL(p.url()).searchParams.get('id'),id);
-  assert.equal(await p.title(),'土家语词典｜毕兹学堂');
-  await p.locator('#close').click();await p.waitForSelector('dialog[open]',{state:'hidden'});
-  await p.locator('[data-ui-language-link=en]').click();await p.waitForSelector('.word-card');await ready(p);
-  assert.equal(await p.evaluate(()=>state.q),'吃');assert.equal(await p.evaluate(()=>TujiaUI.language),'en');
-  await p.locator('aside [data-view=grammar]').click();await p.waitForSelector('.grammar-reading-title');await ready(p);
-  assert.equal(new URL(p.url()).pathname,new URL('en/',base).pathname);
-  const chapter=p.locator('.grammar-toc a[href^="#grammar/"]').first();
-  if(await chapter.count()){await chapter.click();await ready(p);assert.equal(new URL(p.url()).pathname,new URL('en/',base).pathname);}
-  await p.locator('aside button[data-view=home]').click();await p.waitForSelector('.hero');await ready(p);
-  assert.equal(await p.title(),titles.en);
-  assert((await p.locator('.hero h1').innerText()).includes('Tujia Dictionary'));
-  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
-  console.log('PASS: English dictionary query, source detail, linked Chinese/English routes, grammar navigation and return home');
-  await context.close();
+   console.log('PASS: locale preference, reversible pretranslated text/attributes, mobile layout and shared assets');
+   await p.goto(base+'en/#words?q='+encodeURIComponent('吃'));await p.waitForSelector('.word-card');await ready(p);
+   if(await p.locator('link[href*="desktop/theme.css"]').count()){
+    assert.equal(await p.locator('aside a[href*="drive.google.com/drive/folders"]').count(),0);
+    assert(await p.evaluate(()=>{
+     const bar=document.querySelector('body>aside').getBoundingClientRect();
+     const main=document.querySelector('.shell>main').getBoundingClientRect();
+     const items=[...document.querySelectorAll('aside>nav>button,aside>nav>a')].map(el=>el.getBoundingClientRect());
+     return bar.bottom<=main.top+2 && items.length===9 && items.every((r,i)=>r.width>0 && (!i||r.left>=items[i-1].right-2));
+    }),'desktop navigation occupies its own horizontal top bar');
+    assert.match(await p.locator('body>aside').evaluate(el=>getComputedStyle(el).backgroundImage),/taitai\.webp/);
+   }
+   assert.equal(await p.title(),'Tujia Dictionary | Bizic Academy 毕兹学堂');
+   const dialects=p.locator('[data-filter=dialect] option');
+   assert.deepEqual((await dialects.allTextContents()).slice(1,6).map(text=>text.trim()),['N (Bizi, Miji)','N · Longshan Husi','N · Baojing Sasa','N · Baojing Xia','S · Luxi Tanxi']);
+   await p.locator('.word-card-content').first().click();await p.waitForSelector('dialog[open] #detail-body h2');await ready(p);
+   const id=new URL(p.url()).searchParams.get('id');assert(id);
+   const chinese=await p.locator('[data-ui-language-link=zh]').getAttribute('href');
+   assert.equal(new URL(chinese,base).searchParams.get('id'),id);assert(new URL(chinese,base).hash.includes('q='));
+   await p.goto(new URL(chinese,base).href);await p.waitForSelector('dialog[open] #detail-body h2');await ready(p);
+   assert.equal(await p.evaluate(()=>TujiaUI.language),'zh');assert.equal(new URL(p.url()).searchParams.get('id'),id);
+   assert.equal(await p.title(),'土家语词典｜毕兹学堂');
+   await p.locator('#close').click();await p.waitForSelector('dialog[open]',{state:'hidden'});
+   await p.locator('[data-ui-language-link=en]').click();await p.waitForSelector('.word-card');await ready(p);
+   assert.equal(await p.evaluate(()=>state.q),'吃');assert.equal(await p.evaluate(()=>TujiaUI.language),'en');
+   await p.locator('aside [data-view=grammar]').click();await p.waitForSelector('.grammar-reading-title');await ready(p);
+   assert.equal(new URL(p.url()).pathname,new URL('en/',base).pathname);
+   const chapter=p.locator('.grammar-toc a[href^="#grammar/"]').first();
+   if(await chapter.count()){await chapter.click();await ready(p);assert.equal(new URL(p.url()).pathname,new URL('en/',base).pathname);}
+   await p.locator('aside button[data-view=home]').click();await p.waitForSelector('.hero');await ready(p);
+   assert.equal(await p.title(),titles.en);
+   assert((await p.locator('.hero h1').innerText()).includes('Bizic Academy'));
+   assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
+   console.log('PASS: English dictionary query, source detail, linked Chinese/English routes, grammar navigation and return home');
+   await context.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server?.close());

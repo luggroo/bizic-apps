@@ -162,7 +162,7 @@ def build_reader(root, output):
     copy('fonts/NotoSerifTibetan-OFL.txt', REPO / 'offline/NotoSerifTibetan-OFL.txt')
     for name in ('academy.css', 'academy.js', 'tujia-keyboard.svg', 'tujia-keyboard-dark.svg'):
         copy(name, REPO / 'offline' / name)
-    for name in ('bagou.webp', 'taitai.webp'):
+    for name in ('bagou.webp', 'taitai.webp', 'wuling-relief.webp'):
         copy(name, root / 'desktop' / name)
     sheet = output / 'academy.css'
     # Use a top-level script so the Android compatibility pass compiles it for old WebViews.
@@ -208,6 +208,7 @@ def build_reader(root, output):
     optional_script = '<script src="mobile-optional.js" defer></script>'
     for name in ('index.html', 'en/index.html', 'translation.html', 'translation-en.html'):
         html = (root / name).read_text().replace('<html lang=', '<html data-edition="offline" lang=', 1)
+        html = re.sub(r'<p class="site-disclosure">.*?</p>', '', html, flags=re.S)
         html = html.replace('</head>', '<link rel="stylesheet" href="academy.css"></head>')
         if name.endswith('index.html'):
             html = app_navigation(html, name.startswith('en/'))
