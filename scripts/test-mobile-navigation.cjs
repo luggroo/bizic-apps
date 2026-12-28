@@ -140,7 +140,9 @@ async function main(){
    });
    return {tabs,overflow:document.documentElement.scrollWidth>innerWidth+1,
     ipa:getComputedStyle(root.querySelector('.tr:not(.head) span:last-child')).fontFamily,
-    protoInset:box('.atlas-term').right-box('.atlas-term > span:last-child').right,
+    termInset:box('.term-label').left-box('.atlas-term').left,
+    protoGap:box('.atlas-proto').left-box('.atlas-term .select').right,
+    columnGap:box('#atlas-tabs').left-box('#mapbox').right,
     top:Math.abs(box('#mapbox').top-box('#atlas-tabs').bottom),
     bottom:Math.abs(box('#mapbox').bottom-box('.read').bottom),
     left:Math.abs(box('#mapbox').left-box('#atlas-tabs').left),
@@ -149,13 +151,13 @@ async function main(){
   assert.equal(layout.overflow,false,`${width}px ${language}: overflow`);
   assert.deepEqual(layout.tabs.map(t=>t.language),language==='en'?['History','Grammar','Notation']:['历史比较','参考语法','记音对应']);
   assert.match(layout.ipa,/^"Charis SIL"/);
-  assert.ok(layout.protoInset>=9,`${width}px ${language}: reconstruction inset`);
+  assert.ok(layout.termInset>=9&&layout.protoGap>=0&&layout.protoGap<=10,`${width}px ${language}: comparison word and reconstruction spacing`);
   for(const tab of layout.tabs){
    assert.match(tab.font,/^"Gentium Plus"/);
    assert.ok(tab.fit&&tab.compact&&tab.gap>=0&&tab.gap<=8,`${width}px ${language}: ${JSON.stringify(tab)}`);
    assert.ok(Math.abs(tab.width-layout.tabs[0].width)<1);
   }
-  if(width>795)assert.ok(layout.top<1&&layout.bottom<1,`${width}px ${language}: ${JSON.stringify(layout)}`);
+  if(width>795)assert.ok(layout.top<1&&layout.bottom<1&&layout.columnGap>=12&&layout.columnGap<=18,`${width}px ${language}: ${JSON.stringify(layout)}`);
   else assert.ok(layout.left<1&&layout.right<1,`${width}px ${language}: mobile edges`);
  };
  for(const language of ['zh','en'])for(const width of [320,390,820,1024,1440])await atlasLayout(width,900,language);
