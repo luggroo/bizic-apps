@@ -320,17 +320,22 @@
   gap: 0;
 }
 #language-atlas #atlas-tabs > div {
-  position: relative;
+  display: grid;
+  grid-template-columns: max-content var(--jump-size);
+  justify-content: center;
+  align-content: end;
+  align-items: center;
+  column-gap: 1px;
+  padding-bottom: 5px;
   min-width: 0;
 }
 #language-atlas #atlas-tabs button {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 4px 0 7px;
+  min-height: 30px;
+  padding: 0;
   font-size: 17px;
   font-weight: 600;
   color: var(--ink);
@@ -339,15 +344,10 @@
 }
 #language-atlas .atlas-tab-label {
   display: block;
-  width: 100%;
-  padding-inline-end: var(--jump-size);
   text-align: center;
   white-space: nowrap;
 }
 #language-atlas #atlas-tabs a {
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: 5px;
   display: grid;
   place-items: center;
   width: var(--jump-size);
@@ -388,9 +388,13 @@
 #language-atlas #atlas-tabs small {
   display: block;
   font: 400 14px/1.25 var(--tujia-font);
+  position: absolute;
+  bottom: calc(50% + 11px);
+  left: 50%;
+  transform: translateX(-50%);
   margin: 0;
-  width: 100%;
-  padding-inline-end: var(--jump-size);
+  width: max-content;
+  max-width: calc(100% + var(--jump-size) + 12px);
   text-align: center;
   overflow-wrap: anywhere;
   letter-spacing: 0;
@@ -426,6 +430,15 @@
 #language-atlas .atlas-sub {
   justify-content: space-between;
   margin: 20px 0 13px;
+}
+#language-atlas .atlas-term {
+  gap: 8px;
+  padding-inline-end: 10px;
+}
+#language-atlas .atlas-term > span:last-child {
+  min-width: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 #language-atlas .select {
   position: relative;
@@ -700,15 +713,15 @@
     height: 52px;
     gap: 0;
   }
+  #language-atlas #atlas-tabs > div {
+    align-content: center;
+    padding-bottom: 0;
+  }
   #language-atlas #atlas-tabs a {
-    top: 50%;
-    bottom: auto;
     height: 32px;
-    transform: translateY(-50%);
   }
   #language-atlas #atlas-tabs button {
-    justify-content: center;
-    padding: 0;
+    min-height: 32px;
     font-size: 16px;
   }
   #language-atlas #atlas-clear {
