@@ -29,11 +29,13 @@ window.LanguageAtlas = (() => {
     北部方言对照: 'Northern dialects',
     '其余 {n} 个调查点': 'Show more ({n})',
     '毕兹学堂 · 原始比较表': 'Bizic Academy · Proto-Bizic Gloss',
+    '方言区依《原始贝锦语》图 1-2、1-4、1-5 和乡镇界概绘。福石话越过龙山、保靖县界，分布到保靖普戎和比耳北部。羽化色块表示大致范围。赭红色标出本站收录的方言点，灰褐色标出普通地名。地图上南部合标为潭溪，比较表分列潭溪下都和潭溪下且己。':
+      'Dialect areas follow figures 1-2, 1-4 and 1-5 in Proto-Bizic and township boundaries. Husi extends across the Longshan–Baojing county line into Purong and northern Bier. Shading shows approximate ranges. Red labels identify documented localities and gray labels other places. Tanxi represents both Xiadu and Xiaqieji, listed separately in the comparison table.',
     福石方言: 'Husi',
     沙沙方言: 'Sasa',
     厦方言: 'Xia',
-    '龙山、永顺及古丈部分地区': 'Longshan, Yongshun and parts of Guzhang',
-    '保靖碗米坡、比耳等地': 'Wanmipo, Bier and nearby areas in Baojing',
+    '龙山、永顺、古丈部分地区及保靖普戎、比耳北部': 'Parts of Longshan, Yongshun and Guzhang, plus Purong and northern Bier in Baojing',
+    '保靖碗米坡、比耳南部等地': 'Wanmipo, southern Bier and nearby areas in Baojing',
     '保靖仙仁、涂乍等地': 'Xianren, Tuzha and nearby areas in Baojing',
     '泸溪县潭溪镇，武水两岸': 'Both banks of the Wushui in Tanxi, Luxi',
     '北部 龙山语法': 'N · Longshan grammar',
@@ -188,8 +190,8 @@ window.LanguageAtlas = (() => {
     showAll = false,
     notationSection = 0;
   const regions = [
-    ['福石', 'Husi', '#b63146', '#923729', '龙山、永顺及古丈部分地区', 'TS'],
-    ['沙沙', 'Sasa', '#d39421', '#8b5109', '保靖碗米坡、比耳等地', 'WM'],
+    ['福石', 'Husi', '#b63146', '#923729', '龙山、永顺、古丈部分地区及保靖普戎、比耳北部', 'TS'],
+    ['沙沙', 'Sasa', '#d39421', '#8b5109', '保靖碗米坡、比耳南部等地', 'WM'],
     ['厦', 'Xia', '#137e78', '#0b605c', '保靖仙仁、涂乍等地', 'XR'],
     ['南部', '泸溪', '#305a9c', '#294e89', '泸溪县潭溪镇，武水两岸', 'CB'],
   ];
@@ -279,7 +281,7 @@ window.LanguageAtlas = (() => {
 </section>
 
 <dialog><button id="atlas-close" aria-label="关闭">×</button><h2>土家语分布图</h2>
-<p>方言区依《原始贝锦语》图 1-4、1-5 和乡镇界概绘。羽化色块表示大致分布。赭红色标出本站收录的方言点，灰褐色标出普通地名。地图上南部合标为潭溪，比较表分列潭溪下都和潭溪下且己。</p>
+<p>方言区依《原始贝锦语》图 1-2、1-4、1-5 和乡镇界概绘。福石话越过龙山、保靖县界，分布到保靖普戎和比耳北部。羽化色块表示大致范围。赭红色标出本站收录的方言点，灰褐色标出普通地名。地图上南部合标为潭溪，比较表分列潭溪下都和潭溪下且己。</p>
 <p>县界为实线，省界为虚线。放大后可见方言区内的乡镇界。区划采用 2018 年的乡镇图层，不反映此后的区划调整。地形取自 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a>。蓝线为河道，取自 <a href="https://www.hydrosheds.org/products/hydrorivers" target="_blank" rel="noopener">HydroRIVERS v1.0</a>（Lehner &amp; Grill，2013），随地图比例尺分级显示。</p>
 <p>唐崖和老司城依<a href="https://whc.unesco.org/en/list/1474/multipleelements/" target="_blank" rel="noopener">世界遗产名录</a>定位，容美以屏山爵府为准。村镇位置参照 <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>、<a href="https://github.com/pyecharts/geo-region-coords" target="_blank" rel="noopener">五级行政区域坐标</a>和 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a>。八面山按里耶境内山段标注，坡脚指今靛房镇境内的原坡脚乡。</p>
 <p>靛房标在中心村。<a href="https://drive.google.com/file/d/15hgNztDGzK22XFSM26p2uJkftxyyG80I/view" target="_blank" rel="noopener">《土家语文库》</a>第 1.1.2 节《我的童年》记载，讲述人田荆贵在中心村长大。<a href="https://drive.google.com/file/d/1UkZt3YcvKGzVvEcOkIUlUUWHyrxLhJYj/view#page=2" target="_blank" rel="noopener">李启群《龙山靛房乡双语调查报告》</a>（2004，第 122 页）也记录了村民用土家语开会的情形。</p>
@@ -304,9 +306,12 @@ window.LanguageAtlas = (() => {
           regions[i][2] +
           '" stroke-width="' +
           (i === 3 ? 9 : 2) +
-          '" filter="url(#soft)"/><path d="' +
+          '" filter="url(#soft)" pointer-events="none"/><path d="' +
           d +
-          '" fill="transparent" stroke="transparent" stroke-width="8" data-zone="' +
+          // Keep the shared Husi–Sasa boundary clickable exactly where it is drawn.
+          '" fill="transparent" stroke="transparent" stroke-width="' +
+          (i < 2 ? 0 : 8) +
+          '" data-zone="' +
           i +
           '"/></g>'
         );

@@ -120,6 +120,19 @@ async function main(){
  await captureAtlas('history');
  assert.equal(await atlas.locator('#atlas-points button').count(),0);
  assert.equal(await atlas.locator('#atlas-points .pt:visible').count(),8);
+ // Probe both sides in projected map units, independently of the label layout.
+ for (const [place,x,y,zone] of [
+  ['普戎',577.8,521.8,'0'],['碗米坡',544,546.4,'1'],
+  ['比耳北部',525.6,526.2,'0'],['比耳南部',519.9,539.5,'1']
+ ]){
+  const point=await atlas.locator('#atlas-geo').evaluate((svg,[x,y])=>{
+   const p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM());
+   return {x:p.x,y:p.y};
+  },[x,y]);
+  await page.touchscreen.tap(point.x,point.y);
+  assert.equal(await atlas.locator('#atlas-legend [aria-pressed=true]').getAttribute('data-zone'),zone,place);
+ }
+ await tap('#atlas-clear');
  await tap('#atlas-tabs [data-pane="1"]');
  assert.deepEqual(await atlas.locator('.grammarIndex a').allTextContents(),['北部 龙山语法','北部 保靖厦语法','南部 泸溪语法']);
  assert.equal(await atlas.locator('.grammarIndex small,.grammarIndex p').count(),0);
