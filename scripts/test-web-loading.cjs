@@ -402,7 +402,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.locator('[data-ui-tujia="home"]').first().textContent(),'ger laix xief','home spelling preferences work without reader scripts');
   await p.locator('#spelling-control [data-spelling-display="north"]').selectOption('accent');
   await p.locator('#ui-language').selectOption('en');
-  assert((await p.locator('.hero h1').textContent()).includes('Tujia Dictionary'));
+  assert((await p.locator('.hero h1').textContent()).includes('Bizic Academy'));
+  assert((await p.locator('.hero .sub').textContent()).includes('Tujia Dictionary'));
   if(pages)assert((await p.locator('.academy-destinations [data-view=words]').innerText()).includes('Dictionary'));
   await p.unroute('**/prepared/**');await p.route(/\/prepared\/(?:core|word-search[^/]*|words-\d+)\.json\.gz/,route=>route.abort());
   await selectTab(p,'grammar');await p.waitForSelector('.grammar-reading-title');
