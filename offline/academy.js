@@ -130,11 +130,10 @@
   const detailClose = document.getElementById('close');
   detailClose.parentElement.insertBefore(detailClose, detailClose.parentElement.firstChild);
 
-  // Move the live website controls. Their language, spelling and media handlers
+  // Move the live website controls. Their language and spelling handlers
   // keep the same element identities and existing preference storage.
   const language = document.getElementById('ui-language');
   document.getElementById('academy-language-field').append(language);
-  document.getElementById('academy-media-field').append(document.getElementById('media-switch'));
   document.getElementById('academy-spelling-field').append(document.getElementById('spelling-control'));
   const themeField = document.getElementById('academy-theme');
   themeField.value = theme;

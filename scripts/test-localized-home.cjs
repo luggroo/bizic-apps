@@ -30,6 +30,7 @@ let server,base=process.env.BASE_URL;
   for(const lang of ['zh','en']){
    const p=await nojs.newPage();await p.goto(base+(lang==='en'?'en/':''));
    assert.equal(await p.title(),titles[lang]);
+   assert.equal(await p.locator('#media-switch, .media-switch').count(),0);
    assert.equal(await p.locator('.brand-logo').evaluate(img=>new URL(img.src).pathname),new URL('yangque-logo.svg',base).pathname);
    assert((await p.locator('meta[name=description]').getAttribute('content')).startsWith(lang==='en'?'Search Northern and Southern Tujia vocabulary':'查询北部与南部土家语词汇'));
    assert.equal(await p.locator('html').getAttribute('lang'),lang==='en'?'en':'zh-CN');
@@ -72,6 +73,9 @@ let server,base=process.env.BASE_URL;
   await screenshot(p,'home-en-desktop');
    for(const lang of ['zh','en']){
     await p.selectOption('#ui-language',lang);assert.equal(await p.title(),titles[lang]);
+    const panel=p.locator('.display-panel');
+    assert.equal(await panel.locator('[data-spelling-display]').count(),2);
+    assert.doesNotMatch(await panel.textContent(),/图片与音频|Images and audio|null/);
     assert((await p.locator('.hero h1').innerText()).includes(lang==='en'?'Bizic Academy':'毕兹学堂'));
     assert.equal(await p.locator('#query').getAttribute('aria-label'),lang==='en'?'Search':'搜索');
     assert.equal((await p.locator('#home-quote .hq-b-next').innerText()).trim(),lang==='en'?'Another':'换一句');

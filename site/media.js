@@ -2,7 +2,17 @@
 // Only reveal media whose URL responds with the expected content type.
 const mediaChecks = new Map();
 let mediaEnabled = true;
-try { mediaEnabled = localStorage.getItem('tujia-media') !== 'off'; } catch {}
+const mediaSwitch = document.getElementById('media-switch');
+if (mediaSwitch) {
+  try { mediaEnabled = localStorage.getItem('tujia-media') !== 'off'; } catch {}
+  mediaSwitch.checked = mediaEnabled;
+  mediaSwitch.onchange = () => {
+    mediaEnabled = mediaSwitch.checked;
+    try { localStorage.setItem('tujia-media', mediaEnabled ? 'on' : 'off'); } catch {}
+    document.querySelectorAll('[data-media-src]').forEach(hydrateMedia);
+    mediaContainers();
+  };
+}
 async function mediaAvailable(path, kind) {
   if (!path || path === 'undefined') return false;
   const key = kind + ':' + path;
@@ -54,13 +64,5 @@ function discoverMedia() {
   });
   mediaContainers();
 }
-const mediaSwitch = document.getElementById('media-switch');
-mediaSwitch.checked = mediaEnabled;
-mediaSwitch.onchange = () => {
-  mediaEnabled = mediaSwitch.checked;
-  try { localStorage.setItem('tujia-media', mediaEnabled ? 'on' : 'off'); } catch {}
-  document.querySelectorAll('[data-media-src]').forEach(hydrateMedia);
-  mediaContainers();
-};
 new MutationObserver(discoverMedia).observe(document.body, {childList: true, subtree: true});
 discoverMedia();

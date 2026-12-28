@@ -7,7 +7,7 @@
   const settings=document.createElement('details');settings.className='display-settings';
   settings.innerHTML='<summary>显示设置</summary><div class="display-panel"></div>';
   const panel=settings.querySelector('.display-panel');
-  panel.append(document.querySelector('#spelling-control'),document.querySelector('.media-switch'));header.append(settings);
+  panel.append(document.querySelector('#spelling-control'));header.append(settings);
   document.addEventListener('click',e=>{if(!settings.contains(e.target))settings.open=false;});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){settings.open=false;if(document.querySelector('dialog[open]')&&!document.querySelector('dialog[open][data-presentation="modal"]'))closeDetail();}});
   window.matchMedia('(min-width:1180px)').addEventListener('change',()=>{if(currentDetail&&W[currentDetail]&&document.querySelector('#detail').open)showDetailDialog(currentDetail);});

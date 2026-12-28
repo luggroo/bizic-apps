@@ -23,15 +23,13 @@
 
 /* Optional media and readable examples without an audio file. */
 [hidden]{display:none!important}
-.media-switch{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;cursor:pointer}
-.media-switch input{accent-color:#164d45;width:17px;height:17px}
 .shell>header{flex-wrap:wrap;gap:10px}
 .text-only #lyric-follow,.text-only #lyric-speed,.text-only .lyric-toolbar label:has(#lyric-speed),.text-only .lyric-status,.text-only .lyric-anchor,.text-only .lyric-calibration,.text-only [data-lyric-time]{display:none}
 .text-only .lyric-line{cursor:text;pointer-events:none}
 .text-only .lyric-window{max-height:none;overflow:visible}
 .text-only .lyric-row{grid-template-columns:1fr}
 .text-only .lyric-row.is-current{background:transparent}
-@media(max-width:600px){.media-switch{margin-left:auto}.shell>header{height:auto;min-height:56px;padding-top:10px;padding-bottom:10px}}
+@media(max-width:600px){.shell>header{height:auto;min-height:56px;padding-top:10px;padding-bottom:10px}}
 
 .word-ipa{font-size:13px;line-height:1.6;color:var(--muted,#626b68);font-family:var(--ipa-font);overflow-wrap:anywhere;margin:3px 0 8px}
 :root{--loan-ink:#706d64;--loan-display-ink:#89877f}
@@ -189,7 +187,7 @@ nav button .tujia-ui{font-size:12px}nav button.active .tujia-ui{color:#d7e5df}
 aside{overflow-y:auto}nav{margin-top:24px;gap:4px}nav button{padding:9px 12px;min-width:0}nav button>span{min-width:0;overflow-wrap:anywhere}
 html[lang="en"] .filters select{max-width:100%}html[lang="en"] button{overflow-wrap:break-word}
 @media(max-width:900px){.shell>header{padding-left:22px;padding-right:22px}.brand .tujia-ui{font-size:12px}}
-@media(max-width:600px){.shell>header{padding:10px 18px;min-height:56px}#crumb{flex:1;min-width:0}.language-selector{margin-left:auto}.media-switch{font-size:12px}.brand-logo{width:40px;height:30px}.hero-tujia{font-size:17px}nav button .tujia-ui{font-size:11px}.language-selector select{font-size:16px}nav{margin-top:12px}}
+@media(max-width:600px){.shell>header{padding:10px 18px;min-height:56px}#crumb{flex:1;min-width:0}.language-selector{margin-left:auto}.brand-logo{width:40px;height:30px}.hero-tujia{font-size:17px}nav button .tujia-ui{font-size:11px}.language-selector select{font-size:16px}nav{margin-top:12px}}
 
 .aside-foot>a{display:block;margin-top:4px}
 @media(max-width:720px){aside>nav{overflow-x:auto;overflow-y:hidden}aside>nav button{flex:0 0 auto}aside>nav button>span{overflow-wrap:normal}}
@@ -251,7 +249,7 @@ aside>nav .bilingual-label>.ui-secondary{font-size:14px;font-weight:500}aside>na
 #crumb{color:#626b65;font-size:12px;margin-right:auto}.language-selector select{border:0;background:transparent;font-size:12px;padding:6px;min-height:36px}
 .display-settings{position:relative}.display-settings>summary{list-style:none;cursor:pointer;padding:8px 0 8px 12px;font-size:12px;color:#4e5851}.display-settings>summary::-webkit-details-marker{display:none}.display-settings>summary::after{content:'⌄';padding-left:8px}.display-settings[open]>summary::after{content:'⌃'}
 .display-panel{position:absolute;right:0;top:40px;width:310px;padding:20px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 30px #1c2e2114;border-radius:7px;z-index:50}
-.display-panel #spelling-control{display:flex;flex-direction:column;align-items:stretch;gap:12px}.display-panel .spelling-selector{justify-content:space-between}.display-panel .media-switch{margin-top:18px}.spelling-selector select{border:1px solid #c5ccc5;border-radius:4px;background:#fff;color:var(--ink)}
+.display-panel #spelling-control{display:flex;flex-direction:column;align-items:stretch;gap:12px}.display-panel .spelling-selector{justify-content:space-between}.spelling-selector select{border:1px solid #c5ccc5;border-radius:4px;background:#fff;color:var(--ink)}
 main{padding:32px 36px 60px;max-width:1420px;min-height:calc(100vh - 170px)}h1{font-size:28px;line-height:1.25;letter-spacing:-.5px;margin:4px 0 23px;font-weight:600}h2{font-size:19px}h3{font-size:16px}.eyebrow{letter-spacing:0;color:#626b65;margin-bottom:2px}.eyebrow .tujia-ui{font-size:14px}.sub{color:#626b65;font-size:14px}.tiny{color:#626b65;font-size:12px}
 .hero{padding:4px 0 16px;border:0}.hero h1.bilingual-label>.ui-secondary{font-size:30px;font-weight:600;line-height:1.3}.hero h1.bilingual-label>.hero-tujia{font-size:15px}.hero h1{margin-bottom:10px}.hero .sub{margin-bottom:26px}.hero .chips{gap:8px;margin-top:12px}.hero .chips button{border:0;background:transparent;padding:2px 10px;color:#626b65;font-size:12px}.hero .chips button:hover{background:#f1f4ef}
 .searchbar{margin:18px 0 9px;border:1px solid #b5c0b6;border-radius:6px;box-shadow:none;padding:3px 4px;gap:5px;min-height:56px}.searchbar input{padding:10px 12px;font-size:16px}.searchbar button{border:0;background:#2a4032;color:white;border-radius:4px;padding:6px 16px;min-height:45px}.searchbar button:hover{background:#1a2f22}.searchbar .search-all{min-height:45px}.searchbar:focus-within{outline:2px solid #526e56;outline-offset:2px}.searchbar>span[aria-hidden]{font-size:24px;color:#68786c}
