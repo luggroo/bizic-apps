@@ -8,6 +8,8 @@
 
 打开语言知识时才加载 `site/knowledge.js`、`site/knowledge.css`、`site/knowledge-map.js` 和地形底图 `site/knowledge-terrain.webp`。地图的方言区、行政界线和河流与底图共用投影范围。预览时可对照图注检查来源，切换方言后检查读音、调值和书目是否同步变化。
 
+历史比较的词义选择与原始拟音成组显示，三栏标题旁各有单独的跳转链接。预览不重复显示泛化的站内来源提示；明确的文献出处及完整的来源链接仍保留。
+
 ## 先看本地效果
 
 首次构建先按 [README](README.md#在电脑上看网站) 准备 Playwright 和 Chromium。

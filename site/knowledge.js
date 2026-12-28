@@ -28,7 +28,6 @@ window.LanguageAtlas = (() => {
     读音: 'Reading',
     北部方言对照: 'Northern dialects',
     '其余 {n} 个调查点': 'Show more ({n})',
-    '毕兹学堂 · 原始比较表': 'Bizic Academy · Proto-Bizic Gloss',
     '方言区依《原始贝锦语》图 1-2、1-4、1-5 和乡镇界概绘。福石话越过龙山、保靖县界，分布到保靖普戎和比耳北部。羽化色块表示大致范围。赭红色标出本站收录的方言点，灰褐色标出普通地名。地图上南部合标为潭溪，比较表分列潭溪下都和潭溪下且己。':
       'Dialect areas follow figures 1-2, 1-4 and 1-5 in Proto-Bizic and township boundaries. Husi extends across the Longshan–Baojing county line into Purong and northern Bier. Shading shows approximate ranges. Red labels identify documented localities and gray labels other places. Tanxi represents both Xiadu and Xiaqieji, listed separately in the comparison table.',
     福石方言: 'Husi',
@@ -43,8 +42,7 @@ window.LanguageAtlas = (() => {
     '南部 泸溪语法': 'S · Luxi grammar',
     打开碗米坡语料: 'Open Wanmipo examples',
     碗米坡话: 'Wanmipo',
-    '本站暂未编写碗米坡话参考语法。可先查阅两组例句。':
-      'A Wanmipo grammar is not yet available. See these two collections of examples.',
+    碗米坡话例句: 'Wanmipo examples',
     '查看全部 {n} 条例句 →': 'All {n} examples →',
     选择语法主题: 'Select a grammar topic',
     仙仁话的人称代词: 'Xianren pronouns',
@@ -56,7 +54,7 @@ window.LanguageAtlas = (() => {
     主要采录地与词条出处: 'Field sites and dictionary sources',
     '坡脚、碗米坡、仙仁等地': 'Pojiao, Wanmipo, Xianren and other sites',
     其他词表及转引资料: 'Other word lists and secondary sources',
-    站内其他构拟版本: 'Other reconstructions',
+    其他构拟版本: 'Other reconstructions',
     潭溪下都单字调: 'Citation tones in Tanxi Xiadu',
     叶氏调尾与各地调值: 'Ye tone letters and values',
     单字调: 'Citation tone',
@@ -140,7 +138,6 @@ window.LanguageAtlas = (() => {
             ['完结体', '过程彻底完结或达到某种程度'],
             ['经历体', '过往的经历'],
           ],
-          ref: '本站参考语法 §4.4。',
           anchor: 'north-time-aspect',
         },
       ],
@@ -273,9 +270,9 @@ window.LanguageAtlas = (() => {
 </section>
 <section class="reading">
 <div id="atlas-tabs" role="group" aria-label="阅读栏目">
-<div><button data-ui-english="History" data-pane="0" title="预览历史比较" aria-pressed="true"><small class="tujia-ui" data-ui-tujia="history" lang="tji">niězūbǎzū niē sǎ</small>历史比较</button><a href="#history" data-reader="history" aria-label="打开完整历史比较" title="打开完整历史比较" ><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></a></div>
-<div><button data-ui-english="Grammar" data-pane="1" title="预览参考语法" aria-pressed="false"><small class="tujia-ui" data-ui-tujia="grammar" lang="tji">sǎ qímō lǐ</small>参考语法</button><a href="#grammar" data-reader="grammar" aria-label="打开完整参考语法" title="打开完整参考语法" ><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></a></div>
-<div><button data-ui-english="Notation" data-pane="2" title="预览记音对应" aria-pressed="false"><small class="tujia-ui" data-ui-tujia="notation" lang="tji">sǎ qímō á</small>记音对应</button><a href="#notation" data-reader="notation" aria-label="打开完整记音对应" title="打开完整记音对应" ><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></a></div>
+<div><button data-pane="0" title="预览历史比较" aria-pressed="true"><small class="tujia-ui" data-ui-tujia="history" lang="tji">niězūbǎzū niē sǎ</small><span class="atlas-tab-label" data-ui-english="History">历史比较</span></button><a href="#history" data-reader="history" aria-label="打开完整历史比较" title="打开完整历史比较" ><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<div><button data-pane="1" title="预览参考语法" aria-pressed="false"><small class="tujia-ui" data-ui-tujia="grammar" lang="tji">sǎ qímō lǐ</small><span class="atlas-tab-label" data-ui-english="Grammar">参考语法</span></button><a href="#grammar" data-reader="grammar" aria-label="打开完整参考语法" title="打开完整参考语法" ><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<div><button data-pane="2" title="预览记音对应" aria-pressed="false"><small class="tujia-ui" data-ui-tujia="notation" lang="tji">sǎ qímō á</small><span class="atlas-tab-label" data-ui-english="Notation">记音对应</span></button><a href="#notation" data-reader="notation" aria-label="打开完整记音对应" title="打开完整记音对应" ><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4V20H19V14 M13 3H21V11 M21 3L10 14" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </div>
 <div id="atlas-content" aria-live="polite"></div>
 </section>
@@ -413,9 +410,10 @@ window.LanguageAtlas = (() => {
       ].slice(0, 4);
       return (
         '<div class="atlas-term">' +
+        '<label class="term-label" for="word" data-ui-english="Compare">比较词</label>' +
         choice +
-        '<span>' +
-        (proto ? '原始土家语 <b>' + proto + '</b>' : '北部方言对照') +
+        '<span class="atlas-proto">' +
+        (proto ? '<span data-ui-english="Proto-Tujia">原始土家语</span><b data-script="ipa">' + proto + '</b>' : '北部方言对照') +
         '</span></div>' +
         '<div class="matrix"><div class="tr head"><span>方言</span><span>调查点</span><span>读音</span></div>' +
         rows
@@ -433,7 +431,7 @@ window.LanguageAtlas = (() => {
               regions[z][0] +
               '</span><span>' +
               name +
-              '</span><span data-ui-content>' +
+              '</span><span data-ui-content data-script="ipa">' +
               (vals[k] || '—') +
               '</span></button>',
           )
@@ -444,9 +442,7 @@ window.LanguageAtlas = (() => {
             (short ? '其余 ' + (rows.length - 4) + ' 个调查点' : '收起') +
             '</button>'
           : '') +
-        '<p class="ref">' +
-        (proto ? '毕兹学堂 · 原始比较表' : 'Zhou（2020）表 3-13') +
-        '</p>'
+        (proto ? '' : '<p class="ref">Zhou（2020）表 3-13</p>')
       );
     }
     const wanExamples = [
@@ -471,7 +467,7 @@ window.LanguageAtlas = (() => {
     ];
     function wanGrammar() {
       return (
-        '<section class="wanGrammar"><h3>碗米坡话</h3><p>本站暂未编写碗米坡话参考语法。可先查阅两组例句。</p>' +
+        '<section class="wanGrammar"><h3>碗米坡话例句</h3>' +
         wanExamples
           .map(
             ([title, author, zh, ipa, locator, url, n]) =>
@@ -481,7 +477,7 @@ window.LanguageAtlas = (() => {
               author +
               ' · ' +
               locator +
-              '</small><div class="utterance">' +
+              '</small><div class="utterance" data-script="ipa">' +
               ipa +
               '</div><p>' +
               zh +
@@ -511,7 +507,7 @@ window.LanguageAtlas = (() => {
     function grammarView() {
       if (!site) return grammarIndex();
       if (site === 'XR')
-        return '<div class="atlas-sub"><strong>仙仁话的人称代词</strong></div><p>“我”作主语时读 ŋa³³，作宾语时有 ŋa³³ 和 ŋo⁵⁴ 两种读法。</p><div class="example"><span>ŋa³³<small>我（主语）</small></span><span>ŋa³³ / ŋo⁵⁴<small>我（宾语）</small></span><span>ŋɛ⁵⁴<small>我的</small></span></div><p class="ref">毕兹学堂 · 保靖仙仁参考语法</p>';
+        return '<div class="atlas-sub"><strong>仙仁话的人称代词</strong></div><p>“我”作主语时读 ŋa³³，作宾语时有 ŋa³³ 和 ŋo⁵⁴ 两种读法。</p><div class="example"><span>ŋa³³<small>我（主语）</small></span><span>ŋa³³ / ŋo⁵⁴<small>我（宾语）</small></span><span>ŋɛ⁵⁴<small>我的</small></span></div>';
       if (site === 'WM') return wanGrammar();
       const group = branch,
         list = grammar[group],
@@ -535,11 +531,9 @@ window.LanguageAtlas = (() => {
             ex.translation +
             '</p>'
           : '<div class="gramrows">' +
-            ex.table.map(([t, v]) => '<div><b>' + t + '</b>' + v + '</div>').join('') +
+            ex.table.map(([t, v]) => '<div><b' + (t.startsWith('/') ? ' data-script="ipa"' : '') + '>' + t + '</b>' + v + '</div>').join('') +
             '</div>') +
-        '<p class="ref">' +
-        ex.ref +
-        '</p>'
+        (ex.ref ? '<p class="ref">' + ex.ref + '</p>' : '')
       );
     }
     function branchPicker() {
@@ -690,7 +684,7 @@ window.LanguageAtlas = (() => {
       return (
         main +
         '<p class="sourceNote">碗米坡为补充对照。「八」「鬼」取自 Zhou（2020）表 3-13，参照《保靖县土家语实录》和田静（2020）碗米坡话调查。</p>' +
-        '<details class="wan"><summary>站内其他构拟版本</summary><p>' +
+        '<details class="wan"><summary>其他构拟版本</summary><p>' +
         link(
           'https://en.wiktionary.org/wiki/Appendix:Proto-Tujia_reconstructions',
           'Wiktionary · Proto-Tujia',
@@ -700,7 +694,7 @@ window.LanguageAtlas = (() => {
           'https://github.com/luggroo/bizic-dictionary/blob/1f75520c60bb5b359b583f98a4f27469d9f36c2a/scripts/src/populate-cognates.mjs',
           '站内 Proto-Bizic 重建清单',
         ) +
-        '另列。这里的拟音沿用原始比较表。</p></details>'
+        '。</p></details>'
       );
     }
     function notationView() {
@@ -743,7 +737,7 @@ window.LanguageAtlas = (() => {
           top +
           '<table>' +
           rows.map((r) => '<tr>' + r.map((t) => '<td>' + t + '</td>').join('') + '</tr>').join('') +
-          '</table><p>下都的高平调有时读成高降调，中平调有时读成中降调。</p><p class="ref">毕兹学堂 · 南部参考语法</p>'
+          '</table><p>下都的高平调有时读成高降调，中平调有时读成中降调。</p>'
         );
       }
       const columns = ['', 'TS', 'FX', 'XR', 'XL', 'WM', 'WM'];
