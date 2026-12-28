@@ -103,6 +103,7 @@
   gap: 4px;
 }
 #language-atlas .strip h2 {
+  margin-inline-start: clamp(12px, 2vw, 20px);
   font-size: 24px;
   color: var(--wine);
   letter-spacing: 0.08em;
@@ -253,9 +254,8 @@
 #language-atlas .pt {
   pointer-events: none;
   line-height: 1.4;
-  font-size: 15px;
   font-weight: 700;
-  padding: 2px 5px;
+  padding: 2px 4px;
 }
 #language-atlas .compass,
 #language-atlas .zoom,
@@ -625,16 +625,11 @@
     height: clamp(275px, 40svh, 430px);
   }
   #language-atlas .pt {
-    font-size: 14px;
     padding: 2px 3px;
-  }
-  #language-atlas .pt {
     -webkit-text-stroke-width: 2px;
   }
+  #language-atlas .pt,
   #language-atlas .label {
-    font-size: 12px;
-  }
-  #language-atlas .label.l0 {
     font-size: 12px;
   }
   #language-atlas .l1 {
@@ -775,10 +770,7 @@
   color: var(--muted);
 }
 @media (min-width: 796px) {
-  #language-atlas .pt {
-    font-size: 16px;
-    padding: 2px 4px;
-  }
+  #language-atlas .pt,
   #language-atlas .label.l0 {
     font-size: 14px;
   }

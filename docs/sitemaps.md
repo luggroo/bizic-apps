@@ -2,9 +2,11 @@
 
 Submit `https://tujia.biz/sitemap.xml` using the domain property or the
 `https://tujia.biz/` URL-prefix property in Search Console. It directly lists the
-Chinese and English homepages and their six tabs, the translation introduction,
+Chinese and English homepages and seven reader pages per language, the translation introduction,
 the Northern and Southern text tables, the standalone keyboard at `/keyboard/`,
-and the homepage keyboard shortcut at `/#keyboard` (19 URLs). The
+and the homepage keyboard shortcut at `/#keyboard` (21 URLs). The new
+`/knowledge.html` and `/en/knowledge.html` pages link to the existing grammar,
+transliteration and historical comparison pages, which retain their own URLs. The
 `/en/` URL-prefix property covers only that subtree and is not the property for
 this site-wide submission.
 
