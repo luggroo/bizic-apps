@@ -119,6 +119,18 @@ async function main(){
  const atlas=page.locator('#language-atlas');
  // The atlas labels use the shared spelling font, links have separate compact
  // hit targets, and the two columns of the history preview have common edges.
+ const verifyTermAlignment=async()=>{
+  const centers=await atlas.evaluate(root=>{
+   const center=s=>{
+    const r=root.querySelector(s)?.getBoundingClientRect();
+    return r?(r.top+r.bottom)/2:null;
+   };
+   return {comparison:center('.term-label'),control:center('.atlas-term .select'),
+    reconstruction:center('.atlas-proto>span')};
+  });
+  assert.ok(Math.abs(centers.comparison-centers.control)<1,JSON.stringify(centers));
+  if(centers.reconstruction!==null)assert.ok(Math.abs(centers.comparison-centers.reconstruction)<1,JSON.stringify(centers));
+ };
  const atlasLayout=async(width,height,language)=>{
   await page.setViewportSize({width,height});
   if(await page.locator('#ui-language').inputValue()!==language){
@@ -126,6 +138,7 @@ async function main(){
    await page.waitForFunction(lang=>document.querySelector('#atlas-tabs .atlas-tab-label')?.textContent===(lang==='en'?'History':'历史比较'),language);
   }
   await page.evaluate(()=>document.fonts.ready);
+  await verifyTermAlignment();
   const layout=await atlas.evaluate(root=>{
    const box=s=>root.querySelector(s).getBoundingClientRect();
    const tabs=[...root.querySelectorAll('#atlas-tabs>div')].map(tab=>{
@@ -159,6 +172,16 @@ async function main(){
   }
   if(width>795)assert.ok(layout.top<1&&layout.bottom<1&&layout.columnGap>=12&&layout.columnGap<=18,`${width}px ${language}: ${JSON.stringify(layout)}`);
   else assert.ok(layout.left<1&&layout.right<1,`${width}px ${language}: mobile edges`);
+  // Long reconstructions may wrap on narrow screens without shifting either label.
+  if(width===320){
+   const word=atlas.locator('#word');
+   const initial=await word.inputValue();
+   for(const value of await word.locator('option').evaluateAll(options=>options.map(option=>option.value))){
+    await word.selectOption(value);
+    await verifyTermAlignment();
+   }
+   await word.selectOption(initial);
+  }
  };
  for(const language of ['zh','en'])for(const width of [320,390,820,1024,1440])await atlasLayout(width,900,language);
  await atlasLayout(390,844,'zh');
