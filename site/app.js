@@ -911,7 +911,7 @@ function showDetailDialog(id){
  dialog.classList.toggle('word-detail',docked);
  document.body.classList.toggle('word-detail-open',docked);
  if(dialog.open&&(dialog.dataset.presentation==='modal')===docked)dialog.close();
- if(!dialog.open){dialog.dataset.presentation=docked?'docked':'modal';if(docked)dialog.show();else dialog.showModal();}
+ if(!dialog.open){dialog.dataset.presentation=docked?'docked':'modal';if(docked)dialog.show();else{dialog.showModal();$('#close')?.focus({preventScroll:true});}}
  document.querySelectorAll('.word-card-content').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.open===id)));
 }
 function openDetail(id){
@@ -924,7 +924,7 @@ function openDetail(id){
  saveNavigationPosition();
  const html=R[id]?reconstructionDetail(R[id]):W[id]?wordDetail(W[id]):C[id]?corpusDetail(C[id]):sourceDetail(S[id]);
  currentDetail=id;
- $('#detail-spelling-control').innerHTML=typeof spellingSelector==='function'?spellingSelector(W[id]||C[id]):'';
+ $('#detail-spelling-control').innerHTML=(W[id]||C[id])&&typeof spellingSelector==='function'?spellingSelector(W[id]||C[id]):'';
  $('#detail-entry-actions').innerHTML=wordHeaderActions(W[id]);
  $('#detail-label').textContent=W[id]?'词汇条目':C[id]?'语料详情':R[id]?'历史比较':'文献详情';
  $('#detail-corpus-search').innerHTML=C[id]&&!C[id].bookSentence?corpusWithinControls():'';

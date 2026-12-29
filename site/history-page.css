@@ -554,7 +554,6 @@ html:not([lang="en"]) .bi-en { display: none !important; }
 .history-flow-wrap svg {
   display: block;
   width: 100%;
-  min-width: 440px;
   height: auto;
 }
 .hf-node {
