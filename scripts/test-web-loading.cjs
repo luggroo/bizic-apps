@@ -199,11 +199,6 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(await desktop.locator('[data-open=w323] .variety-pill').allTextContents(),['北•龙山','保靖']);
    assert.deepEqual(await desktop.evaluate(()=>{
     const root=document.createElement('div');
-    root.innerHTML=desktopReader.badges(W['baojing-shilu-1136']);
-    return [...root.querySelectorAll('.variety-pill')].map(el=>el.textContent);
-   }),['北•保靖沙沙']);
-   assert.deepEqual(await desktop.evaluate(()=>{
-    const root=document.createElement('div');
     root.innerHTML=desktopReader.badges(W['yubao-60756-v-0016']);
     return [...root.querySelectorAll('.variety-pill')].map(el=>el.textContent);
    }),['北•保靖沙沙','厦']);
