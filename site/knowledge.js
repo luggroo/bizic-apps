@@ -719,10 +719,12 @@ window.LanguageAtlas = (() => {
     }
     function toneView() {
       const south = branch === '南部';
+      const copyBtn = '<button type="button" class="atlas-copy-btn" data-copy-table="1">复制表格</button>';
       const top =
         '<div class="atlas-sub"><strong>' +
         (south ? '下都单字调' : '叶氏调尾与各地调值') +
         '</strong>' +
+        copyBtn +
         (site ? '' : branchPicker()) +
         '</div>';
       if (south) {
@@ -780,7 +782,7 @@ window.LanguageAtlas = (() => {
         matrix +
         '<p class="toneIntro">碗米坡的「手」，《实录》记作 <span>tɕie³⁵</span>，语保记作 <span>tɕie¹³</span>，两者的叶氏调尾都写 <b>f</b>。</p>' +
         '<details class="wan"><summary>碗米坡的单字调与连读调</summary>' +
-        '<p>上表按拼写归类。同一个词在两份材料里，调尾也可能不同。</p>' +
+        '<p style="display:flex;align-items:center;gap:8px"><span>上表按拼写归类。同一个词在两份材料里，调尾也可能不同。</span>' + copyBtn + '</p>' +
         '<table aria-label="碗米坡同词记音"><thead><tr><th>词义</th><th>《实录》</th><th>语保 60823</th></tr></thead><tbody>' +
         [
           ['火', 'mi⁵⁵', '8', 'mi⁵⁵', '0059'],
@@ -1001,6 +1003,35 @@ window.LanguageAtlas = (() => {
     box.onpointerup = () => (drag = null);
     box.onpointercancel = () => (drag = null);
     root.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy-table]');
+      if (copyBtn) {
+        const tbl = copyBtn.closest('details,.atlas-sub')?.nextElementSibling?.matches?.('table')
+          ? copyBtn.closest('details,.atlas-sub').nextElementSibling
+          : copyBtn.closest('p,.atlas-sub')?.nextElementSibling?.matches?.('table')
+            ? copyBtn.closest('p,.atlas-sub').nextElementSibling
+            : root.querySelector('table');
+        if (tbl) {
+          const tsv = [...tbl.querySelectorAll('tr')].map((tr) =>
+            [...tr.querySelectorAll('th,td')].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).join('\t'),
+          ).join('\n');
+          const done = () => {
+            const orig = copyBtn.textContent;
+            copyBtn.textContent = '已复制';
+            setTimeout(() => (copyBtn.textContent = orig), 1400);
+          };
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(tsv).then(done).catch(() => {});
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = tsv;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); done(); } catch {}
+            ta.remove();
+          }
+        }
+        return;
+      }
       const route = e.target.closest('a[href^="#"]');
       if (route && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
         e.preventDefault();

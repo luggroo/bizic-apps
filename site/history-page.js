@@ -10,7 +10,7 @@ window.HistoryPage = (() => {
     rev: '',         // '' | 'revised' | 'new' | 'multi' | 'withdrawn' | 'loan'
     syl: '',         // '' | '1' | '2' | '3+'
     toneSup: '',     // '' | '稳' | '中' | '低'
-    detailMode: 'table' // 'table' | 'flow'
+    detailMode: 'flow' // 'table' | 'flow'
   };
 
   let unifiedCache = null;
@@ -1124,12 +1124,16 @@ window.HistoryPage = (() => {
   }
 
   function renderDetailModeTabs() {
+    const copyBtn = ui.detailMode === 'table'
+      ? `<button type="button" class="history-copy-btn" data-h-copy-table="1">${bi('复制表格', 'Copy table')}</button>`
+      : '';
     return `
       <div class="history-detail-bar" data-ui-content>
         <div class="history-coord-tabs" role="tablist">
-          <button type="button" role="tab" data-h-dmode="table" aria-selected="${ui.detailMode === 'table'}">${bi('表格', 'Table')}</button>
           <button type="button" role="tab" data-h-dmode="flow" aria-selected="${ui.detailMode === 'flow'}">${bi('流水图', 'Flow')}</button>
+          <button type="button" role="tab" data-h-dmode="table" aria-selected="${ui.detailMode === 'table'}">${bi('表格', 'Table')}</button>
         </div>
+        ${copyBtn}
       </div>
     `;
   }
@@ -1224,6 +1228,31 @@ window.HistoryPage = (() => {
   window.addEventListener('scroll', hideTooltip, true);
 
   document.addEventListener('click', e => {
+    const copyBtn = e.target.closest?.('[data-h-copy-table]');
+    if (copyBtn) {
+      const tbl = copyBtn.closest('#detail-body')?.querySelector('.history-dtable');
+      if (tbl) {
+        const tsv = [...tbl.querySelectorAll('tr')].map(tr =>
+          [...tr.querySelectorAll('th,td')].map(cell => cell.textContent.replace(/↗/g, '').replace(/\s+/g, ' ').trim()).join('\t')
+        ).join('\n');
+        const done = () => {
+          const orig = copyBtn.innerHTML;
+          copyBtn.textContent = t('已复制', 'Copied');
+          setTimeout(() => { copyBtn.innerHTML = orig; }, 1400);
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(tsv).then(done).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = tsv;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch {}
+          ta.remove();
+        }
+      }
+      return;
+    }
     const svgOpen = e.target.closest?.('g[data-open]');
     if (svgOpen && svgOpen.dataset.open) {
       hideTooltip();

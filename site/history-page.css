@@ -502,6 +502,27 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   gap: 10px;
   margin: 12px 0 10px;
 }
+.history-copy-btn {
+  border: 1px solid #e0d3d0;
+  background: #ffffff;
+  color: #6f5f5c;
+  border-radius: 5px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.history-copy-btn:hover {
+  background: #f8efed;
+  color: #923729;
+  border-color: #d6b6af;
+}
+.history-dtable,
+.history-dtable th,
+.history-dtable td {
+  user-select: text;
+  -webkit-user-select: text;
+}
 .history-dtable tr.dg-pbz td.hd-loc { border-left-color: #923729; color: #923729; }
 .history-dtable tr.dg-pbz .hd-dot { background: #923729; }
 .history-dtable tr.dg-pbz td { background: #fcf8f7; }
