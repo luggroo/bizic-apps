@@ -19,3 +19,9 @@ body[data-entry-page] #detail[open] {
   border-top: 1px solid var(--line);
   background: white;
 }
+/* The standalone reader retains its compact sense link; the routed detail
+   can align the full-width link with the historical comparison section. */
+body[data-entry-page] #detail-body .word-entry-form .sense-link {
+  width: fit-content;
+  max-width: 100%;
+}
