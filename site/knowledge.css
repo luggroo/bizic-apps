@@ -1258,22 +1258,24 @@ html[lang='en'] #language-atlas #atlas-legend button {
   }
 }
 
-/* On wide screens the map and the history preview share their top and bottom
-   edges. Longer comparisons can grow; grammar and source lists retain their
-   natural height instead of stretching the map with every expanded section. */
+/* Keep the desktop map height constant across all three tabs so switching tabs
+   never shifts or rescales the map, while aligning the history preview bottom
+   edge with the map bottom. */
 @media (min-width: 796px) {
-  #language-atlas:has(#atlas-tabs [data-pane="0"][aria-pressed="true"]) .atlas,
+  #language-atlas {
+    --atlas-map-h: clamp(488px, calc(100svh - 210px), min(640px, 52vw));
+    align-items: start;
+  }
+  #language-atlas #mapbox {
+    height: var(--atlas-map-h);
+  }
   #language-atlas:has(#atlas-tabs [data-pane="0"][aria-pressed="true"]) .reading {
     display: flex;
     flex-direction: column;
+    min-height: calc(65px + var(--atlas-map-h));
   }
-  #language-atlas:has(#atlas-tabs [data-pane="0"][aria-pressed="true"]) :is(.strip, #atlas-tabs) {
+  #language-atlas:has(#atlas-tabs [data-pane="0"][aria-pressed="true"]) #atlas-tabs {
     flex: none;
-  }
-  #language-atlas:has(#atlas-tabs [data-pane="0"][aria-pressed="true"]) #mapbox {
-    flex: 1;
-    height: auto;
-    min-height: clamp(440px, 42vw, 550px);
   }
   #language-atlas:has(#atlas-tabs [data-pane="0"][aria-pressed="true"]) :is(#atlas-content, .matrix) {
     display: flex;
