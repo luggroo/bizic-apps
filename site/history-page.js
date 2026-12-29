@@ -453,8 +453,15 @@ window.HistoryPage = (() => {
     return out;
   }
 
+  // A quoted example can qualify a reading. Keep its context out of the IPA
+  // and never rank it against the citation form as a competing variant.
+  const contextNote = /\s+in\s+(?=')/;
+  function normalizeReflexNotes(raw) {
+    return String(raw || '').replace(/''(?=[\u4e00-\u9fff])/g, "'");
+  }
+
   function parseAttSyls(v) {
-    let s = normLawIPA(v).replace(/'[^']*'/g, '').replace(/\[[^\]]*\]/g, '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '').replace(/[;；,，。?？]/g, ' ').trim();
+    let s = normLawIPA(normalizeReflexNotes(v)).replace(/'[^']*'/g, '').replace(/\[[^\]]*\]/g, '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '').replace(/[;；,，。?？]/g, ' ').trim();
     s = s.replace(/(\d{2})-\d{2}/g, '$1');
     const syls = [];
     const re = /([^\d\s\-·]+)(\d{1,3})?/g;
@@ -596,6 +603,7 @@ window.HistoryPage = (() => {
   function filterNorthVariantsByPNT(raw, pntForm, loc) {
     const s = String(raw || '').trim();
     if (!s || !pntForm) return s;
+    if (contextNote.test(s)) return s.replace(/[;；]\s*/g, ';\n');
     const vars = s.split(/\s*(?:[/／;；]|\n)\s*/).map(x => x.trim()).filter(Boolean);
     if (vars.length <= 1) return s;
     // Keep explicit pronoun case doublets (nom. / acc.) intact
@@ -670,9 +678,10 @@ window.HistoryPage = (() => {
   }
 
   function cleanFlowIPA(raw) {
-    let s = String(raw || '').split('\n')[0];
-    s = s.replace(/\s*'[^']*'/g, '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s*（[^）]*）/g, '').replace(/\s*\([^)]*\)/g, '');
-    s = s.replace(/[;；,，\s]+$/g, '').trim();
+    let s = normalizeReflexNotes(raw).split('\n')[0];
+    s = s.replace(contextNote, ' ').replace(/\s*'[^']*'/g, '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s*（[^）]*）/g, '').replace(/\s*\([^)]*\)/g, '');
+    // Some cells end in an unquoted gloss or a Chinese transcription.
+    s = s.replace(/\s+[\u4e00-\u9fff]+(?=[;；,，\s]*$)/, '').replace(/[;；,，\s]+$/g, '').trim();
     if (s.length > 18 && s.includes('/')) {
       const first = s.split(/\s*[/／]\s*/)[0].trim();
       if (first) s = first;
@@ -681,16 +690,21 @@ window.HistoryPage = (() => {
   }
 
   function formatDialectText(raw, enMode) {
-    let s = String(raw || '').trim();
+    let s = normalizeReflexNotes(raw).trim();
     s = s.replace(/;\s*$/gm, '').replace(/;\s+(?=')/g, ' ');
-    s = s.replace(/'([^']*)'/g, (_, inner) => {
+    s = s.replace(/(\s+in\s+)?'([^']*)'/g, (_, context, inner) => {
       const m = inner.match(/^([^()]+?)\s*\(([^()]+)\)$/);
       if (m) {
         const a = m[1].trim(), b = m[2].trim();
         const aHasZh = /[\u4e00-\u9fff]/.test(a), bHasZh = /[\u4e00-\u9fff]/.test(b);
-        if (aHasZh && !bHasZh) return enMode ? `(${b})` : `（${a}）`;
-        if (!aHasZh && bHasZh) return enMode ? `(${a})` : `（${b}）`;
+        if (aHasZh !== bHasZh) {
+          const [zh, en] = aHasZh ? [a, b] : [b, a];
+          const gloss = enMode ? en : zh;
+          if (context) return enMode ? ` (in “${gloss}”)` : `（“${gloss}”中）`;
+          return enMode ? `(${gloss})` : `（${gloss}）`;
+        }
       }
+      if (context) return enMode ? ` (in “${inner.trim()}”)` : `（“${inner.trim()}”中）`;
       const hasZh = /[\u4e00-\u9fff]/.test(inner);
       const hasLat = /[a-zA-Z]/.test(inner);
       if (hasLat && !hasZh) return enMode ? `(${inner.trim()})` : '';
@@ -1223,6 +1237,20 @@ window.HistoryPage = (() => {
     return typeof phon === 'function' ? phon(w.term || '') : String(w.term || '');
   }
 
+  // The standalone reader loads just the requested entry. Offline packages
+  // have no entry page and use the in-app detail controls instead.
+  function dictionaryTarget(w, fallbackTag) {
+    if (document.documentElement.dataset?.edition === 'offline') {
+      return { tag: fallbackTag, attrs: `${fallbackTag === 'button' ? 'type="button" ' : ''}data-open="${E(w.id)}"` };
+    }
+    return { tag: 'a', attrs: `href="${E(wordSharePath(w.id))}"` };
+  }
+
+  function dictionaryLink(w, label = E(wordLinkLabel(w)), attrs = '') {
+    const target = dictionaryTarget(w, 'button');
+    return `<${target.tag} class="hd-link history-ipa" ${target.attrs} ${attrs}>${label}<span class="hd-link-icon">↗</span></${target.tag}>`;
+  }
+
   function renderUnifiedDialectTable(pbzRec, pntRec, rows, opts = {}) {
     const trs = [];
     const currentLoc = opts.currentLoc || '';
@@ -1264,17 +1292,14 @@ window.HistoryPage = (() => {
         const firstWord = row.words[0];
         const paperHTML = formatDialectHTML(row.paper.val);
         if (firstWord) {
-          const extras = row.words.slice(1).map(w =>
-            `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(wordLinkLabel(w))}<span class="hd-link-icon">↗</span></button>`
-          ).join('');
-          cellHTML = `<button type="button" class="hd-link history-ipa" style="white-space:pre-wrap" data-open="${E(firstWord.id)}" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}" data-tip-zh="${escAttr(t('点击查看网站词条', 'Open dictionary entry'))}" data-tip-en="Open dictionary entry">${paperHTML}<span class="hd-link-icon">↗</span></button>${extras ? `<span class="hd-extra-links">${extras}</span>` : ''}`;
+          const extras = row.words.slice(1).map(w => dictionaryLink(w)).join('');
+          const attrs = `style="white-space:pre-wrap" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}" data-tip-zh="点击查看网站词条" data-tip-en="Open dictionary entry"`;
+          cellHTML = dictionaryLink(firstWord, paperHTML, attrs) + (extras ? `<span class="hd-extra-links">${extras}</span>` : '');
         } else {
           cellHTML = `<span class="history-ipa" style="white-space:pre-wrap" tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}">${paperHTML}</span>`;
         }
       } else if (row.words.length) {
-        cellHTML = row.words.map(w =>
-          `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(wordLinkLabel(w))}<span class="hd-link-icon">↗</span></button>`
-        ).join(' · ');
+        cellHTML = row.words.map(w => dictionaryLink(w)).join(' · ');
       }
 
       const isCur = currentLoc && row.key === currentLoc;
@@ -1386,19 +1411,19 @@ window.HistoryPage = (() => {
       const noteLine = fullNote && fullNote !== val ? fullNote : '';
       const clickHint = w ? t('点击查看词条', 'Click to open word') : '';
       const tipBody = [noteLine, clickHint].filter(Boolean).join(' · ');
-      const openAttr = w ? `data-open="${E(w.id)}"` : '';
+      const target = w ? dictionaryTarget(w, 'g') : { tag: 'g', attrs: '' };
       const lblW = estTextW(locLbl, 12.5);
       const valMaxW = Math.max(60, leafW - 22 - lblW - 10 - 18);
       const valFit = fitSvgTextAttrs(val, valMaxW, 13, 9.5);
       const valRight = leafX + leafW - 19;
       nodes.push(`
-        <g class="hf-node ${w ? 'is-link' : ''}" ${openAttr} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcBase)}" data-tip-zh="${escAttr(tipBody)}" data-tip-en="${escAttr(tipBody)}">
+        <${target.tag} class="hf-node ${w ? 'is-link' : ''}" ${target.attrs} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcBase)}" data-tip-zh="${escAttr(tipBody)}" data-tip-en="${escAttr(tipBody)}">
           <rect x="${leafX}" y="${y - 12}" width="${leafW}" height="24" rx="4" fill="${isCur ? '#fceee9' : c.fill}" stroke="${isCur ? '#923729' : c.border}" stroke-width="${isCur ? '1.8' : '1.1'}"/>
           <circle cx="${leafX + 12}" cy="${y}" r="3.2" fill="${c.bright}"/>
           <text x="${leafX + 21}" y="${y + 4.4}" font-size="12.5" font-weight="${isCur ? '700' : '500'}" fill="${c.ink}">${E(locLbl)}</text>
           <text x="${valRight}" y="${y + 4.4}" text-anchor="end" class="history-ipa" font-family="var(--ipa-font)" font-size="${valFit.fs}"${valFit.tl} font-weight="${isCur ? '600' : '400'}" fill="#2c2220">${E(val)}</text>
           ${w ? `<text x="${leafX + leafW - 6}" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
-        </g>
+        </${target.tag}>
       `);
     };
 
@@ -1531,7 +1556,7 @@ window.HistoryPage = (() => {
       return `
         <div data-ui-content>
           <div class="row"><h2 class="grow">${titleHTML}</h2><span class="pill">${E(r.id)}</span></div>
-          ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${E(r.nt)}</p>` : ''}
+          ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${r.ntEn ? bi(E(r.nt), E(r.ntEn)) : E(r.nt)}</p>` : ''}
           ${pbzNote}
           ${renderDetailModeTabs(ui.detailMode, 'data-h-dmode')}
           ${bodyHTML}
