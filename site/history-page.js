@@ -38,7 +38,7 @@ window.HistoryPage = (() => {
   const N_LABELS = {
     TS21: ['他砂', 'Tasha'],
     PJ: ['坡脚', 'Pojiao'],
-    '60757': ['龙山', 'Longshan'],
+    '60757': ['语保60757', 'Yubao 60757'],
     FX: ['拉西峒', 'Laxidong'],
     BJ: ['保靖', 'Baojing'],
     '60823': ['碗米坡', 'Wanmipo'],
@@ -64,7 +64,7 @@ window.HistoryPage = (() => {
     '小龙热': ['小龙热', 'Xiaolongre'],
     '他砂词典': ['他砂', 'Tasha'],
     '坡脚词典': ['坡脚', 'Pojiao'],
-    '语保龙山': ['龙山', 'Longshan'],
+    '语保龙山': ['语保60757', 'Yubao 60757'],
     '语保碗米坡': ['碗米坡', 'Wanmipo']
   };
 
@@ -773,7 +773,7 @@ window.HistoryPage = (() => {
     { key: 'pojiao',     zh: '坡脚',       en: 'Pojiao',         group: 'husi',  core: true },
     { key: 'dianfang',   zh: '靛房',       en: 'Dianfang',       group: 'husi',  core: true },
     { key: 'laxidong',   zh: '拉西峒',     en: 'Laxidong',       group: 'husi',  core: true },
-    { key: 'longshan',   zh: '龙山',       en: 'Longshan',       group: 'husi',  core: false },
+    { key: 'longshan',   zh: '语保60757',  en: 'Yubao 60757',    group: 'husi',  core: false },
     { key: 'xiaolongre', zh: '小龙热',     en: 'Xiaolongre',     group: 'husi',  core: false },
     { key: 'duogu',      zh: '多谷',       en: 'Duogu',          group: 'husi',  core: false },
     { key: 'wanmipo',    zh: '碗米坡',     en: 'Wanmipo',        group: 'sasa',  core: true },
