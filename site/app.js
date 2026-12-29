@@ -841,7 +841,7 @@ function wordDetail(w){
    ${w.zh&&w.en&&w.en!==w.zh?`<p class="sub word-detail-english" lang="en" data-ui-content>${E(w.en)}</p>`:''}
    ${more?`<details class="extended"><summary data-ui-english="${more} more meanings">其余 ${more} 项释义</summary><p data-ui-content>${E(glosses.slice(shown).join('；'))}</p></details>`:''}`;
  const examples=reader?reader.examples(w):typeof wordEntryExamplesHTML==='function'?wordEntryExamplesHTML(w):'';
- const extra=examples+links+historySection+provenance;
+ const extra=links+examples+historySection+provenance;
  const witness=w.attestations?.length===1?w.attestations[0]:null;
  const reviewed=witness?.dictionarySource?.printedIPA||(witness?.originalTerm&&witness.parserCorrection);
  const correctionBadge=reviewed?(witness.correctionStatus==='unverif'?

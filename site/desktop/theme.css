@@ -232,7 +232,7 @@ body #detail #detail-body .entry-heading:before {content:'';flex-basis:100%;orde
 body #detail #detail-body .word-entry-form h1.word {font-size:clamp(44px,4.6vw,65px);line-height:1.23;color:var(--accent)}
 body #detail-body .word-entry-definition h2 {font:600 26px/1.6 var(--han)}
 body #detail-body .word-entry-definition .word-detail-english {font-size:18px;color:var(--muted)}
-body #detail-body .word-entry-examples {margin:24px 0 12px;border-top-color:var(--border)}
+body #detail-body .word-entry-examples {margin:14px 0 0;padding:16px 0;border-top-color:var(--border)}
 body #detail-body .word-entry-examples .example-title {display:flex;justify-content:space-between;align-items:center}
 body #detail-body .example-title h3 {font:600 18px/1.5 var(--han)}
 body .example-title button {font-size:13px;color:var(--muted);background:none;border:0;border-bottom:1px dotted currentColor;border-radius:0;padding:2px}
@@ -243,10 +243,12 @@ body #detail-body .word-entry-examples .word-example-meaning {font-size:16px;col
 .example-page.on-demand {opacity:0;pointer-events:none}
 .word-entry-examples:has([data-pages][aria-pressed=true]) .on-demand,.word-entry-examples li:is(:hover,:focus-within) .on-demand {opacity:1;pointer-events:auto}
 body #detail-body .word-entry-form .reading-evidence {padding:0;margin:0;border:0;border-radius:0;border-top:1px solid var(--border);background:transparent}
-body #detail-body .word-entry-form .reading-evidence>summary {display:flex;align-items:baseline;gap:9px;list-style:none;cursor:pointer;padding:16px 0}
+body #detail-body .word-entry-form .reading-evidence>summary {display:flex;align-items:baseline;gap:9px;list-style:none;cursor:pointer;padding:16px 0;font:600 18px/1.5 var(--han)}
 body #detail-body .word-entry-form .reading-evidence>summary:after {content:'+';margin-left:auto;color:var(--link);font:20px/1 var(--ui-font)}
 body #detail-body .word-entry-form .reading-evidence[open]>summary:after {content:'−'}
-body #detail-body .word-entry-form .sense-link {width:100%;padding:14px 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;margin:0}
+body #detail-body .word-entry-form .sense-link {width:100%;padding:12px 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;margin:14px 0 0}
+body #detail-body .word-entry-form .sense-link+.word-entry-examples {margin-top:0}
+body #detail-body .word-entry-form .word-entry-definition+:is(.word-entry-history,.reading-evidence) {margin-top:14px}
 body #detail-body .word-entry-form .word-entry-history {margin:0;padding:16px 0;border:0;border-top:1px solid var(--border);background:transparent}
 body #detail-body .word-entry-form .word-entry-history .weh-title h3 {font:600 18px/1.5 var(--han)}
 body #detail-body .entry-gloss {align-items:baseline}
