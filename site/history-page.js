@@ -10,12 +10,14 @@ window.HistoryPage = (() => {
     rev: '',         // '' | 'revised' | 'new' | 'multi' | 'withdrawn' | 'loan'
     syl: '',         // '' | '1' | '2' | '3+'
     toneSup: '',     // '' | '稳' | '中' | '低'
-    detailMode: 'flow' // 'table' | 'flow'
+    detailMode: 'flow', // 'table' | 'flow'
+    wordMode: 'flow'    // 'table' | 'flow'
   };
 
   let unifiedCache = null;
   let pbzNoToId = null;
   let pntById = null;
+  let wordToRecsCache = null;
   let lastDetailRec = null;
 
   function bi(zh, en) {
@@ -279,7 +281,7 @@ window.HistoryPage = (() => {
       return `
         <svg viewBox="0 0 640 486" style="min-width:480px;max-height:450px">
           <text x="80" y="16" text-anchor="middle" font-size="12.5" fill="#294e89" font-weight="600">${t('南部', 'Southern')}</text>
-          <text x="320" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">PBz</text>
+          <text x="320" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">${t('原始土家语', 'Proto Bizic')}</text>
           <text x="556" y="16" text-anchor="middle" font-size="12.5" fill="#7a2c2f" font-weight="600">PNT</text>
           ${lines}
           ${RHYME_MAP.south.map(s => `
@@ -316,7 +318,7 @@ window.HistoryPage = (() => {
       return `
         <svg viewBox="0 0 700 242" style="min-width:480px;max-height:245px">
           <text x="72" y="16" text-anchor="middle" font-size="12.5" fill="#294e89" font-weight="600">${t('南部', 'Southern')}</text>
-          <text x="258" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">PBz</text>
+          <text x="258" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">${t('原始土家语', 'Proto Bizic')}</text>
           <text x="454" y="16" text-anchor="middle" font-size="12.5" fill="#7a2c2f" font-weight="600">PNT</text>
           <text x="618" y="16" text-anchor="middle" font-size="12.5" fill="#4f3f3d" font-weight="600">${t('北部', 'Northern')}</text>
           ${TONE_MAP.map(d => {
@@ -360,7 +362,7 @@ window.HistoryPage = (() => {
     return `
       <svg viewBox="0 0 680 268" style="min-width:500px;max-height:268px">
         <text x="90" y="16" text-anchor="middle" font-size="12.5" fill="#294e89" font-weight="600">${t('南部', 'Southern')}</text>
-        <text x="332" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">PBz</text>
+        <text x="332" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">${t('原始土家语', 'Proto Bizic')}</text>
         <text x="580" y="16" text-anchor="middle" font-size="12.5" fill="#7a2c2f" font-weight="600">PNT</text>
         ${INIT_MAP.map(d => {
           const on = !k || k === d.id;
@@ -1221,24 +1223,30 @@ window.HistoryPage = (() => {
     return typeof phon === 'function' ? phon(w.term || '') : String(w.term || '');
   }
 
-  function renderUnifiedDialectTable(pbzRec, pntRec, rows) {
+  function renderUnifiedDialectTable(pbzRec, pntRec, rows, opts = {}) {
     const trs = [];
+    const currentLoc = opts.currentLoc || '';
 
     // PBz row inside table
     if (pbzRec) {
-      const pbzVal = pbzRec.revStatus === 'withdrawn'
+      const pbzForm = pbzRec.revStatus === 'withdrawn'
         ? `<span class="history-ipa rev-withdrawn">${reconstructionForm(pbzRec.origProto)}</span>`
         : pbzRec.protoChanged && pbzRec.origProto
           ? `<span class="history-ipa rev-diff" tabindex="0" data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(pbzRec.origProto)}" data-tip-zh="${escAttr(pbzRec.reasonZh)}" data-tip-en="${escAttr(pbzRec.reasonEn)}">${reconstructionForm(pbzRec.proto)}</span>`
           : `<span class="history-ipa">${reconstructionForm(pbzRec.proto || '—')}</span>`;
-      trs.push(`<tr class="dg-pbz"><td class="hd-loc"><span class="hd-dot"></span>${bi('原始土家语 PBz', 'PBz')}</td><td>${pbzVal}</td></tr>`);
+      const pbzVal = opts.inWordEntry
+        ? `<a class="hd-link history-ipa" style="color:#923729" href="?id=${encodeURIComponent(pbzRec.id)}#history" data-open="${E(pbzRec.id)}">${pbzForm}<span class="hd-link-icon">↗</span></a>`
+        : pbzForm;
+      trs.push(`<tr class="dg-pbz"><td class="hd-loc"><span class="hd-dot"></span>${bi('原始土家语', 'Proto Bizic')}</td><td>${pbzVal}</td></tr>`);
     }
 
     // First Northern row: 北部 (PNT) — same font size as dialect rows, distinct color
     const pntLinks = pntRec ? [{ id: pntRec.id, pnt: pntRec.pf || pntRec.p3 }] : (pbzRec?.pntLinks || []);
     if (pntLinks.length || pbzRec?.pnt) {
       const pntVal = pntLinks.length
-        ? pntLinks.map(l => pntRec ? `<span class="history-ipa h-pnt-form">${reconstructionForm(l.pnt)}</span>` : `<button type="button" class="hd-link history-ipa" style="color:#7a2c2f" data-open="${E(l.id)}">${reconstructionForm(l.pnt)}<span class="hd-link-icon">↗</span></button>`).join(' · ')
+        ? pntLinks.map(l => (pntRec && !opts.inWordEntry)
+          ? `<span class="history-ipa h-pnt-form">${reconstructionForm(l.pnt)}</span>`
+          : `<a class="hd-link history-ipa" style="color:#7a2c2f" href="?id=${encodeURIComponent(l.id)}#history" data-open="${E(l.id)}">${reconstructionForm(l.pnt)}<span class="hd-link-icon">↗</span></a>`).join(' · ')
         : `<span class="history-ipa h-pnt-form">${reconstructionForm(pbzRec.pnt)}</span>`;
       trs.push(`<tr class="dg-pnt${trs.length ? ' hd-gap' : ''}"><td class="hd-loc"><span class="hd-dot"></span>${bi('北部', 'Northern')}</td><td>${pntVal}</td></tr>`);
     }
@@ -1269,7 +1277,8 @@ window.HistoryPage = (() => {
         ).join(' · ');
       }
 
-      trs.push(`<tr class="dg-${row.group}${addGap ? ' hd-gap' : ''}"><td class="hd-loc"><span class="hd-dot"></span>${E(isEn() ? row.en : row.zh)}</td><td>${cellHTML}</td></tr>`);
+      const isCur = currentLoc && row.key === currentLoc;
+      trs.push(`<tr class="dg-${row.group}${addGap ? ' hd-gap' : ''}${isCur ? ' is-current' : ''}"><td class="hd-loc"><span class="hd-dot"></span>${E(isEn() ? row.en : row.zh)}</td><td>${cellHTML}</td></tr>`);
     }
 
     if (!trs.length) return '';
@@ -1303,7 +1312,8 @@ window.HistoryPage = (() => {
     return { fs, tl };
   }
 
-  function renderEntryFlowSVG(pbzRec, pntRec, rows) {
+  function renderEntryFlowSVG(pbzRec, pntRec, rows, opts = {}) {
+    const currentLoc = opts.currentLoc || '';
     const attested = rows.filter(r => r.paper || r.words.length);
     const north = attested.filter(r => r.group !== 'south');
     const south = attested.filter(r => r.group === 'south');
@@ -1317,7 +1327,9 @@ window.HistoryPage = (() => {
     const southY = south.length ? (14 + north.length * rowH + gapBetween + (south.length * rowH) / 2) : 0;
 
     const pntFormText = pntRec ? (pntRec.pf || pntRec.p3) : (pbzRec?.pntLinks?.[0]?.pnt || pbzRec?.pnt || '');
+    const pntLinkId = pntRec ? pntRec.id : (pbzRec?.pntLinks?.[0]?.id || '');
     const pbzFormText = pbzRec ? (pbzRec.revStatus === 'withdrawn' ? pbzRec.origProto : pbzRec.proto) : '';
+    const pbzLbl = t('原始土家语', 'Proto Bizic');
 
     // Precompute clean leaf labels & IPA forms so boxes never clip or overlap
     const prepLeaf = r => {
@@ -1331,7 +1343,7 @@ window.HistoryPage = (() => {
     const southLeaves = south.map(prepLeaf);
     const allLeaves = [...northLeaves, ...southLeaves];
 
-    const pbzW = pbzFormText ? Math.min(162, Math.max(114, Math.ceil(estTextW(pbzFormText, 13) + 22))) : 0;
+    const pbzW = pbzFormText ? Math.min(172, Math.max(118, Math.ceil(Math.max(estTextW(pbzLbl, 12.5), estTextW(pbzFormText, 13)) + 24))) : 0;
     const pntX = pbzFormText ? (8 + pbzW + 26) : 8;
     const pntW = Math.min(196, Math.max(122, Math.ceil(estTextW(pntFormText || '—', 13) + 22)));
     const leafX = pntX + pntW + 30;
@@ -1346,18 +1358,19 @@ window.HistoryPage = (() => {
     const nodes = [];
     const paths = [];
 
-    // Connectors & PBz root (uniform 13px IPA, bold for proto)
+    // Connectors & Proto Bizic root (uniform 13px IPA, bold for proto)
     if (pbzFormText) {
       if (north.length) paths.push(`<path d="${curve(8 + pbzW, pbzY, pntX, pntY)}" fill="none" stroke="#b89c95" stroke-width="1.5"/>`);
       if (south.length) paths.push(`<path d="${curve(8 + pbzW, pbzY, pntX, southY)}" fill="none" stroke="#aebcd1" stroke-width="1.5"/>`);
       const pbzTip = pbzRec.protoChanged && pbzRec.origProto
         ? `data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(pbzRec.origProto)}" data-tip-zh="${escAttr(pbzRec.reasonZh)}" data-tip-en="${escAttr(pbzRec.reasonEn)}"`
         : '';
+      const pbzOpen = opts.inWordEntry && pbzRec.id ? `data-open="${E(pbzRec.id)}" tabindex="0"` : '';
       const pbzFit = fitSvgTextAttrs(pbzFormText, pbzW - 14, 13, 9.5);
       nodes.push(`
-        <g class="hf-node" ${pbzTip}>
+        <g class="hf-node${pbzOpen ? ' is-link' : ''}" ${pbzOpen} ${pbzTip}>
           <rect x="8" y="${pbzY - 21}" width="${pbzW}" height="42" rx="6" fill="#fcf8f7" stroke="#923729" stroke-width="1.5"/>
-          <text x="${8 + pbzW / 2}" y="${pbzY - 4}" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="700">PBz</text>
+          <text x="${8 + pbzW / 2}" y="${pbzY - 4}" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="700">${E(pbzLbl)}</text>
           <text x="${8 + pbzW / 2}" y="${pbzY + 13}" text-anchor="middle" class="history-ipa" font-family="var(--ipa-font)" font-size="${pbzFit.fs}"${pbzFit.tl} fill="#2c2220" font-weight="700">${formatProtoSVG(pbzFormText)}</text>
         </g>
       `);
@@ -1365,6 +1378,7 @@ window.HistoryPage = (() => {
 
     const pushLeaf = (lf, y, c) => {
       const { r, raw, val, locLbl, w } = lf;
+      const isCur = Boolean(currentLoc && r.key === currentLoc);
       const srcBase = r.paper
         ? (isEn() ? r.paper.sourceEn : r.paper.sourceZh)
         : (w?.dialect || t('网站词典', 'Dictionary'));
@@ -1379,10 +1393,10 @@ window.HistoryPage = (() => {
       const valRight = leafX + leafW - (w ? 19 : 8);
       nodes.push(`
         <g class="hf-node ${w ? 'is-link' : ''}" ${openAttr} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcBase)}" data-tip-zh="${escAttr(tipBody)}" data-tip-en="${escAttr(tipBody)}">
-          <rect x="${leafX}" y="${y - 12}" width="${leafW}" height="24" rx="4" fill="${c.fill}" stroke="${c.border}" stroke-width="1.1"/>
+          <rect x="${leafX}" y="${y - 12}" width="${leafW}" height="24" rx="4" fill="${isCur ? '#fceee9' : c.fill}" stroke="${isCur ? '#923729' : c.border}" stroke-width="${isCur ? '1.8' : '1.1'}"/>
           <circle cx="${leafX + 12}" cy="${y}" r="3.2" fill="${c.bright}"/>
-          <text x="${leafX + 21}" y="${y + 4.4}" font-size="12.5" font-weight="500" fill="${c.ink}">${E(locLbl)}</text>
-          <text x="${valRight}" y="${y + 4.4}" text-anchor="end" class="history-ipa" font-family="var(--ipa-font)" font-size="${valFit.fs}"${valFit.tl} font-weight="400" fill="#2c2220">${E(val)}</text>
+          <text x="${leafX + 21}" y="${y + 4.4}" font-size="12.5" font-weight="${isCur ? '700' : '500'}" fill="${c.ink}">${E(locLbl)}</text>
+          <text x="${valRight}" y="${y + 4.4}" text-anchor="end" class="history-ipa" font-family="var(--ipa-font)" font-size="${valFit.fs}"${valFit.tl} font-weight="${isCur ? '600' : '400'}" fill="#2c2220">${E(val)}</text>
           ${w ? `<text x="${leafX + leafW - 6}" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
         </g>
       `);
@@ -1391,8 +1405,9 @@ window.HistoryPage = (() => {
     // 北部 (PNT) intermediate node (uniform 13px IPA, bold)
     if (northLeaves.length) {
       const pntFit = fitSvgTextAttrs(pntFormText || '—', pntW - 14, 13, 8.8);
+      const pntOpen = opts.inWordEntry && pntLinkId ? `data-open="${E(pntLinkId)}" tabindex="0"` : '';
       nodes.push(`
-        <g class="hf-node">
+        <g class="hf-node${pntOpen ? ' is-link' : ''}" ${pntOpen}>
           <rect x="${pntX}" y="${pntY - 21}" width="${pntW}" height="42" rx="6" fill="#fbf6f6" stroke="#7a2c2f" stroke-width="1.3"/>
           <text x="${pntX + pntW / 2}" y="${pntY - 4}" text-anchor="middle" font-size="12.5" fill="#7a2c2f" font-weight="700">${t('北部', 'Northern')}</text>
           <text x="${pntX + pntW / 2}" y="${pntY + 13}" text-anchor="middle" class="history-ipa" font-family="var(--ipa-font)" font-size="${pntFit.fs}"${pntFit.tl} font-weight="600" fill="#7a2c2f">${formatProtoSVG(pntFormText || '—')}</text>
@@ -1427,15 +1442,86 @@ window.HistoryPage = (() => {
     return `<div class="history-flow-wrap"><svg viewBox="0 0 ${W} ${H}">${paths.join('')}${nodes.join('')}</svg></div>`;
   }
 
-  function renderDetailModeTabs() {
-    const copyBtn = ui.detailMode === 'table'
+  function formatStForm(raw) {
+    const s = String(raw || '');
+    if (!isEn()) return s;
+    return s
+      .replaceAll('茶堡 ', 'Japhug ')
+      .replaceAll('卓克基 ', 'Cogtse ')
+      .replaceAll('古藏 ', 'OT ')
+      .replaceAll('将来 ', 'fut. ')
+      .replaceAll('（借）', '(loan)').replaceAll('(借)', '(loan)')
+      .replaceAll('(价)', '(price)')
+      .replaceAll('(背负)', '(carry on back)')
+      .replaceAll('(啜泣)', '(sob)')
+      .replaceAll('(暂比)', '(tent.)')
+      .replaceAll('存疑', 'uncert.')
+      .replaceAll('排除', 'excl.');
+  }
+
+  function stEntryForPbz(pbzRec) {
+    if (!pbzRec?.no) return null;
+    const map = window.HISTORY_REVISIONS?.ST_COMPARISONS;
+    return map ? (map[String(pbzRec.no)] || null) : null;
+  }
+
+  // Full Sino-Tibetan comparison block (with notes & exclusions) — lives inside the Historical Comparison modal
+  function renderSTModalBlock(pbzRec) {
+    const st = stEntryForPbz(pbzRec);
+    if (!st) return '';
+    const statusMap = {
+      I:   ['同源', 'Cognate', 'st-i'],
+      II:  ['部分对应', 'Partial match', 'st-ii'],
+      III: ['排除比较', 'Excluded', 'st-iii']
+    };
+    const [sZh, sEn, sCls] = statusMap[st.status] || statusMap.I;
+    const items = [
+      st.wt  && [t('藏文', 'WT'), formatStForm(st.wt)],
+      st.gy  && [t('嘉绒', 'Gyalrongic'), formatStForm(st.gy)],
+      st.plb && [t('缅彝', 'PLB'), formatStForm(st.plb)]
+    ].filter(Boolean);
+    const secStr = isEn() ? String(st.sec || '').replace('表 ', 'Table ') : String(st.sec || '');
+    const note = isEn() ? (st.noteEn || st.noteZh || '') : (st.noteZh || '');
+    return `
+      <section class="history-st-box" data-ui-content>
+        <div class="history-st-head">
+          <h3>${bi('汉藏语比较', 'Sino-Tibetan Comparison')}</h3>
+          <span class="history-st-tag ${sCls}">${bi(sZh, sEn)}</span>
+          ${secStr ? `<span class="history-st-sec">${E(secStr)}</span>` : ''}
+        </div>
+        ${items.length ? `<dl class="history-st-grid">${items.map(([k, v]) => `<dt>${E(k)}</dt><dd class="history-ipa">${E(v)}</dd>`).join('')}</dl>` : ''}
+        ${note ? `<p class="history-st-note">${E(note)}</p>` : ''}
+      </section>
+    `;
+  }
+
+  // Compact bare-data Sino-Tibetan cognate strip for word entries (Group I/II only, zero explanatory prose)
+  function renderSTWordStrip(pbzRec) {
+    const st = stEntryForPbz(pbzRec);
+    if (!st || st.status === 'III') return '';
+    const items = [
+      st.wt  && [t('藏文', 'WT'), formatStForm(st.wt)],
+      st.gy  && [t('嘉绒', 'Gyalrongic'), formatStForm(st.gy)],
+      st.plb && [t('缅彝', 'PLB'), formatStForm(st.plb)]
+    ].filter(Boolean);
+    if (!items.length) return '';
+    return `
+      <div class="weh-st-row" data-ui-content>
+        <span class="weh-st-lbl">${bi('汉藏关系词', 'Sino-Tibetan')}</span>
+        <span class="weh-st-items">${items.map(([k, v]) => `<span class="weh-st-item"><b>${E(k)}</b> <span class="history-ipa">${E(v)}</span></span>`).join('')}</span>
+      </div>
+    `;
+  }
+
+  function renderDetailModeTabs(mode, attrName) {
+    const copyBtn = mode === 'table'
       ? `<button type="button" class="history-copy-btn" data-h-copy-table="1">${bi('复制表格', 'Copy table')}</button>`
       : '';
     return `
       <div class="history-detail-bar" data-ui-content>
         <div class="history-coord-tabs" role="tablist">
-          <button type="button" role="tab" data-h-dmode="flow" aria-selected="${ui.detailMode === 'flow'}">${bi('流水图', 'Flow')}</button>
-          <button type="button" role="tab" data-h-dmode="table" aria-selected="${ui.detailMode === 'table'}">${bi('表格', 'Table')}</button>
+          <button type="button" role="tab" ${attrName}="flow" aria-selected="${mode === 'flow'}">${bi('流水图', 'Flow')}</button>
+          <button type="button" role="tab" ${attrName}="table" aria-selected="${mode === 'table'}">${bi('表格', 'Table')}</button>
         </div>
         ${copyBtn}
       </div>
@@ -1457,12 +1543,17 @@ window.HistoryPage = (() => {
         ? renderEntryFlowSVG(linkedPbz, r, rows)
         : renderUnifiedDialectTable(linkedPbz, r, rows);
       const titleHTML = linkedPbz?.en ? bi(E(r.zh), E(linkedPbz.en)) : E(r.zh);
+      const pbzNote = (linkedPbz?.reasonZh || linkedPbz?.reasonEn)
+        ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${bi(E(linkedPbz.reasonZh), E(linkedPbz.reasonEn))}</p>`
+        : '';
       return `
         <div data-ui-content>
           <div class="row"><h2 class="grow">${titleHTML}</h2><span class="pill">${E(r.id)}</span></div>
           ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${E(r.nt)}</p>` : ''}
-          ${renderDetailModeTabs()}
+          ${pbzNote}
+          ${renderDetailModeTabs(ui.detailMode, 'data-h-dmode')}
           ${bodyHTML}
+          ${renderSTModalBlock(linkedPbz)}
         </div>
       `;
     }
@@ -1476,8 +1567,101 @@ window.HistoryPage = (() => {
     return `
       <div class="row" data-ui-content><h2 class="grow">${titleHTML}</h2>${r.no ? `<span class="pill">#${E(r.no)}</span>` : ''}</div>
       ${(r.reasonZh || r.reasonEn) ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px" data-ui-content>${bi(E(r.reasonZh), E(r.reasonEn))}</p>` : ''}
-      ${renderDetailModeTabs()}
+      ${renderDetailModeTabs(ui.detailMode, 'data-h-dmode')}
       ${bodyHTML}
+      ${renderSTModalBlock(r)}
+    `;
+  }
+
+  // ---------- Peer Historical Comparison Section for Word Entries ----------
+  function ensureWordReverseIndex() {
+    ensureData();
+    if (wordToRecsCache) return wordToRecsCache;
+    wordToRecsCache = new Map();
+    const links = typeof window !== 'undefined' ? window.HISTORY_WORD_LINKS : null;
+    if (!links || typeof R !== 'object' || !R) return wordToRecsCache;
+    const rawByWord = new Map();
+    for (const [recId, locs] of Object.entries(links)) {
+      const rec = R[recId];
+      if (!rec) continue;
+      for (const [loc, tuples] of Object.entries(locs)) {
+        for (const [wid] of tuples) {
+          let list = rawByWord.get(wid);
+          if (!list) { list = []; rawByWord.set(wid, list); }
+          list.push({ rec, loc });
+        }
+      }
+    }
+    for (const [wid, hits] of rawByWord.entries()) {
+      const pbzHits = [];
+      const pntHits = [];
+      const seen = new Set();
+      for (const h of hits) {
+        if (seen.has(h.rec.id)) continue;
+        seen.add(h.rec.id);
+        if (h.rec.isPNT2207) pntHits.push(h);
+        else pbzHits.push(h);
+      }
+      // Drop PNT hits that are already represented as children of a matched PBz record
+      const coveredPnt = new Set();
+      for (const ph of pbzHits) {
+        for (const l of (ph.rec.pntLinks || [])) coveredPnt.add(l.id);
+      }
+      const deduped = [...pbzHits, ...pntHits.filter(h => !coveredPnt.has(h.rec.id))];
+      if (deduped.length) wordToRecsCache.set(wid, deduped);
+    }
+    return wordToRecsCache;
+  }
+
+  function hasWordHistory(w) {
+    if (!w?.id) return false;
+    return ensureWordReverseIndex().has(w.id);
+  }
+
+  function renderWordHistory(w) {
+    if (!w?.id) return '';
+    const hits = ensureWordReverseIndex().get(w.id);
+    if (!hits?.length) return '';
+    const primary = hits[0];
+    const rec = primary.rec;
+    let pbzRec = rec.isPNT2207 ? null : rec;
+    let pntRec = rec.isPNT2207 ? rec : null;
+    if (pntRec?.pbz) {
+      const m = String(pntRec.pbz).match(/^#([?0-9–-]+)/);
+      const id = m && pbzNoToId?.get(m[1]);
+      if (id && typeof R === 'object') pbzRec = R[id] || null;
+    }
+    const rows = collectDialectRows(pbzRec, pntRec, pbzRec?.zh || pntRec?.zh || w.zh, pbzRec?.en || w.en || '');
+    const curLoc = primary.loc || wordLocalityKey(w) || '';
+    const bodyHTML = ui.wordMode === 'flow'
+      ? renderEntryFlowSVG(pbzRec, pntRec, rows, { currentLoc: curLoc, inWordEntry: true })
+      : renderUnifiedDialectTable(pbzRec, pntRec, rows, { currentLoc: curLoc, inWordEntry: true });
+    const modalLinks = hits.map(h => {
+      const r = h.rec;
+      const tag = r.isPNT2207 ? r.id : (r.no ? '#' + r.no : r.id);
+      return `<a class="weh-modal-link" href="?id=${encodeURIComponent(r.id)}#history" data-open="${E(r.id)}">${bi('详情与说明', 'Details & notes')}${hits.length > 1 ? ' ' + E(tag) : ''} ↗</a>`;
+    }).join('');
+    const copyBtn = ui.wordMode === 'table'
+      ? `<button type="button" class="history-copy-btn" data-h-copy-table="1">${bi('复制表格', 'Copy table')}</button>`
+      : '';
+    return `
+      <section class="word-entry-history" data-word-history-section="${E(w.id)}" data-ui-content>
+        <div class="weh-head">
+          <div class="weh-title">
+            <h3>${bi('历史比较', 'Historical comparison')}</h3>
+            ${modalLinks}
+          </div>
+          <div class="weh-controls">
+            ${copyBtn}
+            <div class="history-coord-tabs" role="tablist">
+              <button type="button" role="tab" data-h-wmode="flow" aria-selected="${ui.wordMode === 'flow'}">${bi('流水图', 'Flow')}</button>
+              <button type="button" role="tab" data-h-wmode="table" aria-selected="${ui.wordMode === 'table'}">${bi('表格', 'Table')}</button>
+            </div>
+          </div>
+        </div>
+        ${bodyHTML}
+        ${renderSTWordStrip(pbzRec)}
+      </section>
     `;
   }
 
@@ -1534,7 +1718,7 @@ window.HistoryPage = (() => {
   document.addEventListener('click', e => {
     const copyBtn = e.target.closest?.('[data-h-copy-table]');
     if (copyBtn) {
-      const tbl = copyBtn.closest('#detail-body')?.querySelector('.history-dtable');
+      const tbl = copyBtn.closest('.word-entry-history, #detail-body')?.querySelector('.history-dtable');
       if (tbl) {
         const tsv = [...tbl.querySelectorAll('tr')].map(tr =>
           [...tr.querySelectorAll('th,td')].map(cell => (cell.innerText || cell.textContent).replace(/↗/g, '').replace(/\s+/g, ' ').trim()).join('\t')
@@ -1575,6 +1759,17 @@ window.HistoryPage = (() => {
       hideTooltip();
       const body = document.getElementById('detail-body');
       if (body && lastDetailRec) body.innerHTML = renderDetail(lastDetailRec);
+      return;
+    }
+    const wmodeTab = e.target.closest?.('[data-h-wmode]');
+    if (wmodeTab) {
+      ui.wordMode = wmodeTab.dataset.hWmode;
+      hideTooltip();
+      const sec = wmodeTab.closest('[data-word-history-section]');
+      const wid = sec?.dataset?.wordHistorySection;
+      if (sec && wid && typeof W === 'object' && W?.[wid]) {
+        sec.outerHTML = renderWordHistory(W[wid]);
+      }
       return;
     }
     const treeNode = e.target.closest?.('[data-h-tree]');
@@ -1635,7 +1830,7 @@ window.HistoryPage = (() => {
     }
   });
 
-  // Re-render SVG labels, locality names, and open history detail when UI language toggles
+  // Re-render SVG labels, locality names, word-entry history, and open history detail when UI language toggles
   if (typeof MutationObserver !== 'undefined' && document.documentElement) {
     let observedLang = document.documentElement.lang || '';
     const langObs = new MutationObserver(() => {
@@ -1648,12 +1843,18 @@ window.HistoryPage = (() => {
       }
       const dlg = document.getElementById('detail');
       const body = document.getElementById('detail-body');
-      if (dlg?.open && body && lastDetailRec && body.querySelector('.history-flow-wrap, .history-dtable')) {
-        body.innerHTML = renderDetail(lastDetailRec);
+      if (dlg?.open && body) {
+        const wordSec = body.querySelector('[data-word-history-section]');
+        if (wordSec) {
+          const wid = wordSec.dataset.wordHistorySection;
+          if (wid && typeof W === 'object' && W?.[wid]) wordSec.outerHTML = renderWordHistory(W[wid]);
+        } else if (lastDetailRec && body.querySelector('.history-flow-wrap, .history-dtable')) {
+          body.innerHTML = renderDetail(lastDetailRec);
+        }
       }
     });
     langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
-  return { renderView, renderDetail, pbzTable, pbzMatches, ensureData };
+  return { renderView, renderDetail, renderWordHistory, hasWordHistory, pbzTable, pbzMatches, ensureData };
 })();

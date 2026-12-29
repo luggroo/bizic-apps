@@ -1110,5 +1110,82 @@ window.HISTORY_REVISIONS = (() => {
     }
   }
 
-  return { PBZ_REVISIONS, PBZ_NEW_COGNATES, PNT_LEXICON, applyRevisions, normProto, inferRhyme };
+  // Verified Sino-Tibetan external comparisons (Tibetic, Gyalrongic, Lolo-Burmese)
+  // Consolidated from Bizic Historical Phonology (Tables 2, 3, 5, 6, 7, 8, 9 & Appendices A–C).
+  const ST_COMPARISONS = {
+    // --- Table A / §3.1: Low vowels & dorsal-coda rhymes (Group I) ---
+    '1018': { status: 'I', sec: '§3.1', wt: '’thag (btags)', gy: '*taq (茶堡 taʁ)', noteZh: '舌尖塞音相合；Zbu 有 tɐ̂χ / tə́χ 两读。藏文现在时词干 ’thag 本身即为 -ag 韵。', noteEn: 'Dental stops match; Zbu attests tɐ̂χ / tə́χ. WT present stem ’thag already shows -ag.' },
+    '1009': { status: 'I', sec: '§3.1', wt: 'nag-po', gy: '*ɲaq (茶堡 ɲaʁ)', plb: '*naʔ²', noteZh: 'PBz 开韵 *ɑ 规则对应藏文 -ag、嘉绒 *-aq、PLB *-aʔ；参 Zbu kə-ɲɐ̂χ、卓克基 kə-nɐ̄k。', noteEn: 'PBz *ɑ regularly matches WT -ag, Gyalrongic *-aq, and PLB *-aʔ; cf. Zbu kə-ɲɐ̂χ, Cogtse kə-nɐ̄k.' },
+    '15':   { status: 'I', sec: '§3.1', wt: 'ldag-pa', noteZh: 'PBz *l- 对应藏文复声母 ld-；开韵 *ɑ 对应藏文 -ag。', noteEn: 'PBz *l- corresponds to WT cluster ld-; open *ɑ matches WT -ag.' },
+    '18':   { status: 'I', sec: '§3.1', wt: 'mag-pa', gy: '卓克基 tə-nmak', noteZh: '下都 mo²¹ ŋɨ²¹；茶堡 tɤ-nmaʁ 语义转为“丈夫”。', noteEn: 'Xiadu mo²¹ ŋɨ²¹; Japhug tɤ-nmaʁ shifted to “husband”.' },
+    '1006': { status: 'I', sec: '§3.1', gy: '茶堡 kɯ-jaʁ', noteZh: 'Zbu 读 -ɐχ（指向 *-aq）；下都 4 调；*l- 对 j- 尚待旁证。与“手”同嘉绒词干但 PBz 元音保持 *ɑ。', noteEn: 'Zbu -ɐχ points to *-aq; Xiadu tone 4; *l- : j- awaits parallels. Shares Gyalrong stem with “hand” yet keeps PBz *ɑ.' },
+    '7':    { status: 'I', sec: '§3.1', gy: '茶堡 kɤ-rɤtɕaʁ', noteZh: '卓克基 -ak，Zbu -ɐχ（又读 -əχ）。', noteEn: 'Cogtse -ak, Zbu -ɐχ (variant -əχ).' },
+
+    // --- Table A / §3.2: High unrounded vowels (*i, *ɿ) & open *-a (Group I) ---
+    '100':       { status: 'I', sec: '§3.2', wt: 'lnga', gy: '茶堡 kɯmŋu', plb: '*ŋa²', noteZh: '开音节低元音 *-a 规则高化为 PBz *i；与未高化的“我”*ŋɑ¹ᴹ、“割”*ŋɑ¹ᴸ 相对。', noteEn: 'Open *-a regularly raises to PBz *i; contrasts with unraised “me” *ŋɑ¹ᴹ and “cut” *ŋɑ¹ᴸ.' },
+    '2027–2028': { status: 'I', sec: '§3.2', wt: 'nya', plb: '*ŋa²', noteZh: '仅次节 *-ŋi² 同源；首节 *sɿ¹ᴹ- 在藏文 nya 与 PLB *ŋa² 中均无对应（表 A 列排除项）。', noteEn: 'Cognate in 2nd syllable *-ŋi² only; 1st syllable *sɿ¹ᴹ- has no match in WT nya or PLB *ŋa².' },
+    '1065':      { status: 'I', sec: '§3.2', wt: 'kha-ba', plb: '*kha²', noteZh: '舌根塞音声母后开韵 *-a 高化为 PBz *i。', noteEn: 'Open *-a raises to PBz *i after velar stop onset.' },
+    '99':        { status: 'I', sec: '§3.2', wt: 'rnya', plb: '*ŋʔa² (借)', noteZh: '藏文 rnya 义为借还物品；PBz 开韵 *-a 高化为 *i。', noteEn: 'WT rnya “borrow objects”; open *-a raises to PBz *i.' },
+    '121':       { status: 'I', sec: '§3.2', wt: 'sha', gy: '茶堡 ɕa', plb: '*ša²', noteZh: '与同声母“盐”*si¹ᴴ 保持 *ɿ / *i 对立；茶堡 ɕa“生肉”疑借自藏语。', noteEn: 'Maintains *ɿ vs. *i contrast with “salt” *si¹ᴴ after *s-; Japhug ɕa “raw meat” may be a Tibetan loan.' },
+    '116':       { status: 'I', sec: '§3.2', plb: '*tsa¹', noteZh: 'PLB 1 调（有别于“肉”PLB 2 调），开韵 *-a 高化为 PBz *ɿ。', noteEn: 'PLB tone 1 (unlike “meat” tone 2); open *-a raises to PBz *ɿ.' },
+    '1073':      { status: 'I', sec: '§3.2', wt: 'tshwa', gy: '茶堡 tsʰa', noteZh: '依 2026 修订订正为 *si¹ᴴ；Burling *tsha² 仅见于原始缅语支。', noteEn: 'Corrected to *si¹ᴴ in 2026 revision; Burling *tsha² is Proto-Burmish only.' },
+
+    // --- Table A / §§3.1, 3.2, 3.4: Partial matches (Group II) ---
+    '46':  { status: 'II', sec: '§3.1, §3.4', wt: 'lag', gy: '*ljaq (茶堡 tɯ-jaʁ)', plb: '*laʔ¹', noteZh: '藏、嘉绒、缅彝均属 *-aK 类，但 PBz 作中前元音 *dʑe³（可能为伴随前化的部分升高，为 *-aK → *ɑ 规律的唯一例外）。', noteEn: 'WT, Gyalrongic, and PLB all show *-aK, whereas PBz has mid-front *dʑe³ (sole exception to *-aK → *ɑ).' },
+    '22':  { status: 'II', sec: '§3.1', wt: 'gshog-pa (将来 gshag)', noteZh: '藏文现在时词干为 -og（将来时 gshag 呈 -ag 韵），按现在时标准列为部分不合。', noteEn: 'WT present stem has -og (future gshag shows -ag); placed in Group II under the present-stem rule.' },
+    '19':  { status: 'II', sec: '§3.2, §3.4', wt: 'nga', gy: '卓克基 ŋā', plb: '*ŋa¹ᵃ', noteZh: '宾格 *ŋɑ¹ᴹ（主格 *ŋɑ⁴）未参与开韵高化，可能源于带滑音异形 *-aj（参景颇 ŋai³³）；与同声母高化的“五、鱼、借出”相对。', noteEn: 'Object *ŋɑ¹ᴹ (subject *ŋɑ⁴) failed to raise, possibly from a diphthongal variant *-aj (cf. Jingpho ŋai³³); contrasts with raised “five, fish, lend”.' },
+    '111': { status: 'II', sec: '§3.2, §3.4', plb: '*kla²', noteZh: '由原 *lie⁴ 改记 *le⁴；对应 PLB 开韵 *-a 但呈中元音 *e，属部分升高。', noteEn: 'Revised from *lie⁴ to *le⁴; reflects partial raising to mid *e beside open PLB *-a.' },
+    '20':  { status: 'II', sec: '§3.2, §3.4', wt: 'rnga-ba', noteZh: '开韵 *-a 未高化而保留低元音 *ŋɑ¹ᴸ，原因尚待考（义都 ŋe⁵³、达木 ŋaː-ra 亦将其与“五、鱼”分开）。', noteEn: 'Unraised low vowel *ŋɑ¹ᴸ beside open WT *-a remains unexplained (Yidu ŋe⁵³ and Damu ŋaː-ra also separate it from “five, fish”).' },
+
+    // --- Table A / §3.1: Excluded lookalikes (Group III) ---
+    '25':     { status: 'III', sec: '§3.1', wt: 'yag-po', noteZh: '曾有比较将其与藏文 yag-po 相联，但 *tsʰ- 对 y- 缺乏平行对应，判为不同源（附录 A 表 A 第三类）。', noteEn: 'Excluded comparison with WT yag-po: no parallel for *tsʰ- : y- (Appendix A, Table A, Group III).' },
+    '115':    { status: 'III', sec: '§3.1, §3.2', wt: 'phag', gy: '茶堡 paʁ', noteZh: '土家语塞擦音声母 *dz- 与藏文 phag、茶堡 paʁ 的唇音声母无法相合，判为不同源。', noteEn: 'Excluded: Bizic affricate *dz- cannot be reconciled with labial initial of WT phag / Japhug paʁ.' },
+    '1053':   { status: 'III', sec: '§3.1, §3.4', wt: 'zhag', gy: '*rə-ljaq (茶堡 tɤ-rʑaʁ)', noteZh: '唇音声母 *pʰ- 及韵母 *ɑj（旧 *ɤ）与藏文 zhag、PGR *rə-ljaq 均无旁例，判为不同源。', noteEn: 'Excluded: labial *pʰ- and rhyme *ɑj (formerly *ɤ) lack parallels with WT zhag / PGR *rə-ljaq.' },
+    '4':      { status: 'III', sec: '§3.1', wt: '’thig-pa', gy: '卓克基 nthɐ̄k (茶堡 tɯ-ntɕʰaʁ)', noteZh: '土家语动词与藏文、嘉绒语名词的声母及韵母对应均无旁例，判为不同源。', noteEn: 'Excluded: unparallelled onset/rhyme beside WT ’thig-pa and Gyalrong nouns.' },
+    '新增 45': { status: 'III', sec: '§3.1, App. C', wt: 'thag-pa', noteZh: '土家语“绳”实为复合词，末节 -la/-lo 源于“路”*lɑ¹ᴹ，首节与“纱”*sɿ⁴ 或“藤”相联，不具与藏文 thag-pa 同源所预期的 *ɑ，判为不同源。', noteEn: 'Excluded: Bizic “rope” is a compound with final “road” *lɑ¹ᴹ and initial *sɿ⁴ (“yarn”) / Northern “vine”, lacking *ɑ expected for WT thag-pa.' },
+
+    // --- Table B / §4.1: PBz *ɤ series (Group I) ---
+    '72':        { status: 'I', sec: '§4.1', gy: '茶堡 tɯ-mɯ', plb: '*mo²ᶜ', noteZh: '茶堡 mɯ 义为“天气、雨”；干木鸟与 gSar-rdzong 均作 -ɯ（PGR *-ɯ），规则对应 PBz *ɤ 及 PLB *-o。', noteEn: 'Japhug mɯ “weather, rain” (PGR *-ɯ); regularly matches PBz *ɤ and PLB *-o.' },
+    '1047':      { status: 'I', sec: '§4.1', gy: '茶堡 tɤ-kʰɯ / ta-kʰu', plb: '*kho² (Lama *kəw²)', noteZh: '茶堡 gSar-rdzong 作 -u（PGR *-u），在 PBz 中与 *-ɯ 合流为 *ɤ；北部首节对应缅语末节。', noteEn: 'Japhug gSar-rdzong -u (PGR *-u) merges with *-ɯ into PBz *ɤ; Northern 1st syllable matches Burmese final.' },
+    '61':        { status: 'I', sec: '§4.1', wt: 'rku-ba', gy: '茶堡 kɤ-mɯrkɯ', plb: '*kho² (Lama *kəw²)', noteZh: 'PGR *-ɯ 与 PLB *-o 规则对应 PBz *ɤ（第 62 号 *xɤᵀ 属异读不另计）；*ɣ- 对 rk- 尚待旁证。', noteEn: 'Regularly matches PGR *-ɯ and PLB *-o (entry #62 *xɤᵀ is an alternate reading); *ɣ- : rk- tentative.' },
+    '2011–2012': { status: 'I', sec: '§4.1', plb: '*po²', noteZh: '比较末节 *-pʰɤ²（除去首节 *tɯC¹ᴹ），韵母规则对应 PLB *-o，唯送气有别。', noteEn: 'Compares 2nd syllable *-pʰɤ² (excluding *tɯC¹ᴹ); matches PLB *-o, differing in aspiration.' },
+    '1048':      { status: 'I', sec: '§4.1', wt: 'rwa', gy: '茶堡 ta-ʁrɯ / ta-ʁru', plb: '*khyo¹ᵇ', noteZh: '在茶堡语（PGR *-u）中与“烟”同归第一类；在 PLB 中带介音 *-yo（表 B 另列第二类）。', noteEn: 'Aligns with “smoke” in Japhug (PGR *-u, Group I); PLB shows medial *-yo (Group II).' },
+    '49':        { status: 'I', sec: '§4.1, §4.2', gy: '茶堡 βʑɯ', noteZh: '干木鸟与 gSar-rdzong 均作 -ɯ，对应 PBz *ɤ；声母 *ɹ- 对 βʑ- 尚存疑。', noteEn: 'Japhug -ɯ matches PBz *ɤ; onset correspondence *ɹ- : βʑ- remains uncertain.' },
+
+    // --- Table B / §4.1: Partial match & Excluded (Group II & III) ---
+    '131':     { status: 'II', sec: '§4.1', plb: '*pho² (价)', noteZh: '同为送气唇音 *pʰ-，但 PBz 元音作 *u 而非 *ɤ，为 PLB *-o → PBz *ɤ 的唯一例外。', noteEn: 'Shares aspirated *pʰ-, but PBz has *u rather than *ɤ (sole exception to PLB *-o → PBz *ɤ).' },
+    '42':      { status: 'III', sec: '§4.1', plb: '*po² (背负)', noteZh: 'PBz“背”*ʔɑC¹ᴹ 为喉塞声母且带韵尾，与 PLB *po² 不同源（PLB *po² 更近南部“扛、挑”）。', noteEn: 'Excluded: *ʔɑC¹ᴹ has glottal onset and coda; PLB *po² aligns instead with Southern “carry on shoulder/pole”.' },
+    '110':     { status: 'III', sec: '§4.1', plb: '*ŋo¹ᵃ (啜泣)', noteZh: '声母与带尾韵 *iC 均与 PLB *ŋo¹ᵃ 不合，判为不同源。', noteEn: 'Excluded: neither onset nor closed rhyme *iC matches PLB *ŋo¹ᵃ “sob”.' },
+    '1046':    { status: 'III', sec: '§4.1', gy: '茶堡 ɣzɯ', plb: '*myok¹', noteZh: '声母既无 PLB *myok¹ 也无茶堡 ɣzɯ 旁证，判为不同源；早期汉语借词仍待考虑。', noteEn: 'Excluded: onset lacks parallels with PLB *myok¹ or Japhug ɣzɯ; early Chinese loan remains possible.' },
+    '新增 21': { status: 'III', sec: '§4.1', wt: 'rnag', gy: '茶堡 tɤ-spɯ', plb: '*pyiŋ¹ᵃ', noteZh: '声母与韵尾均缺旁例，判为不同源（藏文 rnag 仅列作同义参照）。', noteEn: 'Excluded: lacks onset or coda parallels (WT rnag cited for gloss comparison only).' },
+
+    // --- Table 7 / §4.2 & Table 8 / §4.3: Mid vowels (*ɤ / *e) ---
+    '1034':      { status: 'I', sec: '§4.2', wt: 'bzhi', gy: '茶堡 kɯ-βde', plb: '*ʔ-ləy² / *b-ləy² (Lama)', noteZh: '舌冠声母后藏文 -i、茶堡 -e、PLB *-əy 均合流入 PBz *ɤ；喜德彝语 l̩³³ 亦与“孙子”同音。', noteEn: 'WT -i, Japhug -e, and PLB *-əy merge into PBz *ɤ after coronals; Xide Yi l̩³³ shares the same homophony with “grandchild”.' },
+    '1035':      { status: 'I', sec: '§4.2', gy: '茶堡 qa-le', noteZh: '茶堡前元音 -e 在 *ɹ- 后亦合流入 PBz *ɤ（Zbu 反映不规则）。', noteEn: 'Japhug front vowel -e merges into PBz *ɤ after *ɹ- (irregular in Zbu).' },
+    '53':        { status: 'I', sec: '§4.2', wt: '’chi (过去 shi)', gy: '茶堡 kɤ-si', plb: '*səy¹ (Lama)', noteZh: '舌冠声母后藏文 -i、茶堡 -i 与 PLB *-əy（Burling *šei¹ᵃ）均规则合流入 PBz *ɤ。', noteEn: 'WT -i, Japhug -i, and PLB *-əy (Burling *šei¹ᵃ) regularly merge into PBz *ɤ after coronals.' },
+    '54':        { status: 'I', sec: '§4.2', gy: '茶堡 tɯ-ci', noteZh: '舌冠声母后茶堡高前元音 -i 合流入 PBz *ɤ。', noteEn: 'Japhug high front -i merges into PBz *ɤ after a coronal initial.' },
+    '2085–2086': { status: 'II', sec: '§4.2', gy: '茶堡 kɤ-tsʰi (暂比)', noteZh: '存疑比较：茶堡声母有别，且 Somang ka-tsʰik“绑紧”提示早先可能来自带尾韵 *-ik。', noteEn: 'Tentative: Japhug initial differs, and Somang ka-tsʰik “tie tightly” points to an earlier checked rhyme *-ik.' },
+    '79':        { status: 'II', sec: '§4.2', gy: '茶堡 tɯ-ɕtɯ (暂比)', noteZh: '存疑比较：与“绑”*tʰe³ 在 *tʰ- 后构成 *e/*ɤ 对照，但茶堡声母不同。', noteEn: 'Tentative: contrasts with “tie” *tʰe³ after *tʰ-, though Japhug initials differ.' },
+    '48':        { status: 'I', sec: '§4.3', gy: '茶堡 pʰɯt', noteZh: '与“包”*pʰɤ¹ᴴ（茶堡 mpʰɯr）在 PBz 中构成 *pʰ- 后最小对；茶堡二词韵腹同为 ɯ，差在韵尾 -t 对 -r 及前置辅音。', noteEn: 'Minimal pair with “wrap” *pʰɤ¹ᴴ (Japhug mpʰɯr); both Japhug stems share nucleus ɯ, differing in coda (-t vs. -r) and preinitial.' },
+    '74':        { status: 'I', sec: '§4.3', gy: '茶堡 mpʰɯr', noteZh: '与“拔”*pʰe¹ᴴ（茶堡 pʰɯt）构成唇音后 *e/*ɤ 最小对立。', noteEn: 'Forms a labial *e/*ɤ minimal pair with “pluck” *pʰe¹ᴴ (Japhug pʰɯt).' },
+    '60':        { status: 'I', sec: '§4.3', gy: '茶堡 kɤ-ɣɤmɯt', noteZh: '茶堡同具唇音与 -ɯt 韵，但在 PBz 中保留带尾闭韵 *miC³，说明不能仅由 -t 韵尾导出开韵 *e。', noteEn: 'Also a labial -ɯt verb in Japhug, yet retains closed *miC³ in PBz, ruling out a simple -t → *e fronting rule.' },
+    '52':        { status: 'III', sec: '§4.2, §4.3', plb: '*chei² (Burling, 存疑)', noteZh: 'PBz *sɤ² 与 Burling *chei² 声母对应未明，暂不列入确证同源。', noteEn: 'Onset relationship between PBz *sɤ² and Burling *chei² remains obscure.' },
+    '77':        { status: 'III', sec: '§4.3', wt: 'skyag-pa (排除)', noteZh: '按第 3.1 节规律，藏文 -ag 预期对应 PBz *ɑ 而非 *ɤ，故不采纳与藏文 skyag-pa 同源之说。', noteEn: 'Excluded: WT -ag predicts PBz *ɑ rather than *ɤ under §3.1.' },
+
+    // --- Table 9 / §5: Supplementary verified double-branch cognates ---
+    '96':        { status: 'I', sec: '§5 表 9', wt: 'me (古藏 mye)', gy: '茶堡 smi', plb: '*s/ʔ-mey²', noteZh: '唇音声母后茶堡 -i 与 PLB *-əy 保持高前元音 PBz *i（与舌冠声母后合流入 *ɤ 的“四、死、水”形成声母条件分流）。', noteEn: 'After a labial initial, Japhug -i and PLB *-əy yield PBz *i (splitting cleanly from coronal roots “four, die, water” → *ɤ).' },
+    '1050':      { status: 'I', sec: '§5 表 9', wt: 'gnyis', gy: '茶堡 ʁnɯz', plb: '*ni² ~ *ʔ-nit', noteZh: '舌冠/硬腭鼻音声母前元音韵在 PBz 中合流入 *ɤ。', noteEn: 'Coronal/palatal-nasal front rhyme merges into PBz *ɤ.' },
+    '1028':      { status: 'I', sec: '§5 表 9', wt: 'gsum', gy: '茶堡 χsɯm', plb: '*sum²', noteZh: '鼻音尾 *-um 对应 PBz 闭韵 *ɑC。', noteEn: 'Nasal-final *-um corresponds to PBz closed rhyme *ɑC.' },
+    '1121':      { status: 'I', sec: '§5 表 9', wt: 'drug', gy: '茶堡 kɯtʂɤɣ', plb: '*d-kruk', noteZh: '带舌根塞尾高后圆唇韵对应 PBz *ɯ。', noteEn: 'Dorsal-checked high back rhyme corresponds to PBz *ɯ.' },
+    '1091':      { status: 'I', sec: '§5 表 9', wt: 'shig', gy: '茶堡 zrɯɣ', noteZh: 'Zhou（2020）原英译 flea；高前闭韵对应 PBz *ɿ。', noteEn: 'Glossed “flea” in Zhou (2020); high front checked rhyme corresponds to PBz *ɿ.' },
+    '1094':      { status: 'I', sec: '§5 表 9', wt: 'so (< *swa)', gy: '茶堡 tɯ-ɕɣa', plb: '*swa²', noteZh: '依 2026 修订由 *i 改归 *ɿ；开韵低元音/介音韵高化为 PBz *ɿ。', noteEn: 'Reclassified from *i to *ɿ in 2026; open low/glide rhyme raises to PBz *ɿ.' },
+    '17':        { status: 'I', sec: '§5 表 9, App. C', wt: 'lam', plb: '*lam¹', noteZh: '鼻音尾 *-am 亦汇入 PBz *ɑ；茶堡 tʂu 不同源。细长物末节（腰带、肠子、绳）多源于此根。', noteEn: 'Nasal-final *-am also merges into PBz *ɑ (Japhug tʂu unrelated); grammaticalized as final morpheme in elongated-object nouns.' },
+    '2065–2066': { status: 'I', sec: '§5 表 9', gy: '茶堡 kɤ-jmɯt', noteZh: '比较末节 *-mɑ²；茶堡闭韵 -ɯt 在 PBz 分流至 *pʰe¹ᴴ（拔）、*miC³（吹）、*-mɑ²（忘）。藏文 brjed-pa 不同源。', noteEn: 'Compares 2nd syllable *-mɑ²; Japhug -ɯt scatters across PBz *pʰe¹ᴴ (“pluck”), *miC³ (“blow”), *-mɑ² (“forget”). WT brjed-pa unrelated.' },
+    '2043–2044': { status: 'I', sec: '§5 表 9', gy: '茶堡 ɕɤɣ', plb: '*C-sik', noteZh: '比较末节 *-siC⁴（藏文 gsar 不同源）。', noteEn: 'Compares 2nd syllable *-siC⁴ (WT gsar unrelated).' },
+    '36':        { status: 'I', sec: '§5 表 9', wt: 'dngul', plb: '*C-ŋwe¹', noteZh: '茶堡 rŋɯl 疑借自藏语故不计入独立嘉绒语证据。', noteEn: 'Japhug rŋɯl omitted as a possible Tibetan loan.' },
+    '2087–2088': { status: 'I', sec: '§5 表 9, App. C', plb: '*ʔ-l(y)a¹', noteZh: '比较末节 *-læ⁴（与“路”*lɑ¹ᴹ 分属不同词根）。', noteEn: 'Compares 2nd syllable *-læ⁴ (distinct from “road” *lɑ¹ᴹ).' },
+    '1041':      { status: 'I', sec: '§5 表 9', wt: 'nyi-ma', gy: '茶堡 sŋi', noteZh: '2026 修订由 *ȵ[e/ɤ]¹ᴹ 统一为 *ȵɤ¹ᴹ；硬腭鼻音后藏文 -i、茶堡 -i 规则合流入 PBz *ɤ。', noteEn: 'Unified from *ȵ[e/ɤ]¹ᴹ to *ȵɤ¹ᴹ in 2026; WT -i and Japhug -i regularly merge into PBz *ɤ after palatal nasal.' }
+  };
+
+  return { PBZ_REVISIONS, PBZ_NEW_COGNATES, PNT_LEXICON, ST_COMPARISONS, applyRevisions, normProto, inferRhyme };
 })();

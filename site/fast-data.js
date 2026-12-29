@@ -141,7 +141,7 @@ let evidenceRequest=0;
 async function openPreparedDetail(id){
  const token=++evidenceRequest,dialog=$('#detail'),wasOpen=dialog.open;
  currentDetail=id;currentOverlay=id;
- $('#detail-label').textContent=W[id]?'词汇条目':C[id]?'语料详情':'文献详情';
+ $('#detail-label').textContent=W[id]?'词汇条目':C[id]?'语料详情':(R[id]||/^(?:NT\d+|pbz-)/.test(id))?'历史比较':'文献详情';
  $('#detail-spelling-control').innerHTML='';
  $('#detail-entry-actions').replaceChildren();
  $('#detail-corpus-search').replaceChildren();
@@ -259,6 +259,6 @@ function applyPreparedPart(name,payload){
  }else if(name==='corpus'||name==='corpus-index'){D.corpus=payload.corpus;C=Object.fromEntries(D.corpus.map(c=>[c.id,c]));}
  else if(name==='corpus-readings'){for(const [id,ipa]of Object.entries(payload))if(C[id])C[id].ipa=ipa;}
  else if(name==='corpus-search'){for(const [id,text]of Object.entries(payload.texts))if(C[id])C[id]._searchText=text;}
- else if(name==='history'){D.reconstructions=payload.reconstructions;R=Object.fromEntries(D.reconstructions.map(r=>[r.id,r]));}
+ else if(name==='history'){D.reconstructions=payload.reconstructions;R=Object.fromEntries(D.reconstructions.map(r=>[r.id,r]));if(typeof HistoryPage!=='undefined')HistoryPage.ensureData();}
  else if(name==='notation-pairs'){D.notationPairs=payload;}
 }

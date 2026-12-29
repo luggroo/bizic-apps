@@ -636,3 +636,137 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   font-size: 12px;
   color: var(--muted);
 }
+
+.history-dtable tr.is-current td {
+  background: #fdf3f1;
+}
+
+/* Peer Historical Comparison section inside word detail */
+.word-entry-history {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--border, var(--line, #e4d8d5));
+}
+.weh-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.weh-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.weh-title h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.weh-modal-link {
+  font-size: 13px;
+  color: var(--link, #923729);
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+  padding-bottom: 1px;
+}
+.weh-modal-link:hover {
+  color: #7a2c2f;
+  background: transparent;
+}
+.weh-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.word-entry-history .history-flow-wrap,
+.word-entry-history .history-dtable-wrap {
+  margin-bottom: 0;
+}
+.weh-st-row {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #f0e8e6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.weh-st-lbl {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.weh-st-items {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.weh-st-item b {
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-right: 3px;
+}
+
+/* Full Sino-Tibetan comparison block inside Historical Comparison modal */
+.history-st-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e4d8d5;
+}
+.history-st-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.history-st-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.history-st-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+.history-st-tag.st-i   { background: #f8efed; color: #923729; }
+.history-st-tag.st-ii  { background: #fdf6e7; color: #8b5109; }
+.history-st-tag.st-iii { background: #f2efee; color: #6f5f5c; }
+.history-st-sec {
+  font-size: 12px;
+  color: var(--muted);
+}
+.history-st-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0 0 8px;
+  font-size: 14.5px;
+}
+.history-st-grid dt {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.history-st-grid dd {
+  margin: 0;
+  color: var(--ink);
+}
+.history-st-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #4f3f3d;
+}

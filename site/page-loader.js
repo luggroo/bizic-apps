@@ -120,7 +120,7 @@ const SitePages=(()=>{
   if(id){
    if(C?.[id])add('corpus');
    else if(S?.[id])add('sources');
-   else if(R?.[id]||/^NT\d+|^pbz-new-/.test(id))add('history');
+   else if(R?.[id]||/^(?:NT\d+|pbz-)/.test(id))add('history');
    else {add('words');modules.add('word-detail');}
    if(id==='brassett-2006')modules.add('grammar-base');
   }
@@ -137,6 +137,7 @@ const SitePages=(()=>{
  function isReady(next,id){const n=needs(next,id);return n.modules.every(x=>readyGroups.has(x))&&n.parts.every(x=>readyData.has(x));}
  function initializeReadyData(){
   if((readyData.has('word-search')||readyData.has('word-search-first'))&&!window.preparedClassesReady){WordClasses.initialize(D.words,D._classCounts);window.preparedClassesReady=true;}
+  if(readyGroups.has('history')&&readyData.has('history')&&window.HistoryPage)HistoryPage.ensureData();
  }
  async function prepare(next,id){
   const n=needs(next,id);await Promise.all([...n.modules.map(group),...n.parts.map(part)]);
