@@ -794,7 +794,7 @@ window.HistoryPage = (() => {
     '小龙热': 'xiaolongre', XL: 'xiaolongre',
     '多谷': 'duogu',
     '语保碗米坡': 'wanmipo', '60823': 'wanmipo', WM: 'wanmipo',
-    '保靖': 'baojing', BJ: 'baojing',
+    '保靖': 'wanmipo', BJ: 'wanmipo',
     '语保仙仁': 'xianren', '60756': 'xianren', '仙仁': 'xianren', XR: 'xianren',
     '下都（订正）': 'xiadu', '下都': 'xiadu', CB: 'xiadu',
     '下且己': 'xiaqieji', CJ: 'xiaqieji',

@@ -41,12 +41,19 @@ const PAPER_KEY_TO_LOC = {
   '小龙热': 'xiaolongre', XL: 'xiaolongre',
   '多谷': 'duogu',
   '语保碗米坡': 'wanmipo', '60823': 'wanmipo', WM: 'wanmipo',
-  '保靖': 'baojing', BJ: 'baojing',
+  '保靖': 'wanmipo', BJ: 'wanmipo',
   '语保仙仁': 'xianren', '60756': 'xianren', '仙仁': 'xianren', XR: 'xianren',
   '下都（订正）': 'xiadu', '下都': 'xiadu', CB: 'xiadu',
   '下且己': 'xiaqieji', CJ: 'xiaqieji',
   '语保潭溪': 'poluozhai', '60824': 'poluozhai', '婆落寨': 'poluozhai', '婆罗寨': 'poluozhai',
   '向亮南部': 'xiangnan'
+};
+
+const YUBAO_POINT_TO_LOC = {
+  '60756': 'xianren',
+  '60757': 'pojiao',
+  '60823': 'wanmipo',
+  '60824': 'poluozhai'
 };
 
 function wordLocalityKey(w) {
@@ -75,6 +82,10 @@ function displayHead(w) {
   return String(ipa || w.term || '').trim();
 }
 
+function toSupDigits(s) {
+  return String(s || '').replace(/[0-9]/g, d => SUP_DIGITS[Number(d)]);
+}
+
 function cleanPaperVal(v) {
   if (!v) return '';
   const s = String(v).trim();
@@ -90,15 +101,15 @@ const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(siteDir, 'history-data.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(siteDir, 'pnt-data.js'), 'utf8'), ctx);
-const PBZ_REV = ctx.window.PBZ_REVISIONS || ctx.PBZ_REVISIONS;
+const PBZ_REV = ctx.window.HISTORY_REVISIONS || ctx.HISTORY_REVISIONS;
 const PNT_DATA = ctx.window.PNT_2207 || ctx.PNT_2207;
-if (PBZ_REV?.apply) PBZ_REV.apply(coreData);
+if (PBZ_REV?.applyRevisions) PBZ_REV.applyRevisions(coreData);
 
 const pntById = new Map();
 const pntListAll = PNT_DATA?.entries || [];
 for (const p of pntListAll) pntById.set(p.id, p);
 
-// 3. Load site/dictionary.json.gz and index words for fast matching
+// 3. Load site/dictionary.json.gz + Yubao 4-point survey files and index words
 const dictData = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(siteDir, 'dictionary.json.gz'))));
 const words = [];
 const byZhTok = new Map();
@@ -112,6 +123,13 @@ const pushMap = (map, key, val) => {
   arr.push(val);
 };
 
+const indexWord = entry => {
+  words.push(entry);
+  for (const tok of entry.zhTokens) pushMap(byZhTok, tok, entry);
+  if (entry.en) pushMap(byEn, entry.en, entry);
+  for (const k of entry.ipaKeys) pushMap(byIpaLoc, `${entry.loc}\0${k}`, entry);
+};
+
 for (const w of dictData.words || []) {
   const loc = wordLocalityKey(w);
   if (!loc) continue;
@@ -119,7 +137,7 @@ for (const w of dictData.words || []) {
   for (const x of (w.notations?.ipa || [])) if (x?.text) ipaSet.add(normIpaKey(x.text));
   if (w.term) ipaSet.add(normIpaKey(w.term));
   ipaSet.delete('');
-  const entry = {
+  indexWord({
     id: w.id,
     loc,
     head: displayHead(w),
@@ -127,14 +145,47 @@ for (const w of dictData.words || []) {
     zh: w.zh ? simplify(normalize(w.zh)) : '',
     zhTokens: splitZhTokens(w.zh),
     ipaKeys: [...ipaSet]
-  };
-  words.push(entry);
-  for (const tok of entry.zhTokens) pushMap(byZhTok, tok, entry);
-  if (entry.en) pushMap(byEn, entry.en, entry);
-  for (const k of entry.ipaKeys) pushMap(byIpaLoc, `${loc}\0${k}`, entry);
+  });
 }
 
-console.log(`Indexed ${words.length} localized dictionary entries across ${coreData.reconstructions.length} PBz + ${pntListAll.length} PNT sets.`);
+// Also index Yubao 60756 (仙仁), 60757 (坡脚), 60823 (碗米坡), 60824 (婆罗寨)
+const yubaoManifest = JSON.parse(fs.readFileSync(path.join(siteDir, 'yubao-manifest.json'), 'utf8'));
+const yubaoEnglish = JSON.parse(fs.readFileSync(path.join(siteDir, 'yubao-english.json'), 'utf8'));
+const yubaoSeen = new Set();
+let yubaoCount = 0;
+for (const file of yubaoManifest) {
+  const part = JSON.parse(fs.readFileSync(path.join(siteDir, file), 'utf8'));
+  const loc = YUBAO_POINT_TO_LOC[String(part.point)];
+  if (!loc) continue;
+  const source = 'yubao-' + part.point;
+  for (const [serial, originalZh, raw] of (part.words || [])) {
+    const id = `${source}-v-${serial}`;
+    const head = toSupDigits(String(raw || '').trim());
+    const dedupKey = `${source}|${originalZh}|${head.replace(/\s+/g, '')}`;
+    if (yubaoSeen.has(dedupKey)) continue;
+    yubaoSeen.add(dedupKey);
+    const enRaw = yubaoEnglish.serialOverrides?.[serial] || yubaoEnglish.glosses?.[originalZh] || '';
+    const ipaSet = new Set();
+    for (const seg of String(raw || '').split(/[\s/／~～,，]+/)) {
+      const k = normIpaKey(seg);
+      if (k) ipaSet.add(k);
+    }
+    const whole = normIpaKey(raw);
+    if (whole) ipaSet.add(whole);
+    indexWord({
+      id,
+      loc,
+      head,
+      en: enRaw ? normalize(enRaw) : '',
+      zh: originalZh ? simplify(normalize(originalZh)) : '',
+      zhTokens: splitZhTokens(originalZh),
+      ipaKeys: [...ipaSet]
+    });
+    yubaoCount++;
+  }
+}
+
+console.log(`Indexed ${words.length} localized entries (${yubaoCount} Yubao) across ${coreData.reconstructions.length} PBz + ${pntListAll.length} PNT sets.`);
 
 function matchRecord(pbzRec, pntRec, glossZh, glossEn) {
   const paperByLoc = new Map();
