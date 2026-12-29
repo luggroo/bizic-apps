@@ -494,7 +494,7 @@ window.HistoryPage = (() => {
     return `<button type="button" class="h-proto-btn h-pbz-form" data-open="${E(r.id)}">${formHtml}</button>`;
   }
 
-  function pntFormBtn(p, parentZh) {
+  function pntFormBtn(p, parentZh, showSub) {
     const pf = reconstructionForm(p.pf || p.p3);
     const hasTip = p.sa || p.sal || p.ta;
     const tipOrig = hasTip ? `3-Class: ${p.p3}${p.sal ? ' · alt: ' + p.sal : ''}` : '';
@@ -502,10 +502,11 @@ window.HistoryPage = (() => {
     const inner = hasTip
       ? `<span class="h-pnt-form rev-diff" data-rev-tip="1" data-tip-orig="${escAttr(tipOrig)}" data-tip-zh="${escAttr(tipZh)}" data-tip-en="${escAttr(tipOrig)}">${pf}</span>`
       : `<span class="h-pnt-form">${pf}</span>`;
-    const sub = p.zh && p.zh !== parentZh ? `<span class="h-subgloss">${E(p.zh)}</span>` : '';
-    return p.id
-      ? `<button type="button" class="h-proto-btn" data-open="${E(p.id)}">${inner}</button>${sub}`
-      : `${inner}${sub}`;
+    const btn = p.id
+      ? `<button type="button" class="h-proto-btn" data-open="${E(p.id)}">${inner}</button>`
+      : inner;
+    const sub = showSub && p.zh && p.zh !== parentZh ? `<span class="h-subgloss">${E(p.zh)}</span>` : '';
+    return sub ? `<span class="h-pnt-head">${btn}${sub}</span>` : btn;
   }
 
   function activePhonMatcher() {
@@ -567,10 +568,10 @@ window.HistoryPage = (() => {
       let pntCol = '<span class="h-empty">—</span>';
       let northCol = pairsHTML(pickNorthPairs(r, null));
       if (ps.length === 1) {
-        pntCol = pntFormBtn(ps[0], zh);
+        pntCol = pntFormBtn(ps[0], zh, false);
         northCol = pairsHTML(pickNorthPairs(r, ps[0]));
       } else if (ps.length > 1) {
-        pntCol = `<div class="h-pnt-tree">${ps.map(p => `<div class="h-pnt-branch"><span>${pntFormBtn(p, zh)}</span>${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')}</div>`;
+        pntCol = `<div class="h-pnt-tree">${ps.map(p => `<div class="h-pnt-branch"><span>${pntFormBtn(p, zh, true)}</span>${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')}</div>`;
         northCol = '';
       } else if (r?.pnt) {
         pntCol = `<span class="h-pnt-form">${reconstructionForm(r.pnt)}</span>`;
@@ -597,7 +598,7 @@ window.HistoryPage = (() => {
       let tree = '';
       if (r) {
         const pBranches = ps.length
-          ? ps.map(p => `<div class="hm-branch"><span class="hm-tag t-pnt">PNT</span>${pntFormBtn(p, zh)}${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')
+          ? ps.map(p => `<div class="hm-branch"><span class="hm-tag t-pnt">PNT</span>${pntFormBtn(p, zh, ps.length > 1)}${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')
           : (r.pnt
             ? `<div class="hm-branch"><span class="hm-tag t-pnt">PNT</span><span class="h-pnt-form">${reconstructionForm(r.pnt)}</span>${pairsHTML(pickNorthPairs(r, null))}</div>`
             : (pickNorthPairs(r, null).length ? `<div class="hm-branch"><span class="hm-tag t-pnt">${t('北部', 'North')}</span>${pairsHTML(pickNorthPairs(r, null))}</div>` : ''));
@@ -608,7 +609,7 @@ window.HistoryPage = (() => {
           ${(pBranches || sBranch) ? `<div class="hm-children">${pBranches}${sBranch}</div>` : ''}
         `;
       } else if (ps[0]) {
-        tree = `<div class="hm-root hm-pnt-only"><span class="hm-tag t-pnt">PNT</span>${pntFormBtn(ps[0], zh)}${pairsHTML(pickNorthPairs(null, ps[0]))}</div>`;
+        tree = `<div class="hm-root hm-pnt-only"><span class="hm-tag t-pnt">PNT</span>${pntFormBtn(ps[0], zh, false)}${pairsHTML(pickNorthPairs(null, ps[0]))}</div>`;
       }
 
       return `

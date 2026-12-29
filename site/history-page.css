@@ -310,10 +310,15 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   height: 1px;
   background: #d8c2bd;
 }
+.h-pnt-head {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
 .h-subgloss {
   font-size: 12px;
   color: var(--muted);
-  margin-left: 5px;
+  margin-left: 0;
 }
 
 /* Mobile Genealogical Tree Cards */
