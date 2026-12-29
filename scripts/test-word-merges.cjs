@@ -14,9 +14,17 @@ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');vm.runInContext(app.s
  const merged=new Map(data.words.map(w=>[w.id,w]));
  const spellingReviews=vm.runInContext('LEXICAL_SPELLING_VARIANT_GROUPS',ctx);
  const sameBookReviews=spellingReviews.filter(group=>group.variety==='wanmipo'&&group.ids.every(id=>id.startsWith('baojing-shilu-')));
+ const reviewedNorthernHeads=new Set((data.sourceMergeGroups?.['reviewed-northern-variants-2026-12-29']||[]).map(ids=>data.wordAliases[ids[0]]||ids[0]));
  for(const [id,target] of bookAliases){
   const w=merged.get(target);
-  if(target.startsWith('baojing-shilu-')){
+  if(reviewedNorthernHeads.has(target)){
+   // Only a later source-evidenced reviewed group may join the old book or
+   // survey article to a multi-source Northern entry. The original record
+   // and dialect scope must still be visible on that article.
+   assert.equal(w.dialect,'北部',id+' remains Northern');
+   assert(w.sourceIds.includes('1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ'),id+' retains the Baojing source');
+   assert(ctx.dialectTags(w).has('保靖碗米坡'),id+' retains its source region');
+  }else if(target.startsWith('baojing-shilu-')){
    assert(sameBookReviews.some(group=>group.ids.includes(id)&&group.ids.includes(target)),id+' has an explicit same-book variant review');
    assert.deepEqual([...w.sourceIds],['1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ']);
   }else{
