@@ -921,7 +921,7 @@ function wordRelations(w){
  const lexicalRelations=(w.lexicalRelatedIds||[]).map(id=>W[id]).filter(Boolean);
  const related=synonymEntries(w,D.words);
  const nearSynonyms=[...lexicalRelations,...related];
- const entryLinks=items=>`<div class="stack">${items.map(x=>`<button data-open="${x.id}">${notationHeadHTML(x)} · ${E(wordVarietyInfo(x).label)} · ${E(x.zh?chineseGlossItems(x.zh).join('；'):x.en)}</button>`).join('')}</div>`;
+ const entryLinks=items=>`<div class="stack">${items.map(x=>`<button data-open="${x.id}">${notationHeadHTML(x)} · <span class="rel-variety">${E(wordVarietyInfo(x).label)}</span> · ${E(x.zh?chineseGlossItems(x.zh).join('；'):x.en)}</button>`).join('')}</div>`;
  return `${homophones.length?`<details class="word-relations-group" data-relation-kind="homophones"><summary><span data-ui-english="Homophones">同音词</span> <small>${homophones.length}</small></summary>${entryLinks(homophones)}</details>`:''}${nearSynonyms.length?`<details class="word-relations-group" data-relation-kind="near-synonyms"><summary><span data-ui-english="Similar entries">近义词条</span> <small>${nearSynonyms.length}</small></summary>${entryLinks(nearSynonyms)}</details>`:''}`;
 }
 function wordSharePath(id){return 'entry/?id='+encodeURIComponent(id)}

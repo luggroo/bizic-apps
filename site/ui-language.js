@@ -156,7 +156,7 @@
     let output = language === 'en' && english !== undefined ? english : translate(source);
     // Abbreviate web controls only. Translation, data filters and citations use the full name.
     if (window.desktopReader && language === 'zh' && /^\s*[北南]部/.test(source) &&
-        node.parentElement?.matches('.variety-pill,.spelling-selector,[data-filter="dialect"] option,.sense-link small>span,.sense-overview h2 small>span')) {
+        node.parentElement?.matches('.variety-pill,.rel-variety,.spelling-selector,[data-filter="dialect"] option,.sense-link small>span,.sense-overview h2 small>span')) {
       output = source.replace(/^(\s*[北南])部(?:\s*[·•]\s*)?/, (match, region) => region + (/[·•]/.test(match) ? '•' : ''));
     }
     textMemory.set(node, {source,output});

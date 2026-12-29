@@ -10,8 +10,27 @@
   '0,1,2':[['longshan','北•龙山','N · Longshan Husi'],['baojing-both','保靖','Baojing Sasa · Xia']],
   '1,2':[['wanmipo','北•保靖沙沙','N · Baojing Sasa'],['yangchao','厦','Xia']]
  };
+ let varietyAliasMap=null,varietyAliasCount=-1;
+ function entryVarietyCodes(w){
+  if(!w||typeof ENTRY_VARIETIES==='undefined')return null;
+  if(ENTRY_VARIETIES[w.id]?.length)return ENTRY_VARIETIES[w.id];
+  for(const id of w.mergedWordIds||[])if(ENTRY_VARIETIES[id]?.length)return ENTRY_VARIETIES[id];
+  const aliases=typeof D!=='undefined'&&D?.wordAliases;
+  if(aliases){
+   const n=Object.keys(aliases).length;
+   if(n!==varietyAliasCount){
+    varietyAliasCount=n;varietyAliasMap=new Map();
+    for(const [id,pts] of Object.entries(ENTRY_VARIETIES)){
+     const target=aliases[id];
+     if(target&&!varietyAliasMap.has(target))varietyAliasMap.set(target,pts);
+    }
+   }
+   if(varietyAliasMap.has(w.id))return varietyAliasMap.get(w.id);
+  }
+  return null;
+ }
  function badges(w){
-  const codes=typeof ENTRY_VARIETIES!=='undefined'&&ENTRY_VARIETIES[w.id];
+  const codes=entryVarietyCodes(w);
   if(!codes?.length)return wordVarietyPill(w);
   const segments=compactGroups[codes.join(',')]||codes.map((p,i)=>{
    const prefix=i&&((p===3)===(codes[i-1]===3))?'':p===3?'南•':'北•';
@@ -24,7 +43,7 @@
   ).join(' ')+'</span>';
  }
  function matchesPoint(w){
-  const codes=typeof ENTRY_VARIETIES!=='undefined'&&ENTRY_VARIETIES[w.id];
+  const codes=entryVarietyCodes(w);
   return !!codes && codes.some(p=>dialects[p]===state.dialect||state.dialect==='北部'&&p!==3);
  }
 
