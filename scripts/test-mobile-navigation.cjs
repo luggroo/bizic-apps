@@ -57,7 +57,7 @@ async function main(){
    if(!id)return false;
    if(W[id])return W[id]._chunk===undefined&&Array.isArray(W[id].attestations)&&!!body.querySelector('.word-entry-definition h2');
    if(C[id])return !C[id]._corpusEntry&&!!body.querySelector('h2')&&!!body.querySelector(C[id].externalText?'.external-text-block':'.detail-actions');
-   if(R[id])return !!body.querySelector('h1')&&!!body.querySelector('h2');
+   if(R[id])return !!body.querySelector('h2')&&!!body.querySelector(window.HistoryPage?'.history-flow-wrap,.history-dtable':'h1');
    if(S[id])return !S[id]._textChunk&&!!body.querySelector('h2')&&!!body.querySelector('.detail-actions');
    return false;
   },expected,{timeout:90000});
@@ -348,9 +348,11 @@ async function main(){
  pass('All corpus collections, their readers, collection deep links and Back');
 
  await nav('history');
- const comparisonSel='.history-lex-mobile [data-open]';
- const comparisonId=await page.locator(comparisonSel).first().getAttribute('data-open');
- await tap(comparisonSel);await detailReady(comparisonId);await close();
+ const comparisonEntry='#history-lexicon .h-gloss-btn:visible';
+ await page.locator(comparisonEntry).first().waitFor();
+ const comparisonId=await page.locator(comparisonEntry).first().getAttribute('data-open');
+ await tap(comparisonEntry);await detailReady(comparisonId);
+ await page.locator('dialog[open] .history-flow-wrap').waitFor();await close();
  await nav('home');
  const homeButtons=page.locator('.academy-search-scope button');
  if(await homeButtons.count()){
