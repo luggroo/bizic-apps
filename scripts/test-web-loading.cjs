@@ -51,6 +51,25 @@ const server=http.createServer((req,res)=>{
    };
    await checkDiscovery();
    await phone.waitForFunction(n=>D.words.length===n,wordCount);
+   // The same ranked result serves another page, but never new controls,
+   // a replacement index or records whose details have just been hydrated.
+   assert(await phone.evaluate(()=>{
+    const saved=state,words=D.words,north=spellingDisplay,south=southernDisplay;
+    try{
+     state={...DEFAULT_STATE,view:'words',q:'水'};
+     let last=orderedWordResults(desktopView());
+     state.page=2;
+     if(orderedWordResults(desktopView())!==last)return false;
+     const changed=()=>{const next=orderedWordResults(desktopView()),ok=next!==last;last=next;return ok;};
+     for(const [key,value] of [['searchLanguage','zh'],['q','ta'],['exact',true],['pos','noun'],['dialect','北部'],['category','其他'],['sourceFilter',D._wordSourceFilters[0]],['hideWholeLoans',true],['scheme','ipa']]){
+      state[key]=value;if(!changed())return false;
+     }
+     spellingDisplay=north==='accent'?'ye':'accent';if(!changed())return false;
+     southernDisplay=south==='accent'?'poj':'accent';if(!changed())return false;
+     D.words=words.slice(0,3000);if(!changed())return false;
+     invalidateWordResults();return changed();
+    }finally{D.words=words;state=saved;spellingDisplay=north;southernDisplay=south;invalidateWordResults();}
+   }),'ranked cache follows controls, spelling, replacement batches and hydration');
    const first=await ids();
    await phone.locator('#shuffle-words').click();
    await checkDiscovery();
@@ -435,10 +454,19 @@ const server=http.createServer((req,res)=>{
   // The queued query above must work on the first batch. Pin the retry
   // fixture after ranking has incorporated the rest of the dictionary.
   await p.waitForFunction(n=>D.words.length===n&&!SitePages.pending,wordCount);
+  assert(await p.evaluate(()=>HOMOPHONE_GROUPS.every(g=>g.every(([,forms])=>
+   forms.every(row=>row.every(value=>!(/\p{Script=Han}/u.test(value))))))),'only phonetic keys may skip the Han homophone lookup');
+  assert(!requests.some(url=>url.includes('/prepared/catalogue.')),'word cards and filters use source summaries');
+  assert(await p.evaluate(()=>D._wordSourceFilters.every(id=>S[id]?.title)),'every source filter has its label');
+  // Entry history may fetch the catalogue after the title is visible.
+  // Delay its response to verify the entry itself does not depend on it.
+  let releaseCatalogue;const catalogueGate=new Promise(resolve=>{releaseCatalogue=resolve});
+  await p.route('**/prepared/catalogue.json.gz*',async route=>{await catalogueGate;await route.continue()});
   const opened=await p.locator('.word-card-content').first().getAttribute('data-open');
   const expected=await p.evaluate(id=>W[id]._entry,opened);attempts=0;
   await p.route('**/prepared/entries/'+expected+'.json.gz*',route=>++attempts===1?route.fulfill({status:503,body:'busy'}):route.continue());
   await p.locator('.word-card-content').first().click();await p.waitForSelector('dialog[open] h1.word');
+  releaseCatalogue();
   assert.equal(attempts,2,'the selected entry retries a transient failure');
   assert.equal(await p.evaluate(()=>D.words.filter(w=>w.attestations).length),1,'only the selected entry is hydrated');
   assert(!requests.some(url=>/\/prepared\/words-\d+/.test(url)),'opening a word does not download a 200-word bundle');
@@ -508,6 +536,20 @@ const server=http.createServer((req,res)=>{
   assert.equal(requests.filter(url=>url.includes(batches.first.file)).length,1);
   await p.locator('[data-search-language=zh]').click();
   assert.equal(await p.locator('#word-load').count(),0,'searching again after completion keeps the progress indicator off');
+  await p.close();
+
+  // Reject a bad final alias after every row has been decoded. Neither
+  // the first batch nor a later retry may see a partially published ID map.
+  p=await page();
+  const rest=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root,'prepared',batches.rest.file+'.json.gz'))));
+  rest.wordAliases.invalid='not-a-real-word';
+  const lastId=rest.columns[rest.keys.indexOf('id')].at(-1);
+  await p.route('**/prepared/word-search-rest.*.json.gz*',route=>route.fulfill({body:zlib.gzipSync(JSON.stringify(rest))}),{times:1});
+  await p.goto(base+'#words?q=水');await p.waitForSelector('[data-retry-words]:visible');
+  assert.deepEqual(await p.evaluate(id=>[D.words.length,!!W[id],!!D.wordAliases.invalid],lastId),[batches.first.count,false,false]);
+  await p.locator('[data-retry-words]').click();
+  await p.waitForFunction(id=>W[id]?.id===id,lastId);
+  assert.equal(await p.evaluate(()=>D.words.length),wordCount);
   await p.close();
 
   p=await page();let finishGlobal;const globalGate=new Promise(resolve=>{finishGlobal=resolve});

@@ -2,7 +2,8 @@
 let D, S, W, C, R;
 const $=s=>document.querySelector(s), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normalize=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
-const searchNormalize=s=>normalize(s).normalize('NFD').replace(/[\u0300\u0301\u0302\u0304\u030c\u0331]/g,'').replace(/a\u0308/g,'a').normalize('NFC').replace(/v/g,'ü').replace(/ı/g,'i').replace(/[ʔ‘’ʼʻʹ′]/g,"'");
+const searchNormalize=s=>searchNormalizeNormalized(normalize(s));
+const searchNormalizeNormalized=s=>s.normalize('NFD').replace(/[\u0300\u0301\u0302\u0304\u030c\u0331]/g,'').replace(/a\u0308/g,'a').normalize('NFC').replace(/v/g,'ü').replace(/ı/g,'i').replace(/[ʔ‘’ʼʻʹ′]/g,"'");
 const contains=(s,q)=>searchNormalize(s).includes(searchNormalize(q));
 const DEFAULT_STATE={view:'home',keyboardTool:'typing',q:'',scheme:'',pos:'',topic:'',dialect:'',kind:'',status:'',genre:'',collection:'',category:'',sourceFilter:'',dataset:'',priority:'',batch:'',chapter:'1',grammarAnchor:'',grammarSection:'',grammarDialect:'north',grammarSourceScope:'',page:1,exact:false,hideWholeLoans:false,searchLanguage:'',browseWords:false,senses:'',senseOrigin:'',corpusCollection:''};
 let state={...DEFAULT_STATE}, currentDetail=null,currentOverlay=null;
@@ -276,6 +277,7 @@ function wordToneMatches(w,index,query,quoted){
 const englishTokens=s=>normalize(s).match(/[a-z]+(?:'[a-z]+)?/g)||[];
 function searchableEnglish(value){
  const text=String(value),noteStart=/^\(\s*(?:note\s*:|the\s+source\s+word\s+['"‘“]|(?:(?:original(?:\s+stedt)?|source|the)\s+)?english\s+['"‘“])/i;
+ if(!text.includes('('))return text;
  let output='';
  for(let i=0;i<text.length;){
   if(text[i]==='('&&noteStart.test(text.slice(i))){
@@ -287,7 +289,7 @@ function searchableEnglish(value){
  return output;
 }
 function indexedWord(w){
- if(w._search){if(Array.isArray(w._search.englishWords))w._search.englishWords=new Set(w._search.englishWords);return w._search;}
+ if(w._search)return w._search;
  if(wordSearchIndex.has(w))return wordSearchIndex.get(w);
  const rawForms=wordForms(w).filter(Boolean);
  // Index the representative Longshan reading alongside the source transcriptions.
@@ -309,37 +311,69 @@ function indexedWord(w){
  const toneForms=[...new Set([...rawForms,...explicitSouthern].map(normalize).filter(f=>/[\u0300\u0301\u0304\u030c\u0331]/.test(f.normalize('NFD'))))];
  const chinese=[w.zh,...(w.zhVariants||[])].filter(Boolean).flatMap(s=>s.split(/[;；/／]/)).map(normalize);
  const english=[w.en,...(w.glosses||[])].filter(Boolean).flatMap(s=>searchableEnglish(s).split(/[;；/／]/)).map(normalize);
- const index={forms,toneForms,hasGlottal:rawForms.some(f=>f.includes('ʔ')),chinese,english,englishWords:new Set(english.flatMap(englishTokens))};wordSearchIndex.set(w,index);return index;
+ const index={forms,toneForms,hasGlottal:rawForms.some(f=>f.includes('ʔ')),chinese,english,englishWords:null};wordSearchIndex.set(w,index);return index;
 }
+// Only retain the current query. Score each matching row once per language,
+// including the scores that the grouped results and cards need later.
 let wordQueryCache;
 function wordQuery(){
- const raw=state.q.trim();if(wordQueryCache?.raw===raw)return wordQueryCache;
+ const raw=state.q.trim(),exact=state.exact;
+ if(wordQueryCache?.raw===raw&&wordQueryCache.exact===exact)return wordQueryCache;
  const q=searchNormalize(raw),quoted=q.includes("'"),compact=t=>t.replace(quoted?/[\s\-]/g:/[\s'\-]/g,'');
- const toneParts=toneSearchParts(raw,quoted),hasTone=toneParts.some(part=>part.tone);
- return wordQueryCache={raw,q,normal:normalize(raw),compact,compactQuery:compact(q),quoted,tokens:englishTokens(raw),toneParts,hasTone};
+ const toneParts=toneSearchParts(raw,quoted),hasTone=toneParts.some(part=>part.tone),normal=normalize(raw);
+ return wordQueryCache={raw,q,normal,compact,compactQuery:compact(q),quoted,tokens:englishTokens(raw),
+  toneParts,hasTone,exact,hasHan:/\p{Script=Han}/u.test(normal),scores:new WeakMap()};
+}
+function tujiaSearchScore(index,query){
+ const {q,compact,compactQuery,quoted,exact}=query;
+ // A bare apostrophe searches the recorded consonant, not spelling separators.
+ if(q==="'")return !exact&&index.hasGlottal?80:0;
+ const boundary=quoted?/[\s\-0-9]+/:/[\s'\-0-9]+/;
+ let score=0;
+ for(const f of index.forms){
+  if(f===q||(compactQuery&&compact(f)===compactQuery))return 100;
+  if(exact||score===80||!f.includes(q))continue;
+  if(f.split(boundary).includes(q))score=80;
+  else if(q.length>=2)score=Math.max(score,f.startsWith(q)?50:40);
+ }
+ return score;
+}
+function chineseSearchScore(w,index,query){
+ if(w.zh==='肠硬阻'&&query.normal==='肠梗阻')return 100;
+ if(index.chinese.includes(query.normal))return 100;
+ return !query.exact&&query.hasHan&&index.chinese.some(f=>f.includes(query.normal))?60:0;
+}
+// Materialize tokens only when required. The native/offline and old prepared
+// indexes already serialize them as an array.
+function englishWordSet(index){
+ if(index.englishWords===null||index.englishWords===undefined)index.englishWords=new Set(index.english.flatMap(englishTokens));
+ else if(Array.isArray(index.englishWords))index.englishWords=new Set(index.englishWords);
+ return index.englishWords;
+}
+function englishSearchScore(index,query){
+ if(index.english.includes(query.normal))return 100;
+ if(!query.exact&&query.tokens.length){
+  // An ASCII gloss cannot contain a token without containing its letters.
+  // For non-ASCII glosses retain the full Unicode normalization path.
+  const token=query.tokens[0];
+  if(index.englishWords==null&&!index.english.some(f=>f.includes(token)||/[^\x00-\x7f]/.test(f)))return 0;
+  const words=englishWordSet(index);
+  if(query.tokens.every(t=>words.has(t)))return 70;
+ }
+ return 0;
 }
 function wordSearchScore(w,language=state.searchLanguage){
- const {raw,q,normal,compact,compactQuery,quoted,tokens}=wordQuery();if(!raw)return 1;
- if(w.zh==='肠硬阻'&&(!language||language==='zh')&&normal==='肠梗阻')return 100;
- const index=indexedWord(w),lang=language||'';let score=0;
- // A bare apostrophe searches the recorded consonant, not spelling separators or English punctuation.
- if(q==="'")return !state.exact&&(!lang||lang==='tujia')&&index.hasGlottal?80:0;
- if(!lang||lang==='tujia'){
-  if(index.forms.some(f=>f===q||(compactQuery&&compact(f)===compactQuery)))score=100;
-  if(!state.exact&&!score){
-   if(index.forms.some(f=>f.split(quoted?/[\s\-0-9]+/:/[\s'\-0-9]+/).includes(q)))score=80;
-   else if(q.length>=2&&index.forms.some(f=>f.startsWith(q)))score=50;
-   else if(q.length>=2&&index.forms.some(f=>f.includes(q)))score=40;
-  }
- }
- if(!lang||lang==='zh'){
-  if(index.chinese.includes(normal))score=Math.max(score,100);
-  else if(!state.exact&&/\p{Script=Han}/u.test(normal)&&index.chinese.some(f=>f.includes(normal)))score=Math.max(score,60);
- }
- if(!lang||lang==='en'){
-  if(index.english.includes(normal))score=Math.max(score,100);
-  else if(!state.exact){if(tokens.length&&tokens.every(t=>index.englishWords.has(t)))score=Math.max(score,70);}
- }
+ const query=wordQuery(),lang=language||'';if(!query.raw)return 1;
+ const cached=query.scores.get(w);
+ if(cached?.[lang]!==undefined)return cached[lang];
+ const index=indexedWord(w);
+ let tujia=cached?.tujia,zh=cached?.zh,en=cached?.en,score;
+ if(!lang||lang==='tujia')tujia??=tujiaSearchScore(index,query);
+ if(!lang||lang==='zh')zh??=query.q==="'"?0:chineseSearchScore(w,index,query);
+ if(!lang||lang==='en')en??=query.q==="'"?0:englishSearchScore(index,query);
+ score=lang==='tujia'?tujia:lang==='zh'?zh:lang==='en'?en:lang?0:Math.max(tujia,zh,en);
+ // Nonmatches need no cache allocation: only hits are regrouped or displayed.
+ if(score||cached)query.scores.set(w,{...cached,tujia,zh,en,[lang]:score});
  return score;
 }
 function searchIcon(){return '<svg class="search-language-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>'}
@@ -443,14 +477,28 @@ function wordView(){
 }
 function wordIndexPartial(){return typeof wordBatches!=='undefined'&&wordBatches.partial;}
 function wordEmpty(){return wordIndexPartial()?'<div class="empty">已载入的词条中暂无匹配。</div>':empty();}
-function wordResults(){
- const reader=desktopView();
+// Cache the ordered results, not the HTML: cards still render from the current
+// records, spelling and interface settings on every page.
+let wordResultCache;
+function invalidateWordResults(){wordResultCache=wordQueryCache=undefined;}
+function orderedWordResults(reader){
+ const key=JSON.stringify([viewHash({...state,page:1}),
+  typeof spellingDisplay==='undefined'?'':spellingDisplay,typeof southernDisplay==='undefined'?'':southernDisplay,
+  location.pathname,location.search]);
+ if(wordResultCache?.words===D.words&&wordResultCache.key===key&&wordResultCache.reader===reader)return wordResultCache;
  let items=D.words.filter(wordMatches);
  const grouped=state.q.trim()&&reader?.groupResults(items);
  if(state.q.trim()&&!grouped)items=rankedWords(items);
+ if(state.browseWords&&!state.q.trim()){
+  const collator=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'base'});
+  items=items.map(w=>({w,key:notationHead(w)})).sort((a,b)=>collator.compare(a.key,b.key)).map(x=>x.w);
+ }
+ return wordResultCache={words:D.words,key,reader,items,grouped};
+}
+function wordResults(){
  const discovery=!state.q.trim()&&!state.browseWords;
- if(discovery){const chosen=randomWordItems(items);return `<div class="section-head"><h2>遇见几个土家语词</h2><button id="shuffle-words">换一组</button></div>`+(chosen.length?wordTable(chosen):wordEmpty())+`<div class="detail-actions"><button id="browse-all-words">浏览全部词汇 →</button></div>`}
- if(state.browseWords&&!state.q.trim()){const collator=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'base'});items=items.map(w=>({w,key:notationHead(w)})).sort((a,b)=>collator.compare(a.key,b.key)).map(x=>x.w)}
+ if(discovery){wordResultCache=undefined;const chosen=randomWordItems(D.words.filter(wordMatches));return `<div class="section-head"><h2>遇见几个土家语词</h2><button id="shuffle-words">换一组</button></div>`+(chosen.length?wordTable(chosen):wordEmpty())+`<div class="detail-actions"><button id="browse-all-words">浏览全部词汇 →</button></div>`}
+ const {items,grouped}=orderedWordResults(desktopView());
  const pg=pager(items.length,WORD_PAGE_SIZE);
  const start=(state.page-1)*WORD_PAGE_SIZE;
  return (typeof Homophones==='undefined'?'':Homophones.search())+`<div class="result-head"><div class="result-summary"><span>${items.length.toLocaleString()} 个词条</span>${state.q.trim()?`<small class="search-scope" role="status">${searchScopeLabel()}</small>`:''}</div><button id="export-words"${wordExportPending?' disabled aria-busy="true"':wordIndexPartial()?' disabled':''}>${wordExportPending?'正在准备导出…':'导出当前检索 JSON'}</button></div>`+(items.length?(grouped?grouped(start,WORD_PAGE_SIZE):wordTable(items.slice(start,start+WORD_PAGE_SIZE))):wordEmpty())+pg+`<div class="detail-actions"><button id="discover-words">随机看词</button></div>`;

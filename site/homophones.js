@@ -5,6 +5,7 @@ const Homophones=(()=>{
  const kinds=['longshan','wanmipo','yangchao','south'];
  const dialect=['龙山','保靖碗米坡','保靖阳朝','南部'];
  const byId=new Map(),bySound=new Map();
+ let nextSound=0;
  const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\s·/'’\-]/g,'');
  // Fold pitch marks only. Preserve vowel quality (ü, ɨ, etc.) and Ye finals.
  const untoned=s=>clean(s).normalize('NFD').replace(/[\u0300\u0301\u0302\u0304\u030c\u0331]/g,'').normalize('NFC');
@@ -24,16 +25,25 @@ const Homophones=(()=>{
   }
   return values;
  }
- for(const g of HOMOPHONE_GROUPS)for(const [p,forms,items] of g){
-  for(const row of forms)for(const value of searchKeys(row,p))add(bySound,value,g);
-  for(const [ids] of items)for(const id of ids)add(byId,id,g);
+ // Warm the map in order during the background download. A phonetic query
+ // arriving between slices finishes the same map before reading it.
+ function indexNextSound(){
+  if(nextSound>=HOMOPHONE_GROUPS.length)return;
+  const g=HOMOPHONE_GROUPS[nextSound];
+  for(const [p,forms] of g)for(const row of forms){
+   for(const value of searchKeys(row,p))add(bySound,value,g);
+  }
+  if(++nextSound===HOMOPHONE_GROUPS.length){
+   for(const alias of ['suo53','suɔ53','suo55'])for(const group of byId.get('w2181')||[])if(group[0][0]!==3)add(bySound,alias,group);
+  }
  }
- for(const alias of ['suo53','suɔ53','suo55'])for(const g of byId.get('w2181')||[])if(g[0][0]!==3)add(bySound,alias,g);
+ function prepareSearch(inSlices){return inSlices(HOMOPHONE_GROUPS.length-nextSound,indexNextSound);}
  const name=(row,p)=>(p===3?southernDisplay:spellingDisplay)==='ye'?row[2]:row[1];
  const label=(zh,en)=>`<span data-ui-english="${E(en)}">${E(zh)}</span>`;
  // A polyphonic entry can anchor more than one independent group.
  const keys=new Map(),routes=new Map();
  for(const g of HOMOPHONE_GROUPS){
+  for(const [,,items] of g)for(const [ids] of items)for(const id of ids)add(byId,id,g);
   const base=(g[0][0]===3?'s':'n')+':'+g[0][2][0][0][0];
   const token=routes.has(base)?base+':'+g[0][1][0][0]:base;
   keys.set(g,token);routes.set(token,g);
@@ -58,7 +68,10 @@ const Homophones=(()=>{
  }
  function search(){
   if(!state.q||['en','zh'].includes(state.searchLanguage)||state.page!==1)return '';
-  const q=clean(state.q),hits=bySound.get(q);
+  const q=clean(state.q);
+  if(/\p{Script=Han}/u.test(q))return '';
+  while(nextSound<HOMOPHONE_GROUPS.length)indexNextSound();
+  const hits=bySound.get(q);
   if(!hits)return '';
   return [...hits].filter(g=>!state.dialect||g.some(([p])=>state.dialect===dialect[p]||(state.dialect==='北部'&&p!==3))).map(g=>link(g,'',q)).join('');
  }
@@ -101,5 +114,5 @@ const Homophones=(()=>{
   const back=current?`<button data-open="${E(current)}">← ${label('返回词条','Back to entry')}</button>`:`<button data-sense-back="1">← ${label('返回查词','Back to search')}</button>`;
   return `<div class="sense-overview">${back}<h2>${label('同音总览','Homophones')} <small>${label(g[0][0]===3?'南部':'北部',g[0][0]===3?'S':'N')} · ${size(g)}</small></h2>${blocks}<p class="tiny">${label('点释义查看词条。虚线表示词性为推定。新借、半借分别表示整词或部分可能借自汉语。','Select a sense to view its entry. Dotted underlining marks a tentative word class. Loan and Pt. loan indicate possible whole or partial borrowing from Chinese.')}</p></div>`;
  }
- return {links,search,badges,overview};
+ return {links,search,badges,overview,prepareSearch};
 })();

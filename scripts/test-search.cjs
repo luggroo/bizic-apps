@@ -118,3 +118,69 @@ assert(buttons.includes('只逻土话')&&buttons.includes('只逻客话')&&butto
 console.log('PASS: three independent submit actions search current input, with icons and no selection state');
 
 assert.equal(score({forms:['óngqìsě'],en:"snivel (The source word 'snivel' is ambiguous; here the gloss is 鼻涕 ('nasal mucus; snot').)"},'here','en'),0);
+
+// Prepared search indexes retain their wire format and lazily construct the
+// English set. Scoped and all-language scores must agree in either order.
+vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../site/word-index.js'),'utf8'),c);
+vm.runInContext(`
+const packedRow={id:'test',term:'tá',zh:'水；河',en:'water; hot water',_ipa:['ta²⁴'],
+ _display:{accent:[{text:'tá'},{text:'tá'}],ye:[{text:'taf'}]},
+ _search:{forms:['ta','ta24','taf','alias'],toneForms:['tá','ta24','taf'],chinese:['水','河'],english:['water','hot water'],hasGlottal:false}};
+const packed=WordIndex.pack([packedRow],{old:'test'});
+const decoded=WordIndex.unpack(packed).words[0];
+const lazy=()=>decoded._search.englishWords===null;
+`,c);
+vm.runInContext(`
+const web=WordIndex.pack([packedRow],{old:'test'},{web:true});
+const webDecoded=WordIndex.unpack(JSON.parse(JSON.stringify(web)));
+`,c);
+assert.equal(vm.runInContext("JSON.stringify(webDecoded)===JSON.stringify(WordIndex.unpack(packed))",c),true);
+assert.equal(vm.runInContext('web.format',c),3);
+assert.equal(vm.runInContext('packed.format',c),2);
+assert.throws(()=>vm.runInContext("WordIndex.unpack({...web,search:{...web.search,forms:[[-99]]}})",c),/spelling reference/);
+assert(vm.runInContext('lazy()',c));
+assert.equal(vm.runInContext("JSON.stringify(decoded._search.forms)",c),'["ta","ta24","taf","alias"]');
+assert.equal(vm.runInContext("JSON.stringify(decoded._search.toneForms)",c),'["tá","ta24","taf"]');
+assert.equal(vm.runInContext("state.q='水';state.exact=false;wordSearchScore(decoded,'')",c),100);
+assert(vm.runInContext('lazy()',c),'Han query must not allocate the English token set');
+assert.equal(vm.runInContext("state.q='ta';wordSearchScore(decoded,'tujia')",c),100);
+assert(vm.runInContext('lazy()',c),'Tujia-only query must not allocate the English token set');
+assert.equal(vm.runInContext("state.q='hot';wordSearchScore(decoded,'en')",c),70);
+assert(!vm.runInContext('lazy()',c),'English token query materializes and retains the set');
+assert.equal(vm.runInContext("wordSearchScore(decoded,'')",c),70);
+assert.equal(vm.runInContext("state.exact=true;wordSearchScore(decoded,'')",c),0);
+assert.equal(vm.runInContext("state.exact=false;wordSearchScore(decoded,'')",c),70);
+assert.equal(vm.runInContext("state.q='water';wordSearchScore(decoded,'')",c),100);
+assert.equal(vm.runInContext("wordSearchScore(decoded,'tujia')",c),0);
+assert.equal(vm.runInContext("wordSearchScore(decoded,'en')",c),100);
+assert.equal(vm.runInContext("JSON.stringify([...decoded._search.englishWords])",c),'["water","hot"]');
+assert.equal(vm.runInContext("JSON.stringify(WordIndex.pack([decoded],{old:'test'}).search)===JSON.stringify(packed.search)",c),true);
+vm.runInContext("const legacy=WordIndex.unpack({words:[{...decoded,_search:{...decoded._search,englishWords:['water','hot']}}]}).words[0]",c);
+assert.equal(vm.runInContext("state.q='hot';wordSearchScore(legacy,'en')",c),70);
+assert.equal(vm.runInContext("legacy._search.englishWords instanceof Set",c),true);
+console.log('PASS: packed repeated forms and aliases, lazy English tokens, scoped and exact score cache, and offline legacy token arrays');
+
+// A phonetic query may arrive while the remaining index is being fetched.
+// It must see the complete map, including legacy sound aliases, exactly once.
+{
+ const ctx=vm.createContext({state:{page:1,q:'水'},E:String,spellingDisplay:'accent',southernDisplay:'accent',
+  longshanDisplayIPA:require('../site/ipa-normalize.js').longshanDisplayIPA});
+ for(const name of ['homophone-groups.js','homophones.js']){
+  vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../site',name),'utf8'),ctx);
+ }
+ const sounds=vm.runInContext('Homophones',ctx);
+ assert.equal(sounds.search(),'');
+ let resume;
+ sounds.prepareSearch((count,next)=>{
+  assert(count>1);
+  next();
+  resume=()=>{for(let i=1;i<count;i++)next();};
+ });
+ ctx.state.q='suo53';
+ const first=sounds.search();
+ assert(first.includes('data-senses='));
+ resume();
+ assert.equal(sounds.search(),first);
+ sounds.prepareSearch(count=>assert.equal(count,0));
+ console.log('PASS: a phonetic query during background indexing sees complete, stable homophone links');
+}

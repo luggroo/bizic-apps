@@ -385,6 +385,7 @@
     {
       "id": "browser-qa",
       "paths": [
+        "scripts/benchmark-dictionary-cpu.cjs",
         "scripts/test-*"
       ],
       "docs": [
