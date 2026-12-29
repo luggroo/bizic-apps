@@ -918,10 +918,13 @@ window.HistoryPage = (() => {
     };
 
     const wordsByLoc = new Map();
-    const wordsReady = Array.isArray(D.words) && D.words.length && !wordIndexPartial();
     const entryKey = pntRec?.id || pbzRec?.id || '';
     const precomputed = entryKey && typeof window !== 'undefined' && window.HISTORY_WORD_LINKS ? window.HISTORY_WORD_LINKS[entryKey] : null;
-    if (wordsReady) {
+    if (precomputed) {
+      for (const [loc, tuples] of Object.entries(precomputed)) {
+        wordsByLoc.set(loc, tuples.map(([id, head]) => ({ id, _precomputedHead: head })));
+      }
+    } else if (Array.isArray(D.words) && D.words.length && !wordIndexPartial()) {
       const enNorm = glossEn ? normalize(glossEn) : '';
       const zhNorm = glossZh ? historicalSimplify(normalize(glossZh)) : '';
       const zhTokens = new Set(splitZhTokens(glossZh));
@@ -954,10 +957,6 @@ window.HistoryPage = (() => {
         const bucket = wordsByLoc.get(h.loc);
         if (!bucket.some(x => x.id === h.w.id) && bucket.length < 3) bucket.push(h.w);
       }
-    } else if (precomputed) {
-      for (const [loc, tuples] of Object.entries(precomputed)) {
-        wordsByLoc.set(loc, tuples.map(([id, head]) => ({ id, _precomputedHead: head })));
-      }
     }
 
     const rows = [];
@@ -971,7 +970,15 @@ window.HistoryPage = (() => {
   }
 
   function wordLinkLabel(w) {
-    return w?._precomputedHead !== undefined ? w._precomputedHead : notationHead(w);
+    if (!w) return '';
+    if (w._precomputedHead !== undefined) return w._precomputedHead;
+    if (typeof defaultWordIPA === 'function') {
+      const ipa = defaultWordIPA(w);
+      if (ipa) return ipa;
+    }
+    const rawIpa = (w.notations?.ipa || []).find(x => x?.text)?.text;
+    if (rawIpa) return rawIpa;
+    return typeof phon === 'function' ? phon(w.term || '') : String(w.term || '');
   }
 
   function renderUnifiedDialectTable(pbzRec, pntRec, rows) {
