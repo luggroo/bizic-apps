@@ -273,7 +273,7 @@ window.HISTORY_REVISIONS = (() => {
       extraReflexes: { '他砂词典': 'tsʰɤ²¹', '坡脚词典': 'tsʰe²¹', '语保龙山': 'tsʰɘ²²muŋ⁵⁵', '语保潭溪': 'tsʰe³⁵pu²¹' }
     },
     '55': { proto: '*ʔɤᵀ', status: 'revised', reasonZh: '仅据小龙热建立的 *e 归入 *ɤ。', reasonEn: 'Xiaolongre-only *e merged into *ɤ.' },
-    '56': { proto: '*bɤᵀ', status: 'revised', reasonZh: '原拟 *[e/ɤ] 统一归入 *ɤ。', reasonEn: 'Former *[e/ɤ] unified under *ɤ.' },
+    '56': { status: 'unchanged', reasonZh: '双唇音后保留 *e/*ɤ 对立，此词北部读 pɤ/pe（*ɤ）、南部读 bie（*e），维持原拟两可形式 *b[e/ɤ]?，不归并入 *ɤ。', reasonEn: 'Bilabials retain the *e/*ɤ contrast; Northern pɤ/pe (*ɤ) conflicts with Southern bie (*e), so *b[e/ɤ]? is kept unchanged.' },
     '57': { proto: '*ȵɤ⁴', status: 'revised', pnt: '*ȵeᶜ', reasonZh: '原拟 *[e/ɤ] 统一归入 *ɤ。', reasonEn: 'Former *[e/ɤ] unified under *ɤ.' },
     '58': { proto: '*ȵɤ¹ᴹ', status: 'revised', pnt: '*ȵeᴬ', reasonZh: '原拟 *[e/ɤ] 统一归入 *ɤ。', reasonEn: 'Former *[e/ɤ] unified under *ɤ.' },
     '61': { proto: '*ɣɤ³', status: 'amended', reasonZh: '确定声母 *ɣ-：拉西峒 e³⁵ 对下且己 ɣɯe⁵³；与 #62 为异读，外比不重复计根。', reasonEn: 'Initial *ɣ- confirmed (FX e³⁵ : CJ ɣɯe⁵³); variant pair with #62.' },
