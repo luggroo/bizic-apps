@@ -193,10 +193,15 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(await tags.allTextContents(),['北•龙山','保靖']);
    assert.equal(await desktop.locator('#detail .entry-heading .localities').getAttribute('title'),'龙山福石、保靖沙沙、保靖厦');
    const resultTags=await desktop.locator('#word-results .variety-pill').allTextContents();
-   assert(resultTags.includes('南•泸溪潭溪')&&resultTags.includes('北•保靖沙沙'));
+   assert(resultTags.includes('南•泸溪潭溪')&&resultTags.includes('北•龙山福石'));
    assert(!resultTags.some(text=>/^[南北]部/.test(text)));
    assert.match(await tags.last().evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/);
    assert.deepEqual(await desktop.locator('[data-open=w323] .variety-pill').allTextContents(),['北•龙山','保靖']);
+   assert.deepEqual(await desktop.evaluate(()=>{
+    const root=document.createElement('div');
+    root.innerHTML=desktopReader.badges(W['baojing-shilu-1136']);
+    return [...root.querySelectorAll('.variety-pill')].map(el=>el.textContent);
+   }),['北•保靖沙沙']);
    assert.deepEqual(await desktop.evaluate(()=>{
     const root=document.createElement('div');
     root.innerHTML=desktopReader.badges(W['yubao-60756-v-0016']);
