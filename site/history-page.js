@@ -1158,7 +1158,7 @@ window.HistoryPage = (() => {
           ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${E(r.nt)}</p>` : ''}
           ${renderDetailModeTabs()}
           ${bodyHTML}
-          ${(!D.words?.length || wordIndexPartial()) && linkedPbz ? `<button data-comparison-words="${E(linkedPbz.id)}">${bi('载入词典链接', 'Load dictionary links')}</button>` : ''}
+          ${(!D.words?.length || wordIndexPartial()) ? `<button data-comparison-words="${E(r.id)}">${bi('载入词典链接', 'Load dictionary links')}</button>` : ''}
         </div>
       `;
     }
