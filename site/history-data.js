@@ -708,11 +708,12 @@ window.HISTORY_REVISIONS = (() => {
     '109': {
       proto: '*ʔiᵀ',
       status: 'amended',
-      zh: '有、富',
-      en: 'to have, rich',
-      reasonZh: '增补“富”义及他砂、坡脚、语保实录。',
-      reasonEn: 'Added sense “rich” and new dialect witnesses.',
-      extraReflexes: { '他砂词典': 'ɕiɛ³⁵', '坡脚词典': 'ɕe³⁵', '语保龙山': 'ɕiɘ²⁴', '语保潭溪': 'ji³⁵' }
+      zh: '有（北：没有 -i）',
+      en: 'to have (N: -i in tʰa-i “not have”)',
+      reasonZh: '北部仅见于否定合音“没有” tʰa-i（他砂 tʰai³⁵/tʰai²⁴、坡脚 tʰai³⁵、碗米坡 tʰai¹³、仙仁 tʰɛ³⁵）中的 -i 后缀，不配北部另一词根“有、富” ɕiɛ³⁵/ɕe³⁵。',
+      reasonEn: 'Northern only attested as the -i suffix in fused “not have” tʰa-i (tʰai³⁵/tʰai²⁴/tʰai¹³/tʰɛ³⁵), not the separate Northern root ɕiɛ³⁵/ɕe³⁵ “have/rich”.',
+      extraReflexes: { '他砂词典': 'tʰai³⁵（没有）', '坡脚词典': 'tʰai³⁵（没有）', '语保碗米坡': 'tʰai¹³（没有）', '语保潭溪': 'ji³⁵' },
+      dropReflexes: ['XL']
     },
     '115': {
       proto: '*dzɿ¹ᴸ',
@@ -1016,8 +1017,14 @@ window.HISTORY_REVISIONS = (() => {
       const nextProto = rev.status === 'withdrawn' ? '' : (rev.proto || normOrig);
       const protoChanged = rev.status === 'withdrawn' || normProto(nextProto) !== normOrig;
       const glossChanged = Boolean(rev.zh && rev.zh !== r.zh);
+      let reflexes = r.reflexes;
+      if (Array.isArray(rev.dropReflexes) && rev.dropReflexes.length && reflexes) {
+        reflexes = { ...reflexes };
+        for (const k of rev.dropReflexes) reflexes[k] = null;
+      }
       return {
         ...r,
+        reflexes,
         origProto,
         origZh: r.zh,
         origEn: r.en,

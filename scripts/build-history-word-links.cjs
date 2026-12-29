@@ -29,6 +29,7 @@ const SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const toSupDigits = s => String(s || '').replace(/[0-9]/g, d => SUP_DIGITS[Number(d)]);
 
 const normFull = s => String(s || '')
+  .replace(/（[^）]*）|\([^)]*\)|'[^']*'|[\u4e00-\u9fff]+/g, '')
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, d => String(SUP_DIGITS.indexOf(d)))
   .replace(/ʰ/g, 'h')
   .replace(/ʦ/g, 'ts').replace(/ʨ/g, 'tɕ').replace(/ǳ/g, 'dz').replace(/ʥ/g, 'dʑ')
