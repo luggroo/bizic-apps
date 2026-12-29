@@ -28,8 +28,8 @@ window.LanguageAtlas = (() => {
     读音: 'Reading',
     北部方言对照: 'Northern dialects',
     '其余 {n} 个调查点': 'Show more ({n})',
-    '方言区依《原始贝锦语》图 1-2、1-4、1-5 和乡镇界概绘。福石话越过龙山、保靖县界，分布到保靖普戎和比耳北部。羽化色块表示大致范围。赭红色标出本站收录的方言点，灰褐色标出普通地名。地图上南部合标为潭溪，比较表分列潭溪下都和潭溪下且己。':
-      'Dialect areas follow figures 1-2, 1-4 and 1-5 in Proto-Bizic and township boundaries. Husi extends across the Longshan–Baojing county line into Purong and northern Bier. Shading shows approximate ranges. Red labels identify documented localities and gray labels other places. Tanxi represents both Xiadu and Xiaqieji, listed separately in the comparison table.',
+    '方言区依《原始贝锦语》图 1-2、1-4、1-5 和乡镇界概绘。福石话越过龙山、保靖县界，分布到保靖普戎和比耳北部。羽化色块表示大致范围。赭红色标出本站收录的方言点，灰褐色标出普通地名。地图上南部合标为潭溪，比较表分列下都、下且己和婆罗寨。':
+      'Dialect areas follow figures 1-2, 1-4 and 1-5 in Proto-Bizic and township boundaries. Husi extends across the Longshan–Baojing county line into Purong and northern Bier. Shading shows approximate ranges. Red labels identify documented localities and gray labels other places. Tanxi represents Xiadu, Xiaqieji and Poluozhai, listed separately in the comparison table.',
     福石方言: 'Husi',
     沙沙方言: 'Sasa',
     厦方言: 'Xia',
@@ -55,7 +55,7 @@ window.LanguageAtlas = (() => {
     '坡脚、碗米坡、仙仁等地': 'Pojiao, Wanmipo, Xianren and other sites',
     其他词表及转引资料: 'Other word lists and secondary sources',
     其他构拟版本: 'Other reconstructions',
-    潭溪下都单字调: 'Citation tones in Tanxi Xiadu',
+    下都单字调: 'Citation tones in Xiadu',
     叶氏调尾与各地调值: 'Ye tone letters and values',
     单字调: 'Citation tone',
     实际读音: 'Realization',
@@ -201,8 +201,9 @@ window.LanguageAtlas = (() => {
     PJ: ['坡脚', 0, 109.53175, 28.88986, '龙山'],
     WM: ['碗米坡', 1, 109.49051, 28.77873, '保靖'],
     XR: ['仙仁', 2, 109.74539, 28.61865, '保靖'],
-    CB: ['潭溪下都', 3, 109.95, 28.26667, '泸溪'],
-    CJ: ['潭溪下且己', 3, 109.95, 28.26667, '泸溪'],
+    CB: ['下都', 3, 109.95, 28.26667, '泸溪'],
+    CJ: ['下且己', 3, 109.95, 28.26667, '泸溪'],
+    PL: ['婆罗寨', 3, 109.95, 28.26667, '泸溪'],
   };
   const places = [
     ['唐崖土司城', 109.005278, 29.690556],
@@ -278,7 +279,7 @@ window.LanguageAtlas = (() => {
 </section>
 
 <dialog><button id="atlas-close" aria-label="关闭">×</button><h2>土家语分布图</h2>
-<p>方言区依《原始贝锦语》图 1-2、1-4、1-5 和乡镇界概绘。福石话越过龙山、保靖县界，分布到保靖普戎和比耳北部。羽化色块表示大致范围。赭红色标出本站收录的方言点，灰褐色标出普通地名。地图上南部合标为潭溪，比较表分列潭溪下都和潭溪下且己。</p>
+<p>方言区依《原始贝锦语》图 1-2、1-4、1-5 和乡镇界概绘。福石话越过龙山、保靖县界，分布到保靖普戎和比耳北部。羽化色块表示大致范围。赭红色标出本站收录的方言点，灰褐色标出普通地名。地图上南部合标为潭溪，比较表分列下都、下且己和婆罗寨。</p>
 <p>县界为实线，省界为虚线。放大后可见方言区内的乡镇界。区划采用 2018 年的乡镇图层，不反映此后的区划调整。地形取自 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a>。蓝线为河道，取自 <a href="https://www.hydrosheds.org/products/hydrorivers" target="_blank" rel="noopener">HydroRIVERS v1.0</a>（Lehner &amp; Grill，2013），随地图比例尺分级显示。</p>
 <p>唐崖和老司城依<a href="https://whc.unesco.org/en/list/1474/multipleelements/" target="_blank" rel="noopener">世界遗产名录</a>定位，容美以屏山爵府为准。村镇位置参照 <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>、<a href="https://github.com/pyecharts/geo-region-coords" target="_blank" rel="noopener">五级行政区域坐标</a>和 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a>。八面山按里耶境内山段标注，坡脚指今靛房镇境内的原坡脚乡。</p>
 <p>靛房标在中心村。<a href="https://drive.google.com/file/d/15hgNztDGzK22XFSM26p2uJkftxyyG80I/view" target="_blank" rel="noopener">《土家语文库》</a>第 1.1.2 节《我的童年》记载，讲述人田荆贵在中心村长大。<a href="https://drive.google.com/file/d/1UkZt3YcvKGzVvEcOkIUlUUWHyrxLhJYj/view#page=2" target="_blank" rel="noopener">李启群《龙山靛房乡双语调查报告》</a>（2004，第 122 页）也记录了村民用土家语开会的情形。</p>
@@ -572,12 +573,12 @@ window.LanguageAtlas = (() => {
       ['WM', '保靖碗米坡', 'shilu', '本站按碗米坡话归类。书中还收有拔茅、补竹等地的读音。'],
       ['WM', '保靖碗米坡', 'survey', '碗米坡调查点 60823'],
       ['XR', '保靖仙仁', 'survey', '阳朝乡仙仁调查点 60756'],
-      ['LS', '龙山', 'survey', '龙山调查点 60757'],
+      ['PJ', '龙山坡脚', 'survey', '坡脚调查点 60757'],
       ['LS', '龙山', 'xiang', '南北方言比较词表的北部栏'],
-      ['CB', '潭溪下都', 'luxi', '以下都为主，也记录了铺竹、波洛寨。'],
-      ['CJ', '潭溪下且己', 'xiang', '另有大陂流、婆罗寨的材料。'],
-      ['LX', '泸溪潭溪', 'survey', '泸溪调查点 60824'],
-      ['LX', '潭溪婆落寨', 'zhang', '南部词表'],
+      ['CB', '下都', 'luxi', '以下都为主，也记录了铺竹、波洛寨。'],
+      ['CJ', '下且己', 'xiang', '另有大陂流、婆罗寨的材料。'],
+      ['PL', '婆罗寨', 'survey', '婆罗寨调查点 60824'],
+      ['PL', '婆罗寨', 'zhang', '南部词表'],
     ];
     const reconstruction = [
       ['TS', 'b04'],
@@ -720,7 +721,7 @@ window.LanguageAtlas = (() => {
       const south = branch === '南部';
       const top =
         '<div class="atlas-sub"><strong>' +
-        (south ? '潭溪下都单字调' : '叶氏调尾与各地调值') +
+        (south ? '下都单字调' : '叶氏调尾与各地调值') +
         '</strong>' +
         (site ? '' : branchPicker()) +
         '</div>';

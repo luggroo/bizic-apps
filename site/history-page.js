@@ -51,10 +51,11 @@ window.HistoryPage = (() => {
     '下都': ['下都', 'Xiadu'],
     '下都（订正）': ['下都', 'Xiadu'],
     CB: ['下都', 'Xiadu'],
-    '语保潭溪': ['潭溪', 'Tanxi'],
+    '语保潭溪': ['婆罗寨', 'Poluozhai'],
     '下且己': ['下且己', 'Xiaqieji'],
     CJ: ['下且己', 'Xiaqieji'],
-    '婆落寨': ['婆落寨', 'Poluozhai'],
+    '婆落寨': ['婆罗寨', 'Poluozhai'],
+    '婆罗寨': ['婆罗寨', 'Poluozhai'],
     '向亮南部': ['南部', 'South'],
     '多谷': ['多谷', 'Duogu'],
     TS: ['TS', 'TS'],
@@ -193,7 +194,7 @@ window.HistoryPage = (() => {
             <rect class="node-box" x="488" y="87.5" width="60" height="21" rx="4"/>
             <text x="518" y="102.5" text-anchor="middle" font-size="12.5" font-weight="650" fill="#294e89">${t('潭溪', 'Tanxi')}</text>
           </g>
-          <text x="558" y="102.5" font-size="12.5" fill="#3d5377">${t('下都 · 下且己 · 婆落寨', 'Xiadu · Xiaqieji · Poluozhai')}</text>
+          <text x="558" y="102.5" font-size="12.5" fill="#3d5377">${t('下都 · 下且己 · 婆罗寨', 'Xiadu · Xiaqieji · Poluozhai')}</text>
         </svg>
       </div>
     `;
@@ -778,10 +779,9 @@ window.HistoryPage = (() => {
     { key: 'wanmipo',    zh: '碗米坡',     en: 'Wanmipo',        group: 'sasa',  core: true },
     { key: 'baojing',    zh: '保靖',       en: 'Baojing',        group: 'sasa',  core: false },
     { key: 'xianren',    zh: '仙仁',       en: 'Xianren',        group: 'xia',   core: true },
-    { key: 'xiadu',      zh: '潭溪下都',   en: 'Tanxi Xiadu',    group: 'south', core: true },
-    { key: 'xiaqieji',   zh: '潭溪下且己', en: 'Tanxi Xiaqieji', group: 'south', core: true },
-    { key: 'tanxi',      zh: '潭溪',       en: 'Tanxi',          group: 'south', core: false },
-    { key: 'poluozhai',  zh: '婆落寨',     en: 'Poluozhai',      group: 'south', core: false },
+    { key: 'xiadu',      zh: '下都',       en: 'Xiadu',          group: 'south', core: true },
+    { key: 'xiaqieji',   zh: '下且己',     en: 'Xiaqieji',       group: 'south', core: true },
+    { key: 'poluozhai',  zh: '婆罗寨',     en: 'Poluozhai',      group: 'south', core: true },
     { key: 'xiangnan',   zh: '南部',       en: 'Southern',       group: 'south', core: false }
   ];
 
@@ -798,8 +798,7 @@ window.HistoryPage = (() => {
     '语保仙仁': 'xianren', '60756': 'xianren', '仙仁': 'xianren', XR: 'xianren',
     '下都（订正）': 'xiadu', '下都': 'xiadu', CB: 'xiadu',
     '下且己': 'xiaqieji', CJ: 'xiaqieji',
-    '语保潭溪': 'tanxi', '60824': 'tanxi',
-    '婆落寨': 'poluozhai',
+    '语保潭溪': 'poluozhai', '60824': 'poluozhai', '婆落寨': 'poluozhai', '婆罗寨': 'poluozhai',
     '向亮南部': 'xiangnan'
   };
 
@@ -813,13 +812,12 @@ window.HistoryPage = (() => {
     if (/60757|坡脚/.test(all)) return 'pojiao';
     if (/下都|luxi-li-2000/.test(all)) return 'xiadu';
     if (/下且己|且己|nanbu-xiang/.test(all)) return 'xiaqieji';
-    if (/60824|潭溪/.test(all)) return 'tanxi';
+    if (/60824|潭溪|婆罗寨|婆落寨/.test(all)) return 'poluozhai';
     if (/他砂/.test(all)) return 'tasha';
     if (/靛房/.test(all)) return 'dianfang';
     if (/拉西峒/.test(all)) return 'laxidong';
     if (/小龙热/.test(all)) return 'xiaolongre';
     if (/多谷/.test(all)) return 'duogu';
-    if (/婆落寨/.test(all)) return 'poluozhai';
     return null;
   }
 
@@ -859,9 +857,10 @@ window.HistoryPage = (() => {
     CB: ['李敬忠 2000（下都 CB）', 'Li 2000 (Xiadu CB)'],
     '下且己': ['向亮 2017（下且己 CJ）', 'Xiang 2017 (Xiaqieji CJ)'],
     CJ: ['向亮 2017（下且己 CJ）', 'Xiang 2017 (Xiaqieji CJ)'],
-    '语保潭溪': ['语保潭溪 (60824)', 'Yubao Tanxi (60824)'],
-    '60824': ['语保潭溪 (60824)', 'Yubao Tanxi (60824)'],
-    '婆落寨': ['张军 2006（婆落寨）', 'Zhang 2006 (Poluozhai)'],
+    '语保潭溪': ['语保婆罗寨 (60824)', 'Yubao Poluozhai (60824)'],
+    '60824': ['语保婆罗寨 (60824)', 'Yubao Poluozhai (60824)'],
+    '婆落寨': ['张军 2006（婆罗寨）', 'Zhang 2006 (Poluozhai)'],
+    '婆罗寨': ['张军 2006（婆罗寨）', 'Zhang 2006 (Poluozhai)'],
     '向亮南部': ['向亮 2017（南部）', 'Xiang 2017 (Southern)']
   };
 

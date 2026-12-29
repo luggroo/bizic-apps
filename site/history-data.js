@@ -665,7 +665,7 @@ window.HISTORY_REVISIONS = (() => {
       en: 'thunder, sound, bark',
       reasonZh: '增补“响、犬吠”义（犬吠北升对南 35，调类未定）。',
       reasonEn: 'Added “sound, bark” (tone undetermined for “bark”).',
-      extraReflexes: { '语保龙山': 'ɣũ³⁵', '语保潭溪': 'gʉ³⁵' }
+      extraReflexes: { '坡脚词典': 'ɣuŋ³⁵', '语保潭溪': 'gʉ³⁵' }
     },
 
     // High front *i & *ɿ errata & additions
