@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
 });
 const counts=Object.fromEntries(Object.entries(roots).map(([label,root])=>[label,JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root,'prepared/home.json.gz'))))._counts.words]));
 assert.equal(counts.before,counts.after,'use the same dictionary inputs for both builds');
-const median=values=>[...values].sort((a,b)=>a-b)[Math.floor(values.length/2)];
+const median=values=>{const sorted=[...values].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;};
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -52,20 +52,23 @@ const median=values=>[...values].sort((a,b)=>a-b)[Math.floor(values.length/2)];
    await page.locator('#word-results .word-card-content').first().waitFor();
    const first=await page.evaluate(()=>performance.now());
    if(label==='after')for(const name of ['homophone-groups.js','notation-profiles.js','prepared/catalogue.json.gz'])assert(!requests.includes(name),name+' should not block the word list');
-   const critical=await page.evaluate(()=>performance.getEntriesByType('resource').reduce((n,e)=>n+e.transferSize,0)+performance.getEntriesByType('navigation')[0].transferSize);
+   const transferred=()=>page.evaluate(()=>performance.getEntriesByType('resource').reduce((n,e)=>n+e.transferSize,0)+performance.getEntriesByType('navigation')[0].transferSize);
+   const critical=await transferred();
    await page.waitForFunction(n=>D.words.length===n&&!document.getElementById('word-load'),counts[label]);
    const complete=await page.evaluate(()=>performance.now());
    const hits=await page.evaluate(()=>D.words.filter(wordMatches).map(w=>w.id));
+   const searchBytes=await transferred();
    const card=page.locator('#word-results .word-card-content').first(),id=await card.getAttribute('data-open');
+   // Isolate a subsequent query from any background detail/history requests.
+   const query=async q=>{await page.locator('#query').fill(q);await page.locator('#query').press('Enter');await page.waitForFunction(q=>state.q===q&&!!document.querySelector('#word-results .word-card-content'),q);};
+   const later=performance.now();await query('water');const subsequent=performance.now()-later;
+   await query('水');await page.waitForFunction(id=>document.querySelector('#word-results .word-card-content')?.dataset.open===id,id);
+   if(label==='after')for(const name of ['homophone-groups.js','notation-profiles.js','prepared/catalogue.json.gz'])assert(!requests.includes(name),name+' should not be needed for the complete search index');
    const begin=performance.now();await card.click();await page.locator('#detail[open] .entry-heading').waitFor();
    const detail=performance.now()-begin;
    if(label==='after')for(const name of ['homophone-groups.js','notation-profiles.js','prepared/catalogue.json.gz'])assert(requests.includes(name),name+' should load for entry detail');
-   await page.locator('#close').click();
-   const later=performance.now();await page.locator('#query').fill('water');await page.locator('#query').press('Enter');
-   await page.waitForFunction(()=>state.q==='water'&&!!document.querySelector('#word-results .word-card-content'));
-   const subsequent=performance.now()-later;
    assert.deepEqual(errors,[]);
-   const sample={profile:profile.name,label,rep,controls,first,complete,detail,subsequent,critical,hits,id};
+   const sample={profile:profile.name,label,rep,controls,first,complete,detail,subsequent,critical,searchBytes,hits,id};
    result.push(sample);console.log(JSON.stringify({...sample,hits:hits.length}));
   }finally{await context.close();}
  }
@@ -77,7 +80,7 @@ const median=values=>[...values].sort((a,b)=>a-b)[Math.floor(values.length/2)];
   }
   const resultTable=profiles.flatMap(p=>['before','after'].map(label=>{
    const s=result.filter(r=>r.profile===p.name&&r.label===label);
-   return Object.fromEntries([['profile',p.name],['label',label],...['controls','first','complete','detail','subsequent','critical'].map(k=>[k,Math.round(median(s.map(r=>r[k])))])]);
+   return Object.fromEntries([['profile',p.name],['label',label],...['controls','first','complete','detail','subsequent','critical','searchBytes'].map(k=>[k,Math.round(median(s.map(r=>r[k])))])]);
   }));
   console.table(resultTable);
   console.log('BENCHMARK_JSON '+JSON.stringify(resultTable));
