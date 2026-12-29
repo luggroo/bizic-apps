@@ -40,9 +40,24 @@ class ImeDictionaryIndexTest(unittest.TestCase):
         self.assertEqual((crow[1], crow[8]), ("w688", ""))
         same_article = {"w688", "yubao-60757-v-0229", "han-tujia-567-dd37367a229e88"}
         self.assertTrue(same_article.issubset(set(crow[9].split())))
-        # The other source's reading still has its own article and witnesses.
-        self.assertNotIn("yubao-60823-v-0229", crow[9].split())
-        self.assertEqual(record("yubao-60823-v-0229")[1], "yubao-60823-v-0229")
+        # Distinct original witnesses are not interchangeable, even after the
+        # explicitly reviewed article merge. The previous recovery snapshot
+        # legitimately has a separate article until the new snapshot publishes.
+        other = "yubao-60823-v-0229"
+        self.assertNotIn(other, crow[9].split())
+        search = json.loads(gzip.decompress(files["prepared/word-search.json.gz"]))
+        target = search["wordAliases"].get(other, other)
+        self.assertIn(target, {other, "w688"})
+        row = record(other)
+        self.assertEqual(row[1], target)
+        batch = gzip.decompress(files[f"prepared/words-{row[2]}.json.gz"])
+        start, size, number = map(int, row[3:6])
+        entry = json.loads(batch[start:start + size])
+        self.assertEqual(entry["id"], target)
+        self.assertGreater(number, 0)
+        witness = entry["attestations"][number - 1]
+        self.assertEqual((witness["id"], row[6], row[7]), (other, witness["source"],
+                         " ".join(witness["locator"].split())))
         self.assertEqual(record("w684")[8], "")
         self.assertIn("w684", record("w684")[9].split())
         self.assertEqual(record("ethnonym-alt-w286-bizika")[1], record("w286")[1])
