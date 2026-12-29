@@ -898,20 +898,57 @@ window.HistoryPage = (() => {
     }
 
     // Matching dictionary entries on tujia.biz grouped by locality
+    const splitZhTokens = s => String(s || '')
+      .split(/[、，,;/；/／（）()：:\s]+/)
+      .map(x => historicalSimplify(normalize(x)).trim())
+      .filter(Boolean);
+    const normIpaKey = s => String(s || '')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, d => '0123456789'['⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d)])
+      .replace(/ʰ/g, 'h')
+      .replace(/ʦ/g, 'ts').replace(/ʨ/g, 'tɕ').replace(/ǳ/g, 'dz').replace(/ʥ/g, 'dʑ')
+      .replace(/[\s\-–—·,，;；/／（）()~～\[\]]+/g, '')
+      .toLowerCase();
+    const wordIpaKeys = w => {
+      const list = [];
+      for (const x of (w.notations?.ipa || [])) if (x?.text) list.push(normIpaKey(x.text));
+      if (w.term) list.push(normIpaKey(w.term));
+      return list.filter(Boolean);
+    };
+
     const wordsByLoc = new Map();
     const wordsReady = Array.isArray(D.words) && D.words.length && !wordIndexPartial();
     if (wordsReady) {
       const enNorm = glossEn ? normalize(glossEn) : '';
       const zhNorm = glossZh ? historicalSimplify(normalize(glossZh)) : '';
-      const hits = D.words.filter(w =>
-        (enNorm && normalize(w.en) === enNorm) ||
-        (zhNorm && historicalSimplify(normalize(w.zh)) === zhNorm)
-      );
-      for (const w of hits) {
+      const zhTokens = new Set(splitZhTokens(glossZh));
+      const pntZhTokens = new Set(pntList.flatMap(p => splitZhTokens(p?.zh)));
+      for (const t of pntZhTokens) zhTokens.add(t);
+
+      const hits = [];
+      for (const w of D.words) {
         const loc = wordLocalityKey(w);
         if (!loc) continue;
-        if (!wordsByLoc.has(loc)) wordsByLoc.set(loc, []);
-        if (wordsByLoc.get(loc).length < 3) wordsByLoc.get(loc).push(w);
+        const wEn = w.en ? normalize(w.en) : '';
+        const wZh = w.zh ? historicalSimplify(normalize(w.zh)) : '';
+        const wTokens = splitZhTokens(w.zh);
+        const exactGloss = (enNorm && wEn === enNorm) || (zhNorm && wZh === zhNorm);
+        const tokenGloss = wTokens.some(tok => zhTokens.has(tok));
+        const paper = paperByLoc.get(loc);
+        let ipaMatch = false;
+        if (paper) {
+          const pParts = String(paper.val).split(/[/／;；、~～,，]/).map(normIpaKey).filter(Boolean);
+          const wKeys = wordIpaKeys(w);
+          ipaMatch = pParts.some(pp => wKeys.includes(pp));
+        }
+        if (exactGloss || tokenGloss || (ipaMatch && (tokenGloss || (zhNorm && wZh && (wZh.includes(zhNorm) || zhNorm.includes(wZh)))))) {
+          hits.push({ w, loc, score: (ipaMatch ? 4 : 0) + (exactGloss ? 2 : 0) + (tokenGloss ? 1 : 0) });
+        }
+      }
+      hits.sort((a, b) => b.score - a.score);
+      for (const h of hits) {
+        if (!wordsByLoc.has(h.loc)) wordsByLoc.set(h.loc, []);
+        const bucket = wordsByLoc.get(h.loc);
+        if (!bucket.some(x => x.id === h.w.id) && bucket.length < 3) bucket.push(h.w);
       }
     }
 
@@ -931,23 +968,23 @@ window.HistoryPage = (() => {
     // PBz row inside table
     if (pbzRec) {
       const pbzVal = pbzRec.revStatus === 'withdrawn'
-        ? `<span class="rev-withdrawn">${reconstructionForm(pbzRec.origProto)}</span>`
+        ? `<span class="history-ipa rev-withdrawn">${reconstructionForm(pbzRec.origProto)}</span>`
         : pbzRec.protoChanged && pbzRec.origProto
           ? `<span class="history-ipa rev-diff" tabindex="0" data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(pbzRec.origProto)}" data-tip-zh="${escAttr(pbzRec.reasonZh)}" data-tip-en="${escAttr(pbzRec.reasonEn)}">${reconstructionForm(pbzRec.proto)}</span>`
           : `<span class="history-ipa">${reconstructionForm(pbzRec.proto || '—')}</span>`;
       trs.push(`<tr class="dg-pbz"><td class="hd-loc"><span class="hd-dot"></span>${bi('原始土家语 PBz', 'PBz')}</td><td>${pbzVal}</td></tr>`);
     }
 
-    // PNT row inside table
+    // First Northern row: 北部 (PNT) — same font size as dialect rows, distinct color
     const pntLinks = pntRec ? [{ id: pntRec.id, pnt: pntRec.pf || pntRec.p3 }] : (pbzRec?.pntLinks || []);
     if (pntLinks.length || pbzRec?.pnt) {
       const pntVal = pntLinks.length
-        ? pntLinks.map(l => pntRec ? `<span class="h-pnt-form">${reconstructionForm(l.pnt)}</span>` : `<button type="button" class="hd-link" style="color:#7a2c2f" data-open="${E(l.id)}">${reconstructionForm(l.pnt)}<span class="hd-link-icon">↗</span></button>`).join(' · ')
-        : `<span class="h-pnt-form">${reconstructionForm(pbzRec.pnt)}</span>`;
-      trs.push(`<tr class="dg-pnt"><td class="hd-loc"><span class="hd-dot"></span>${bi('原始北部土家语 PNT', 'PNT')}</td><td>${pntVal}</td></tr>`);
+        ? pntLinks.map(l => pntRec ? `<span class="history-ipa h-pnt-form">${reconstructionForm(l.pnt)}</span>` : `<button type="button" class="hd-link history-ipa" style="color:#7a2c2f" data-open="${E(l.id)}">${reconstructionForm(l.pnt)}<span class="hd-link-icon">↗</span></button>`).join(' · ')
+        : `<span class="history-ipa h-pnt-form">${reconstructionForm(pbzRec.pnt)}</span>`;
+      trs.push(`<tr class="dg-pnt${trs.length ? ' hd-gap' : ''}"><td class="hd-loc"><span class="hd-dot"></span>${bi('北部', 'Northern')}</td><td>${pntVal}</td></tr>`);
     }
 
-    let seenNorth = false;
+    let seenNorth = Boolean(pntLinks.length || pbzRec?.pnt);
     let seenSouth = false;
     for (const row of rows) {
       const isSouth = row.group === 'south';
@@ -960,15 +997,15 @@ window.HistoryPage = (() => {
         const firstWord = row.words[0];
         if (firstWord) {
           const extras = row.words.slice(1).map(w =>
-            `<button type="button" class="hd-link" data-open="${E(w.id)}">${E(notationHead(w))}<span class="hd-link-icon">↗</span></button>`
+            `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(notationHead(w))}<span class="hd-link-icon">↗</span></button>`
           ).join('');
-          cellHTML = `<button type="button" class="hd-link" style="white-space:pre-wrap" data-open="${E(firstWord.id)}" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}" data-tip-zh="${escAttr(t('点击查看网站词条', 'Open dictionary entry'))}" data-tip-en="Open dictionary entry">${E(row.paper.val)}<span class="hd-link-icon">↗</span></button>${extras ? `<span class="hd-extra-links">${extras}</span>` : ''}`;
+          cellHTML = `<button type="button" class="hd-link history-ipa" style="white-space:pre-wrap" data-open="${E(firstWord.id)}" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}" data-tip-zh="${escAttr(t('点击查看网站词条', 'Open dictionary entry'))}" data-tip-en="Open dictionary entry">${E(row.paper.val)}<span class="hd-link-icon">↗</span></button>${extras ? `<span class="hd-extra-links">${extras}</span>` : ''}`;
         } else {
           cellHTML = `<span class="history-ipa" style="white-space:pre-wrap" tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}">${E(row.paper.val)}</span>`;
         }
       } else if (row.words.length) {
         cellHTML = row.words.map(w =>
-          `<button type="button" class="hd-link" data-open="${E(w.id)}">${E(notationHead(w))}<span class="hd-link-icon">↗</span></button>`
+          `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(notationHead(w))}<span class="hd-link-icon">↗</span></button>`
         ).join(' · ');
       }
 
@@ -1009,20 +1046,20 @@ window.HistoryPage = (() => {
         <g class="hf-node" ${pbzTip}>
           <rect x="8" y="${pbzY - 19}" width="118" height="38" rx="6" fill="#fcf8f7" stroke="#923729" stroke-width="1.5"/>
           <text x="67" y="${pbzY - 4}" text-anchor="middle" font-size="10.5" fill="#923729" font-weight="600">PBz</text>
-          <text x="67" y="${pbzY + 12}" text-anchor="middle" class="history-ipa" font-size="13.5" fill="#2c2220" font-weight="600">${E(pbzFormText)}</text>
+          <text x="67" y="${pbzY + 12}" text-anchor="middle" class="history-ipa" font-family="var(--ipa-font)" font-size="13" fill="#2c2220" font-weight="600">${E(pbzFormText)}</text>
         </g>
       `);
     }
 
-    // PNT intermediate node
+    // 北部 (PNT) intermediate node
     if (north.length) {
       const pntX = pbzFormText ? 166 : 8;
       const pntW = 122;
       nodes.push(`
         <g class="hf-node">
           <rect x="${pntX}" y="${pntY - 19}" width="${pntW}" height="38" rx="6" fill="#fbf6f6" stroke="#7a2c2f" stroke-width="1.3"/>
-          <text x="${pntX + pntW / 2}" y="${pntY - 4}" text-anchor="middle" font-size="10.5" fill="#7a2c2f" font-weight="600">PNT</text>
-          <text x="${pntX + pntW / 2}" y="${pntY + 12}" text-anchor="middle" class="history-ipa" font-size="13" fill="#2c2220">${E(pntFormText || '—')}</text>
+          <text x="${pntX + pntW / 2}" y="${pntY - 4}" text-anchor="middle" font-size="11" fill="#7a2c2f" font-weight="600">${t('北部', 'Northern')}</text>
+          <text x="${pntX + pntW / 2}" y="${pntY + 12}" text-anchor="middle" class="history-ipa" font-family="var(--ipa-font)" font-size="13" fill="#7a2c2f">${E(pntFormText || '—')}</text>
         </g>
       `);
       north.forEach((r, idx) => {
@@ -1041,7 +1078,7 @@ window.HistoryPage = (() => {
             <rect x="330" y="${y - 12}" width="210" height="24" rx="4" fill="${c.fill}" stroke="${c.border}" stroke-width="1.1"/>
             <circle cx="342" cy="${y}" r="3.2" fill="${c.bright}"/>
             <text x="351" y="${y + 4.2}" font-size="12" font-weight="600" fill="${c.ink}">${E(isEn() ? r.en : r.zh)}</text>
-            <text x="${w ? 521 : 532}" y="${y + 4.2}" text-anchor="end" class="history-ipa" font-size="13" fill="#2c2220">${E(val)}</text>
+            <text x="${w ? 521 : 532}" y="${y + 4.2}" text-anchor="end" class="history-ipa" font-family="var(--ipa-font)" font-size="13" fill="#2c2220">${E(val)}</text>
             ${w ? `<text x="534" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
           </g>
         `);
@@ -1074,7 +1111,7 @@ window.HistoryPage = (() => {
             <rect x="330" y="${y - 12}" width="210" height="24" rx="4" fill="${c.fill}" stroke="${c.border}" stroke-width="1.1"/>
             <circle cx="342" cy="${y}" r="3.2" fill="${c.bright}"/>
             <text x="351" y="${y + 4.2}" font-size="12" font-weight="600" fill="${c.ink}">${E(isEn() ? r.en : r.zh)}</text>
-            <text x="${w ? 521 : 532}" y="${y + 4.2}" text-anchor="end" class="history-ipa" font-size="13" fill="#2c2220">${E(val)}</text>
+            <text x="${w ? 521 : 532}" y="${y + 4.2}" text-anchor="end" class="history-ipa" font-family="var(--ipa-font)" font-size="13" fill="#2c2220">${E(val)}</text>
             ${w ? `<text x="534" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
           </g>
         `);

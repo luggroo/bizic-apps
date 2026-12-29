@@ -510,6 +510,16 @@ html:not([lang="en"]) .bi-en { display: none !important; }
 .history-dtable tr.dg-pnt .hd-dot { background: #7a2c2f; }
 .history-dtable tr.dg-pnt td { background: #fbf6f6; }
 
+.history-dtable .h-pbz-form,
+.history-dtable .h-pnt-form,
+.history-dtable .history-ipa,
+.history-dtable .hd-link {
+  font-family: var(--ipa-font);
+  font-size: 14.5px;
+  font-weight: 400;
+}
+.history-dtable .h-pnt-form { color: #7a2c2f; }
+
 /* Entry Flow Diagram Mode */
 .history-flow-wrap {
   border: 1px solid #e4d8d5;
