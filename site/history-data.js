@@ -275,11 +275,9 @@ window.HISTORY_REVISIONS = (() => {
       proto: '*tsʰɤ²',
       status: 'revised',
       pnt: '*tsʰɤᴮ',
-      zh: '水、井',
-      en: 'water, well',
-      reasonZh: '仅据小龙热建立的 *e 归入 *ɤ；增补“井”义及他砂、坡脚、语保实录。',
-      reasonEn: 'Xiaolongre-only *e merged into *ɤ; added “well” and new dialect forms.',
-      extraReflexes: { '他砂词典': 'tsʰɤ²¹', '坡脚词典': 'tsʰe²¹', '语保龙山': 'tsʰɘ²²muŋ⁵⁵', '语保潭溪': 'tsʰe³⁵pu²¹' }
+      reasonZh: '原来仅据小龙热拟作 *e，现归入 *ɤ。补入他砂、坡脚词典和语保词表的读音。',
+      reasonEn: 'The original *e, based on Xiaolongre alone, is now grouped with *ɤ. Additional readings come from the Tasha and Pojiao dictionaries and the Yubao survey.',
+      extraReflexes: { '他砂词典': 'tsʰɤ²¹', '坡脚词典': 'tsʰe²¹', '语保龙山': 'tsʰɘ²¹', '语保潭溪': 'tsʰe³⁵' }
     },
     '55': { proto: '*ʔɤᵀ', status: 'revised', reasonZh: '仅据小龙热建立的 *e 归入 *ɤ。', reasonEn: 'Xiaolongre-only *e merged into *ɤ.' },
     '56': { status: 'unchanged', reasonZh: '双唇音后保留 *e/*ɤ 对立，此词北部读 pɤ/pe（*ɤ）、南部读 bie（*e），维持原拟两可形式 *b[e/ɤ]?，不归并入 *ɤ。', reasonEn: 'Bilabials retain the *e/*ɤ contrast; Northern pɤ/pe (*ɤ) conflicts with Southern bie (*e), so *b[e/ɤ]? is kept unchanged.' },

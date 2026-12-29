@@ -17,7 +17,7 @@ assert(!dryForms[0].examples.some(e=>dryForms[1].examples.some(other=>other.zh==
 let restGate;
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
- const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\//,'')||'index.html',file=path.resolve(root,name);
+ const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\//,'')||'index.html',file=path.resolve(root,name.endsWith('/')?name+'index.html':name);
  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
  try{
   let body=fs.readFileSync(file);const ext=path.extname(file);res.setHeader('Content-Type',types[ext]||'application/octet-stream');
@@ -202,6 +202,17 @@ const server=http.createServer((req,res)=>{
     root.innerHTML=desktopReader.badges(W['yubao-60756-v-0016']);
     return [...root.querySelectorAll('.variety-pill')].map(el=>el.textContent);
    }),['北•保靖沙沙','厦']);
+   assert.deepEqual(await desktop.evaluate(()=>{
+    const saved=D.wordAliases;
+    const from=Object.keys(ENTRY_VARIETIES)[0];
+    const label=id=>desktopReader.badges({id}).includes('class="localities"');
+    try{
+     D.wordAliases={[from]:'fixture-first'};
+     const first=label('fixture-first');
+     D.wordAliases={[from]:'fixture-next'};
+     return [first,label('fixture-first'),label('fixture-next')];
+    }finally{D.wordAliases=saved}
+   }),[true,false,true],'localities follow a replacement alias table of the same size');
    assert.equal(await desktop.evaluate(()=>Object.entries(ENTRY_VARIETIES).every(([id,points])=>{
     const w=W[id];
     if(!w)return false;
@@ -722,9 +733,49 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>D.words.length),0,'a comparison opens without the dictionary index');
   assert(!requests.some(url=>/word-search|brassett-grammar\.js|grammar-data\.js|grammar-dialects\.js|ui-translations\.js/.test(url)),'Chinese comparison browsing avoids dictionary and grammar payloads');
   assert.equal(await p.locator('[data-comparison-words]').count(),0,'no manual dictionary-links button is needed');
-  assert(await p.locator('dialog[open] .hf-node.is-link[data-open]').count()>0,'precomputed clickable word links render immediately in flow mode');
-  await p.locator('dialog[open] .hf-node.is-link[data-open]').first().click();
-  await p.waitForSelector('dialog[open] h1.word');await p.close();
+  const dialectLinks=p.locator('dialog[open] a.hf-node.is-link[href*="entry/?id="]');
+  assert(await dialectLinks.count()>0,'precomputed entry links render immediately in flow mode');
+  await dialectLinks.first().click();
+  await p.waitForSelector('dialog[open] h1.word');
+  assert(!requests.some(url=>/word-search|entry-aliases/.test(url)),'history links open canonical entries without loading search or alias indexes');
+  await p.close();
+
+  p=await page({isMobile:true,hasTouch:true});
+  await p.route('**/prepared/word-search*',route=>route.abort());
+  await p.goto(base+'?id=pbz-all-55#history');
+  const detail=p.locator('dialog[open] #detail-body');
+  const xianren='yubao-60756-v-0062';
+  const water=detail.locator('a.hf-node[href*="'+xianren+'"]');
+  await water.waitFor();
+  assert.equal(await detail.locator('h2').innerText(),'水');
+  assert.equal(await water.locator('.history-ipa').textContent(),'ʦʰə⁵⁴');
+  assert.match(await water.getAttribute('data-tip-zh'),/ʦʰə³³（“打水”中）/);
+  assert(!/井|pu²¹|muŋ⁵⁵/.test(await detail.innerText()));
+  await water.tap();
+  await detail.locator('h1.word').waitFor();
+  assert.equal(new URL(p.url()).searchParams.get('id'),xianren);
+  await p.goBack();
+  await detail.locator('[data-h-dmode="table"]').tap();
+  const reading=detail.locator('.history-dtable a[href*="'+xianren+'"]');
+  assert.match(await reading.innerText(),/ʦʰə⁵⁴\s+ʦʰə³³（“打水”中）/);
+  await p.evaluate(()=>TujiaUI.setLanguage('en'));
+  assert.match(await reading.innerText(),/ʦʰə³³ \(in “to get water”\)/);
+  await reading.tap();
+  await detail.locator('h1.word').waitFor();
+  assert.equal(new URL(p.url()).searchParams.get('id'),xianren);
+  assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
+  await p.goto(base+'?id=NT0941&lang=zh#history');
+  for(const id of ['w417','yubao-60823-v-1325','yubao-60756-v-1325']){
+   await detail.locator('a.hf-node[href*="id='+id+'"]').first().waitFor();
+  }
+  assert.equal(await p.evaluate(()=>R.NT0941.pf),'*tsʰɤᴮ-muᴬ');
+  assert.equal(await p.evaluate(()=>R.NT0941.sal||R.NT1855.sal||''),'');
+  assert.equal(await p.evaluate(()=>R.NT1855.pf),'*tsʰɤᴮ-muᴬ-tsʰɤᴮ');
+  await p.goto(base+'?id=NT1855#history');
+  await detail.locator('a.hf-node[href*="yubao-60756-v-1268"]').tap();
+  await detail.locator('h1.word').waitFor();
+  assert.match(await detail.innerText(),/tsʰaŋ³⁵tsʰə⁵³/);
+  await p.close();
 
   p=await page();requests=[];p.on('request',r=>requests.push(r.url()));let proseAttempts=0;
   await p.route('**/grammar-reviewed-i18n.js*',route=>++proseAttempts===1?route.fulfill({status:503,body:'busy'}):route.continue());

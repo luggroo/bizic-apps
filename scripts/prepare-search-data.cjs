@@ -88,6 +88,20 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
  // Index every split gloss key once so preparing all synonym lists stays linear and matches app.js.
  const sourceTitles=new Map([...core.sourceVariants,...core.sources].map(s=>[s.id,s.title]));
  const positions=new Map(summaries.map((w,i)=>[w.id,i]));
+ // Historical forms refer to original witnesses, including aliases from
+ // dictionary merges. Resolve them in the staged reader before hashing assets.
+ const historyFile=path.join(root,'history-word-links.js');
+ const historyContext={window:{}};
+ vm.runInNewContext(fs.readFileSync(historyFile,'utf8'),historyContext);
+ const historyLinks=historyContext.window.HISTORY_WORD_LINKS;
+ for(const [record,locations] of Object.entries(historyLinks)){
+  for(const entries of Object.values(locations))for(const entry of entries){
+   const id=core.wordAliases[entry[0]]||entry[0];
+   if(!positions.has(id))throw Error('Unknown history link '+record+' -> '+id);
+   entry[0]=id;
+  }
+ }
+ fs.writeFileSync(historyFile,'window.HISTORY_WORD_LINKS='+JSON.stringify(historyLinks)+';\n');
  const zhGlossIndex=new Map(),enGlossIndex=new Map();
  const summaryKeys=summaries.map((w,i)=>{
   const keys=ctx.synonymGlossKeys(w);
