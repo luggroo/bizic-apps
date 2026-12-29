@@ -49,6 +49,8 @@
 
 保留 `keyboard/shared/bundle/Assets/words.tsv`、声调、字频、手写、汉读和 `keyboard/app/src/main/assets/ipa-completions.tsv` 中现有的键盘专用审订。北部词表从来源词条生成。同一辞谱条目可含多个文献义项；候选卡片沿用各自的汉字、释义及顺序。`keyboard/tools/data/northern-candidate-reviews.json` 保存已发行候选与生成值的逐字段差异。来源字段变更时，生成器报告冲突的词条和字段，供复核。
 
+Android 的 IPA 候选长按预览按实际见证的方言、读音和释义匹配词条；北部调值沿用统一显示规则，南部保留原调值。一个候选匹配多个词条时保留各自的词条链接，优先显示已有核心键盘拼写，其余按词条 ID 排列。只有拼写对应读音一致时才显示拼写。预览不改变候选排序、输入或词库记录。用 `python3 keyboard/qa/test_keyboard_assets.py` 检查手写和打字版的预览、来源歧义以及无证据的候选。
+
 Swift Package 和 Android、浏览器的候选均使用 `keyboard/shared/` 的 C++17 引擎。浏览器 DOM、Android InputConnection、iOS textDocumentProxy、系统设置及用户词库分别由端侧适配器管理。`make wasm` 同时重建浏览器紧凑词表并复制共享运行时。核对 `scripts/check-keyboard-sync.py` 的内容检查后，可带 `--write` 更新 `site/keyboard/sync-manifest.json`。
 
 ## 实验分支的语言规则
