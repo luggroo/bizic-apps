@@ -8,7 +8,7 @@ const DEFAULT_STATE={view:'home',keyboardTool:'typing',q:'',scheme:'',pos:'',top
 let state={...DEFAULT_STATE}, currentDetail=null,currentOverlay=null;
 let wordExportPending=false;
 const titles={knowledge:'语言知识',mobile:'手机应用',keyboard:'输入法',notation:'记音对应与补全',home:'总览',words:'词汇检索',topics:'语法与专题',corpus:'例句语料',sources:'全部文献',history:'历史比较',grammar:'参考语法'};
-const descriptions={notation:'',words:'',topics:'按主题浏览研究文献。',corpus:'阅读故事、民歌与日常对话。',sources:'',history:'比较各方言的词形与历史重建。',grammar:''};
+const descriptions={notation:'',words:'',topics:'按主题浏览研究文献。',corpus:'阅读故事、民歌与日常对话。',sources:'',history:'',grammar:''};
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',2400)}
 function pill(t,w=false){return `<span class="pill${w?' warn':''}">${E(t)}</span>`}
 function opts(values,current,all){return `<option value="">${E(all)}</option>`+[...new Set(values)].filter(Boolean).sort((a,b)=>a.localeCompare(b,'zh')).map(x=>`<option ${x===current?'selected':''} value="${E(x)}">${E(x)}</option>`).join('')}

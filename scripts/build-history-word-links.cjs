@@ -26,12 +26,37 @@ const splitZhTokens = s => String(s || '')
   .filter(Boolean);
 
 const SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-const normIpaKey = s => String(s || '')
+const toSupDigits = s => String(s || '').replace(/[0-9]/g, d => SUP_DIGITS[Number(d)]);
+
+const normFull = s => String(s || '')
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, d => String(SUP_DIGITS.indexOf(d)))
   .replace(/ʰ/g, 'h')
   .replace(/ʦ/g, 'ts').replace(/ʨ/g, 'tɕ').replace(/ǳ/g, 'dz').replace(/ʥ/g, 'dʑ')
-  .replace(/[\s\-–—·,，;；/／（）()~～\[\]]+/g, '')
+  .replace(/[\s\-–—·,，;；/／（）()~～\[\]ʔ?？]+/g, '')
   .toLowerCase();
+
+const normSeg = s => normFull(s)
+  .replace(/[0-9]+/g, '')
+  .replace(/ɲ/g, 'ȵ').replace(/ɑ/g, 'a').replace(/[əɘɤ]/g, 'e').replace(/ɛ/g, 'e')
+  .replace(/[ɨɯɿʅ]/g, 'i').replace(/ɔ/g, 'o').replace(/ʉ/g, 'u')
+  .replace(/ã/g, 'an').replace(/ẽ/g, 'en').replace(/ĩ/g, 'in').replace(/õ/g, 'on').replace(/ũ/g, 'un');
+
+function lev(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 2) return 99;
+  const dp = Array.from({ length: m + 1 }, (_, i) => i);
+  for (let j = 1; j <= n; j++) {
+    let prev = dp[0];
+    dp[0] = j;
+    for (let i = 1; i <= m; i++) {
+      const tmp = dp[i];
+      dp[i] = Math.min(dp[i] + 1, dp[i - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return dp[m];
+}
 
 const PAPER_KEY_TO_LOC = {
   '他砂词典': 'tasha', TS: 'tasha', TS21: 'tasha', BR: 'tasha',
@@ -82,10 +107,6 @@ function displayHead(w) {
   return String(ipa || w.term || '').trim();
 }
 
-function toSupDigits(s) {
-  return String(s || '').replace(/[0-9]/g, d => SUP_DIGITS[Number(d)]);
-}
-
 function cleanPaperVal(v) {
   if (!v) return '';
   const s = String(v).trim();
@@ -109,12 +130,46 @@ const pntById = new Map();
 const pntListAll = PNT_DATA?.entries || [];
 for (const p of pntListAll) pntById.set(p.id, p);
 
-// 3. Load site/dictionary.json.gz + Yubao 4-point survey files and index words
+// Attach PNT links via PNT_2207.pbzMap (mirroring history-page.js ensureData)
+const pbzMap = PNT_DATA?.pbzMap || {};
+const pbzMapExpanded = new Map();
+for (const [k, arr] of Object.entries(pbzMap)) {
+  if (!Array.isArray(arr)) continue;
+  const keys = [k];
+  const parts = String(k).split(/[–-]/);
+  if (parts.length > 1) keys.push(...parts);
+  for (const kk of keys) {
+    let list = pbzMapExpanded.get(kk);
+    if (!list) { list = []; pbzMapExpanded.set(kk, list); }
+    for (const item of arr) {
+      const pid = typeof item === 'string' ? item : item?.id;
+      if (pid) list.push(pid);
+    }
+  }
+}
+for (const r of coreData.reconstructions) {
+  const no = r.no ? String(r.no) : '';
+  const mapped = no && pbzMapExpanded.get(no);
+  if (mapped && mapped.length) {
+    const existing = new Set((r.pntLinks || []).map(x => x.id));
+    if (!r.pntLinks) r.pntLinks = [];
+    for (const pid of mapped) {
+      if (!existing.has(pid) && pntById.has(pid)) {
+        const p = pntById.get(pid);
+        r.pntLinks.push({ id: p.id, pnt: p.pf || p.p3, zh: p.zh });
+        existing.add(pid);
+      }
+    }
+  }
+}
+
+// 3. Load site/dictionary.json.gz + Yubao 4-point survey files and index by locality
 const dictData = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(siteDir, 'dictionary.json.gz'))));
-const words = [];
-const byZhTok = new Map();
-const byEn = new Map();
-const byIpaLoc = new Map();
+const byLocFull = new Map(); // loc\0full -> entry[]
+const byLocSeg = new Map();  // loc\0seg -> entry[]
+const byLocAll = new Map();  // loc -> entry[]
+let indexedCount = 0;
+let yubaoCount = 0;
 
 const pushMap = (map, key, val) => {
   if (!key) return;
@@ -124,19 +179,30 @@ const pushMap = (map, key, val) => {
 };
 
 const indexWord = entry => {
-  words.push(entry);
-  for (const tok of entry.zhTokens) pushMap(byZhTok, tok, entry);
-  if (entry.en) pushMap(byEn, entry.en, entry);
-  for (const k of entry.ipaKeys) pushMap(byIpaLoc, `${entry.loc}\0${k}`, entry);
+  indexedCount++;
+  pushMap(byLocAll, entry.loc, entry);
+  for (const k of entry.fulls) pushMap(byLocFull, `${entry.loc}\0${k}`, entry);
+  for (const k of entry.segs) pushMap(byLocSeg, `${entry.loc}\0${k}`, entry);
 };
 
 for (const w of dictData.words || []) {
   const loc = wordLocalityKey(w);
   if (!loc) continue;
-  const ipaSet = new Set();
-  for (const x of (w.notations?.ipa || [])) if (x?.text) ipaSet.add(normIpaKey(x.text));
-  if (w.term) ipaSet.add(normIpaKey(w.term));
-  ipaSet.delete('');
+  const ipas = (w.notations?.ipa || []).map(x => x?.text).filter(Boolean);
+  const fullSet = new Set();
+  for (const x of ipas) {
+    for (const seg of String(x).split(/[/／;；~～,，]+/)) {
+      const k = normFull(seg);
+      if (k) fullSet.add(k);
+    }
+    const whole = normFull(x);
+    if (whole) fullSet.add(whole);
+  }
+  if (w.term) {
+    const k = normFull(w.term);
+    if (k) fullSet.add(k);
+  }
+  const segSet = new Set([...fullSet].map(normSeg).filter(Boolean));
   indexWord({
     id: w.id,
     loc,
@@ -144,15 +210,14 @@ for (const w of dictData.words || []) {
     en: w.en ? normalize(w.en) : '',
     zh: w.zh ? simplify(normalize(w.zh)) : '',
     zhTokens: splitZhTokens(w.zh),
-    ipaKeys: [...ipaSet]
+    fulls: [...fullSet],
+    segs: [...segSet]
   });
 }
 
-// Also index Yubao 60756 (仙仁), 60757 (坡脚), 60823 (碗米坡), 60824 (婆罗寨)
 const yubaoManifest = JSON.parse(fs.readFileSync(path.join(siteDir, 'yubao-manifest.json'), 'utf8'));
 const yubaoEnglish = JSON.parse(fs.readFileSync(path.join(siteDir, 'yubao-english.json'), 'utf8'));
 const yubaoSeen = new Set();
-let yubaoCount = 0;
 for (const file of yubaoManifest) {
   const part = JSON.parse(fs.readFileSync(path.join(siteDir, file), 'utf8'));
   const loc = YUBAO_POINT_TO_LOC[String(part.point)];
@@ -165,13 +230,14 @@ for (const file of yubaoManifest) {
     if (yubaoSeen.has(dedupKey)) continue;
     yubaoSeen.add(dedupKey);
     const enRaw = yubaoEnglish.serialOverrides?.[serial] || yubaoEnglish.glosses?.[originalZh] || '';
-    const ipaSet = new Set();
+    const fullSet = new Set();
     for (const seg of String(raw || '').split(/[\s/／~～,，]+/)) {
-      const k = normIpaKey(seg);
-      if (k) ipaSet.add(k);
+      const k = normFull(seg);
+      if (k) fullSet.add(k);
     }
-    const whole = normIpaKey(raw);
-    if (whole) ipaSet.add(whole);
+    const whole = normFull(raw);
+    if (whole) fullSet.add(whole);
+    const segSet = new Set([...fullSet].map(normSeg).filter(Boolean));
     indexWord({
       id,
       loc,
@@ -179,14 +245,16 @@ for (const file of yubaoManifest) {
       en: enRaw ? normalize(enRaw) : '',
       zh: originalZh ? simplify(normalize(originalZh)) : '',
       zhTokens: splitZhTokens(originalZh),
-      ipaKeys: [...ipaSet]
+      fulls: [...fullSet],
+      segs: [...segSet]
     });
     yubaoCount++;
   }
 }
 
-console.log(`Indexed ${words.length} localized entries (${yubaoCount} Yubao) across ${coreData.reconstructions.length} PBz + ${pntListAll.length} PNT sets.`);
+console.log(`Indexed ${indexedCount} localized entries (${yubaoCount} Yubao) across ${coreData.reconstructions.length} PBz + ${pntListAll.length} PNT sets.`);
 
+// Strictly link ONLY paper-attested localities whose dictionary entry phonologically matches the paper form.
 function matchRecord(pbzRec, pntRec, glossZh, glossEn) {
   const paperByLoc = new Map();
   const putPaper = (loc, val) => {
@@ -213,39 +281,48 @@ function matchRecord(pbzRec, pntRec, glossZh, glossEn) {
   const zhTokens = new Set(splitZhTokens(glossZh));
   for (const p of pntList) for (const tok of splitZhTokens(p?.zh)) zhTokens.add(tok);
 
-  // Gather candidate words from indexed maps (deduped)
-  const candSet = new Set();
-  if (enNorm) for (const w of (byEn.get(enNorm) || [])) candSet.add(w);
-  for (const tok of zhTokens) for (const w of (byZhTok.get(tok) || [])) candSet.add(w);
-  for (const [loc, val] of paperByLoc.entries()) {
-    const parts = val.split(/[/／;；、~～,，]/).map(normIpaKey).filter(Boolean);
-    for (const pp of parts) {
-      for (const w of (byIpaLoc.get(`${loc}\0${pp}`) || [])) candSet.add(w);
-    }
-  }
-
-  const hits = [];
-  for (const w of candSet) {
-    const exactGloss = (enNorm && w.en === enNorm) || (zhNorm && w.zh === zhNorm);
-    const tokenGloss = w.zhTokens.some(tok => zhTokens.has(tok));
-    const paper = paperByLoc.get(w.loc);
-    let ipaMatch = false;
-    if (paper) {
-      const pParts = paper.split(/[/／;；、~～,，]/).map(normIpaKey).filter(Boolean);
-      ipaMatch = pParts.some(pp => w.ipaKeys.includes(pp));
-    }
-    if (exactGloss || tokenGloss || (ipaMatch && (tokenGloss || (zhNorm && w.zh && (w.zh.includes(zhNorm) || zhNorm.includes(w.zh)))))) {
-      hits.push({ w, score: (ipaMatch ? 4 : 0) + (exactGloss ? 2 : 0) + (tokenGloss ? 1 : 0) });
-    }
-  }
-  hits.sort((a, b) => b.score - a.score);
-
   const byLoc = {};
-  for (const h of hits) {
-    const bucket = byLoc[h.w.loc] || (byLoc[h.w.loc] = []);
-    if (!bucket.some(x => x[0] === h.w.id) && bucket.length < 3) {
-      bucket.push([h.w.id, h.w.head]);
+  for (const [loc, pval] of paperByLoc.entries()) {
+    const parts = pval.split(/[/／;；、~～,，]/).map(s => s.trim()).filter(Boolean);
+    const pFulls = [...new Set(parts.map(normFull).filter(Boolean))];
+    const pSegs = [...new Set(parts.map(normSeg).filter(Boolean))];
+    if (!pSegs.length) continue;
+
+    // Fast path: check exact full-IPA and exact segmental-IPA buckets first
+    const candSet = new Set();
+    for (const pf of pFulls) for (const w of (byLocFull.get(`${loc}\0${pf}`) || [])) candSet.add(w);
+    for (const ps of pSegs) for (const w of (byLocSeg.get(`${loc}\0${ps}`) || [])) candSet.add(w);
+
+    const scoreWord = (w, allowNear) => {
+      const exactGloss = (enNorm && w.en === enNorm) || (zhNorm && w.zh === zhNorm);
+      const tokenGloss = w.zhTokens.some(tok => zhTokens.has(tok));
+      const subGloss = Boolean(zhNorm && w.zh && (w.zh.includes(zhNorm) || zhNorm.includes(w.zh)));
+      const anyGloss = exactGloss || tokenGloss || subGloss;
+      const fullHit = pFulls.some(pf => w.fulls.includes(pf));
+      const segHit = pSegs.some(ps => w.segs.includes(ps));
+      if (fullHit && anyGloss) return 100 + (exactGloss ? 20 : tokenGloss ? 10 : 5);
+      if (segHit && anyGloss) return 60 + (exactGloss ? 20 : tokenGloss ? 10 : 5);
+      if (allowNear && anyGloss) {
+        const nearHit = pSegs.some(ps => ps.length >= 3 && w.segs.some(ws => ws.length >= 3 && lev(ps, ws) <= 1));
+        if (nearHit) return 30 + (exactGloss ? 15 : tokenGloss ? 8 : 3);
+      }
+      return 0;
+    };
+
+    let best = null, bestScore = 0;
+    for (const w of candSet) {
+      const sc = scoreWord(w, false);
+      if (sc > bestScore) { bestScore = sc; best = w; }
     }
+    // Slow fallback only if no exact segmental match was found: allow edit distance <= 1 on segments of length >= 3 with gloss match
+    if (!best) {
+      const pool = byLocAll.get(loc) || [];
+      for (const w of pool) {
+        const sc = scoreWord(w, true);
+        if (sc > bestScore) { bestScore = sc; best = w; }
+      }
+    }
+    if (best) byLoc[loc] = [[best.id, best.head]];
   }
   return Object.keys(byLoc).length ? byLoc : null;
 }
@@ -283,6 +360,6 @@ for (const p of pntListAll) {
 }
 
 const outPath = path.join(siteDir, 'history-word-links.js');
-const content = `/* Precomputed PBz/PNT -> dictionary entry links. Generated by scripts/build-history-word-links.cjs. */\nwindow.HISTORY_WORD_LINKS=${JSON.stringify(out)};\n`;
+const content = `/* Precomputed PBz/PNT -> phonologically verified dictionary entry links. Generated by scripts/build-history-word-links.cjs. */\nwindow.HISTORY_WORD_LINKS=${JSON.stringify(out)};\n`;
 fs.writeFileSync(outPath, content, 'utf8');
-console.log(`Wrote ${outPath}: ${entryCount} entries, ${linkCount} links, ${(Buffer.byteLength(content) / 1024).toFixed(1)} KB`);
+console.log(`Wrote ${outPath}: ${entryCount} entries, ${linkCount} verified links, ${(Buffer.byteLength(content) / 1024).toFixed(1)} KB`);

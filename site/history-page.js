@@ -922,7 +922,8 @@ window.HistoryPage = (() => {
     const precomputed = entryKey && typeof window !== 'undefined' && window.HISTORY_WORD_LINKS ? window.HISTORY_WORD_LINKS[entryKey] : null;
     if (precomputed) {
       for (const [loc, tuples] of Object.entries(precomputed)) {
-        wordsByLoc.set(loc, tuples.map(([id, head]) => ({ id, _precomputedHead: head })));
+        if (!paperByLoc.has(loc)) continue;
+        wordsByLoc.set(loc, tuples.slice(0, 1).map(([id, head]) => ({ id, _precomputedHead: head })));
       }
     } else if (Array.isArray(D.words) && D.words.length && !wordIndexPartial()) {
       const enNorm = glossEn ? normalize(glossEn) : '';
@@ -934,36 +935,32 @@ window.HistoryPage = (() => {
       const hits = [];
       for (const w of D.words) {
         const loc = wordLocalityKey(w);
-        if (!loc) continue;
+        if (!loc || !paperByLoc.has(loc)) continue;
+        const paper = paperByLoc.get(loc);
+        const pParts = String(paper.val).split(/[/／;；、~～,，]/).map(normIpaKey).filter(Boolean);
+        const wKeys = wordIpaKeys(w);
+        if (!pParts.some(pp => wKeys.includes(pp))) continue;
         const wEn = w.en ? normalize(w.en) : '';
         const wZh = w.zh ? historicalSimplify(normalize(w.zh)) : '';
         const wTokens = splitZhTokens(w.zh);
         const exactGloss = (enNorm && wEn === enNorm) || (zhNorm && wZh === zhNorm);
         const tokenGloss = wTokens.some(tok => zhTokens.has(tok));
-        const paper = paperByLoc.get(loc);
-        let ipaMatch = false;
-        if (paper) {
-          const pParts = String(paper.val).split(/[/／;；、~～,，]/).map(normIpaKey).filter(Boolean);
-          const wKeys = wordIpaKeys(w);
-          ipaMatch = pParts.some(pp => wKeys.includes(pp));
-        }
-        if (exactGloss || tokenGloss || (ipaMatch && (tokenGloss || (zhNorm && wZh && (wZh.includes(zhNorm) || zhNorm.includes(wZh)))))) {
-          hits.push({ w, loc, score: (ipaMatch ? 4 : 0) + (exactGloss ? 2 : 0) + (tokenGloss ? 1 : 0) });
+        const subGloss = Boolean(zhNorm && wZh && (wZh.includes(zhNorm) || zhNorm.includes(wZh)));
+        if (exactGloss || tokenGloss || subGloss) {
+          hits.push({ w, loc, score: 4 + (exactGloss ? 2 : tokenGloss ? 1 : 0) });
         }
       }
       hits.sort((a, b) => b.score - a.score);
       for (const h of hits) {
-        if (!wordsByLoc.has(h.loc)) wordsByLoc.set(h.loc, []);
-        const bucket = wordsByLoc.get(h.loc);
-        if (!bucket.some(x => x.id === h.w.id) && bucket.length < 3) bucket.push(h.w);
+        if (!wordsByLoc.has(h.loc)) wordsByLoc.set(h.loc, [h.w]);
       }
     }
 
     const rows = [];
     for (const meta of LOCALITY_ROWS) {
       const paper = paperByLoc.get(meta.key) || null;
-      const matchedWords = wordsByLoc.get(meta.key) || [];
-      if (!meta.core && !paper && !matchedWords.length) continue;
+      const matchedWords = paper ? (wordsByLoc.get(meta.key) || []) : [];
+      if (!meta.core && !paper) continue;
       rows.push({ ...meta, paper, words: matchedWords });
     }
     return rows;
@@ -1248,7 +1245,7 @@ window.HistoryPage = (() => {
       const tbl = copyBtn.closest('#detail-body')?.querySelector('.history-dtable');
       if (tbl) {
         const tsv = [...tbl.querySelectorAll('tr')].map(tr =>
-          [...tr.querySelectorAll('th,td')].map(cell => cell.textContent.replace(/↗/g, '').replace(/\s+/g, ' ').trim()).join('\t')
+          [...tr.querySelectorAll('th,td')].map(cell => (cell.innerText || cell.textContent).replace(/↗/g, '').replace(/\s+/g, ' ').trim()).join('\t')
         ).join('\n');
         const done = () => {
           const orig = copyBtn.innerHTML;
