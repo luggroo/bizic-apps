@@ -348,8 +348,9 @@ async function main(){
  pass('All corpus collections, their readers, collection deep links and Back');
 
  await nav('history');
- const comparisonId=await page.locator('#main [data-open]').first().getAttribute('data-open');
- await tap('#main [data-open]');await detailReady(comparisonId);await close();
+ const comparisonSel='.history-lex-mobile [data-open]';
+ const comparisonId=await page.locator(comparisonSel).first().getAttribute('data-open');
+ await tap(comparisonSel);await detailReady(comparisonId);await close();
  await nav('home');
  const homeButtons=page.locator('.academy-search-scope button');
  if(await homeButtons.count()){

@@ -542,7 +542,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>D.words.length),0,'invalid data leaves the existing word registry intact');
   await p.locator('#retry-page').click();await p.waitForSelector('.word-card');assert.equal(invalidIndexCalls,2,'invalid index data is evicted before manual retry');await p.close();
 
-  for(const [route,selector] of [['corpus','.corpus-card'],['history','.history-lex-table']]){
+  for(const [route,selector] of [['corpus','.corpus-card'],['history','#history-lexicon']]){
    p=await page();await p.goto(base+'#'+route);await p.waitForSelector(selector);
    assert.equal(await p.evaluate(()=>D.words.length),0,route+' does not load the dictionary index');await p.close();
   }
@@ -609,11 +609,11 @@ const server=http.createServer((req,res)=>{
   await p.close();
 
   p=await page();requests=[];p.on('request',r=>requests.push(r.url()));
-  await p.goto(base+'#history');await p.waitForSelector('.table-wrap');
-  await p.locator('.table-wrap [data-open]').first().click();await p.waitForSelector('dialog[open] h1');
+  await p.goto(base+'#history');await p.waitForSelector('.history-lex-wrap');
+  await p.locator('.history-lex-wrap [data-open]').first().click();await p.waitForSelector('dialog[open] h2');
   assert.equal(await p.evaluate(()=>D.words.length),0,'a comparison opens without the dictionary index');
   assert(!requests.some(url=>/word-search|brassett-grammar\.js|grammar-data\.js|grammar-dialects\.js|ui-translations\.js/.test(url)),'Chinese comparison browsing avoids dictionary and grammar payloads');
-  await p.locator('[data-comparison-words]').click();await p.waitForFunction(count=>D.words.length===count,wordCount);await p.waitForSelector('dialog[open] h1');
+  await p.locator('[data-comparison-words]').click();await p.waitForFunction(count=>D.words.length===count,wordCount);await p.waitForSelector('dialog[open] h2');
   assert.equal(requests.filter(url=>/word-search-(?:first|rest)\./.test(url)).length,2,'related dictionary links load only on request');await p.close();
 
   p=await page();requests=[];p.on('request',r=>requests.push(r.url()));let proseAttempts=0;
