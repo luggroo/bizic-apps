@@ -38,7 +38,7 @@ window.HistoryPage = (() => {
   const N_LABELS = {
     TS21: ['他砂', 'Tasha'],
     PJ: ['坡脚', 'Pojiao'],
-    '60757': ['语保60757', 'Yubao 60757'],
+    '60757': ['坡脚', 'Pojiao'],
     FX: ['拉西峒', 'Laxidong'],
     BJ: ['保靖', 'Baojing'],
     '60823': ['碗米坡', 'Wanmipo'],
@@ -64,7 +64,7 @@ window.HistoryPage = (() => {
     '小龙热': ['小龙热', 'Xiaolongre'],
     '他砂词典': ['他砂', 'Tasha'],
     '坡脚词典': ['坡脚', 'Pojiao'],
-    '语保龙山': ['语保60757', 'Yubao 60757'],
+    '语保龙山': ['坡脚', 'Pojiao'],
     '语保碗米坡': ['碗米坡', 'Wanmipo']
   };
 
@@ -773,7 +773,6 @@ window.HistoryPage = (() => {
     { key: 'pojiao',     zh: '坡脚',       en: 'Pojiao',         group: 'husi',  core: true },
     { key: 'dianfang',   zh: '靛房',       en: 'Dianfang',       group: 'husi',  core: true },
     { key: 'laxidong',   zh: '拉西峒',     en: 'Laxidong',       group: 'husi',  core: true },
-    { key: 'longshan',   zh: '语保60757',  en: 'Yubao 60757',    group: 'husi',  core: false },
     { key: 'xiaolongre', zh: '小龙热',     en: 'Xiaolongre',     group: 'husi',  core: false },
     { key: 'duogu',      zh: '多谷',       en: 'Duogu',          group: 'husi',  core: false },
     { key: 'wanmipo',    zh: '碗米坡',     en: 'Wanmipo',        group: 'sasa',  core: true },
@@ -789,10 +788,9 @@ window.HistoryPage = (() => {
   // Paper key priority per locality (paper transcriptions win over PNT table fallbacks)
   const PAPER_KEY_TO_LOC = {
     '他砂词典': 'tasha', TS: 'tasha', TS21: 'tasha', BR: 'tasha',
-    '坡脚词典': 'pojiao', PJ: 'pojiao',
+    '坡脚词典': 'pojiao', PJ: 'pojiao', '语保龙山': 'pojiao', '60757': 'pojiao',
     '靛房': 'dianfang', DF: 'dianfang',
     '拉西峒': 'laxidong', FX: 'laxidong',
-    '语保龙山': 'longshan', '60757': 'longshan',
     '小龙热': 'xiaolongre', XL: 'xiaolongre',
     '多谷': 'duogu',
     '语保碗米坡': 'wanmipo', '60823': 'wanmipo', WM: 'wanmipo',
@@ -812,12 +810,11 @@ window.HistoryPage = (() => {
     const all = `${id} ${src} ${loc}`;
     if (/60823|碗米坡/.test(all)) return 'wanmipo';
     if (/60756|仙仁|阳朝/.test(all)) return 'xianren';
-    if (/60757/.test(all)) return 'longshan';
+    if (/60757|坡脚/.test(all)) return 'pojiao';
     if (/下都|luxi-li-2000/.test(all)) return 'xiadu';
     if (/下且己|且己|nanbu-xiang/.test(all)) return 'xiaqieji';
     if (/60824|潭溪/.test(all)) return 'tanxi';
     if (/他砂/.test(all)) return 'tasha';
-    if (/坡脚/.test(all)) return 'pojiao';
     if (/靛房/.test(all)) return 'dianfang';
     if (/拉西峒/.test(all)) return 'laxidong';
     if (/小龙热/.test(all)) return 'xiaolongre';
@@ -844,8 +841,8 @@ window.HistoryPage = (() => {
     DF: ['靛房', 'Dianfang'],
     '拉西峒': ['张伟权 2002（拉西峒）', 'Zhang 2002 (Laxidong)'],
     FX: ['张伟权 2002（拉西峒）', 'Zhang 2002 (Laxidong)'],
-    '语保龙山': ['语保龙山 (60757)', 'Yubao Longshan (60757)'],
-    '60757': ['语保龙山 (60757)', 'Yubao Longshan (60757)'],
+    '语保龙山': ['语保坡脚 (60757)', 'Yubao Pojiao (60757)'],
+    '60757': ['语保坡脚 (60757)', 'Yubao Pojiao (60757)'],
     '小龙热': ['杨再彪 2011（小龙热）', 'Yang 2011 (Xiaolongre)'],
     XL: ['杨再彪 2011（小龙热）', 'Yang 2011 (Xiaolongre)'],
     '多谷': ['张军 2006（多谷）', 'Zhang 2006 (Duogu)'],
