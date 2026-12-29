@@ -88,7 +88,23 @@ function writeWordBatches({words, aliases, corpus, pack, classCounts, sourceFilt
   const firstAliases = {}, restAliases = {};
   for (const [old, id] of Object.entries(aliases)) (selected.has(id) ? firstAliases : restAliases)[old] = id;
   function write(tier, rows, names, extra) {
-    const payload = {...pack(rows, names), ...extra};
+    const payload = {...pack(rows, names, {web: true}), ...extra, tables: {}};
+    // These read-only labels and filters repeat across thousands of words.
+    // Store each distinct value once to reduce JSON parsing and allocation.
+    for (const [i, key] of payload.keys.entries()) {
+      if (!['sourceIds', 'dialects', 'positions', 'schemes', '_semantic', 'lexicalPrimaryVariety',
+            '_loan', '_classReview', 'locations', 'source', 'dialect', 'location', 'pos'].includes(key)) continue;
+      const ids = new Map(), table = [];
+      payload.columns[i] = payload.columns[i].map(value => {
+        const json = JSON.stringify(value);
+        if (!ids.has(json)) {
+          ids.set(json, table.length);
+          table.push(value);
+        }
+        return ids.get(json);
+      });
+      payload.tables[key] = table;
+    }
     const bytes = zlib.gzipSync(JSON.stringify(payload), {level: 9});
     const hash = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
     const file = 'word-search-' + tier + '.' + hash;

@@ -27,6 +27,8 @@ python3 -B .github/documentation-impact/test_check.py
 
 ## 补充规则
 
+词典 CPU 对照脚本归入 `browser-qa`，复测步骤记录在 `docs/mobile-qa.md`。
+
 每组有唯一的 `id`、一组代码路径 `paths` 和一组文档路径 `docs`。所有路径从仓库根目录写起。匹配区分大小写，`*` 可以跨目录。一个文件可以命中多组。改名时，旧位置和新位置都要检查。标有 `fallback` 的规则只处理前面还没匹配的文件，按顺序取第一条。
 
 `docs` 中的文件必须存在。`review` 可以补充跨仓核对事项。只改 Markdown、MDX、reStructuredText 或 AsciiDoc 时，仍校验文档路径。

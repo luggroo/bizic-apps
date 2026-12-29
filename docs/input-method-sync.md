@@ -61,4 +61,4 @@ Swift Package 和 Android、浏览器的候选均使用 `keyboard/shared/` 的 C
 
 ## 读本、发布与回退
 
-运行 `make offline` 导出读本。`make check-sync` 比较候选表、索引、读本及清单。核对打包内容见[离线读本](offline-reader.md)，资料版本和故障处理见 [Android 更新](offline-data-updates.md)。网站部署见 [Pages](../GITHUB_PAGES.md)。
+运行 `make offline` 导出读本。清单也跟踪 `site/homophones.js`。调整同音词索引加载时机后，使用本次构建的读本核对清单，检查差异是否只涉及预期脚本。`make check-sync` 比较候选表、索引、读本及清单。核对打包内容见[离线读本](offline-reader.md)，资料版本和故障处理见 [Android 更新](offline-data-updates.md)。网站部署见 [Pages](../GITHUB_PAGES.md)。

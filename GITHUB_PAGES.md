@@ -27,6 +27,12 @@ npm install --prefix build/qa --no-save --ignore-scripts playwright@1.58.2
 NODE_PATH="$PWD/build/qa/node_modules" CHROMIUM_EXECUTABLE="$(command -v chromium || command -v google-chrome)" node tools/test-preview.cjs build/preview/bizic-apps
 ```
 
+## 词汇检索性能
+
+网页先载入 3,000 条常用词，再在后台载入其余词条。词卡和文献筛选使用首页已有的来源摘要。完整文献目录在打开需要它的页面时载入。网页的两个索引文件使用 format 3，文件名含内容哈希。单文件索引仍为 format 2，离线读本仍使用已展开的记录。
+
+浏览器边下载边解压，下载进度显示压缩字节数。JSON 解析、分批还原词条和别名校验完成后，可查条数才更新。若第二批失败，首批仍可查，重试只请求第二批。英文词元按需生成，分页复用当前查询的分数和顺序。查询、筛选、拼写偏好、词库数组或已载入详情变化时重新计算。复测步骤见[移动端 QA](docs/mobile-qa.md#词典性能对照)。
+
 ## 检查准备上线的文件
 
 在 [Actions](https://github.com/luggroo/bizic-apps/actions/workflows/pages.yml) 可以查看 PR 或 `main` 的构建；如需单独构建，可手动选择 `main`，保留 `deploy` 未勾选。工作流取锁定的词库、语法引文和译例，生成正式站点。子路径测试用单独的副本。要查看正式产物，下载 `github-pages`，解压外层 ZIP 后在空目录执行以下命令。

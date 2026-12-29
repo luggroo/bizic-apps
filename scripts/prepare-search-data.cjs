@@ -19,7 +19,7 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
  vm.runInContext('WordClasses.initialize(D.words)',ctx);ctx.initializeSpellingBoundaries(data);ctx.initializeSemanticCategories(data.words);mark('boundaries/categories');ctx.mergeComparisons(data);mark('comparisons');
  vm.runInContext("for(const s of D.sources)s.title=s.title.replace(/^STEDT\\s*·\\s*/,'');S=Object.fromEntries([...(D.sourceVariants||[]),...D.sources].map(x=>[x.id,x]));",ctx);
  for(const w of data.words){
-   const search=ctx.indexedWord(w);w._search={...search,englishWords:[...search.englishWords]};
+   const search=ctx.indexedWord(w);w._search={...search,englishWords:[...ctx.englishWordSet(search)]};
    w._semantic=ctx.wordSemanticCategories(w);
  }
  mark('search-index');
@@ -68,7 +68,7 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
   reader.sourceFilters=sourceFilters;
   for(const word of reader.words){
    word._classIds=classes.ids(word);
-   word._search.englishWords=[...word._search.englishWords];
+   word._search.englishWords=[...ctx.englishWordSet(word._search)];
   }
   write('offline-word-search',reader);
  }
@@ -130,6 +130,8 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
  const readingSources=[...new Set(deferredReadings.map(c=>c.source))];
  write('corpus-readings',corpusReadings);
  const home={...core,_corpusReadingSources:readingSources,_wordBatches:wordBatches,words:[],wordAliases:{},sources:core.sources.map(({id,title,url,originalBook})=>({id,title,url,originalBook})),sourceVariants:core.sourceVariants.map(({id,title,url,originalBook})=>({id,title,url,originalBook})),corpus:core.corpus.map(({id})=>({id})),reconstructions:core.reconstructions.map(({id})=>({id})),_counts:{words:coreWords.length,sources:core.sources.length,corpus:core.corpus.length},_sourceWordCounts:sourceWordCounts};
+ // Merge inputs and per-entry notes already contributed to the prepared entries.
+ delete home.sourceMergeGroups;delete home.editorialNotesByWordId;
  write('home',home);
  write('words-index',{words:coreWords,wordAliases:core.wordAliases});
  write('word-search',wordIndex);

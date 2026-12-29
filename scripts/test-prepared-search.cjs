@@ -56,12 +56,16 @@ const baseline=context({...core,words:fullWords}),fast=context(core),compact=con
 assert(vm.runInContext("WordClasses.matches(D.words.find(w=>w.id==='baojing-shilu-0108'),'noun')",compact));
 // Compare every decoded row and alias after restoring original tie order.
 {
- const batches=read('home')._wordBatches;
+ const home=read('home'),batches=home._wordBatches;
+ assert(!home.sourceMergeGroups&&!home.editorialNotesByWordId,'keep build inputs out of the page bootstrap');
+ const singleBytes=fs.statSync(path.join(root,'prepared/word-search.json.gz')).size;
+ assert(batches.first.bytes+batches.rest.bytes<=singleBytes*1.05,'keep the web batches within 5% of the compact single index');
  const joined=new Array(core.words.length);const aliases={};
  const unpack=vm.runInContext('WordIndex.unpack',compact);
  let next=0;
  for(const [tier,batch] of Object.entries(batches)){
   const payload=read(batch.file),decoded=unpack(payload);
+  assert.equal(payload.format,3);
   assert.equal(fs.statSync(path.join(root,'prepared',batch.file+'.json.gz')).size,batch.bytes);
   assert.equal(decoded.words.length,batch.count);
   for(const [i,word] of decoded.words.entries()){
@@ -76,8 +80,8 @@ assert(vm.runInContext("WordClasses.matches(D.words.find(w=>w.id==='baojing-shil
  }
  assert.deepEqual(aliases,core.wordAliases);
  for(const [i,w] of joined.entries()){
+  assert.deepEqual([...compact.englishWordSet(w._search)],[...compact.englishWordSet(compact.data.words[i]._search)]);
   assert.deepEqual(w,compact.data.words[i]);
-  assert.deepEqual([...w._search.englishWords],[...compact.data.words[i]._search.englishWords]);
  }
 }
 {
@@ -100,7 +104,7 @@ if(process.argv.includes('--check-offline')){
  assert.equal(JSON.stringify(bundled.sourceFilters),JSON.stringify([...new Set(compact.data.words.flatMap(compact.wordSources))]));
  bundled.words.forEach(({_classIds,...actual},i)=>{
   const word=compact.data.words[i],ids=classes.ids(word);
-  const expected={...word,_search:{...word._search,englishWords:[...word._search.englishWords]}};
+  const expected={...word,_search:{...word._search,englishWords:[...compact.englishWordSet(word._search)]}};
   assert.equal(JSON.stringify(actual),JSON.stringify(expected),word.id+' expanded search record');
   assert.equal(JSON.stringify(_classIds),JSON.stringify(ids),word.id+' class IDs');
   const ancestors=new Set();
@@ -149,7 +153,7 @@ for(let i=0;i<fullWords.length;i++){
   baseline.translationKey=zh;equal(vm.runInContext('UI_TRANSLATIONS[translationKey]',baseline),en,a.id+' annotation English translation');
  }
  for(const key of ['forms','toneForms','chinese','english'])equal([...new Set(b._search[key])].sort(),[...new Set(c._search[key])].sort(),a.id+' compact search '+key);
- equal([...b._search.englishWords].sort(),[...compact.indexedWord(c).englishWords].sort(),a.id+' compact English tokens');
+ equal([...b._search.englishWords].sort(),[...compact.englishWordSet(compact.indexedWord(c))].sort(),a.id+' compact English tokens');
  equal(b._search.hasGlottal,c._search.hasGlottal,a.id+' compact glottal search');
  compact.posWord=c;
  equal(baseline.wordIPA(a),fast.wordIPA(b),a.id+' IPA');

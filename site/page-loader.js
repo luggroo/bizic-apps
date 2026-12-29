@@ -61,12 +61,14 @@ const SitePages=(()=>{
  function group(name){
   if(!groups.has(name))groups.set(name,(async()=>{
    const definition=definitions[name];
-   await Promise.all((definition.requires||[]).map(group));
+   const dependencies=Promise.all((definition.requires||[]).map(group));
    const names=[...(definition.css||[]),...definition.files];
+   if(packaged||name!=='word-list')await dependencies;
    if(packaged){
     for(const asset of names)await loadLocalAsset(asset);
    }else{
-    const sources=await Promise.all(names.map(readAsset));
+    // Fetch in parallel, but keep dependency execution order.
+    const [sources]=await Promise.all([Promise.all(names.map(readAsset)),dependencies]);
     names.forEach((name,i)=>execute(name,sources[i]));
    }
    readyGroups.add(name);
@@ -131,7 +133,8 @@ const SitePages=(()=>{
    if(modules.has('grammar'))modules.add('grammar-en');
    if(modules.has('corpus'))modules.add('corpus-en');
   }
-  if([...modules].some(name=>name!=='keyboard'&&name!=='knowledge'))parts.add('catalogue');
+  // Word cards, citations and filters use the source summaries in home.
+  if([...modules].some(name=>!['keyboard','knowledge','word-list','word-detail'].includes(name)))parts.add('catalogue');
   return {modules:[...modules],parts:[...parts]};
  }
  function isReady(next,id){const n=needs(next,id);return n.modules.every(x=>readyGroups.has(x))&&n.parts.every(x=>readyData.has(x));}

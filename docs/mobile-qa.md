@@ -59,6 +59,24 @@ BROWSER=webkit node scripts/test-mobile-navigation.cjs
 
 `test-search.cjs` 增加了英文校注、嵌套括号以及普通义项限定的回归检查；`test-ui-language.cjs` 已去掉被删除的收藏功能假设，并断言收藏、笔记入口不再出现。
 
+## 词典性能对照
+
+使用同一 `dictionary.lock.json` 分别构建基准版与候选版，保留各自的 Pages 产物目录后运行：
+
+```sh
+CHROMIUM_EXECUTABLE="$(command -v chromium || command -v google-chrome)" node scripts/benchmark-dictionary-cpu.cjs /path/to/baseline /path/to/candidate 3
+```
+
+先对两份构建各运行一次 `node scripts/test-prepared-search.cjs 构建目录`，逐条核对两个分批索引与单文件索引的内容、顺序和别名。性能脚本会检查两份单文件索引逐字节一致、优先词条位置相同。用新的 Chromium 上下文交替运行两个版本，记录原始值和中位数。
+
+| 场景 | 下载速度 | 延迟 | CPU 降速 |
+|---|---:|---:|---:|
+| 桌面搜“水” | 50 Mbps | 20 ms | 1 倍 |
+| 手机搜“水”和空查询随机词卡 | 10 Mbps | 40 ms | 4 倍 |
+| 慢网手机搜“水” | 1.6 Mbps | 150 ms | 4 倍 |
+
+首批和全量计时分别取词卡出现、进度条消失后的第二次动画帧。下载量为导航和已完成资源的 `encodedBodySize` 之和，包含字体，不含 HTTP 头。长任务取浏览器主线程报告。桌面与普通手机另测加载后的语言范围、首次查询和第二页，核对前两页的首条 ID。模拟结果会随宿主机负载变化，不能外推到具体机型。可用 `test-web-loading.cjs` 验证后台更新不会覆盖输入、筛选或已经打开的词条。
+
 ## 仍然存在的资料与验收限制
 
 以下本地媒体原本尚未上传，本次未补造内容：

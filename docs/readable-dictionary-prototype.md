@@ -167,6 +167,8 @@ The normal Pages workflow invokes `build-readable-dictionary.cjs` from
 `prepare-search-data.cjs`. The generated `/text/` and `/prepared/` directories
 remain ignored by Git and are included in the deployment artifact.
 
+The two web batches use format 3. The build derives a small character substitution table from the shared search normalizer. For each search key it stores an exact display slot, a folded slot or a literal value. A folded slot is used only when it reproduces the complete key exactly. Repeated read-only fields such as dialects and source lists share column tables. Inspect any batch with `WordIndex.unpack(payload)` and compare it to the format 2 reference using `test-prepared-search.cjs`. The browser uses the same decoder in short slices and publishes each validated batch in one step. The static lookup routes and expanded offline arrays keep their existing formats.
+
 Run `make web` first. The browser checks use Playwright and Chromium.
 
 ```sh

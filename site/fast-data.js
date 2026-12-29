@@ -41,6 +41,19 @@ const wordBatches=(()=>{
   const value=percent();
   return `<div id="word-load" class="word-load"><label><span>词典下载</span> <span data-word-percent>${value}%</span> <progress max="100" value="${value}"></progress></label><span role="status"><span>可查词条</span> <span data-word-ready>${D.words.length.toLocaleString()}</span> / ${D._counts.words.toLocaleString()}</span><span data-word-failure${failed?'':' hidden'}><span>剩余词条未能载入。</span> <button type="button" data-retry-words>重试</button></span></div>`;
  }
+ // Give input and paints a turn during both decoding and alias indexing.
+ // Check the clock per block, without allocating a promise for every row.
+ async function inSlices(count,visit){
+  let start=performance.now();
+  for(let i=0;i<count;i++){
+   visit(i);
+   if((i+1)%64===0&&performance.now()-start>=12){
+    if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+    else await new Promise(resolve=>setTimeout(resolve,0));
+    start=performance.now();
+   }
+  }
+ }
  async function load(tier,modules){
   const batch=manifest()[tier];
   failed=false;progress(tier,0);
@@ -49,15 +62,29 @@ const wordBatches=(()=>{
     progress(tier,0);
     return preparedJSON(response,bytes=>progress(tier,bytes));
    },{timeoutMs:45000});
-   const [payload]=await Promise.all([request,modules]);
-   const {words,wordAliases}=WordIndex.unpack(payload);
-   const ids=new Set(words.map(w=>w.id));
-   if(words.length!==batch.count||ids.size!==words.length||words.some(w=>!w.id||W[w.id])||
-      !wordAliases||Object.values(wordAliases).some(id=>!ids.has(id)))throw Error('Invalid word batch '+tier);
+   const sounds=tier==='rest'&&Homophones.prepareSearch(inSlices);
+   const [payload]=await Promise.all([request,modules,sounds]);
+   const {count,wordAt}=WordIndex.decoder(payload);
+   const {wordAliases}=payload;
+   if(count!==batch.count||!wordAliases)throw Error('Invalid word batch '+tier);
+   // Stage everything privately. While this task yields, other routes and
+   // detail requests must still see the previous complete set of IDs.
+   const words=new Array(count),lookup=Object.assign(Object.create(null),W);
+   await inSlices(count,i=>{
+    const word=wordAt(i);
+    if(!word.id||lookup[word.id])throw Error('Duplicate or missing word ID');
+    words[i]=lookup[word.id]=word;
+   });
+   const aliases={...D.wordAliases},names=Object.keys(wordAliases);
+   await inSlices(names.length,i=>{
+    const name=names[i],id=wordAliases[name];
+    if(lookup[name]||W[id]||lookup[id]?.id!==id)throw Error('Invalid word alias '+name);
+    aliases[name]=id;lookup[name]=lookup[id];
+   });
    if(tier==='first'){
     const slots=payload.positions,total=D._counts.words;
-    if(!Array.isArray(slots)||slots.length!==words.length||slots.some((n,i)=>!Number.isInteger(n)||n<0||n>=total||(i&&n<=slots[i-1]))||
-       batch.count+manifest().rest.count!==total)throw Error('Invalid dictionary positions');
+    if(!Array.isArray(slots)||slots.length!==count||slots.some((n,i)=>!Number.isInteger(n)||n<0||n>=total||(i&&n<=slots[i-1]))||
+       count+manifest().rest.count!==total)throw Error('Invalid dictionary positions');
     positions=slots;D.words=words;
     D._classCounts=payload.classCounts;D._wordSourceFilters=payload.sourceFilters;
    }else{
@@ -65,9 +92,7 @@ const wordBatches=(()=>{
     const first=D.words;let a=0,b=0;
     D.words=Array.from({length:D._counts.words},(_,i)=>positions[a]===i?first[a++]:words[b++]);
    }
-   for(const w of words)W[w.id]=w;
-   for(const [alias,id] of Object.entries(wordAliases))W[alias]=W[id];
-   Object.assign(D.wordAliases,wordAliases);
+   W=lookup;D.wordAliases=aliases;
    progress(tier,batch.bytes);
   }catch(error){
    failed=tier==='rest';progress(tier,0);throw error;
@@ -101,7 +126,7 @@ async function loadWordEvidence(word){
  Object.assign(UI_TRANSLATIONS,original._translations||{});
  // Keep object identity so history, dialect filters and WeakMap caches remain valid.
  const {_reader,...evidence}=original;
- Object.assign(word,evidence);delete word._chunk;delete word._entry;return word;
+ Object.assign(word,evidence);delete word._chunk;delete word._entry;invalidateWordResults();return word;
 }
 async function loadAllWordEvidence(words){
  if(!words){
@@ -116,6 +141,7 @@ async function loadAllWordEvidence(words){
   const ids=new Set(valid?rows.map(w=>w.id):[]);
   if(!valid||words.some(w=>w._chunk===n&&!ids.has(w.id))){fastChunks.delete(name);throw Error('Invalid word batch '+n);}
   for(const original of rows){const word=W[original.id];if(word){Object.assign(word,original);delete word._chunk;delete word._entry;}}
+  invalidateWordResults();
  }
 }
 async function loadWordEvidenceForExport(words){

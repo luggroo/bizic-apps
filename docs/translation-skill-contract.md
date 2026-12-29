@@ -24,7 +24,7 @@ Preserve existing entry/attestation IDs, source attribution, original spellings,
 tone and dialect scopes, source qualifications and canonical text links. If an
 identity migration is unavoidable, review the mapping with Apps and Translator before updating the shards.
 
-For presentation-only updates, compare the file hashes and ID fingerprints before rebuilding the translation lexicon.
+For presentation-only updates, compare the file hashes and ID fingerprints before rebuilding the translation lexicon. The two hashed web search batches, runtime caches and lazy English tokens are internal to the reader. Keep static shards, source IDs and expanded offline search arrays unchanged when optimizing those files.
 
 ## Test
 
