@@ -63,15 +63,82 @@ function wordLoanAccessibleSuffix(w){
  if(typeof modernChineseLoanAccessibleSuffix==='function')return modernChineseLoanAccessibleSuffix(w);
  const {scope}=wordLoanInfo(w);return scope?'，'+{whole:'可能整词借自汉语',component:'部分音节可能借自汉语',mixed:'部分词形可能借自汉语'}[scope]:'';
 }
+function splitGlossOutsideParens(text,sep){
+ const out=[];let cur='',depth=0;
+ for(const ch of String(text||'')){
+  if('（(['.includes(ch)){depth++;cur+=ch;continue;}
+  if('）)]'.includes(ch)){depth=Math.max(0,depth-1);cur+=ch;continue;}
+  if(!depth&&sep.test(ch)){if(cur.trim())out.push(cur.trim());cur='';continue;}
+  cur+=ch;
+ }
+ if(cur.trim())out.push(cur.trim());
+ return out;
+}
+function synonymGlossKeys(w){
+ const zh=[],en=[],zhSeen=new Set(),enSeen=new Set();
+ const addZh=raw=>{const k=normalize(raw);if(k&&!zhSeen.has(k)){zhSeen.add(k);zh.push(k);}};
+ const addEn=raw=>{const k=normalize(raw).replace(/^to\s+(?:be\s+)?/,'').trim();if(k&&k!=='etc'&&k!=='etc.'&&k.length>=2&&!enSeen.has(k)){enSeen.add(k);en.push(k);}};
+ if(w?.zh){
+  for(const rawItem of chineseGlossItems(w.zh)){
+   const cleaned=rawItem.replace(/（[^（）]*）|\([^()]*\)|\[[^\[\]]*\]/g,'').replace(/[。！？…]+$/u,'').trim();
+   if(!cleaned)continue;
+   const isModifierHead=/[、/／]/.test(cleaned)&&/(?:等的?|的)(?:量词|助词|词缀|后缀|前缀|动词|名词|形容词|副词|称呼|泛称|统称|总称|一类|一种|之一|地方|部位|人|物|动作)$/.test(cleaned);
+   const isProse=/^(?:用在|用于|表示|形容|指示|泛指|指称|特指|比喻|借指)/.test(cleaned);
+   if(isModifierHead||isProse){addZh(cleaned);continue;}
+   for(const p of splitGlossOutsideParens(cleaned,/[、/／]/)){
+    const pClean=p.replace(/[。！？…]+$/u,'').trim();
+    if(!pClean)continue;
+    if(/[，,]/.test(pClean)){
+     const subs=splitGlossOutsideParens(pClean,/[，,]/).map(s=>s.replace(/[。！？…]+$/u,'').trim()).filter(Boolean);
+     const isProverb=subs.length===2&&subs[0].length===4&&subs[1].length===4;
+     const allShort=!isProverb&&subs.length>1&&subs.every(s=>s.length<=4&&!/[。：:]/.test(s)&&!/^(?:一种|表状态|形容|泛指|用于|用来|俗称|骂人|表示|用在)/.test(s));
+     if(allShort){for(const s of subs)addZh(s);}
+     else{
+      if(!isProverb&&subs[0]&&subs[0].length<=4&&!/[。：:]/.test(subs[0])&&subs.length>=2&&subs[1].length>=4)addZh(subs[0]);
+      addZh(pClean);
+     }
+    }else{
+     const dotParts=pClean.split(/[。：:]/).map(s=>s.trim()).filter(Boolean);
+     if(dotParts.length>1&&dotParts[0].length<=4)addZh(dotParts[0]);
+     addZh(pClean);
+    }
+   }
+  }
+ }
+ if(w?.en){
+  const cleaned=String(w.en).replace(/\([^()]*\)/g,'').replace(/^\[|\]$/g,'').trim();
+  for(const part of splitGlossOutsideParens(cleaned,/[;,/]/))addEn(part);
+ }
+ return {zh,en};
+}
 function synonymEntries(w,candidates){
  const excluded=new Set([w.id,...(w.homophoneIds||[]),...(w.lexicalRelatedIds||[])]);
- const zh=normalize(w.zh),en=normalize(w.en);
- const results=[];
- for(const other of candidates){
-  if(!excluded.has(other.id)&&((zh&&normalize(other.zh)===zh)||(en&&normalize(other.en)===en)))results.push(other);
-  if(results.length===10)break;
+ const keys=synonymGlossKeys(w);
+ if(!keys.zh.length&&!keys.en.length)return [];
+ const zhSet=new Set(keys.zh),enSet=new Set(keys.en);
+ const zhPrimary=keys.zh[0]||'',enPrimary=keys.en[0]||'';
+ const scored=[];
+ for(let i=0;i<candidates.length;i++){
+  const other=candidates[i];
+  if(!other||excluded.has(other.id))continue;
+  const ok=other._synKeys||(other._synKeys=synonymGlossKeys(other));
+  let overlap=0,primary=0;
+  for(const k of ok.zh){
+   if(zhSet.has(k)){
+    overlap++;
+    if(k===zhPrimary)primary=Math.max(primary,ok.zh[0]===zhPrimary?2:1);
+   }
+  }
+  for(const k of ok.en){
+   if(enSet.has(k)){
+    overlap++;
+    if(k===enPrimary)primary=Math.max(primary,ok.en[0]===enPrimary?2:1);
+   }
+  }
+  if(overlap>0)scored.push({other,primary,overlap,i});
  }
- return results;
+ scored.sort((a,b)=>b.primary-a.primary||b.overlap-a.overlap||a.i-b.i);
+ return scored.slice(0,15).map(x=>x.other);
 }
 function wordForms(w){return [...(typeof reviewedSpelling==='function'?notationValues(w,'ye').flatMap(v=>[reviewedSpelling(w,v.text,'ye'),reviewedSpelling(w,accentForNotation(w,v),'accent')]):[]),...(isSouthernWord(w)?southernNotationValues(w).flatMap(v=>[v.accent,v.poj]):[]),...(w.forms||[w.term]),...Object.keys(NOTATION_LABELS).flatMap(k=>notationValues(w,k).map(x=>x.text)),...notationValues(w,'ye').map(v=>accentForNotation(w,v))]}
 function wordSearchText(w){return [...wordForms(w),w.zh,...(w.glosses||[w.en]),w.alt].join(' ')}

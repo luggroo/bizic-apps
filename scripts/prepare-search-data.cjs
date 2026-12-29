@@ -85,21 +85,21 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
  const translations=canonicalUI;
  const entryHash=crypto.createHash('sha256');
  // Supply the sidebar renderer with just this headword and its linked labels.
- // Index exact glosses once so preparing all synonym lists stays linear in practice.
- const normalizeEntryText=vm.runInContext('normalize',ctx);
+ // Index every split gloss key once so preparing all synonym lists stays linear and matches app.js.
  const sourceTitles=new Map([...core.sourceVariants,...core.sources].map(s=>[s.id,s.title]));
  const positions=new Map(summaries.map((w,i)=>[w.id,i]));
- const glossIndexes=['zh','en'].map(field=>{
-  const index=new Map();
-  summaries.forEach((w,i)=>{
-   const gloss=normalizeEntryText(w[field]);if(!gloss)return;
-   if(!index.has(gloss))index.set(gloss,[]);
-   index.get(gloss).push(i);
-  });
-  return index;
+ const zhGlossIndex=new Map(),enGlossIndex=new Map();
+ const summaryKeys=summaries.map((w,i)=>{
+  const keys=ctx.synonymGlossKeys(w);
+  for(const k of keys.zh){if(!zhGlossIndex.has(k))zhGlossIndex.set(k,[]);zhGlossIndex.get(k).push(i);}
+  for(const k of keys.en){if(!enGlossIndex.has(k))enGlossIndex.set(k,[]);enGlossIndex.get(k).push(i);}
+  return keys;
  });
  function readerContext(w,i){
-  const nearby=new Set(glossIndexes.flatMap((index,n)=>index.get(normalizeEntryText(n?w.en:w.zh))||[]));
+  const keys=summaryKeys[i]||ctx.synonymGlossKeys(w);
+  const nearby=new Set();
+  for(const k of keys.zh)for(const j of (zhGlossIndex.get(k)||[]))nearby.add(j);
+  for(const k of keys.en)for(const j of (enGlossIndex.get(k)||[]))nearby.add(j);
   const synonyms=ctx.synonymEntries(w,[...nearby].sort((a,b)=>a-b).map(j=>summaries[j]));
   const ids=new Set([...(w.homophoneIds||[]),...(w.lexicalRelatedIds||[]),...synonyms.map(x=>x.id)]);
   const links=[...ids].map(id=>positions.get(id)).filter(Number.isInteger).sort((a,b)=>a-b).map(j=>{
