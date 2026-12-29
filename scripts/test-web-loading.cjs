@@ -542,7 +542,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>D.words.length),0,'invalid data leaves the existing word registry intact');
   await p.locator('#retry-page').click();await p.waitForSelector('.word-card');assert.equal(invalidIndexCalls,2,'invalid index data is evicted before manual retry');await p.close();
 
-  for(const [route,selector] of [['corpus','.corpus-card'],['history','.table-wrap']]){
+  for(const [route,selector] of [['corpus','.corpus-card'],['history','.history-lex-table']]){
    p=await page();await p.goto(base+'#'+route);await p.waitForSelector(selector);
    assert.equal(await p.evaluate(()=>D.words.length),0,route+' does not load the dictionary index');await p.close();
   }

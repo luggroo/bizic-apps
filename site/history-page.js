@@ -1240,15 +1240,21 @@ window.HistoryPage = (() => {
           copyBtn.textContent = t('已复制', 'Copied');
           setTimeout(() => { copyBtn.innerHTML = orig; }, 1400);
         };
-        if (navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(tsv).then(done).catch(() => {});
-        } else {
+        const fallbackCopy = () => {
           const ta = document.createElement('textarea');
           ta.value = tsv;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
           document.body.appendChild(ta);
+          ta.focus();
           ta.select();
-          try { document.execCommand('copy'); done(); } catch {}
+          try { if (document.execCommand('copy')) done(); } catch {}
           ta.remove();
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(tsv).then(done).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
         }
       }
       return;
