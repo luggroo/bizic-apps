@@ -205,9 +205,9 @@ const entryCitations={
 };
 // Older reader shells may lack the shared dictionary views.
 function desktopView(){return typeof desktopReader==='undefined'?null:desktopReader}
-function dictionaryProvenance(w,variants=''){
+function dictionaryProvenance(w,variants='',readingNotes=''){
  const groups=wordSourceGroups(w);
- if(!groups.length&&!desktopView())return '';
+ if(!groups.length&&!readingNotes&&!desktopView())return '';
  const bySource=typeof exampleSources==='function'?exampleSources(w):new Map();
  const sources=groups.map(({id,records})=>{
   const examples=bySource.get(id)||[];
@@ -238,8 +238,8 @@ function dictionaryProvenance(w,variants=''){
    <div class="citation-body">${title?`<div class="citation-title" data-ui-content>${E(title)}</div>`:''}${lines}${examples.length?citationExamplesHTML(examples):''}</div>
   </details>`;
  }).join('');
- if(desktopView())return desktopReader.evidence(w,variants,sources,groups.length);
- return `<details class="entry-sources"><summary><span>出处与原记音</span><span class="citation-count">${groups.length}</span></summary>${sources}</details>`;
+ if(desktopView())return desktopReader.evidence(w,variants,sources,groups.length,readingNotes);
+ return `<details class="entry-sources"><summary><span>出处与原记音</span><span class="citation-count">${groups.length}</span></summary>${readingNotes}${sources}</details>`;
 }
 
 // Separate indices prevent short spelling queries from matching inside English words.
@@ -920,8 +920,9 @@ function wordRelations(w){
  const homophones=typeof Homophones!=='undefined'&&Homophones.links(w)?[]:(w.homophoneIds||[]).map(id=>W[id]).filter(Boolean);
  const lexicalRelations=(w.lexicalRelatedIds||[]).map(id=>W[id]).filter(Boolean);
  const related=synonymEntries(w,D.words);
+ const nearSynonyms=[...lexicalRelations,...related];
  const entryLinks=items=>`<div class="stack">${items.map(x=>`<button data-open="${x.id}">${notationHeadHTML(x)} · ${E(wordVarietyInfo(x).label)} · ${E(x.zh?chineseGlossItems(x.zh).join('；'):x.en)}</button>`).join('')}</div>`;
- return `${homophones.length?`<details><summary>同音词</summary>${entryLinks(homophones)}</details>`:''}${lexicalRelations.length?`<h3>相关词条</h3>${entryLinks(lexicalRelations)}`:''}${related.length?`<details><summary>同义词条</summary>${entryLinks(related)}</details>`:''}`;
+ return `${homophones.length?`<details class="word-relations-group" data-relation-kind="homophones"><summary><span data-ui-english="Homophones">同音词</span> <small>${homophones.length}</small></summary>${entryLinks(homophones)}</details>`:''}${nearSynonyms.length?`<details class="word-relations-group" data-relation-kind="near-synonyms"><summary><span data-ui-english="Similar entries">近义词条</span> <small>${nearSynonyms.length}</small></summary>${entryLinks(nearSynonyms)}</details>`:''}`;
 }
 function wordSharePath(id){return 'entry/?id='+encodeURIComponent(id)}
 function historySharePath(id){return '?id='+encodeURIComponent(id)+'#history'}
@@ -945,18 +946,22 @@ function wordDetail(w){
  const shown=glosses.length>6?4:glosses.length,more=glosses.length-shown;
  const roles=typeof wordEntryVariants==='function'?wordEntryVariants(w):new Map();
  const readings=typeof entryReadingGroups==='function'?entryReadingGroups(w,completeSpellings(w),isSouthernWord(w)?southernDisplay:spellingDisplay):null;
- const role=roles.get(notationHead(w).normalize('NFC'));
+ const headText=notationHead(w);
+ const role=roles.get(headText.normalize('NFC'));
  const variants=typeof wordEntryReadingsHTML==='function'?wordEntryReadingsHTML(w,roles,readings):notationCells(w);
  const analysis=role==='underlying'?'底层词形':role==='surface'?'表层变体':'';
  const links=typeof Homophones==='undefined'?'':Homophones.links(w);
+ const historyNotes=typeof wordEntryHistoryNotesHTML==='function'?wordEntryHistoryNotesHTML(w):'';
+ const readingNotes=typeof wordEntryReadingNotesHTML==='function'?wordEntryReadingNotesHTML(w):'';
  const historySection=typeof HistoryPage!=='undefined'&&D?.reconstructions?.length?HistoryPage.renderWordHistory(w):'';
- const provenance=dictionaryProvenance(w,variants);
+ const historyBlock=historySection||(historyNotes?`<section class="word-entry-history is-notes-only" data-word-history-notes="${E(w.id)}"><div class="weh-head"><div class="weh-title"><h3 data-ui-english="Historical comparison">历史比较</h3></div></div>${historyNotes}</section>`:'');
+ const provenance=dictionaryProvenance(w,variants,readingNotes);
  const definition=reader?reader.definition(w,glosses,metadata):`
    <div class="entry-gloss"><h2 data-ui-content>${E(glosses.slice(0,shown).join('；'))}</h2>${metadata?`<div class="word-metadata">${metadata}</div>`:''}</div>
    ${w.zh&&w.en&&w.en!==w.zh?`<p class="sub word-detail-english" lang="en" data-ui-content>${E(w.en)}</p>`:''}
    ${more?`<details class="extended"><summary data-ui-english="${more} more meanings">其余 ${more} 项释义</summary><p data-ui-content>${E(glosses.slice(shown).join('；'))}</p></details>`:''}`;
  const examples=reader?reader.examples(w):typeof wordEntryExamplesHTML==='function'?wordEntryExamplesHTML(w):'';
- const extra=links+examples+historySection+provenance;
+ const extra=links+examples+historyBlock+provenance;
  const witness=w.attestations?.length===1?w.attestations[0]:null;
  const reviewed=witness?.dictionarySource?.printedIPA||(witness?.originalTerm&&witness.parserCorrection);
  const correctionBadge=reviewed?(witness.correctionStatus==='unverif'?
@@ -964,14 +969,13 @@ function wordDetail(w){
   '<span class="pill" data-ui-english="Corrected">校订</span>'):'';
  return `<div class="word-entry-summary">
  <div class="word-entry-form">
-  <div class="entry-heading"><h1 class="word">${notationHeadHTML(w)}</h1>${readings?entryHeadIPA(w,readings):''}${analysis?`<span class="tiny">${analysis}</span>`:''}${reader?reader.badges(w):wordVarietyPill(w)}${correctionBadge}</div>
+  <div class="entry-heading"><h1 class="word${headText.length>=10?' is-long-word':''}">${notationHeadHTML(w)}</h1>${readings?entryHeadIPA(w,readings):''}${analysis?`<span class="tiny">${analysis}</span>`:''}${reader?reader.badges(w):wordVarietyPill(w)}${correctionBadge}</div>
   <div class="word-entry-definition">${definition}
    ${w.zhReviewEvidence?`<details class="gloss-evidence"><summary>释义说明</summary><p>${E(w.zhReviewEvidence)}</p></details>`:''}
   </div>
   ${reader?extra:variants}
  </div>
- </div>${reader?'':extra}
- ${typeof wordEntryNotesHTML==='function'?wordEntryNotesHTML(w):typeof editorialNotesHTML==='function'?editorialNotesHTML(w):''}<div data-word-relations>${wordRelations(w)}</div>`
+ </div>${reader?'':extra}<div data-word-relations>${wordRelations(w)}</div>`
 }
 
 function sourceVariantPanel(s){if(s.canonicalSource)return `<div class="notice">本文件属于 <button data-open="${s.canonicalSource}">${E(S[s.canonicalSource].title)}</button>。</div>`;if(!s.variantIds)return '';return `<h3>原著与文件版本</h3><p>${E(s.originalTitle)}</p>${s.variantIds.map(id=>{const v=S[id];return `<article class="card"><button data-open="${id}">${E(v.title)}</button>${sourceLink(id)}</article>`}).join('')}`}
@@ -1044,9 +1048,13 @@ function hydrateWordHistory(id){
   if(!body||body.querySelector('[data-word-history-section]'))return;
   const html=HistoryPage.renderWordHistory(W[id]);
   if(!html)return;
-  const anchor=body.querySelector('.word-entry-form .reading-evidence, .word-entry-form .entry-sources')||body.querySelector(':scope > .entry-sources, :scope > .reading-evidence')||body.querySelector('.word-entry-form')||body;
-  if(anchor.matches?.('.entry-sources,.reading-evidence'))anchor.insertAdjacentHTML('beforebegin',html);
-  else anchor.insertAdjacentHTML('beforeend',html);
+  const notesOnly=body.querySelector('[data-word-history-notes]');
+  if(notesOnly){notesOnly.outerHTML=html;}
+  else{
+   const anchor=body.querySelector('.word-entry-form .reading-evidence, .word-entry-form .entry-sources')||body.querySelector(':scope > .entry-sources, :scope > .reading-evidence')||body.querySelector('.word-entry-form')||body;
+   if(anchor.matches?.('.entry-sources,.reading-evidence'))anchor.insertAdjacentHTML('beforebegin',html);
+   else anchor.insertAdjacentHTML('beforeend',html);
+  }
   window.TujiaUI?.refresh();
  }).catch(()=>{});
 }

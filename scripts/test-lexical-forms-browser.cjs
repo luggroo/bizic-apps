@@ -156,9 +156,12 @@ async function chooseMode(page, entry, mode, label) {
 }
 
 async function relatedLink(page, entry, mode, language, label) {
-  const heading = page.locator('#detail-body').getByRole('heading', { name: language === 'en' ? 'Related entries' : '相关词条', exact: true });
-  await heading.waitFor({ state: 'visible' });
-  const link = heading.locator('xpath=following-sibling::div[1]').locator('[data-open="' + entry.related + '"]');
+  const details = page.locator('#detail-body [data-relation-kind="near-synonyms"]');
+  await details.waitFor({ state: 'visible' });
+  const summary = details.locator('> summary');
+  assert((await summary.innerText()).includes(language === 'en' ? 'Similar entries' : '近义词条'), label + ': near-synonym summary label');
+  if (!(await details.evaluate(el => el.open))) await summary.click();
+  const link = details.locator('[data-open="' + entry.related + '"]');
   assert.equal(await link.count(), 1, label + ': related entry link');
   await link.click();
   await checkEntry(page, byCanonical.get(entry.related), mode, label);

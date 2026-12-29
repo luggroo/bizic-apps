@@ -205,8 +205,30 @@ function wordEntryCopy(w){
  return [[form.querySelector('h1').textContent,form.querySelector('.entry-main-ipa')?.textContent].filter(Boolean).join(' '),wordVarietyInfo(w).label,w.zh,w.en,...readings,
   'https://tujia.biz/'+wordSharePath(w.id)].filter(Boolean).join('\n');
 }
+function wordEntryNotesList(w){
+ return w?._entryNotes||(typeof editorialNotesFor==='function'?editorialNotesFor(w):w?.editorialNotes||[]);
+}
+function wordEntryIsHistoryNote(n){
+ return !!(n&&(n.kind==='借词来源'||n.kind==='词源比较'||String(n.id||'').startsWith('chinese-loan-')));
+}
+function wordEntryFormatNotes(notes,extraClass=''){
+ const seen=new Set();
+ const unique=(notes||[]).filter(n=>{
+  if(!n||n.id==='site-pos-inference')return false;
+  const key=[n.kind||'',n.text||'',n.literalMeaning||'',n.originalMeaning||''].join('\0');
+  if(seen.has(key))return false;seen.add(key);return true;
+ });
+ if(!unique.length)return '';
+ return `<div class="editorial-notes${extraClass?' '+extraClass:''}">${unique.map(n=>`<p class="editorial-note-row">${n.kind?`<strong class="editorial-note-kind">${E(n.kind)}</strong> `:''}<span class="editorial-note-text">${E(n.text)}</span></p>${n.literalMeaning?`<p class="editorial-note-sub">字面义：${E(n.literalMeaning)}</p>`:''}${n.originalMeaning?`<p class="editorial-note-sub">来源释义：${E(n.originalMeaning)}</p>`:''}`).join('')}</div>`;
+}
 function wordEntryNotesHTML(w){
  if(!w._entryNotes)return typeof editorialNotesHTML==='function'?editorialNotesHTML(w):'';
  const notes=w._entryNotes;if(!notes.length)return '';
  return `<section class="editorial-notes"><h3>编者注</h3>${notes.map(n=>`<p>${n.kind?`<strong>${E(n.kind)}</strong>　`:''}${E(n.text)}</p>${n.literalMeaning?`<p>字面义：${E(n.literalMeaning)}</p>`:''}${n.originalMeaning?`<p>来源释义：${E(n.originalMeaning)}</p>`:''}`).join('')}</section>`;
+}
+function wordEntryHistoryNotesHTML(w){
+ return wordEntryFormatNotes(wordEntryNotesList(w).filter(wordEntryIsHistoryNote),'weh-etym-notes');
+}
+function wordEntryReadingNotesHTML(w){
+ return wordEntryFormatNotes(wordEntryNotesList(w).filter(n=>!wordEntryIsHistoryNote(n)),'reading-notes');
 }

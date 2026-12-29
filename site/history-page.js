@@ -1621,14 +1621,15 @@ window.HistoryPage = (() => {
     const modalLinks = hits.map(h => {
       const r = h.rec;
       const tag = r.isPNT2207 ? r.id : (r.no ? '#' + r.no : r.id);
-      return `<a class="weh-modal-link" href="?id=${encodeURIComponent(r.id)}#history" data-open="${E(r.id)}">${bi('详情与说明', 'Details & notes')}${hits.length > 1 ? ' ' + E(tag) : ''} ↗</a>`;
+      return `<a class="weh-modal-link" href="?id=${encodeURIComponent(r.id)}#history" data-open="${E(r.id)}">${bi('查看详情', 'View details')}${hits.length > 1 ? ' ' + E(tag) : ''} ↗</a>`;
     }).join('');
     const copyBtn = ui.wordMode === 'table'
       ? `<button type="button" class="history-copy-btn" data-h-copy-table="1">${bi('复制表格', 'Copy table')}</button>`
       : '';
+    const histNotes = typeof wordEntryHistoryNotesHTML === 'function' ? wordEntryHistoryNotesHTML(w) : '';
     return `
-      <section class="word-entry-history" data-word-history-section="${E(w.id)}" data-ui-content>
-        <div class="weh-head">
+      <section class="word-entry-history" data-word-history-section="${E(w.id)}">
+        <div class="weh-head" data-ui-content>
           <div class="weh-title">
             <h3>${bi('历史比较', 'Historical comparison')}</h3>
             ${modalLinks}
@@ -1641,7 +1642,8 @@ window.HistoryPage = (() => {
             </div>
           </div>
         </div>
-        ${bodyHTML}
+        <div class="weh-diagram" data-ui-content>${bodyHTML}</div>
+        ${histNotes}
         ${renderSTWordStrip(pbzRec)}
       </section>
     `;

@@ -2132,6 +2132,7 @@ var UI_TRANSLATIONS=Object.assign(globalThis.UI_TRANSLATIONS||{},{
   "查找同义词": "Find synonyms",
   "出处与原记音": "Sources and original notation",
   "同义词条": "Related entries with the same meaning",
+  "近义词条": "Similar entries",
   "同音词": "Homophones",
   "底层词形": "Underlying form",
   "表层变体": "Surface variants",

@@ -696,13 +696,19 @@ html:not([lang="en"]) .bi-en { display: none !important; }
 .history-st-box.is-compact {
   margin-top: 12px;
   padding-top: 12px;
-  border-top-color: #f0e8e6;
+  border-top-color: var(--line, #f0e8e6);
 }
 .history-st-box h3 {
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
+}
+.history-st-box.is-compact h3 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
 }
 .history-st-wrap {
   overflow-x: auto;

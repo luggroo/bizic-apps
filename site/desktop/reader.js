@@ -186,7 +186,7 @@
    ${list(rows.slice(0,n))}${n<rows.length?`<details class="extended"><summary>${labels('再看 '+(rows.length-n)+' 条','More examples ('+(rows.length-n)+')')}</summary>${list(rows.slice(n))}</details>`:''}</section>`;
  }
 
- function evidence(w,variants,sources,count){
+ function evidence(w,variants,sources,count,readingNotes=''){
   // Only explicit attestation IDs establish the link. Keep unlinked source
   // forms available in the full, unabridged source view.
   const index=new Map((w.attestations||[]).map(a=>[a.id,a]));
@@ -211,11 +211,11 @@
    }).join('');
    return `<div class="by-reading"><div>${ipaReadingHTML(n.text)} <small>${method}</small></div><div>${evidence||labels('未关联出处','No linked source')}</div></div>`;
   });
-  if(!rows.length&&!sources)return variants;
+  if(!rows.length&&!sources&&!readingNotes)return variants;
   const modes=rows.length&&sources?`<div class="record-modes"><button data-order="ipa" aria-pressed="true">${labels('按记音','By reading')}</button><button data-order="source" aria-pressed="false">${labels('按出处','By source')}</button></div>`:'';
   const info=[rows.length&&labels(rows.length+' 种记音','Readings '+rows.length),count&&labels(count+' 个出处','Sources '+count)].filter(Boolean).join(' · ');
   return `<details class="entry-sources reading-evidence"><summary>${labels('记音与出处','Readings and sources')} <small>${info}</small></summary>
-   ${variants}${modes}<div data-records="ipa">${rows.join('')}</div><div data-records="source" ${rows.length?'hidden':''}>${sources}</div></details>`;
+   ${readingNotes}${variants}${modes}<div data-records="ipa">${rows.join('')}</div><div data-records="source" ${rows.length?'hidden':''}>${sources}</div></details>`;
  }
 
  document.addEventListener('click',e=>{
