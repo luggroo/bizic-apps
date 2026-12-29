@@ -834,7 +834,8 @@ function wordDetail(w){
  const variants=typeof wordEntryReadingsHTML==='function'?wordEntryReadingsHTML(w,roles,readings):notationCells(w);
  const analysis=role==='underlying'?'底层词形':role==='surface'?'表层变体':'';
  const links=typeof Homophones==='undefined'?'':Homophones.links(w);
- const historySection=typeof HistoryPage!=='undefined'&&D?.reconstructions?.length?HistoryPage.renderWordHistory(w):`<div data-word-history="${E(w.id)}"></div>`;
+ // Only the routed reader can hydrate history after the detail is shown.
+ const historySection=typeof HistoryPage!=='undefined'&&D?.reconstructions?.length?HistoryPage.renderWordHistory(w):window.SitePages?`<div data-word-history="${E(w.id)}"></div>`:'';
  const provenance=dictionaryProvenance(w,variants);
  const definition=reader?reader.definition(w,glosses,metadata):`
    <div class="entry-gloss"><h2 data-ui-content>${E(glosses.slice(0,shown).join('；'))}</h2>${metadata?`<div class="word-metadata">${metadata}</div>`:''}</div>
