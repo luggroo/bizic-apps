@@ -39,9 +39,12 @@ const server=http.createServer((req,res)=>{
  try{
   {
    const phone=await page({isMobile:true,hasTouch:true});
+   const requested=new Set();phone.on('request',r=>requested.add(new URL(r.url()).pathname));
+   const deferredAssets=['/homophone-groups.js','/entry-pronunciations.js','/notation-profiles.js','/prepared/catalogue.json.gz'];
    await phone.goto(base+'#words');
    const cards=phone.locator('#word-results .word-card-content');
    await cards.first().waitFor();
+   if(fs.existsSync(path.join(root,'homophone-search.js')))for(const name of deferredAssets)assert(!requested.has(name),name+' must not block discovery');
    const ids=()=>cards.evaluateAll(rows=>rows.map(row=>row.dataset.open));
    const checkDiscovery=async()=>{
     assert.equal(new Set(await ids()).size,12);
@@ -70,6 +73,7 @@ const server=http.createServer((req,res)=>{
     const toggle=phone.locator('dialog[open] [data-pages]');
     const pageLink=phone.locator('dialog[open] .example-page.on-demand a').first();
     await toggle.waitFor();
+    if(fs.existsSync(path.join(root,'homophone-search.js')))for(const name of deferredAssets)assert(requested.has(name),name+' loads on entry detail');
     assert(!await pageLink.isVisible());
     await toggle.tap();
     assert(await pageLink.isVisible());

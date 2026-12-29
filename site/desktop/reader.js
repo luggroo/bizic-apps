@@ -11,7 +11,7 @@
   '1,2':[['wanmipo','北•保靖沙沙','N · Baojing Sasa'],['yangchao','厦','Xia']]
  };
  function badges(w){
-  const codes=typeof ENTRY_VARIETIES!=='undefined'&&ENTRY_VARIETIES[w.id];
+  const codes=typeof Homophones!=='undefined'?Homophones.varieties(w):typeof ENTRY_VARIETIES!=='undefined'&&ENTRY_VARIETIES[w.id];
   if(!codes?.length)return wordVarietyPill(w);
   const segments=compactGroups[codes.join(',')]||codes.map((p,i)=>{
    const prefix=i&&((p===3)===(codes[i-1]===3))?'':p===3?'南•':'北•';
@@ -24,7 +24,7 @@
   ).join(' ')+'</span>';
  }
  function matchesPoint(w){
-  const codes=typeof ENTRY_VARIETIES!=='undefined'&&ENTRY_VARIETIES[w.id];
+  const codes=typeof Homophones!=='undefined'?Homophones.varieties(w):typeof ENTRY_VARIETIES!=='undefined'&&ENTRY_VARIETIES[w.id];
   return !!codes && codes.some(p=>dialects[p]===state.dialect||state.dialect==='北部'&&p!==3);
  }
 
