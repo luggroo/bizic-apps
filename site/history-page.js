@@ -807,13 +807,15 @@ window.HistoryPage = (() => {
     const src = [...(w.sourceIds || []), w.source || ''].join(' ');
     const loc = [w.location || '', ...(w.locations || [])].join(' ');
     const all = `${id} ${src} ${loc}`;
-    if (/60823|碗米坡/.test(all)) return 'wanmipo';
-    if (/60756|仙仁|阳朝/.test(all)) return 'xianren';
-    if (/60757|坡脚/.test(all)) return 'pojiao';
-    if (/下都|luxi-li-2000/.test(all)) return 'xiadu';
-    if (/下且己|且己|nanbu-xiang/.test(all)) return 'xiaqieji';
-    if (/60824|潭溪|婆罗寨|婆落寨/.test(all)) return 'poluozhai';
-    if (/他砂/.test(all)) return 'tasha';
+    const isSouth = w.dialect === '南部' || (Array.isArray(w.dialects) && w.dialects.includes('南部'));
+    if (/yubao-60823|60823|1oNGfCaarlgK3SAIf0Ga16fdluFNoawBZ|碗米坡/.test(all)) return 'wanmipo';
+    if (/yubao-60756|60756|仙仁|阳朝/.test(all)) return 'xianren';
+    if (/yubao-60757|60757|129i49OLgzuSONFwWnK20mUjMJ5vH86FF|han-tujia|坡脚/.test(all)) return 'pojiao';
+    if (/1VDngCDDjw0JOIYIY2J0-024kzALIHJqf|brassett-2004|brassett-2006|他砂/.test(all)) return 'tasha';
+    if (/luxi-li-2000|下都/.test(all)) return 'xiadu';
+    if (/nanbu-xiang|下且己|且己/.test(all)) return isSouth || /下且己|且己/.test(all) ? 'xiaqieji' : 'pojiao';
+    if (/yubao-60824|60824|潭溪|婆罗寨|婆落寨/.test(all)) return 'poluozhai';
+    if (/zhang-jun-2006/.test(all)) return isSouth ? 'poluozhai' : 'duogu';
     if (/靛房/.test(all)) return 'dianfang';
     if (/拉西峒/.test(all)) return 'laxidong';
     if (/小龙热/.test(all)) return 'xiaolongre';
@@ -1222,6 +1224,12 @@ window.HistoryPage = (() => {
   window.addEventListener('scroll', hideTooltip, true);
 
   document.addEventListener('click', e => {
+    const svgOpen = e.target.closest?.('g[data-open]');
+    if (svgOpen && svgOpen.dataset.open) {
+      hideTooltip();
+      if (typeof openDetail === 'function') openDetail(svgOpen.dataset.open);
+      return;
+    }
     const dmodeTab = e.target.closest?.('[data-h-dmode]');
     if (dmodeTab) {
       ui.detailMode = dmodeTab.dataset.hDmode;
