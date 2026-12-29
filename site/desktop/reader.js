@@ -10,16 +10,17 @@
   '0,1,2':[['longshan','北•龙山','N · Longshan Husi'],['baojing-both','保靖','Baojing Sasa · Xia']],
   '1,2':[['wanmipo','北•保靖沙沙','N · Baojing Sasa'],['yangchao','厦','Xia']]
  };
- let varietyAliasMap=null,varietyAliasCount=-1;
+ let varietyAliasMap=null,varietyAliases=null;
  function entryVarietyCodes(w){
   if(!w||typeof ENTRY_VARIETIES==='undefined')return null;
   if(ENTRY_VARIETIES[w.id]?.length)return ENTRY_VARIETIES[w.id];
   for(const id of w.mergedWordIds||[])if(ENTRY_VARIETIES[id]?.length)return ENTRY_VARIETIES[id];
   const aliases=typeof D!=='undefined'&&D?.wordAliases;
   if(aliases){
-   const n=Object.keys(aliases).length;
-   if(n!==varietyAliasCount){
-    varietyAliasCount=n;varietyAliasMap=new Map();
+   // Each published word batch replaces the alias object. Checking identity
+   // avoids enumerating the entire dictionary for every candidate word.
+   if(aliases!==varietyAliases){
+    varietyAliases=aliases;varietyAliasMap=new Map();
     for(const [id,pts] of Object.entries(ENTRY_VARIETIES)){
      const target=aliases[id];
      if(target&&!varietyAliasMap.has(target))varietyAliasMap.set(target,pts);

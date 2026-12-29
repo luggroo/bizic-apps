@@ -202,6 +202,17 @@ const server=http.createServer((req,res)=>{
     root.innerHTML=desktopReader.badges(W['yubao-60756-v-0016']);
     return [...root.querySelectorAll('.variety-pill')].map(el=>el.textContent);
    }),['北•保靖沙沙','厦']);
+   assert.deepEqual(await desktop.evaluate(()=>{
+    const saved=D.wordAliases;
+    const from=Object.keys(ENTRY_VARIETIES)[0];
+    const label=id=>desktopReader.badges({id}).includes('class="localities"');
+    try{
+     D.wordAliases={[from]:'fixture-first'};
+     const first=label('fixture-first');
+     D.wordAliases={[from]:'fixture-next'};
+     return [first,label('fixture-first'),label('fixture-next')];
+    }finally{D.wordAliases=saved}
+   }),[true,false,true],'localities follow a replacement alias table of the same size');
    assert.equal(await desktop.evaluate(()=>Object.entries(ENTRY_VARIETIES).every(([id,points])=>{
     const w=W[id];
     if(!w)return false;
