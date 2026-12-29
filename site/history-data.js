@@ -116,6 +116,15 @@ window.HISTORY_REVISIONS = (() => {
       reasonEn: 'Tone set to undetermined T: CB ta³³/ta²¹/ta¹³ and Tanxi 1181 ta²¹ fit neither old tone against Northern high.',
       extraReflexes: { '语保潭溪': 'ta²¹' }
     },
+    '1015': {
+      proto: '*pʰæ¹ᴴ',
+      status: 'revised',
+      zh: '汉',
+      en: 'Chinese, Han',
+      reasonZh: '韵母 *ɑ → *æ：南部下都读 pʰa⁵⁵（/a/），不读 PBz *ɑ 在南部的规则反映 /o/。',
+      reasonEn: 'Rhyme *ɑ → *æ: Southern Xiadu (CB) reads pʰa⁵⁵ (/a/), not /o/ (the regular Southern reflex of PBz *ɑ).',
+      extraReflexes: { '坡脚词典': 'pʰa⁵³' }
+    },
     '28': {
       proto: '*tsʰæ²',
       status: 'amended',
