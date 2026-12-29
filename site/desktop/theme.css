@@ -246,7 +246,7 @@ body #detail-body .word-entry-form .reading-evidence {padding:0;margin:0;border:
 body #detail-body .word-entry-form .reading-evidence>summary {display:flex;align-items:baseline;gap:9px;list-style:none;cursor:pointer;padding:16px 0;font:600 18px/1.5 var(--han)}
 body #detail-body .word-entry-form .reading-evidence>summary:after {content:'+';margin-left:auto;color:var(--link);font:20px/1 var(--ui-font)}
 body #detail-body .word-entry-form .reading-evidence[open]>summary:after {content:'−'}
-body #detail-body .word-entry-form .sense-link {width:100%;padding:12px 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;margin:14px 0 0}
+body #detail-body .word-entry-form .sense-link {padding:12px 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;margin:14px 0 0}
 body #detail-body .word-entry-form .sense-link+.word-entry-examples {margin-top:0}
 body #detail-body .word-entry-form .word-entry-definition+:is(.word-entry-history,.reading-evidence) {margin-top:14px}
 body #detail-body .word-entry-form .word-entry-history {margin:0;padding:16px 0;border:0;border-top:1px solid var(--border);background:transparent}

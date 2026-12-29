@@ -1263,7 +1263,7 @@ html[lang='en'] #language-atlas #atlas-legend button {
    edge with the map bottom. */
 @media (min-width: 796px) {
   #language-atlas {
-    --atlas-map-h: clamp(488px, calc(100svh - 210px), min(640px, 52vw));
+    --atlas-map-h: clamp(524px, calc(100svh - 210px), min(640px, 54vw));
     align-items: start;
   }
   #language-atlas #mapbox {

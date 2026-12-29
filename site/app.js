@@ -834,7 +834,7 @@ function wordDetail(w){
  const variants=typeof wordEntryReadingsHTML==='function'?wordEntryReadingsHTML(w,roles,readings):notationCells(w);
  const analysis=role==='underlying'?'底层词形':role==='surface'?'表层变体':'';
  const links=typeof Homophones==='undefined'?'':Homophones.links(w);
- const historySection=typeof HistoryPage!=='undefined'&&D?.reconstructions?.length?HistoryPage.renderWordHistory(w):`<div data-word-history="${E(w.id)}"></div>`;
+ const historySection=typeof HistoryPage!=='undefined'&&D?.reconstructions?.length?HistoryPage.renderWordHistory(w):'';
  const provenance=dictionaryProvenance(w,variants);
  const definition=reader?reader.definition(w,glosses,metadata):`
    <div class="entry-gloss"><h2 data-ui-content>${E(glosses.slice(0,shown).join('；'))}</h2>${metadata?`<div class="word-metadata">${metadata}</div>`:''}</div>
@@ -925,11 +925,14 @@ function hydrateWordHistory(id){
  if(!window.SitePages||!W?.[id])return;
  SitePages.prepare({...DEFAULT_STATE,view:'history'}).then(()=>{
   if(currentDetail!==id||!W?.[id]||typeof HistoryPage==='undefined'||!D?.reconstructions?.length)return;
-  const slot=document.querySelector(`#detail-body [data-word-history="${CSS.escape(id)}"]`);
-  if(!slot)return;
+  const body=document.getElementById('detail-body');
+  if(!body||body.querySelector('[data-word-history-section]'))return;
   const html=HistoryPage.renderWordHistory(W[id]);
-  if(html){slot.outerHTML=html;window.TujiaUI?.refresh();}
-  else slot.remove();
+  if(!html)return;
+  const anchor=body.querySelector('.word-entry-form .reading-evidence, .word-entry-form .entry-sources')||body.querySelector(':scope > .entry-sources, :scope > .reading-evidence')||body.querySelector('.word-entry-form')||body;
+  if(anchor.matches?.('.entry-sources,.reading-evidence'))anchor.insertAdjacentHTML('beforebegin',html);
+  else anchor.insertAdjacentHTML('beforeend',html);
+  window.TujiaUI?.refresh();
  }).catch(()=>{});
 }
 function openDetail(id){
