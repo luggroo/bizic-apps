@@ -93,6 +93,7 @@ html:not([lang="en"]) .bi-en { display: none !important; }
 /* 2. Coordinate Phonology Switcher & Split-Merge Stage */
 .history-sec-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -133,29 +134,135 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   font-weight: 600;
 }
 
+.history-coord-tabs b {
+  color: #923729;
+  font-size: 11px;
+}
 .history-phon-stage {
   border: 1px solid #e4d8d5;
   border-radius: 6px;
-  background: #ffffff;
-  padding: 10px 12px;
+  background: #fff;
   margin-bottom: 24px;
+}
+.phon-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border-bottom: 1px solid #efe6e3;
+  color: var(--muted);
+  font-size: 13px;
+}
+.phon-toolbar .history-reset-btn {
+  color: #923729;
+  font-size: 13px;
+  min-height: 30px;
+  white-space: nowrap;
+}
+.history-phon-scroll {
   overflow-x: auto;
+  padding: 6px 10px;
   -webkit-overflow-scrolling: touch;
 }
-.history-phon-stage svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.phon-node {
-  cursor: pointer;
-}
-.phon-node:hover rect {
-  stroke: #b0675a;
+.history-phon-chart {
+  display: flex;
+  height: var(--chart-height);
+  max-width: 630px;
+  margin: 0 auto;
+  white-space: nowrap;
 }
 .phon-flow {
+  flex: 1 1 0;
+  min-width: 22px;
+  height: 100%;
   pointer-events: none;
-  transition: opacity 0.15s, stroke-width 0.15s;
+}
+.phon-column {
+  position: relative;
+  flex: 0 0 clamp(84px, 17%, 106px);
+  text-align: center;
+  --phon-ink: #923729;
+  --phon-fill: #fff;
+  --phon-line: #d9cac6;
+}
+.phon-south { --phon-ink: #294e89; --phon-fill: #f5f8fc; --phon-line: #c8d3e3; }
+.phon-pnt { --phon-ink: #7a2c2f; --phon-fill: #fbf6f6; --phon-line: #dfc9ca; }
+.phon-north { --phon-ink: #4f3f3d; --phon-fill: #faf6f5; }
+.chart-tone .phon-column { flex-basis: 82px; }
+.chart-tone .phon-north { flex-basis: 112px; }
+.chart-init .phon-column { flex-basis: 182px; }
+.chart-init .phon-south { flex-basis: 154px; }
+.phon-heading {
+  color: var(--phon-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.phon-group {
+  position: absolute;
+  transform: translateY(-50%);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--phon-line);
+  background: var(--phon-fill);
+  border-radius: 5px;
+}
+.phon-group span {
+  font: 12px var(--ipa-font);
+  color: var(--muted);
+  padding: 0 3px;
+}
+.phon-node {
+  flex: 1 1 0;
+  padding: 0;
+  min-width: 24px;
+  height: 28px;
+  font-size: 14px;
+  line-height: 1;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #2c2220;
+}
+.chart-rhyme .phon-node { height: 24px; }
+.phon-pbz .phon-node { font-weight: 600; }
+.phon-pnt .phon-node { color: var(--phon-ink); }
+.phon-node[data-rev-tip] { text-decoration: underline dashed #923729; text-underline-offset: 3px; }
+.phon-group .phon-node:hover { box-shadow: inset 0 0 0 1px var(--phon-ink); }
+.phon-group .phon-node[aria-pressed="true"] {
+  background: var(--phon-ink);
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+body .phon-group .phon-node:focus-visible { outline-offset: 0; }
+@media (max-width: 640px) {
+  .history-coord-tabs button { padding-inline: 9px; }
+  .history-phon-scroll { padding-inline: 6px; }
+  .phon-flow { min-width: 14px; }
+  .chart-rhyme .phon-column { flex-basis: 80px; }
+  .chart-tone .phon-column { flex-basis: 60px; }
+  .chart-tone .phon-pbz { flex-basis: 78px; }
+  .chart-tone .phon-north { flex-basis: 94px; }
+  .chart-init { height: 458px; }
+  .chart-init .phon-column { flex-basis: clamp(82px, 29%, 146px); }
+  .chart-init .phon-wrap { flex-wrap: wrap; justify-content: center; }
+  .chart-init .phon-wrap .phon-node { flex: 0 0 33.33%; }
+  .chart-init .phon-wrap span { padding: 0; }
+  .chart-init .phon-wrap span[aria-hidden] { display: none; }
+  .chart-init .phon-node { font-size: 13px; }
+  .phon-heading { font-size: 12px; }
+}
+@media (max-width: 385px) {
+  .chart-tone .phon-column { flex-basis: 48px; }
+  .chart-tone .phon-pbz { flex-basis: 66px; }
+  .chart-tone .phon-north { flex-basis: 80px; }
+  .chart-tone .phon-heading { font-size: 11px; }
+  .chart-tone .phon-flow { min-width: 10px; }
+  .chart-tone .phon-node { font-size: 13px; }
+  .chart-tone .phon-group span { padding: 0; }
 }
 
 /* 3. Unified Stratum-Aligned Comparative Lexicon */
