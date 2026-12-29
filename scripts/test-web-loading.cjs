@@ -204,7 +204,8 @@ const server=http.createServer((req,res)=>{
    }),['北•保靖沙沙','厦']);
    assert.equal(await desktop.evaluate(()=>Object.entries(ENTRY_VARIETIES).every(([id,points])=>{
     const w=W[id];
-    if(!w)return !!W[D.wordAliases?.[id]];
+    if(!w)return false;
+    if(w.id!==id)return true;
     const root=document.createElement('div');
     root.innerHTML=desktopReader.badges(w);
     return root.querySelectorAll('.variety-pill').length===2&&
