@@ -1635,5 +1635,25 @@ window.HistoryPage = (() => {
     }
   });
 
+  // Re-render SVG labels, locality names, and open history detail when UI language toggles
+  if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+    let observedLang = document.documentElement.lang || '';
+    const langObs = new MutationObserver(() => {
+      const nextLang = document.documentElement.lang || '';
+      if (nextLang === observedLang) return;
+      observedLang = nextLang;
+      hideTooltip();
+      if (typeof state === 'object' && state?.view === 'history' && typeof render === 'function') {
+        render();
+      }
+      const dlg = document.getElementById('detail');
+      const body = document.getElementById('detail-body');
+      if (dlg?.open && body && lastDetailRec && body.querySelector('.history-flow-wrap, .history-dtable')) {
+        body.innerHTML = renderDetail(lastDetailRec);
+      }
+    });
+    langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
   return { renderView, renderDetail, pbzTable, pbzMatches, ensureData };
 })();
