@@ -1,0 +1,931 @@
+/* Visual-first Proto-Bizic (PBz, 2026 revised) -> Proto-Northern Tujia (PNT-2207) & Southern
+ * phylogenetic view, coordinate split/merge diagrams, and unified comparative lexicon. */
+'use strict';
+
+window.HistoryPage = (() => {
+  const ui = {
+    node: '',        // '' | 'pbz' | 'pnt' | 'south'
+    phonTab: 'rhyme', // 'rhyme' | 'tone' | 'init'
+    phonKey: '',     // active phoneme/tone/initial filter id
+    rev: '',         // '' | 'revised' | 'new' | 'multi' | 'withdrawn' | 'loan'
+    syl: '',         // '' | '1' | '2' | '3+'
+    toneSup: ''      // '' | '稳' | '中' | '低'
+  };
+
+  let unifiedCache = null;
+  let pbzNoToId = null;
+  let pntById = null;
+
+  function bi(zh, en) {
+    return `<span class="bi-zh">${zh}</span><span class="bi-en">${en}</span>`;
+  }
+  function isEn() {
+    return (window.TujiaUI?.language || (document.documentElement.lang === 'en' ? 'en' : 'zh')) === 'en';
+  }
+  function t(zh, en) {
+    return isEn() ? en : zh;
+  }
+  function escAttr(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function curve(x1, y1, x2, y2) {
+    const mx = (x1 + x2) / 2;
+    return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+  }
+
+  const N_LABELS = {
+    TS21: ['他砂', 'Tasha'],
+    PJ: ['坡脚', 'Pojiao'],
+    '60757': ['龙山', 'Longshan'],
+    FX: ['拉西峒', 'Laxidong'],
+    BJ: ['保靖', 'Baojing'],
+    '60823': ['碗米坡', 'Wanmipo'],
+    '60756': ['仙仁', 'Xianren'],
+    XR: ['仙仁', 'Xianren'],
+    BR: ['Brassett', 'Brassett'],
+    TS: ['TS', 'TS']
+  };
+  const S_LABELS = {
+    '下都': ['下都', 'Xiadu'],
+    '下都（订正）': ['下都', 'Xiadu'],
+    CB: ['下都', 'Xiadu'],
+    '语保潭溪': ['潭溪', 'Tanxi'],
+    '下且己': ['下且己', 'Xiaqieji'],
+    CJ: ['下且己', 'Xiaqieji'],
+    '婆落寨': ['婆落寨', 'Poluozhai'],
+    '向亮南部': ['南部', 'South'],
+    '多谷': ['多谷', 'Duogu'],
+    TS: ['TS', 'TS'],
+    FX: ['拉西峒', 'Laxidong'],
+    XR: ['仙仁', 'Xianren'],
+    XL: ['小龙热', 'Xiaolongre'],
+    '小龙热': ['小龙热', 'Xiaolongre'],
+    '他砂词典': ['他砂', 'Tasha'],
+    '坡脚词典': ['坡脚', 'Pojiao'],
+    '语保龙山': ['龙山', 'Longshan'],
+    '语保碗米坡': ['碗米坡', 'Wanmipo']
+  };
+
+  // Explicit cross-links for 2026 new cognates & compound families
+  const EXTRA_FAMILY_LINKS = {
+    '2049–2050': ['NT0217'],
+    '1057': ['NT0108'],
+    '42': ['NT0099'],
+    '新增 05': ['NT1211'],
+    '新增 07': ['NT0136', 'NT1399'],
+    '新增 10': ['NT0821'],
+    '新增 12': ['NT0788'],
+    '新增 14': ['NT1145'],
+    '新增 15': ['NT0760'],
+    '新增 18': ['NT1209'],
+    '新增 20': ['NT0393'],
+    '新增 21': ['NT1156'],
+    '新增 22': ['NT0411'],
+    '新增 23': ['NT0243'],
+    '新增 26': ['NT1798'],
+    '新增 28': ['NT1030'],
+    '新增 31': ['NT1311'],
+    '新增 32': ['NT0387'],
+    '新增 34': ['NT1136'],
+    '新增 39': ['NT0323', 'NT1862'],
+    '新增 43': ['NT0187'],
+    '新增 45': ['NT1977']
+  };
+
+  function ensureData() {
+    if (typeof D !== 'object' || !D || !Array.isArray(D.reconstructions)) return;
+    if (window.HISTORY_REVISIONS) {
+      window.HISTORY_REVISIONS.applyRevisions(D);
+    }
+    if (!pbzNoToId) {
+      pbzNoToId = new Map();
+      for (const r of D.reconstructions) {
+        if (r.no) pbzNoToId.set(String(r.no), r.id);
+      }
+    }
+    const pntEntries = window.PNT_2207?.entries || [];
+    if (pntEntries.length && typeof R === 'object' && R && !D._pnt2207Registered) {
+      pntById = new Map();
+      for (const e of pntEntries) {
+        const rec = { ...e, isPNT2207: true };
+        R[e.id] = rec;
+        pntById.set(e.id, rec);
+      }
+      D._pnt2207Registered = true;
+    } else if (!pntById && pntEntries.length) {
+      pntById = new Map(pntEntries.map(e => [e.id, R?.[e.id] || e]));
+    }
+
+    if (!unifiedCache && D.reconstructions.length) {
+      const pbzMap = window.PNT_2207?.pbzMap || {};
+      const claimedPnt = new Set();
+      const rows = [];
+
+      for (const r of D.reconstructions) {
+        const no = String(r.no || '');
+        const ids = [...new Set([
+          ...(EXTRA_FAMILY_LINKS[no] || []),
+          ...((pbzMap[no] || []).map(x => x.id))
+        ])];
+        const pList = ids.map(id => pntById?.get(id)).filter(Boolean);
+        pList.forEach(p => claimedPnt.add(p.id));
+        if (pList.length) {
+          r.pntLinks = pList.map(p => ({ id: p.id, pnt: p.pf || p.p3, zh: p.zh }));
+          if (!r.pnt) r.pnt = pList[0].pf || pList[0].p3;
+        }
+        rows.push({ kind: 'pbz', pbzRec: r, pntRecs: pList });
+      }
+
+      for (const e of pntEntries) {
+        if (claimedPnt.has(e.id)) continue;
+        rows.push({ kind: 'pnt', pbzRec: null, pntRecs: [pntById?.get(e.id) || e] });
+      }
+      unifiedCache = rows;
+    }
+  }
+
+  // ---------- 1. Phylogenetic Cladogram ----------
+  function renderPhyloHTML() {
+    const n = ui.node;
+    return `
+      <div class="history-phylo" data-ui-content>
+        <svg viewBox="0 0 806 118" role="navigation" aria-label="${t('土家语谱系树', 'Bizic Phylogenetic Tree')}">
+          <path d="M 176 62 L 210 62 M 210 40 L 210 98 M 210 40 L 244 40 M 210 98 L 244 98" fill="none" stroke="#b89c95" stroke-width="1.6"/>
+          <path d="M 428 40 L 458 40 M 458 16 L 458 64 M 458 16 L 488 16 M 458 40 L 488 40 M 458 64 L 488 64" fill="none" stroke="#ccb3ad" stroke-width="1.3"/>
+          <path d="M 428 98 L 488 98" fill="none" stroke="#aebcd1" stroke-width="1.3"/>
+
+          <g class="phylo-node ${n === 'pbz' ? 'active' : ''}" data-h-tree="pbz" tabindex="0" role="button">
+            <rect class="node-box" x="8" y="44" width="168" height="36" rx="6"/>
+            <text x="92" y="67" text-anchor="middle" font-size="14" font-weight="650" fill="#2c2220">${t('原始土家语 PBz', 'Proto-Bizic (PBz)')}</text>
+          </g>
+
+          <g class="phylo-node ${n === 'pnt' ? 'active' : ''}" data-h-tree="pnt" tabindex="0" role="button">
+            <rect class="node-box" x="244" y="23" width="184" height="34" rx="6"/>
+            <text x="336" y="45" text-anchor="middle" font-size="13.5" font-weight="650" fill="#7a2c2f">${t('原始北部土家语 PNT', 'Proto-Northern (PNT)')}</text>
+          </g>
+
+          <g class="phylo-node ${n === 'south' ? 'active-south' : ''}" data-h-tree="south" tabindex="0" role="button">
+            <rect class="node-box" x="244" y="81" width="184" height="34" rx="6"/>
+            <text x="336" y="103" text-anchor="middle" font-size="13.5" font-weight="650" fill="#294e89">${t('南部土家语', 'Southern Tujia')}</text>
+          </g>
+
+          <g class="phylo-node ${n === 'husi' ? 'active' : ''}" data-h-tree="husi" tabindex="0" role="button">
+            <rect class="node-box" x="488" y="5.5" width="60" height="21" rx="4"/>
+            <text x="518" y="20.5" text-anchor="middle" font-size="12.5" font-weight="650" fill="#7a2c2f">${t('福石', 'Husi')}</text>
+          </g>
+          <text x="558" y="20.5" font-size="12.5" fill="#4f3f3d">${t('他砂 · 坡脚 · 拉西峒 · 小龙热', 'Tasha · Pojiao · Laxidong · Xiaolongre')}</text>
+
+          <g class="phylo-node ${n === 'sasa' ? 'active' : ''}" data-h-tree="sasa" tabindex="0" role="button">
+            <rect class="node-box" x="488" y="29.5" width="60" height="21" rx="4"/>
+            <text x="518" y="44.5" text-anchor="middle" font-size="12.5" font-weight="650" fill="#7a2c2f">${t('沙沙', 'Sasa')}</text>
+          </g>
+          <text x="558" y="44.5" font-size="12.5" fill="#4f3f3d">${t('碗米坡', 'Wanmipo')}</text>
+
+          <g class="phylo-node ${n === 'xia' ? 'active' : ''}" data-h-tree="xia" tabindex="0" role="button">
+            <rect class="node-box" x="488" y="53.5" width="60" height="21" rx="4"/>
+            <text x="518" y="68.5" text-anchor="middle" font-size="12.5" font-weight="650" fill="#7a2c2f">${t('厦', 'Xia')}</text>
+          </g>
+          <text x="558" y="68.5" font-size="12.5" fill="#4f3f3d">${t('仙仁', 'Xianren')}</text>
+
+          <g class="phylo-node ${n === 'south' ? 'active-south' : ''}" data-h-tree="south" tabindex="0" role="button">
+            <rect class="node-box" x="488" y="87.5" width="60" height="21" rx="4"/>
+            <text x="518" y="102.5" text-anchor="middle" font-size="12.5" font-weight="650" fill="#294e89">${t('潭溪', 'Tanxi')}</text>
+          </g>
+          <text x="558" y="102.5" font-size="12.5" fill="#3d5377">${t('下都 · 下且己 · 婆落寨', 'Xiadu · Xiaqieji · Poluozhai')}</text>
+        </svg>
+      </div>
+    `;
+  }
+
+  // ---------- 2. Coordinate Phonological Split-Merge Diagrams ----------
+  const RHYME_MAP = {
+    pbz: [
+      { id: '*u',  lbl: '*u',  y: 34,  s: ['s_u'], p: ['p_ibar', 'p_u'], match: row => row.pbzRec?.rhymeGroup === '*u' || row.pntRecs.some(p => (p.pf||'').includes('ɨ')) },
+      { id: '*o',  lbl: '*o',  y: 61,  s: ['s_u'], p: ['p_u'], rev: '*u', tipZh: '唇塞音后他砂 ɨ / 小龙热 ɯ 对 u 分立', tipEn: 'Split from 2020 *u via labial ɨ/ɯ : u', match: row => row.pbzRec?.rhymeGroup === '*o' },
+      { id: '*oC', lbl: '*oC', y: 88,  s: ['s_o'], p: ['p_u'], rev: '*u', tipZh: '北部 u 对南部 o（龙、水瓢、朋友）', tipEn: 'Northern u : Southern o (dragon, ladle, friend)', match: row => row.pbzRec?.rhymeGroup === '*oC' },
+      { id: '*ɯ',  lbl: '*ɯ',  y: 115, s: ['s_w'], p: ['p_u'], match: row => row.pbzRec?.rhymeGroup === '*ɯ' },
+
+      { id: '*i',  lbl: '*i',  y: 150, s: ['s_i'], p: ['p_i'], match: row => row.pbzRec?.rhymeGroup === '*i' },
+      { id: '*iC', lbl: '*iC', y: 177, s: ['s_i'], p: ['p_i', 'p_e'], rev: '*iC + *eC', tipZh: '原齿音后 *iC 与 *m 后 *eC（吹）互补合并', tipEn: 'Merged complementary *iC (coronal) and *eC (*m_)', match: row => row.pbzRec?.rhymeGroup === '*iC' },
+      { id: '*ɿ',  lbl: '*ɿ',  y: 204, s: ['s_i'], p: ['p_z'], match: row => row.pbzRec?.rhymeGroup === '*ɿ' },
+
+      { id: '*e',  lbl: '*e',  y: 239, s: ['s_e'], p: ['p_e', 'p_i'], rev: '*e + (*ie)', tipZh: '并入原 (*ie) 八例及 *ɣe¹ᴴ；删小龙热孤证 *e', tipEn: 'Folds in (*ie) & *ɣe¹ᴴ; drops XL-only sibilant/velar *e', match: row => row.pbzRec?.rhymeGroup === '*e' },
+      { id: '*ɤ',  lbl: '*ɤ',  y: 266, s: ['s_e'], p: ['p_g', 'p_e'], rev: '*ɤ (+齿龈/舌根 *e)', tipZh: '并入齿龈咝音与舌根音后原 *e（药、屎同拟 *sɤ²）', tipEn: 'Absorbs sibilant/velar *e (medicine, feces *sɤ²)', match: row => row.pbzRec?.rhymeGroup === '*ɤ' },
+      { id: '*ɯC', lbl: '*ɯC', y: 293, s: ['s_w'], p: ['p_g', 'p_e'], rev: '*ɤC', tipZh: '原 *ɤC 改记 *ɯC（像、虫、熟）', tipEn: 'Renamed from 2020 *ɤC (resemble, insect, ripe)', match: row => row.pbzRec?.rhymeGroup === '*ɯC' },
+
+      { id: '*æ',  lbl: '*æ',  y: 328, s: ['s_a'], p: ['p_a'], match: row => row.pbzRec?.rhymeGroup === '*æ' || (row.pbzRec?.proto||'').includes('æ') },
+      { id: '*ɑ',  lbl: '*ɑ',  y: 355, s: ['s_o'], p: ['p_a'], match: row => row.pbzRec?.rhymeGroup === '*ɑ' },
+      { id: '*ɑC', lbl: '*ɑC', y: 382, s: ['s_a'], p: ['p_o'], match: row => row.pbzRec?.rhymeGroup === '*ɑC' },
+      { id: '*ɑj', lbl: '*ɑj', y: 409, s: ['s_e'], p: ['p_ai'], rev: '原缺 (*ɤ)', tipZh: '增设：对应北部 ai ∼ ie 及碗 *tɕʰɑj²、夜 *pʰɑj⁴', tipEn: 'Added: matches Northern ai ∼ ie, bowl *tɕʰɑj², night *pʰɑj⁴', match: row => row.pbzRec?.rhymeGroup === '*ɑj' || row.pntRecs.some(p => (p.pf||'').includes('ai') || (p.sal||'').includes('ai')) },
+      { id: '*ɑw', lbl: '*ɑw', y: 436, s: ['s_au'], p: ['p_au'], match: row => row.pbzRec?.rhymeGroup === '*ɑw' || row.pntRecs.some(p => (p.pf||'').includes('au')) },
+      { id: '*uŋ', lbl: '*uŋ', y: 463, s: ['s_w'], p: ['p_ung'], match: row => row.pbzRec?.rhymeGroup === '*uŋ' || row.pntRecs.some(p => (p.pf||'').includes('uŋ')) }
+    ],
+    south: [
+      { id: 's_u',  lbl: 'u',      y: 48 },
+      { id: 's_o',  lbl: 'o',      y: 94 },
+      { id: 's_w',  lbl: 'ɯ / ʉ',  y: 140 },
+      { id: 's_i',  lbl: 'i / ɿ',  y: 184 },
+      { id: 's_e',  lbl: 'ie / e', y: 266 },
+      { id: 's_a',  lbl: 'a',      y: 355 },
+      { id: 's_au', lbl: 'au / u', y: 436 }
+    ],
+    pnt: [
+      { id: 'p_ibar', lbl: '*ɨ / P_', y: 34 },
+      { id: 'p_u',    lbl: '*u',      y: 82 },
+      { id: 'p_i',    lbl: '*i',      y: 164 },
+      { id: 'p_z',    lbl: '*ɿ',      y: 204 },
+      { id: 'p_e',    lbl: '*e',      y: 245 },
+      { id: 'p_g',    lbl: '*ɤ',      y: 284 },
+      { id: 'p_a',    lbl: '*a',      y: 342 },
+      { id: 'p_o',    lbl: '*ɔ',      y: 382 },
+      { id: 'p_ai',   lbl: '*ɛ',      y: 409 },
+      { id: 'p_au',   lbl: '*au',     y: 436 },
+      { id: 'p_ung',  lbl: '*uŋ',     y: 463 }
+    ]
+  };
+
+  const TONE_MAP = [
+    { id: 't_1H', pbz: '*¹ᴴ', y: 36,  s: '55', sy: 36,  pId: 'A1', match: row => (row.pbzRec?.proto||'').includes('¹ᴴ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₁')) },
+    { id: 't_1M', pbz: '*¹ᴹ', y: 72,  s: '33', sy: 72,  pId: 'A2', match: row => (row.pbzRec?.proto||'').includes('¹ᴹ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₂')) },
+    { id: 't_1L', pbz: '*¹ᴸ', y: 108, s: '13', sy: 108, pId: 'A2', match: row => (row.pbzRec?.proto||'').includes('¹ᴸ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₂')) },
+    { id: 't_2',  pbz: '*²',  y: 144, s: '35', sy: 144, pId: 'B',  match: row => (row.pbzRec?.proto||'').includes('²') || row.pntRecs.some(p => p.tp === 'B') },
+    { id: 't_3',  pbz: '*³',  y: 180, s: '55', sy: 180, pId: 'C',  match: row => (row.pbzRec?.proto||'').includes('³') },
+    { id: 't_4',  pbz: '*⁴',  y: 216, s: '21', sy: 216, pId: 'C',  match: row => (row.pbzRec?.proto||'').includes('⁴') }
+  ];
+
+  const INIT_MAP = [
+    { id: 'i_vd',  pbz: '*b *d *dz *dʑ *g',         y: 38,  s: 'b d dz dʑ g',     sy: 38,  pId: 'pi_unasp', match: row => /^\*(b|d|dz|dʑ|g|ǳ|ʥ)(?!ʰ)/.test(row.pbzRec?.proto||'') },
+    { id: 'i_vl',  pbz: '*p *t *ts *tɕ *k',         y: 80,  s: 'p t ts tɕ k',     sy: 80,  pId: 'pi_asp',   match: row => /^\*(p|t|ts|tɕ|k|ʦ|ʨ)(?!ʰ)/.test(row.pbzRec?.proto||'') },
+    { id: 'i_asp', pbz: '*pʰ *tʰ *tsʰ *tɕʰ *kʰ',     y: 122, s: 'pʰ tʰ tsʰ tɕʰ kʰ', sy: 122, pId: 'pi_asp',   match: row => /^\*(pʰ|tʰ|tsʰ|tɕʰ|kʰ|ʦʰ|ʨʰ)/.test(row.pbzRec?.proto||'') },
+    { id: 'i_r',   pbz: '*ɹ',                       y: 164, s: 'z',               sy: 164, pId: 'pi_z',     match: row => (row.pbzRec?.proto||'').includes('ɹ') },
+    { id: 'i_z',   pbz: '*z',                       y: 202, s: 'z / dz',          sy: 202, pId: 'pi_dz',    match: row => /^\*z/.test(row.pbzRec?.proto||'') },
+    { id: 'i_pal', pbz: '*tɕ *tɕʰ *dʑ · *ȵ / _u,ɑ', y: 240, s: 't d · ȵ',         sy: 240, pId: 'pi_depal', match: row => ['127','137','35','148'].includes(String(row.pbzRec?.no||'')) }
+  ];
+
+  function renderPhonStageSVG() {
+    const k = ui.phonKey;
+    if (ui.phonTab === 'rhyme') {
+      const sById = Object.fromEntries(RHYME_MAP.south.map(n => [n.id, n]));
+      const pById = Object.fromEntries(RHYME_MAP.pnt.map(n => [n.id, n]));
+      const lines = RHYME_MAP.pbz.map(r => {
+        const on = !k || k === r.id;
+        const sLines = r.s.map(sid => `<path class="phon-flow" d="${curve(276, r.y, 134, sById[sid].y)}" fill="none" stroke="#294e89" stroke-width="${k === r.id ? 2.5 : 1.25}" opacity="${on ? (k ? 0.95 : 0.42) : 0.1}"/>`).join('');
+        const pLines = r.p.map((pid, idx) => `<path class="phon-flow" d="${curve(364, r.y, 506, pById[pid].y)}" fill="none" stroke="#923729" ${idx > 0 ? 'stroke-dasharray="3 2.5"' : ''} stroke-width="${k === r.id ? 2.5 : 1.25}" opacity="${on ? (k ? 0.95 : 0.45) : 0.1}"/>`).join('');
+        return sLines + pLines;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 640 486" style="min-width:480px;max-height:450px">
+          <text x="80" y="16" text-anchor="middle" font-size="12.5" fill="#294e89" font-weight="600">${t('南部', 'Southern')}</text>
+          <text x="320" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">PBz</text>
+          <text x="556" y="16" text-anchor="middle" font-size="12.5" fill="#7a2c2f" font-weight="600">PNT</text>
+          ${lines}
+          ${RHYME_MAP.south.map(s => `
+            <rect x="26" y="${s.y - 12}" width="108" height="24" rx="4" fill="#f5f8fc" stroke="#c8d3e3"/>
+            <text x="80" y="${s.y + 4.5}" text-anchor="middle" class="history-ipa" font-size="13.5" fill="#2c2220">${s.lbl}</text>
+          `).join('')}
+          ${RHYME_MAP.pbz.map(r => {
+            const sel = k === r.id;
+            const tip = r.rev ? `data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(r.rev)}" data-tip-zh="${escAttr(r.tipZh)}" data-tip-en="${escAttr(r.tipEn)}"` : '';
+            return `
+              <g class="phon-node" data-h-pkey="${escAttr(r.id)}" tabindex="0" ${tip}>
+                <rect x="276" y="${r.y - 12}" width="88" height="24" rx="4" fill="${sel ? '#f8efed' : '#ffffff'}" stroke="${sel ? '#923729' : '#d9cac6'}" stroke-width="${sel ? 2 : 1.1}"/>
+                <text x="320" y="${r.y + 4.5}" text-anchor="middle" class="history-ipa" font-size="14" font-weight="600" fill="#2c2220">${r.lbl}</text>
+                ${r.rev ? `<line x1="303" y1="${r.y + 8}" x2="337" y2="${r.y + 8}" stroke="#923729" stroke-width="1.2" stroke-dasharray="2.5 2"/>` : ''}
+              </g>
+            `;
+          }).join('')}
+          ${RHYME_MAP.pnt.map(p => `
+            <rect x="506" y="${p.y - 12}" width="100" height="24" rx="4" fill="#fbf6f6" stroke="#dfc9ca"/>
+            <text x="556" y="${p.y + 4.5}" text-anchor="middle" class="history-ipa" font-size="13.5" font-weight="500" fill="#7a2c2f">${p.lbl}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    if (ui.phonTab === 'tone') {
+      const pTones = [
+        { id: 'A1', lbl: '*A₁', nVal: '55 · +po⁵⁵', y: 42 },
+        { id: 'A2', lbl: '*A₂', nVal: '53 · +po²¹', y: 92 },
+        { id: 'B',  lbl: '*B',  nVal: '21 / 33',    y: 144 },
+        { id: 'C',  lbl: '*C',  nVal: '35 / 13',    y: 198 }
+      ];
+      const pById = Object.fromEntries(pTones.map(x => [x.id, x]));
+      return `
+        <svg viewBox="0 0 700 242" style="min-width:480px;max-height:245px">
+          <text x="72" y="16" text-anchor="middle" font-size="12.5" fill="#294e89" font-weight="600">${t('南部', 'Southern')}</text>
+          <text x="258" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">PBz</text>
+          <text x="454" y="16" text-anchor="middle" font-size="12.5" fill="#7a2c2f" font-weight="600">PNT</text>
+          <text x="618" y="16" text-anchor="middle" font-size="12.5" fill="#4f3f3d" font-weight="600">${t('北部', 'Northern')}</text>
+          ${TONE_MAP.map(d => {
+            const on = !k || k === d.id;
+            const pt = pById[d.pId];
+            return `
+              <path class="phon-flow" d="${curve(220, d.y, 114, d.sy)}" fill="none" stroke="#294e89" stroke-width="${k === d.id ? 2.6 : 1.3}" opacity="${on ? (k ? 0.95 : 0.45) : 0.12}"/>
+              <path class="phon-flow" d="${curve(296, d.y, 414, pt.y)}" fill="none" stroke="#923729" stroke-width="${k === d.id ? 2.6 : 1.3}" opacity="${on ? (k ? 0.95 : 0.45) : 0.12}"/>
+            `;
+          }).join('')}
+          ${pTones.map(p => `<line x1="494" y1="${p.y}" x2="558" y2="${p.y}" stroke="#b89c95" stroke-width="1.3"/>`).join('')}
+          ${TONE_MAP.map(d => {
+            const sel = k === d.id;
+            return `
+              <rect x="30" y="${d.sy - 12}" width="84" height="24" rx="4" fill="#f5f8fc" stroke="#c8d3e3"/>
+              <text x="72" y="${d.sy + 4.5}" text-anchor="middle" class="history-ipa" font-size="13.5" fill="#2c2220">${d.s}</text>
+              <g class="phon-node" data-h-pkey="${d.id}" tabindex="0">
+                <rect x="220" y="${d.y - 12}" width="76" height="24" rx="4" fill="${sel ? '#f8efed' : '#ffffff'}" stroke="${sel ? '#923729' : '#d9cac6'}" stroke-width="${sel ? 2 : 1.1}"/>
+                <text x="258" y="${d.y + 5}" text-anchor="middle" class="history-ipa" font-size="14.5" font-weight="600" fill="#2c2220">${d.pbz}</text>
+              </g>
+            `;
+          }).join('')}
+          ${pTones.map(p => `
+            <rect x="414" y="${p.y - 13}" width="80" height="26" rx="4" fill="#fbf6f6" stroke="#dfc9ca"/>
+            <text x="454" y="${p.y + 4.5}" text-anchor="middle" class="history-ipa" font-size="14" font-weight="600" fill="#7a2c2f">${p.lbl}</text>
+            <rect x="558" y="${p.y - 13}" width="120" height="26" rx="4" fill="#faf6f5" stroke="#dfd1cd"/>
+            <text x="618" y="${p.y + 4.5}" text-anchor="middle" class="history-ipa" font-size="13" fill="#2c2220">${p.nVal}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    const pInits = [
+      { id: 'pi_unasp', lbl: '*b *d *dz *dʑ *g',     y: 38 },
+      { id: 'pi_asp',   lbl: '*pʰ *tʰ *tsʰ *tɕʰ *kʰ', y: 101 },
+      { id: 'pi_z',     lbl: '*z',                    y: 164 },
+      { id: 'pi_dz',    lbl: '*dz',                   y: 202 },
+      { id: 'pi_depal', lbl: '*tsʰ *dz · *n',         y: 240 }
+    ];
+    const pById = Object.fromEntries(pInits.map(x => [x.id, x]));
+    return `
+      <svg viewBox="0 0 680 268" style="min-width:500px;max-height:268px">
+        <text x="90" y="16" text-anchor="middle" font-size="12.5" fill="#294e89" font-weight="600">${t('南部', 'Southern')}</text>
+        <text x="332" y="16" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="600">PBz</text>
+        <text x="580" y="16" text-anchor="middle" font-size="12.5" fill="#7a2c2f" font-weight="600">PNT</text>
+        ${INIT_MAP.map(d => {
+          const on = !k || k === d.id;
+          const pt = pById[d.pId];
+          return `
+            <path class="phon-flow" d="${curve(238, d.y, 162, d.sy)}" fill="none" stroke="#294e89" stroke-width="${k === d.id ? 2.5 : 1.3}" opacity="${on ? (k ? 0.95 : 0.45) : 0.12}"/>
+            <path class="phon-flow" d="${curve(426, d.y, 496, pt.y)}" fill="none" stroke="#923729" stroke-width="${k === d.id ? 2.5 : 1.3}" opacity="${on ? (k ? 0.95 : 0.45) : 0.12}"/>
+          `;
+        }).join('')}
+        ${INIT_MAP.map(d => {
+          const sel = k === d.id;
+          return `
+            <rect x="18" y="${d.sy - 13}" width="144" height="26" rx="4" fill="#f5f8fc" stroke="#c8d3e3"/>
+            <text x="90" y="${d.sy + 4.5}" text-anchor="middle" class="history-ipa" font-size="13.5" fill="#2c2220">${d.s}</text>
+            <g class="phon-node" data-h-pkey="${d.id}" tabindex="0">
+              <rect x="238" y="${d.y - 13}" width="188" height="26" rx="4" fill="${sel ? '#f8efed' : '#ffffff'}" stroke="${sel ? '#923729' : '#d9cac6'}" stroke-width="${sel ? 2 : 1.1}"/>
+              <text x="332" y="${d.y + 4.5}" text-anchor="middle" class="history-ipa" font-size="13.5" font-weight="600" fill="#2c2220">${d.pbz}</text>
+            </g>
+          `;
+        }).join('')}
+        ${pInits.map(p => `
+          <rect x="496" y="${p.y - 13}" width="168" height="26" rx="4" fill="#fbf6f6" stroke="#dfc9ca"/>
+          <text x="580" y="${p.y + 4.5}" text-anchor="middle" class="history-ipa" font-size="13.5" font-weight="600" fill="#7a2c2f">${p.lbl}</text>
+        `).join('')}
+      </svg>
+    `;
+  }
+
+  function renderPhonologySection() {
+    return `
+      <section data-ui-content>
+        <div class="history-sec-bar">
+          <h2>${bi('音系分合', 'Phonological Evolution')}</h2>
+          <div class="history-coord-tabs" role="tablist">
+            <button type="button" role="tab" data-h-phon="rhyme" aria-selected="${ui.phonTab === 'rhyme'}">${bi('韵母', 'Rhymes')}</button>
+            <button type="button" role="tab" data-h-phon="tone" aria-selected="${ui.phonTab === 'tone'}">${bi('声调', 'Tones')}</button>
+            <button type="button" role="tab" data-h-phon="init" aria-selected="${ui.phonTab === 'init'}">${bi('声母', 'Initials')}</button>
+          </div>
+        </div>
+        <div class="history-phon-stage">${renderPhonStageSVG()}</div>
+      </section>
+    `;
+  }
+
+  // ---------- 3. Unified Stratum-Aligned Comparative Lexicon ----------
+  const BRANCH_KEYS = {
+    husi: ['TS21', 'PJ', 'FX', '60757', 'BR', 'XL', 'TS', '他砂词典', '坡脚词典', '小龙热', '多谷', '语保龙山'],
+    sasa: ['60823', 'WM', '语保碗米坡'],
+    xia:  ['60756', 'XR', '语保仙仁']
+  };
+
+  function rowHasBranch(pbzRec, pntRecs, keys) {
+    if (pntRecs?.some(p => p.r && keys.some(k => p.r[k]))) return true;
+    if (pbzRec) {
+      const merged = { ...(pbzRec.reflexes || {}), ...(pbzRec.extraReflexes || {}) };
+      return keys.some(k => merged[k] && !String(merged[k]).startsWith('#'));
+    }
+    return false;
+  }
+
+  function pickNorthPairs(pbzRec, pntItem) {
+    const out = [];
+    const pntOrder = ui.node === 'sasa'
+      ? ['60823', 'TS21', 'PJ', '60756', 'FX', '60757', 'BR']
+      : ui.node === 'xia'
+        ? ['60756', 'XR', 'TS21', 'PJ', '60823', 'FX', '60757', 'BR']
+        : ui.node === 'husi'
+          ? ['TS21', 'PJ', 'FX', '60757', 'BR', '60823', '60756']
+          : ['TS21', 'PJ', '60823', '60756', 'FX', '60757', 'BR'];
+    const pbzOrder = ui.node === 'sasa'
+      ? ['语保碗米坡', '他砂词典', '坡脚词典', '小龙热', 'XL', 'TS', 'FX', 'XR', '多谷', '语保龙山']
+      : ui.node === 'xia'
+        ? ['XR', '语保仙仁', '他砂词典', '坡脚词典', '小龙热', 'XL', 'TS', 'FX', '多谷', '语保龙山']
+        : ['他砂词典', '坡脚词典', '小龙热', 'XL', 'FX', '多谷', '语保龙山', 'TS', 'XR', '语保碗米坡'];
+
+    if (pntItem?.r) {
+      for (const k of pntOrder) {
+        if (pntItem.r[k] && out.length < 3) {
+          const lbl = (N_LABELS[k] || [k, k])[isEn() ? 1 : 0];
+          if (!out.some(x => x[0] === lbl)) out.push([lbl, pntItem.r[k]]);
+        }
+      }
+      if (out.length && ui.node !== 'sasa' && ui.node !== 'xia') return out;
+    }
+    if (pbzRec) {
+      const merged = { ...(pbzRec.reflexes || {}), ...(pbzRec.extraReflexes || {}) };
+      for (const k of pbzOrder) {
+        const val = merged[k];
+        if (val && !String(val).startsWith('#')) {
+          const lbl = (S_LABELS[k] || [k, k])[isEn() ? 1 : 0];
+          if (!out.some(x => x[0] === lbl)) {
+            if ((ui.node === 'sasa' && k === '语保碗米坡') || (ui.node === 'xia' && (k === 'XR' || k === '语保仙仁'))) {
+              out.unshift([lbl, String(val).split('\n')[0]]);
+            } else if (out.length < 3) {
+              out.push([lbl, String(val).split('\n')[0]]);
+            }
+          }
+        }
+      }
+    }
+    return out.slice(0, 3);
+  }
+
+  function pickSouthPairs(pbzRec) {
+    if (!pbzRec) return [];
+    const out = [];
+    const merged = { ...(pbzRec.reflexes || {}), ...(pbzRec.extraReflexes || {}) };
+    for (const k of ['下都（订正）', '下都', 'CB', '语保潭溪', '婆落寨', '下且己', 'CJ', '向亮南部']) {
+      const val = merged[k];
+      if (val && !String(val).startsWith('#') && out.length < 2) {
+        const lbl = (S_LABELS[k] || [k, k])[isEn() ? 1 : 0];
+        if (!out.some(x => x[0] === lbl)) out.push([lbl, String(val).split('\n')[0]]);
+      }
+    }
+    return out;
+  }
+
+  function pairsHTML(pairs) {
+    if (!pairs.length) return '<span class="h-empty">—</span>';
+    return `<div class="h-dialects">${pairs.map(([l, v]) => `<span class="h-dpair"><b>${E(l)}</b><span class="history-ipa">${E(v)}</span></span>`).join('')}</div>`;
+  }
+
+  function pbzCellHTML(r) {
+    if (!r) return '<span class="h-empty">—</span>';
+    if (r.revStatus === 'withdrawn') {
+      return `<button type="button" class="h-proto-btn" data-open="${E(r.id)}"><span class="history-ipa rev-withdrawn" tabindex="0" data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(r.origProto)}" data-tip-zh="${escAttr(r.reasonZh)}" data-tip-en="${escAttr(r.reasonEn)}">${reconstructionForm(r.origProto || '—')}</span></button>`;
+    }
+    const formHtml = reconstructionForm(r.proto || '—');
+    if (r.protoChanged || r.revStatus === 'revised' || r.revStatus === 'amended') {
+      const orig = r.origProto ? `Zhou (2020): ${r.origProto}` : 'Zhou (2020)';
+      return `<button type="button" class="h-proto-btn" data-open="${E(r.id)}"><span class="h-pbz-form rev-diff" data-rev-tip="1" data-tip-orig="${escAttr(orig)}" data-tip-zh="${escAttr(r.reasonZh)}" data-tip-en="${escAttr(r.reasonEn)}">${formHtml}</span></button>`;
+    }
+    return `<button type="button" class="h-proto-btn h-pbz-form" data-open="${E(r.id)}">${formHtml}</button>`;
+  }
+
+  function pntFormBtn(p, parentZh) {
+    const pf = reconstructionForm(p.pf || p.p3);
+    const hasTip = p.sa || p.sal || p.ta;
+    const tipOrig = hasTip ? `3-Class: ${p.p3}${p.sal ? ' · alt: ' + p.sal : ''}` : '';
+    const tipZh = [p.scu, p.pl, p.iss].filter(Boolean).join('；');
+    const inner = hasTip
+      ? `<span class="h-pnt-form rev-diff" data-rev-tip="1" data-tip-orig="${escAttr(tipOrig)}" data-tip-zh="${escAttr(tipZh)}" data-tip-en="${escAttr(tipOrig)}">${pf}</span>`
+      : `<span class="h-pnt-form">${pf}</span>`;
+    const sub = p.zh && p.zh !== parentZh ? `<span class="h-subgloss">${E(p.zh)}</span>` : '';
+    return p.id
+      ? `<button type="button" class="h-proto-btn" data-open="${E(p.id)}">${inner}</button>${sub}`
+      : `${inner}${sub}`;
+  }
+
+  function activePhonMatcher() {
+    if (!ui.phonKey) return null;
+    return [...RHYME_MAP.pbz, ...TONE_MAP, ...INIT_MAP].find(x => x.id === ui.phonKey) || null;
+  }
+
+  function rowMatches(row) {
+    const r = row.pbzRec;
+    const ps = row.pntRecs;
+    if (ui.node === 'pbz' && !r) return false;
+    if (ui.node === 'south' && (!r || !pickSouthPairs(r).length)) return false;
+    if (ui.node === 'pnt' && !ps.length && !r?.pnt) return false;
+    if (BRANCH_KEYS[ui.node] && !rowHasBranch(r, ps, BRANCH_KEYS[ui.node])) return false;
+
+    if (ui.rev === 'revised' && (!r || (r.revStatus !== 'revised' && r.revStatus !== 'amended'))) return false;
+    if (ui.rev === 'new' && r?.revStatus !== 'new') return false;
+    if (ui.rev === 'multi' && ps.length < 2) return false;
+    if (ui.rev === 'withdrawn' && r?.revStatus !== 'withdrawn') return false;
+    if (ui.rev === 'loan' && !ps.some(p => p.ln)) return false;
+
+    if (ui.syl === '1' && !ps.some(p => p.syl === 1)) return false;
+    if (ui.syl === '2' && !ps.some(p => p.syl === 2)) return false;
+    if (ui.syl === '3+' && !ps.some(p => p.syl >= 3)) return false;
+    if (ui.toneSup && !ps.some(p => p.ts === ui.toneSup)) return false;
+
+    const pm = activePhonMatcher();
+    if (pm && !pm.match(row)) return false;
+
+    if (state.q) {
+      const bag = [];
+      if (r) {
+        bag.push(r.no, r.proto, r.origProto, r.zh, r.origZh, r.en, r.pnt, ...Object.values(r.reflexes || {}), ...Object.values(r.extraReflexes || {}));
+      }
+      for (const p of ps) {
+        bag.push(p.id, p.zh, p.pf, p.p3, p.pbz, ...Object.values(p.r || {}));
+      }
+      if (!historicalContains(bag.filter(Boolean).join(' '), state.q)) return false;
+    }
+    return true;
+  }
+
+  function pbzMatches(r) {
+    return !state.q || historicalContains([r.no, r.proto, r.zh, r.en].join(' '), state.q);
+  }
+
+  function renderUnifiedRows(slice) {
+    const desktopRows = slice.map(row => {
+      const r = row.pbzRec;
+      const ps = row.pntRecs;
+      const openId = r ? r.id : ps[0]?.id;
+      const zh = r ? (r.zh || r.en) : ps[0]?.zh;
+      const en = r?.en || '';
+      const dispGloss = isEn() && en ? en : zh;
+      const glossBtn = r?.glossChanged
+        ? `<button type="button" class="h-gloss-btn" data-open="${E(openId)}"><span class="rev-diff" data-rev-tip="1" data-tip-orig="2020: ${escAttr(r.origZh)}" data-tip-zh="${escAttr(r.reasonZh)}" data-tip-en="${escAttr(r.reasonEn)}">${E(dispGloss)}</span></button>`
+        : `<button type="button" class="h-gloss-btn" data-open="${E(openId)}">${E(dispGloss)}</button>`;
+
+      let pntCol = '<span class="h-empty">—</span>';
+      let northCol = pairsHTML(pickNorthPairs(r, null));
+      if (ps.length === 1) {
+        pntCol = pntFormBtn(ps[0], zh);
+        northCol = pairsHTML(pickNorthPairs(r, ps[0]));
+      } else if (ps.length > 1) {
+        pntCol = `<div class="h-pnt-tree">${ps.map(p => `<div class="h-pnt-branch"><span>${pntFormBtn(p, zh)}</span>${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')}</div>`;
+        northCol = '';
+      } else if (r?.pnt) {
+        pntCol = `<span class="h-pnt-form">${reconstructionForm(r.pnt)}</span>`;
+      }
+
+      return `
+        <tr>
+          <td>${glossBtn}</td>
+          <td>${pbzCellHTML(r)}</td>
+          ${ps.length > 1 ? `<td colspan="2">${pntCol}</td>` : `<td>${pntCol}</td><td>${northCol}</td>`}
+          <td>${pairsHTML(pickSouthPairs(r))}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const mobileCards = slice.map(row => {
+      const r = row.pbzRec;
+      const ps = row.pntRecs;
+      const openId = r ? r.id : ps[0]?.id;
+      const zh = r ? (r.zh || r.en) : ps[0]?.zh;
+      const en = r?.en || '';
+      const dispGloss = isEn() && en ? en : zh;
+
+      let tree = '';
+      if (r) {
+        const pBranches = ps.length
+          ? ps.map(p => `<div class="hm-branch"><span class="hm-tag t-pnt">PNT</span>${pntFormBtn(p, zh)}${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')
+          : (r.pnt
+            ? `<div class="hm-branch"><span class="hm-tag t-pnt">PNT</span><span class="h-pnt-form">${reconstructionForm(r.pnt)}</span>${pairsHTML(pickNorthPairs(r, null))}</div>`
+            : (pickNorthPairs(r, null).length ? `<div class="hm-branch"><span class="hm-tag t-pnt">${t('北部', 'North')}</span>${pairsHTML(pickNorthPairs(r, null))}</div>` : ''));
+        const sPairs = pickSouthPairs(r);
+        const sBranch = sPairs.length ? `<div class="hm-branch"><span class="hm-tag t-s">${t('南部', 'South')}</span>${pairsHTML(sPairs)}</div>` : '';
+        tree = `
+          <div class="hm-root"><span class="hm-tag t-pbz">PBz</span>${pbzCellHTML(r)}</div>
+          ${(pBranches || sBranch) ? `<div class="hm-children">${pBranches}${sBranch}</div>` : ''}
+        `;
+      } else if (ps[0]) {
+        tree = `<div class="hm-root hm-pnt-only"><span class="hm-tag t-pnt">PNT</span>${pntFormBtn(ps[0], zh)}${pairsHTML(pickNorthPairs(null, ps[0]))}</div>`;
+      }
+
+      return `
+        <article class="hm-card">
+          <div class="hm-head">
+            <button type="button" class="h-gloss-btn" data-open="${E(openId)}">${E(dispGloss)}</button>
+          </div>
+          ${tree}
+        </article>
+      `;
+    }).join('');
+
+    return `
+      <div class="history-lex-wrap">
+        <table class="history-lex-table">
+          <thead>
+            <tr>
+              <th>${bi('义项', 'Gloss')}</th>
+              <th class="col-pbz">PBz</th>
+              <th class="col-pnt">PNT</th>
+              <th>${bi('北部', 'Northern')}</th>
+              <th class="col-south">${bi('南部', 'Southern')}</th>
+            </tr>
+          </thead>
+          <tbody>${desktopRows}</tbody>
+        </table>
+      </div>
+      <div class="history-lex-mobile">${mobileCards}</div>
+    `;
+  }
+
+  function pbzTable(items) {
+    ensureData();
+    const rows = items.map(r => ({ kind: 'pbz', pbzRec: r, pntRecs: (r.pntLinks || []).map(l => pntById?.get(l.id)).filter(Boolean) }));
+    return renderUnifiedRows(rows);
+  }
+
+  function renderPbzBacklink(pbzStr) {
+    if (!pbzStr) return '<span class="muted">—</span>';
+    const m = String(pbzStr).match(/^#([?0-9–-]+)\s*(.*)$/);
+    if (!m) return `<span class="history-ipa">${E(pbzStr)}</span>`;
+    const no = m[1];
+    const id = pbzNoToId?.get(no);
+    const pbzRec = id && typeof R === 'object' ? R[id] : null;
+    if (!id) return `<span class="history-ipa">${E(pbzStr)}</span>`;
+    if (pbzRec && pbzRec.revStatus === 'revised' && pbzRec.protoChanged) {
+      const label = `${pbzRec.zh || ''} ${pbzRec.proto}`.trim();
+      return `<button type="button" class="card-title history-ipa" style="font-size:14px;color:#923729" data-open="${E(id)}"><span class="rev-diff" data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(pbzRec.origProto)}" data-tip-zh="${escAttr(pbzRec.reasonZh)}" data-tip-en="${escAttr(pbzRec.reasonEn)}">${E(label)}</span></button>`;
+    }
+    const label = pbzRec ? `${pbzRec.zh || ''} ${pbzRec.proto || ''}`.trim() : pbzStr;
+    return `<button type="button" class="card-title history-ipa" style="font-size:14px;color:#923729" data-open="${E(id)}">${E(label)}</button>`;
+  }
+
+  function renderView() {
+    ensureData();
+    const allRows = unifiedCache || [];
+    const matched = allRows.filter(rowMatches);
+    const pg = pager(matched.length);
+    const slice = matched.slice((state.page - 1) * 40, state.page * 40);
+
+    const chips = [];
+    if (ui.node) {
+      const map = {
+        pbz: 'PBz',
+        pnt: 'PNT',
+        husi: t('福石', 'Husi'),
+        sasa: t('沙沙', 'Sasa'),
+        xia: t('厦', 'Xia'),
+        south: t('南部', 'Southern')
+      };
+      chips.push(`<span class="history-chip">${E(map[ui.node] || ui.node)}</span>`);
+    }
+    const pm = activePhonMatcher();
+    if (pm) chips.push(`<span class="history-chip history-ipa">${E(pm.lbl || pm.pbz)}</span>`);
+    if (ui.rev) {
+      const rMap = { revised: t('2026 改拟', 'Revised'), new: t('2026 新增', 'New'), multi: t('多词派生', 'Derivatives'), loan: t('早借候选', 'Early Loans'), withdrawn: t('已撤回', 'Withdrawn') };
+      chips.push(`<span class="history-chip">${E(rMap[ui.rev] || ui.rev)}</span>`);
+    }
+    if (ui.syl) chips.push(`<span class="history-chip">${E(ui.syl)} ${t('节', 'syl')}</span>`);
+    if (ui.toneSup) chips.push(`<span class="history-chip">${E(ui.toneSup)}</span>`);
+
+    const hasFilter = Boolean(state.q || chips.length);
+    const mapSources = (D?.sources || []).filter(s => s.image);
+    const mapsHTML = (!hasFilter && mapSources.length) ? `
+      <section data-media-group hidden style="margin-top:28px">
+        <div class="section-head"><h2>${bi('原始地图', 'Historical Maps')}</h2></div>
+        <div class="grid">${mapSources.map(s => `<article class="card"><img class="map-thumb" loading="lazy" hidden data-media-src="${E(s.image)}" alt="原始地图 ${E(s.title)}"><button class="card-title" data-open="${s.id}">${E(s.title)} · 查看原图 ↗</button></article>`).join('')}</div>
+      </section>` : '';
+
+    return `
+      <div class="history-head-bar">
+        <div>${pageHeader('history')}</div>
+        <div class="history-key" data-ui-content>
+          <span><b class="history-ipa">*</b> ${bi('构拟', 'Proto')}</span>
+          <span class="rev-diff" tabindex="0" data-rev-tip="1" data-tip-orig="Zhou (2020)" data-tip-zh="虚线标示 2026 年修订项" data-tip-en="Dashed underline marks 2026 revisions">${bi('2020 原稿', '2020 Original')}</span>
+        </div>
+      </div>
+
+      ${renderPhyloHTML()}
+      ${renderPhonologySection()}
+
+      <section id="history-lexicon">
+        ${search(isEn() ? 'Search proto-forms, glosses, or dialect reflexes…' : '搜索构拟式、义项或方言读音…')}
+        <div class="history-toolbar-row" data-ui-content>
+          <div class="history-active-chips">
+            <span><b>${matched.length.toLocaleString()}</b> ${bi('条', 'sets')}</span>
+            ${chips.join('')}
+            ${hasFilter ? `<button type="button" class="history-reset-btn" id="history-reset-all">${bi('清除筛选', 'Reset')}</button>` : ''}
+          </div>
+          <details class="filter-disclosure">
+            <summary>${bi('筛选', 'Filters')}</summary>
+            <div class="filters" style="margin-top:6px">
+              <label>${bi('范围', 'Scope')}
+                <select id="h-filter-rev">
+                  <option value="">${t('全部', 'All')}</option>
+                  <option value="revised" ${ui.rev === 'revised' ? 'selected' : ''}>${t('2026 改拟', '2026 Revised')}</option>
+                  <option value="new" ${ui.rev === 'new' ? 'selected' : ''}>${t('2026 新增', '2026 New')}</option>
+                  <option value="multi" ${ui.rev === 'multi' ? 'selected' : ''}>${t('多词派生', 'Derivative Families')}</option>
+                  <option value="loan" ${ui.rev === 'loan' ? 'selected' : ''}>${t('早借候选', 'Early Loans')}</option>
+                  <option value="withdrawn" ${ui.rev === 'withdrawn' ? 'selected' : ''}>${t('已撤回', 'Withdrawn')}</option>
+                </select>
+              </label>
+              <label>${bi('音节', 'Syllables')}
+                <select id="h-filter-syl">
+                  <option value="">${t('全部', 'All')}</option>
+                  <option value="1" ${ui.syl === '1' ? 'selected' : ''}>1</option>
+                  <option value="2" ${ui.syl === '2' ? 'selected' : ''}>2</option>
+                  <option value="3+" ${ui.syl === '3+' ? 'selected' : ''}>3+</option>
+                </select>
+              </label>
+              <label>${bi('调支撑', 'Tone')}
+                <select id="h-filter-ts">
+                  <option value="">${t('全部', 'All')}</option>
+                  <option value="稳" ${ui.toneSup === '稳' ? 'selected' : ''}>${t('稳', 'Solid')}</option>
+                  <option value="中" ${ui.toneSup === '中' ? 'selected' : ''}>${t('中', 'Medium')}</option>
+                  <option value="低" ${ui.toneSup === '低' ? 'selected' : ''}>${t('低', 'Low')}</option>
+                </select>
+              </label>
+            </div>
+          </details>
+        </div>
+
+        ${slice.length ? renderUnifiedRows(slice) : empty()}
+        ${pg}
+      </section>
+
+      ${mapsHTML}
+
+      <div class="history-footer-links" data-ui-content>
+        <a href="https://github.com/luggroo/bizic/blob/gh-pages/proto_bizic.md" target="_blank" rel="noopener">Zhou (2020) &amp; Supplements ↗</a>
+        <a href="https://www.zhihu.com/column/c_2120887842767369996" target="_blank" rel="noopener">${bi('知乎专栏 ↗', 'Zhihu Notes ↗')}</a>
+      </div>
+    `;
+  }
+
+  // ---------- Detail Drawer Renderer ----------
+  function renderDetail(r) {
+    ensureData();
+    if (r.isPNT2207) {
+      const sourceMeta = window.PNT_2207?.sources || [];
+      const rows = sourceMeta
+        .filter(([code]) => r.r && r.r[code])
+        .map(([code, shortZh]) => {
+          const shortName = (N_LABELS[code] || [shortZh, shortZh])[isEn() ? 1 : 0];
+          return `<tr><td>${E(shortName)}</td><td class="history-ipa">${E(r.r[code])}</td></tr>`;
+        }).join('');
+
+      return `
+        <div data-ui-content>
+          <div class="row"><h2 class="grow">${E(r.zh)}</h2><span class="pill">${E(r.id)}</span></div>
+          <div class="history-lineage-box">
+            ${r.pbz ? `<div class="history-stage"><small>PBz</small>${renderPbzBacklink(r.pbz)}</div><span style="color:var(--muted)">→</span>` : ''}
+            <div class="history-stage"><small>PNT</small><strong style="color:#7a2c2f">${reconstructionForm(r.pf || r.p3)}</strong></div>
+          </div>
+          ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:0 0 14px">${E(r.nt)}</p>` : ''}
+          <div class="table-wrap"><table><thead><tr><th>${bi('北部来源', 'Northern Source')}</th><th>${bi('记录', 'Reflex')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        </div>
+      `;
+    }
+
+    const names = { TS: 'TS (Brassett 2004)', FX: '拉西峒', XR: '仙仁', XL: '小龙热', CB: '下都', CJ: '下且己', 'LXD {TS}': 'LXD {TS}', 'CB {CJ}': 'CB {CJ}' };
+    const candidates = (wordIndexPartial() || !Array.isArray(D.words) ? [] : D.words).filter(w => (r.en && normalize(w.en) === normalize(r.en)) || (r.zh && historicalSimplify(normalize(w.zh)) === historicalSimplify(normalize(w.zh)))).slice(0, 10);
+    const pntJump = r.pntLinks?.length
+      ? r.pntLinks.map(l => `<button type="button" class="h-proto-btn h-pnt-form" data-open="${E(l.id)}">${reconstructionForm(l.pnt)}</button>`).join(' · ')
+      : (r.pnt ? `<span class="h-pnt-form">${reconstructionForm(r.pnt)}</span>` : '');
+
+    const extraRows = r.extraReflexes ? Object.entries(r.extraReflexes).map(([k, v]) =>
+      `<tr><td>${E((S_LABELS[k] || [k, k])[isEn() ? 1 : 0])}</td><td class="history-ipa">${E(v)}</td></tr>`
+    ).join('') : '';
+    const baseRows = Object.entries(r.reflexes || {}).map(([k, v]) =>
+      `<tr><td>${E(names[k] || k)}</td><td style="white-space:pre-wrap" class="history-ipa">${!v ? '<span class="muted">—</span>' : String(v).startsWith('#') ? '—' : E(v)}</td></tr>`
+    ).join('');
+
+    return `
+      <div class="row"><h2 class="grow">${E(r.zh || r.en)}</h2>${r.no ? `<span class="pill">#${E(r.no)}</span>` : ''}</div>
+      ${r.en ? `<p class="sub" style="margin:2px 0 8px">${E(r.en)}</p>` : ''}
+      <div class="history-lineage-box" data-ui-content>
+        <div class="history-stage">
+          <small>PBz</small>
+          <strong style="color:var(--green)">${r.revStatus === 'withdrawn' ? `<span class="rev-withdrawn">${reconstructionForm(r.origProto)}</span>` : reconstructionForm(r.proto || '—')}</strong>
+        </div>
+        ${r.protoChanged && r.origProto ? `<div class="history-stage"><small>Zhou (2020)</small><strong style="font-size:17px;color:var(--muted)">${reconstructionForm(r.origProto)}</strong></div>` : ''}
+        ${pntJump ? `<span style="color:var(--muted)">→</span><div class="history-stage"><small>PNT</small><div>${pntJump}</div></div>` : ''}
+      </div>
+      ${(r.reasonZh || r.reasonEn) ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:0 0 16px" data-ui-content>${bi(E(r.reasonZh), E(r.reasonEn))}</p>` : ''}
+      ${(extraRows || baseRows) ? `<div class="table-wrap"><table><thead><tr><th>${bi('方言点', 'Variety')}</th><th>${bi('记录', 'Reflex')}</th></tr></thead><tbody>${extraRows}${baseRows}</tbody></table></div>` : ''}
+      ${candidates.length ? `<h3 style="margin-top:22px">${bi('词典记录', 'Dictionary Entries')}</h3><div class="stack">${candidates.map(w => `<button data-open="${w.id}">${E(notationHead(w))} · ${E(w.dialect)}</button>`).join('')}</div>` : (!D.words?.length || wordIndexPartial()) ? `<button data-comparison-words="${E(r.id)}">查看相关词条</button>` : ''}
+    `;
+  }
+
+  // ---------- Floating Tooltip ----------
+  let tooltipEl = null;
+  function getTooltip() {
+    if (!tooltipEl) {
+      tooltipEl = document.createElement('div');
+      tooltipEl.className = 'history-tooltip';
+      tooltipEl.setAttribute('role', 'tooltip');
+      document.body.appendChild(tooltipEl);
+    }
+    return tooltipEl;
+  }
+
+  function showTooltip(target) {
+    const tip = getTooltip();
+    const orig = target.dataset.tipOrig || '';
+    const reason = isEn() ? (target.dataset.tipEn || target.dataset.tipZh || '') : (target.dataset.tipZh || '');
+    if (!orig && !reason) return;
+    tip.innerHTML = `${orig ? `<div class="history-tooltip-orig">${E(orig)}</div>` : ''}${reason ? `<p class="history-tooltip-reason">${E(reason)}</p>` : ''}`;
+    tip.classList.add('visible');
+    const rect = target.getBoundingClientRect();
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = Math.max(12, Math.min(window.innerWidth - tw - 12, rect.left + rect.width / 2 - tw / 2));
+    let top = rect.top - th - 8;
+    if (top < 12) top = rect.bottom + 8;
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function hideTooltip() {
+    if (tooltipEl) tooltipEl.classList.remove('visible');
+  }
+
+  document.addEventListener('pointerover', e => {
+    const t = e.target.closest?.('[data-rev-tip]');
+    if (t) showTooltip(t);
+  });
+  document.addEventListener('pointerout', e => {
+    const t = e.target.closest?.('[data-rev-tip]');
+    if (t && !t.contains(e.relatedTarget)) hideTooltip();
+  });
+  document.addEventListener('focusin', e => {
+    const t = e.target.closest?.('[data-rev-tip]');
+    if (t) showTooltip(t);
+  });
+  document.addEventListener('focusout', e => {
+    if (e.target.closest?.('[data-rev-tip]')) hideTooltip();
+  });
+  window.addEventListener('scroll', hideTooltip, true);
+
+  document.addEventListener('click', e => {
+    const treeNode = e.target.closest?.('[data-h-tree]');
+    if (treeNode) {
+      const v = treeNode.dataset.hTree;
+      ui.node = ui.node === v ? '' : v;
+      state.page = 1;
+      hideTooltip();
+      render();
+      return;
+    }
+    const phonTab = e.target.closest?.('[data-h-phon]');
+    if (phonTab) {
+      ui.phonTab = phonTab.dataset.hPhon;
+      ui.phonKey = '';
+      state.page = 1;
+      hideTooltip();
+      render();
+      return;
+    }
+    const phonNode = e.target.closest?.('[data-h-pkey]');
+    if (phonNode) {
+      const k = phonNode.dataset.hPkey;
+      ui.phonKey = ui.phonKey === k ? '' : k;
+      state.page = 1;
+      render();
+      const refreshed = document.querySelector(`[data-h-pkey="${CSS.escape(k)}"]`);
+      if (refreshed?.dataset?.revTip && ui.phonKey === k) showTooltip(refreshed);
+      else hideTooltip();
+      return;
+    }
+    if (e.target.closest?.('#history-reset-all')) {
+      ui.node = '';
+      ui.phonKey = '';
+      ui.rev = '';
+      ui.syl = '';
+      ui.toneSup = '';
+      state.q = '';
+      state.page = 1;
+      hideTooltip();
+      render();
+    }
+  });
+
+  document.addEventListener('change', e => {
+    if (e.target?.id === 'h-filter-rev') {
+      ui.rev = e.target.value;
+      state.page = 1;
+      render();
+    } else if (e.target?.id === 'h-filter-syl') {
+      ui.syl = e.target.value;
+      state.page = 1;
+      render();
+    } else if (e.target?.id === 'h-filter-ts') {
+      ui.toneSup = e.target.value;
+      state.page = 1;
+      render();
+    }
+  });
+
+  return { renderView, renderDetail, pbzTable, pbzMatches, ensureData };
+})();

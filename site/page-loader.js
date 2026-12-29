@@ -16,7 +16,7 @@ const SitePages=(()=>{
   dictionary:{requires:['word-list'],files:['word-merge-groups.js','lexical-reviews.js','han-tujia-cross-source-groups.js','lexical-variant-groups.js', 'semantic-gloss-reviews.js','longshan-sense-groups.js','lexical-form-reviews.js','word-merge.js','editorial-notes.js','spelling-boundaries.js','ui-translations.js']},
   grammar:{requires:['grammar-base','notation'],files:['south-zhou-phonology.js','grammar-integrated.js','grammar-evidence.js','grammar-notation.js','grammar-reviewed-data.js','grammar-xiaren-data.js','grammar-glosses.js','grammar-reviewed.js','grammar-pages.js'],css:['grammar-integrated.css','grammar-reviewed.css']},
   corpus:{requires:['notation'],files:['longshan-texts.js','corpus-player.js','corpus-search.js']},
-  history:{requires:['catalogue','notation'],files:['comparison-merge.js']}
+  history:{requires:['catalogue','notation'],files:['comparison-merge.js','history-data.js','pnt-data.js','history-page.js'],css:['history-page.css']}
  };
  const assets=JSON.parse(document.getElementById('site-assets')?.textContent||'{}');
  const packaged=document.documentElement?.dataset?.edition==='offline';
@@ -120,7 +120,7 @@ const SitePages=(()=>{
   if(id){
    if(C?.[id])add('corpus');
    else if(S?.[id])add('sources');
-   else if(R?.[id])add('history');
+   else if(R?.[id]||/^NT\d+|^pbz-new-/.test(id))add('history');
    else {add('words');modules.add('word-detail');}
    if(id==='brassett-2006')modules.add('grammar-base');
   }
