@@ -247,12 +247,12 @@ window.HistoryPage = (() => {
   };
 
   const TONE_MAP = [
-    { id: 't_1H', pbz: '*¹ᴴ', y: 36,  s: '55', sy: 36,  pId: 'A1', match: row => (row.pbzRec?.proto||'').includes('¹ᴴ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₁')) },
-    { id: 't_1M', pbz: '*¹ᴹ', y: 72,  s: '33', sy: 72,  pId: 'A2', match: row => (row.pbzRec?.proto||'').includes('¹ᴹ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₂')) },
-    { id: 't_1L', pbz: '*¹ᴸ', y: 108, s: '13', sy: 108, pId: 'A2', match: row => (row.pbzRec?.proto||'').includes('¹ᴸ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₂')) },
-    { id: 't_2',  pbz: '*²',  y: 144, s: '35', sy: 144, pId: 'B',  match: row => (row.pbzRec?.proto||'').includes('²') || row.pntRecs.some(p => p.tp === 'B') },
-    { id: 't_3',  pbz: '*³',  y: 180, s: '55', sy: 180, pId: 'C',  match: row => (row.pbzRec?.proto||'').includes('³') },
-    { id: 't_4',  pbz: '*⁴',  y: 216, s: '21', sy: 216, pId: 'C',  match: row => (row.pbzRec?.proto||'').includes('⁴') }
+    { id: 't_1H', pbz: '*1H', y: 36,  s: '55', sy: 36,  pId: 'A1', match: row => (row.pbzRec?.proto||'').includes('¹ᴴ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₁')) },
+    { id: 't_1M', pbz: '*1M', y: 72,  s: '33', sy: 72,  pId: 'A2', match: row => (row.pbzRec?.proto||'').includes('¹ᴹ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₂')) },
+    { id: 't_1L', pbz: '*1L', y: 108, s: '13', sy: 108, pId: 'A2', match: row => (row.pbzRec?.proto||'').includes('¹ᴸ') || row.pntRecs.some(p => (p.pf||'').includes('ᴬ₂')) },
+    { id: 't_2',  pbz: '*2',  y: 144, s: '35', sy: 144, pId: 'B',  match: row => (row.pbzRec?.proto||'').includes('²') || row.pntRecs.some(p => p.tp === 'B') },
+    { id: 't_3',  pbz: '*3',  y: 180, s: '55', sy: 180, pId: 'C',  match: row => (row.pbzRec?.proto||'').includes('³') },
+    { id: 't_4',  pbz: '*4',  y: 216, s: '21', sy: 216, pId: 'C',  match: row => (row.pbzRec?.proto||'').includes('⁴') }
   ];
 
   const INIT_MAP = [
@@ -307,8 +307,8 @@ window.HistoryPage = (() => {
 
     if (ui.phonTab === 'tone') {
       const pTones = [
-        { id: 'A1', lbl: '*A¹', nVal: '55 · +po⁵⁵', y: 42 },
-        { id: 'A2', lbl: '*A²', nVal: '53 · +po²¹', y: 92 },
+        { id: 'A1', lbl: '*A1', nVal: '55 · +po⁵⁵', y: 42 },
+        { id: 'A2', lbl: '*A2', nVal: '53 · +po²¹', y: 92 },
         { id: 'B',  lbl: '*B',  nVal: '21 / 33',    y: 144 },
         { id: 'C',  lbl: '*C',  nVal: '35 / 13',    y: 198 }
       ];
@@ -1277,8 +1277,8 @@ window.HistoryPage = (() => {
   }
 
   function formatProtoSVG(value) {
-    return E(value).replace(/(\([ᴬᴮᶜ₁₂~]+\)|[ᴬᴮᶜ][₁₂]?)/g, m =>
-      `<tspan baseline-shift="super" font-size="70%">${m.replaceAll('ᴬ', 'A').replaceAll('ᴮ', 'B').replaceAll('ᶜ', 'C').replaceAll('₁', '1').replaceAll('₂', '2')}</tspan>`
+    return E(value).replace(/(\([ᴬᴮᶜ₁₂~]+\)|[ᴬᴮᶜ][₁₂]?|\[[¹²³⁴ᴴᴹᴸᵀ/]+\])/g, m =>
+      `<tspan baseline-shift="super" font-size="70%">${m.replaceAll('ᴬ', 'A').replaceAll('ᴮ', 'B').replaceAll('ᶜ', 'C').replaceAll('₁', '1').replaceAll('₂', '2').replaceAll('¹', '1').replaceAll('²', '2').replaceAll('³', '3').replaceAll('⁴', '4').replaceAll('ᴴ', 'H').replaceAll('ᴹ', 'M').replaceAll('ᴸ', 'L').replaceAll('ᵀ', 'T')}</tspan>`
     );
   }
 

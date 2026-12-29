@@ -15,8 +15,8 @@ window.HISTORY_REVISIONS = (() => {
       proto: '*dzɑ¹ᴸ',
       status: 'revised',
       pnt: '*dzaᴬ',
-      reasonZh: '调类改拟：CB dzo¹³；语保 0773 龙山 tsa⁵⁵ 对潭溪 dzo¹³，归 ¹ᴸ。',
-      reasonEn: 'Tone revised: CB dzo¹³; Yubao 0773 Longshan tsa⁵⁵ vs. Tanxi dzo¹³ → ¹ᴸ.',
+      reasonZh: '调类改拟：CB dzo¹³；语保 0773 龙山 tsa⁵⁵ 对潭溪 dzo¹³，归 1L。',
+      reasonEn: 'Tone revised: CB dzo¹³; Yubao 0773 Longshan tsa⁵⁵ vs. Tanxi dzo¹³ → 1L.',
       extraReflexes: { '语保龙山': 'tsa⁵⁵', '语保潭溪': 'dzo¹³' }
     },
     '8': {
@@ -60,8 +60,8 @@ window.HISTORY_REVISIONS = (() => {
       status: 'revised',
       zh: '公、父亲、伯父',
       en: 'male, father, paternal uncle',
-      reasonZh: '增补“父亲、伯父”义并补回原词号 #1004，增义后调类暂记 ᵀ（原 ¹ᴹ）。',
-      reasonEn: 'Expanded with “father, paternal uncle” under #1004; tone provisionally set to ᵀ (orig. ¹ᴹ).',
+      reasonZh: '增补“父亲、伯父”义并补回原词号 #1004，增义后调类暂记 T（原 1M）。',
+      reasonEn: 'Expanded with “father, paternal uncle” under #1004; tone provisionally set to T (orig. 1M).',
       extraReflexes: { '他砂词典': 'pa²¹', '坡脚词典': 'a²¹pa⁵³', '语保龙山': 'pa²²tsʰɿ⁵⁵', '语保潭溪': 'bo³³tɕʰi³³' }
     },
     '1005': {
@@ -112,8 +112,8 @@ window.HISTORY_REVISIONS = (() => {
     '27': {
       proto: '*tæᵀ',
       status: 'revised',
-      reasonZh: '调类改拟为未定 ᵀ：CB 见 ta³³/ta²¹/ta¹³、潭溪 1181 ta²¹，原拟 ¹ᴴ 与 ² 均不合北部高调。',
-      reasonEn: 'Tone set to undetermined ᵀ: CB ta³³/ta²¹/ta¹³ and Tanxi 1181 ta²¹ fit neither old tone against Northern high.',
+      reasonZh: '调类改拟为未定 T：CB 见 ta³³/ta²¹/ta¹³、潭溪 1181 ta²¹，原拟 1H 与 2 均不合北部高调。',
+      reasonEn: 'Tone set to undetermined T: CB ta³³/ta²¹/ta¹³ and Tanxi 1181 ta²¹ fit neither old tone against Northern high.',
       extraReflexes: { '语保潭溪': 'ta²¹' }
     },
     '28': {
@@ -277,7 +277,7 @@ window.HISTORY_REVISIONS = (() => {
     '57': { proto: '*ȵɤ⁴', status: 'revised', pnt: '*ȵeᶜ', reasonZh: '原拟 *[e/ɤ] 统一归入 *ɤ。', reasonEn: 'Former *[e/ɤ] unified under *ɤ.' },
     '58': { proto: '*ȵɤ¹ᴹ', status: 'revised', pnt: '*ȵeᴬ', reasonZh: '原拟 *[e/ɤ] 统一归入 *ɤ。', reasonEn: 'Former *[e/ɤ] unified under *ɤ.' },
     '61': { proto: '*ɣɤ³', status: 'amended', reasonZh: '确定声母 *ɣ-：拉西峒 e³⁵ 对下且己 ɣɯe⁵³；与 #62 为异读，外比不重复计根。', reasonEn: 'Initial *ɣ- confirmed (FX e³⁵ : CJ ɣɯe⁵³); variant pair with #62.' },
-    '62': { proto: '*xɤᵀ', status: 'revised', reasonZh: '声母 *x-、调类未定：他砂 xɤ²¹ 对 CB ʕe⁵⁵（与 #61 同根异读，外比不重复计根）。', reasonEn: 'Initial *x-, tone ᵀ (Tasha xɤ²¹ : CB ʕe⁵⁵; variant entry of #61, not counted separately).' },
+    '62': { proto: '*xɤᵀ', status: 'revised', reasonZh: '声母 *x-、调类未定：他砂 xɤ²¹ 对 CB ʕe⁵⁵（与 #61 同根异读，外比不重复计根）。', reasonEn: 'Initial *x-, tone T (Tasha xɤ²¹ : CB ʕe⁵⁵; variant entry of #61, not counted separately).' },
     '71': {
       proto: '*lɤ¹ᴴ',
       status: 'amended',
@@ -414,8 +414,8 @@ window.HISTORY_REVISIONS = (() => {
     '84': {
       proto: '*bɯCᵀ',
       status: 'revised',
-      reasonZh: '原拟 *bɤC¹ᴴ 改记 *ɯC 且调类暂记 ᵀ（CB 又读 bɯ³⁵，潭溪 1015 bʉ⁵⁵）。',
-      reasonEn: 'Former *ɤC renamed *ɯC; tone set to ᵀ (CB also attests bɯ³⁵; Tanxi 1015 bʉ⁵⁵).',
+      reasonZh: '原拟 *bɤC¹ᴴ 改记 *ɯC 且调类暂记 T（CB 又读 bɯ³⁵，潭溪 1015 bʉ⁵⁵）。',
+      reasonEn: 'Former *ɤC renamed *ɯC; tone set to T (CB also attests bɯ³⁵; Tanxi 1015 bʉ⁵⁵).',
       extraReflexes: { '语保潭溪': 'bʉ⁵⁵' }
     },
     '85': {
@@ -517,8 +517,8 @@ window.HISTORY_REVISIONS = (() => {
     '142': {
       proto: '*ʔuᵀ',
       status: 'revised',
-      reasonZh: '调类暂记未定 ᵀ（CB 见 wu³³/wu¹³ 两读）。',
-      reasonEn: 'Tone set to undetermined ᵀ (CB attests both wu³³ and wu¹³).'
+      reasonZh: '调类暂记未定 T（CB 见 wu³³/wu¹³ 两读）。',
+      reasonEn: 'Tone set to undetermined T (CB attests both wu³³ and wu¹³).'
     },
     '153': {
       proto: null,
@@ -681,8 +681,8 @@ window.HISTORY_REVISIONS = (() => {
     '87': {
       proto: '*biᵀ',
       status: 'revised',
-      reasonZh: '调类改记未定 ᵀ（北 21 对南 33，不合 ¹ᴹ 常规对应）。',
-      reasonEn: 'Tone set to ᵀ (Northern 21 vs. Southern 33 does not fit ¹ᴹ).'
+      reasonZh: '调类改记未定 T（北 21 对南 33，不合 1M 常规对应）。',
+      reasonEn: 'Tone set to T (Northern 21 vs. Southern 33 does not fit 1M).'
     },
     '92': {
       proto: '*ɣi⁴',
@@ -871,13 +871,13 @@ window.HISTORY_REVISIONS = (() => {
   // Representative Proto-Northern Tujia (PNT) reconstructions from PNT-Long (2,207-set study)
   const PNT_LEXICON = [
     // Low vowels *a, *ɔ
-    { id:'pnt-01', pnt:'*baᴬ', tone:'A₂', cat:'monophthong', zh:'看', en:'to look', pbz:'*bɑ¹ᴸ (#1)', reflexes:{'他砂':'pa⁵³ (po²¹)','坡脚':'pa⁵³ (po²¹)','语保龙山':'pa⁵⁵'}, noteZh:'PBz *b > PNT *b，*ɑ > *a；两地助词 po 均读低调，归 A₂。', noteEn:'PBz *b > PNT *b, *ɑ > *a; takes low particle po²¹ in both Tasha and Pojiao (A₂).' },
+    { id:'pnt-01', pnt:'*baᴬ', tone:'A2', cat:'monophthong', zh:'看', en:'to look', pbz:'*bɑ¹ᴸ (#1)', reflexes:{'他砂':'pa⁵³ (po²¹)','坡脚':'pa⁵³ (po²¹)','语保龙山':'pa⁵⁵'}, noteZh:'PBz *b > PNT *b，*ɑ > *a；两地助词 po 均读低调，归 A2。', noteEn:'PBz *b > PNT *b, *ɑ > *a; takes low particle po²¹ in both Tasha and Pojiao (A2).' },
     { id:'pnt-02', pnt:'*daᶜ', tone:'C', cat:'monophthong', zh:'穿', en:'to wear', pbz:'*dɑ⁴ (#5)', reflexes:{'他砂':'ta³⁵','坡脚':'ta³⁵','拉西峒':'ta³⁵','仙仁':'ta³⁵'} },
-    { id:'pnt-03', pnt:'*dzaᴬ', tone:'A₂', cat:'monophthong', zh:'握、拿', en:'to grip, hold', pbz:'*dzɑ¹ᴸ (#6)', reflexes:{'他砂':'tsa⁵³ (po²¹)','坡脚':'tsa⁵³ (po²¹)','语保龙山':'tsa⁵⁵'}, noteZh:'PBz #6 改归 ¹ᴸ 后与北部 A₂ 完全相合。', noteEn:'Matches A₂ after #6 is reassigned to PBz *¹ᴸ.' },
+    { id:'pnt-03', pnt:'*dzaᴬ', tone:'A2', cat:'monophthong', zh:'握、拿', en:'to grip, hold', pbz:'*dzɑ¹ᴸ (#6)', reflexes:{'他砂':'tsa⁵³ (po²¹)','坡脚':'tsa⁵³ (po²¹)','语保龙山':'tsa⁵⁵'}, noteZh:'PBz #6 改归 ¹ᴸ 后与北部 A2 完全相合。', noteEn:'Matches A2 after #6 is reassigned to PBz *1L.' },
     { id:'pnt-04', pnt:'*dzaᶜ', tone:'C', cat:'monophthong', zh:'踩', en:'to step on', pbz:'*dʑɑ⁴ (#7)', reflexes:{'他砂':'tsa³⁵','坡脚':'tsa³⁵'}, noteZh:'PBz 龈腭音在后元音前去腭化为齿龈音。', noteEn:'PBz palatal affricate depalatalizes before back vowel.' },
     { id:'pnt-05', pnt:'*tsʰaᶜ', tone:'C', cat:'monophthong', zh:'好', en:'good', pbz:'*tsʰɑ⁴ (#25)', reflexes:{'他砂':'tsʰa³⁵','坡脚':'tsʰa³⁵','碗米坡':'tsʰa¹³','仙仁':'tsʰa³³'} },
     { id:'pnt-06', pnt:'*ɣaᶜ', tone:'C', cat:'monophthong', zh:'写', en:'to write', pbz:'—', reflexes:{'他砂':'a³⁵','坡脚':'a³⁵','旧录仙仁':'ɣa³⁵'}, noteZh:'旧录仙仁保留舌根擦音 ɣ-，证 PNT *ɣ-。', noteEn:'Older Xianren preserves ɣ-, establishing PNT *ɣ-.' },
-    { id:'pnt-07', pnt:'*pʰɔᴬ', tone:'A₁', cat:'monophthong', zh:'放', en:'to put', pbz:'*pʰɑC¹ᴴ (#38)', reflexes:{'他砂':'pʰo⁵⁵ (po⁵⁵)','坡脚':'pʰo⁵³','语保龙山':'pʰo⁵⁵'}, noteZh:'PBz *ɑC > PNT *ɔ；他砂后接高调助词，合 A₁ = PBz ¹ᴴ。', noteEn:'PBz *ɑC > PNT *ɔ; takes high particle in Tasha (A₁ = PBz ¹ᴴ).' },
+    { id:'pnt-07', pnt:'*pʰɔᴬ', tone:'A1', cat:'monophthong', zh:'放', en:'to put', pbz:'*pʰɑC¹ᴴ (#38)', reflexes:{'他砂':'pʰo⁵⁵ (po⁵⁵)','坡脚':'pʰo⁵³','语保龙山':'pʰo⁵⁵'}, noteZh:'PBz *ɑC > PNT *ɔ；他砂后接高调助词，合 A1 = PBz 1H。', noteEn:'PBz *ɑC > PNT *ɔ; takes high particle in Tasha (A1 = PBz 1H).' },
     { id:'pnt-08', pnt:'*lɔᶜ', tone:'C', cat:'monophthong', zh:'煮', en:'to boil', pbz:'*lɑC³ (#34)', reflexes:{'他砂':'lo³⁵','坡脚':'luo³⁵','碗米坡':'lo¹³','仙仁':'lɔ³³'}, noteZh:'坡脚舌尖音后常带 u 介音作 uo，他点合一，故不另立 *uo。', noteEn:'Pojiao adds u-glide after coronals (uo); unified under PNT *ɔ.' },
     { id:'pnt-09', pnt:'*zɔᶜ', tone:'C', cat:'monophthong', zh:'羊', en:'sheep', pbz:'*ɹɑC⁴ (#40)', reflexes:{'他砂':'zo³⁵','坡脚':'zuo³⁵','碗米坡':'zo¹³','仙仁':'zɔ³³'}, noteZh:'PBz *ɹ > PNT *z，*ɑC > *ɔ。', noteEn:'PBz *ɹ > PNT *z, *ɑC > *ɔ.' },
     { id:'pnt-10', pnt:'*tsʰɔᴬ', tone:'A', cat:'monophthong', zh:'房子', en:'house', pbz:'*tsʰɑC¹ᴹ (#41)', reflexes:{'他砂':'tsʰo⁵³','坡脚':'tsʰuo⁵³','碗米坡':'tsʰo⁵⁵','仙仁':'tsʰɔ⁵³'} },
@@ -885,7 +885,7 @@ window.HISTORY_REVISIONS = (() => {
 
     // Mid vowels *e, *ɤ
     { id:'pnt-12', pnt:'*pʰeᴬ', tone:'A', cat:'monophthong', zh:'刮、拔', en:'to scrape, pluck', pbz:'*pʰe¹ᴴ (#48)', reflexes:{'拉西峒':'pʰie⁵³','旧录仙仁':'pʰie⁵⁴'}, noteZh:'与“包”*pʰɤᴬ 在拉西峒分 pʰie⁵³/pʰe⁵³，支持双唇音后 PNT *e : *ɤ。', noteEn:'Minimal pair with “wrap” *pʰɤᴬ in Laxidong (pʰie⁵³ vs. pʰe⁵³), supporting labial *e : *ɤ.' },
-    { id:'pnt-13', pnt:'*pʰɤᴬ', tone:'A₁', cat:'monophthong', zh:'包', en:'to wrap', pbz:'*pʰɤ¹ᴴ (#74)', reflexes:{'他砂':'pʰɤ⁵⁵ (po⁵⁵)','拉西峒':'pʰe⁵³'}, noteZh:'PBz *pʰɤ¹ᴴ > PNT *pʰɤᴬ（A₁）。', noteEn:'PBz *pʰɤ¹ᴴ > PNT *pʰɤᴬ (A₁).' },
+    { id:'pnt-13', pnt:'*pʰɤᴬ', tone:'A1', cat:'monophthong', zh:'包', en:'to wrap', pbz:'*pʰɤ¹ᴴ (#74)', reflexes:{'他砂':'pʰɤ⁵⁵ (po⁵⁵)','拉西峒':'pʰe⁵³'}, noteZh:'PBz *pʰɤ¹ᴴ > PNT *pʰɤᴬ（A1）。', noteEn:'PBz *pʰɤ¹ᴴ > PNT *pʰɤᴬ (A1).' },
     { id:'pnt-14', pnt:'*tʰeᶜ', tone:'C', cat:'monophthong', zh:'摘', en:'to pick', pbz:'*tʰɤ³ (#80)', reflexes:{'他砂':'tʰiɛ³⁵','小龙热':'tʰe³⁵'}, noteZh:'舌尖音后 PBz *ɤ > PNT *e，与“绑”*tʰiᶜ (< PBz *tʰe³) 清晰对立。', noteEn:'PBz *ɤ > PNT *e after coronals, contrasting with “tie” *tʰiᶜ (< PBz *tʰe³).' },
     { id:'pnt-15', pnt:'*leᴬ', tone:'A', cat:'monophthong', zh:'下蛋', en:'to lay (egg)', pbz:'*lɤ¹ᴴ (#71)', reflexes:{'他砂':'liɛ⁵⁵','旧录仙仁':'lie³³'}, noteZh:'与“换”*liᴬ (< PBz *le¹ᴴ) 对立。', noteEn:'Contrasts with “exchange” *liᴬ (< PBz *le¹ᴴ).' },
     { id:'pnt-16', pnt:'*dʑeᶜ', tone:'C', cat:'monophthong', zh:'手', en:'hand', pbz:'*dʑe³ (#46)', reflexes:{'他砂':'tɕiɛ³⁵','坡脚':'tɕie³⁵','碗米坡':'tɕie¹³','仙仁':'tɕe³³'}, noteZh:'前元音前保留龈腭音；仙仁 33 合流 B 与 C，不可单据仙仁定调。', noteEn:'Retains palatal affricate before front vowel; Xianren 33 merges B and C.' },
@@ -921,9 +921,9 @@ window.HISTORY_REVISIONS = (() => {
     { id:'pnt-42', pnt:'*pʰɨᶜ', tone:'C', cat:'labial_high', zh:'儿媳', en:'daughter-in-law', pbz:'*pʰu⁴ (#132)', reflexes:{'他砂':'pʰɨ³⁵','坡脚':'pʰu³⁵','语保龙山':'pʰu²⁴','小龙热':'pʰɯ³⁵'}, noteZh:'与“龙”*pʰuᶜ 在他砂（pʰɨ³⁵ 对 pʰu³⁵）与小龙热（pʰɯ³⁵ 对 pʰu³⁵）均构成最小对。', noteEn:'Minimal pair with “dragon” *pʰuᶜ in both Tasha (pʰɨ³⁵ vs. pʰu³⁵) and Xiaolongre (pʰɯ³⁵ vs. pʰu³⁵).' },
     { id:'pnt-43', pnt:'*buᴬ', tone:'A', cat:'labial_high', zh:'船', en:'boat', pbz:'*bo¹ᴸ (#125)', reflexes:{'他砂':'pu⁵³','坡脚':'pu⁵³','小龙热':'pei⁵³'}, noteZh:'PBz *o、*oC、*ɯ 在 PNT 合归 *u。', noteEn:'PBz *o, *oC, and *ɯ merge into PNT *u.' },
     { id:'pnt-44', pnt:'*pʰuᶜ', tone:'C', cat:'labial_high', zh:'龙（辰）', en:'dragon', pbz:'*pʰoC⁴ (#133)', reflexes:{'他砂':'pʰu³⁵','坡脚':'pʰu³⁵','小龙热':'pʰu³⁵'} },
-    { id:'pnt-45', pnt:'*buᴬ', tone:'A₂', cat:'labial_high', zh:'浸泡', en:'to soak', pbz:'*bɯ¹ᴸ (#154)', reflexes:{'他砂':'pu⁵³ (po²¹)','坡脚':'pu⁵³ (po²¹)'}, noteZh:'PBz *bɯ¹ᴸ > PNT *buᴬ（A₂）；未参与他砂 *Pu > Pɨ。', noteEn:'PBz *bɯ¹ᴸ > PNT *buᴬ (A₂); did not undergo Tasha *Pu > Pɨ.' },
+    { id:'pnt-45', pnt:'*buᴬ', tone:'A2', cat:'labial_high', zh:'浸泡', en:'to soak', pbz:'*bɯ¹ᴸ (#154)', reflexes:{'他砂':'pu⁵³ (po²¹)','坡脚':'pu⁵³ (po²¹)'}, noteZh:'PBz *bɯ¹ᴸ > PNT *buᴬ（A2）；未参与他砂 *Pu > Pɨ。', noteEn:'PBz *bɯ¹ᴸ > PNT *buᴬ (A2); did not undergo Tasha *Pu > Pɨ.' },
     { id:'pnt-46', pnt:'*dzuᴬ', tone:'A', cat:'labial_high', zh:'站', en:'to stand', pbz:'*dʑu¹ᴹ (#127)', reflexes:{'坡脚':'tsu⁵³','语保龙山':'tsu⁵⁵'}, noteZh:'后元音前去腭化（*dʑu > *dzu）。', noteEn:'Depalatalizes before back vowel (*dʑu > *dzu).' },
-    { id:'pnt-47', pnt:'*tsʰuᴬ', tone:'A₂', cat:'labial_high', zh:'装入', en:'to fill, load', pbz:'*tɕu¹ᴸ (#137)', reflexes:{'他砂':'tsʰu⁵³ (po²¹)','坡脚':'tsʰu⁵³ (po²¹)'}, noteZh:'兼涉去腭化与清不送气送气化（*tɕu > *tsʰu）；两地助词 po 均低（A₂）。', noteEn:'Shows both depalatalization and aspiration (*tɕu > *tsʰu); A₂ in both dictionaries.' },
+    { id:'pnt-47', pnt:'*tsʰuᴬ', tone:'A2', cat:'labial_high', zh:'装入', en:'to fill, load', pbz:'*tɕu¹ᴸ (#137)', reflexes:{'他砂':'tsʰu⁵³ (po²¹)','坡脚':'tsʰu⁵³ (po²¹)'}, noteZh:'兼涉去腭化与清不送气送气化（*tɕu > *tsʰu）；两地助词 po 均低（A2）。', noteEn:'Shows both depalatalization and aspiration (*tɕu > *tsʰu); A2 in both dictionaries.' },
     { id:'pnt-48', pnt:'*xuᴮ', tone:'B', cat:'labial_high', zh:'喝', en:'to drink', pbz:'*xu²', reflexes:{'他砂':'xu²¹','坡脚':'xu²¹','语保龙山':'ɸu²¹'} },
 
     // *ɛ (< PBz *ɑj) & Diphthongs
@@ -955,11 +955,11 @@ window.HISTORY_REVISIONS = (() => {
     { id:'pnt-72', pnt:'*zuŋᶜ', tone:'C', cat:'nasal', zh:'啼', en:'to crow', pbz:'*ɹuŋ⁴? (#135)', reflexes:{'拉西峒':'zoŋ³⁵','旧录仙仁':'zõ³⁵','小龙热':'zuŋ³⁵'} },
     { id:'pnt-73', pnt:'*ŋ̩ᶜ-', tone:'C', cat:'nasal', zh:'鼻子（首节）', en:'nose (1st syll.)', pbz:'—', reflexes:{'他砂':'ẽ³⁵','坡脚':'en³⁵','语保龙山':'uŋ²⁴','小龙热':'uŋ³⁵'}, noteZh:'北部各点韵核不一，与“耳朵”（坡脚 uŋ²¹）首节暂拟成音节鼻音 *ŋ̩。', noteEn:'Divergent vowel nuclei across Northern sites; provisionally written syllabic *ŋ̩ (with “ear”).' },
 
-    // A₁ / A₂ word-tone diagnostic verbs
-    { id:'pnt-74', pnt:'*zɿᴬ¹', tone:'A₁', cat:'wordtone', zh:'做', en:'to do', pbz:'*dzɿ¹ᴸ (#114)', reflexes:{'他砂':'zɿ⁵⁵ (po⁵⁵, la⁵⁵)','坡脚':'zi⁵³ (po⁵³, la⁵³)'}, noteZh:'PBz ¹ᴸ 唯一在两地均后接高调助词的例外；坡脚单读 53 隐性保留 A₁。', noteEn:'Sole PBz ¹ᴸ exception taking high particles in both Tasha and Pojiao; Pojiao preserves A₁ covertly under citation 53.' },
-    { id:'pnt-75', pnt:'*woᴬ¹', tone:'A₁', cat:'wordtone', zh:'洗', en:'to wash', pbz:'—', reflexes:{'他砂':'wo⁵⁵ (po⁵⁵)','坡脚':'wo⁵⁵'}, noteZh:'与“背负”wo⁵³ 在明写词干例句中构成最小对（wo⁵⁵ po⁵⁵ 对 wo⁵⁵ po²¹），证助词承担词调对立。', noteEn:'Minimal pair with “carry on back” in sandhi (wo⁵⁵ po⁵⁵ vs. wo⁵⁵ po²¹), showing particle carries lexical contrast.' },
-    { id:'pnt-76', pnt:'*woᴬ²', tone:'A₂', cat:'wordtone', zh:'背负', en:'to carry on back', pbz:'*ʔo¹ᴹ', reflexes:{'他砂':'wo⁵³ (wo⁵⁵ po²¹)','坡脚':'wo⁵³ (wo⁵³ po²¹)'}, noteZh:'连读时前字可同化为 55，后接低调 po²¹ 稳定表 A₂。', noteEn:'Stem can neutralize to 55 in sandhi; following low po²¹ marks A₂.' },
-    { id:'pnt-77', pnt:'*tʰaᴬ¹', tone:'A₁', cat:'wordtone', zh:'接', en:'to receive', pbz:'—', reflexes:{'他砂':'tʰa⁵⁵ (po⁵⁵)','坡脚':'tʰa⁵⁵ (tʰa⁵⁵po⁵⁵ ∼ tʰa⁵³po⁵³)'}, noteZh:'两地单读皆 55 的五个高调动词之一，助词稳定读高（A₁）。', noteEn:'One of 5 verbs with citation 55 in both Tasha and Pojiao; takes high particles (A₁).' },
+    // A1 / A2 word-tone diagnostic verbs
+    { id:'pnt-74', pnt:'*zɿᴬ¹', tone:'A1', cat:'wordtone', zh:'做', en:'to do', pbz:'*dzɿ¹ᴸ (#114)', reflexes:{'他砂':'zɿ⁵⁵ (po⁵⁵, la⁵⁵)','坡脚':'zi⁵³ (po⁵³, la⁵³)'}, noteZh:'PBz 1L 唯一在两地均后接高调助词的例外；坡脚单读 53 隐性保留 A1。', noteEn:'Sole PBz 1L exception taking high particles in both Tasha and Pojiao; Pojiao preserves A1 covertly under citation 53.' },
+    { id:'pnt-75', pnt:'*woᴬ¹', tone:'A1', cat:'wordtone', zh:'洗', en:'to wash', pbz:'—', reflexes:{'他砂':'wo⁵⁵ (po⁵⁵)','坡脚':'wo⁵⁵'}, noteZh:'与“背负”wo⁵³ 在明写词干例句中构成最小对（wo⁵⁵ po⁵⁵ 对 wo⁵⁵ po²¹），证助词承担词调对立。', noteEn:'Minimal pair with “carry on back” in sandhi (wo⁵⁵ po⁵⁵ vs. wo⁵⁵ po²¹), showing particle carries lexical contrast.' },
+    { id:'pnt-76', pnt:'*woᴬ²', tone:'A2', cat:'wordtone', zh:'背负', en:'to carry on back', pbz:'*ʔo¹ᴹ', reflexes:{'他砂':'wo⁵³ (wo⁵⁵ po²¹)','坡脚':'wo⁵³ (wo⁵³ po²¹)'}, noteZh:'连读时前字可同化为 55，后接低调 po²¹ 稳定表 A2。', noteEn:'Stem can neutralize to 55 in sandhi; following low po²¹ marks A2.' },
+    { id:'pnt-77', pnt:'*tʰaᴬ¹', tone:'A1', cat:'wordtone', zh:'接', en:'to receive', pbz:'—', reflexes:{'他砂':'tʰa⁵⁵ (po⁵⁵)','坡脚':'tʰa⁵⁵ (tʰa⁵⁵po⁵⁵ ∼ tʰa⁵³po⁵³)'}, noteZh:'两地单读皆 55 的五个高调动词之一，助词稳定读高（A1）。', noteEn:'One of 5 verbs with citation 55 in both Tasha and Pojiao; takes high particles (A1).' },
     { id:'pnt-78', pnt:'*zaᴬ', tone:'A (分歧)', cat:'wordtone', zh:'飞', en:'to fly', pbz:'—', reflexes:{'他砂':'za⁵⁵ (la²¹)','坡脚':'za⁵³ (za⁵³ la⁵³)'}, noteZh:'他砂—坡脚三项分歧之一：与“扇风”呈互补定位（他砂分单读 55/53、坡脚分助词 la⁵³/la²¹），暂记 PNT A。', noteEn:'Complementary contrast with “fan”: Tasha splits citation (55 vs. 53) while Pojiao splits particle (la⁵³ vs. la²¹); provisionally PNT A.' },
     { id:'pnt-79', pnt:'*suᴬ', tone:'A (分歧)', cat:'wordtone', zh:'吹（风）', en:'to blow (wind)', pbz:'—', reflexes:{'他砂':'su⁵⁵ (la⁵⁵)','坡脚':'su⁵³ (su⁵³ la²¹)'}, noteZh:'他砂—坡脚三项分歧之一（有别于 #60 *miC³“吹气”），暂记 PNT A。', noteEn:'One of 3 Tasha–Pojiao divergences (distinct from #60 *miC³ “blow with mouth”); provisionally PNT A.' },
     { id:'pnt-80', pnt:'*tʰiᴬ', tone:'A (分歧)', cat:'wordtone', zh:'等', en:'to wait', pbz:'*tʰi¹ᴹ', reflexes:{'他砂':'tʰi⁵⁵ (po²¹ ∼ po⁵⁵)','坡脚':'tʰi⁵³ (tʰi⁵³ po²¹)'}, noteZh:'他砂另见 tʰi⁵⁵ po⁵⁵ la⁵⁵ 与 tʰi⁵³ po²¹，后字 la 的影响待控，暂记 PNT A。', noteEn:'Tasha attests both tʰi⁵⁵ po⁵⁵ la⁵⁵ and tʰi⁵³ po²¹; provisionally PNT A.' }
