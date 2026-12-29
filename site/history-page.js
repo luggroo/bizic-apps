@@ -9,12 +9,14 @@ window.HistoryPage = (() => {
     phonKey: '',     // active phoneme/tone/initial filter id
     rev: '',         // '' | 'revised' | 'new' | 'multi' | 'withdrawn' | 'loan'
     syl: '',         // '' | '1' | '2' | '3+'
-    toneSup: ''      // '' | '稳' | '中' | '低'
+    toneSup: '',     // '' | '稳' | '中' | '低'
+    detailMode: 'table' // 'table' | 'flow'
   };
 
   let unifiedCache = null;
   let pbzNoToId = null;
   let pntById = null;
+  let lastDetailRec = null;
 
   function bi(zh, en) {
     return `<span class="bi-zh">${zh}</span><span class="bi-en">${en}</span>`;
@@ -766,57 +768,374 @@ window.HistoryPage = (() => {
   }
 
   // ---------- Detail Drawer Renderer ----------
+  const LOCALITY_ROWS = [
+    { key: 'tasha',      zh: '他砂',       en: 'Tasha',          group: 'husi',  core: true },
+    { key: 'pojiao',     zh: '坡脚',       en: 'Pojiao',         group: 'husi',  core: true },
+    { key: 'dianfang',   zh: '靛房',       en: 'Dianfang',       group: 'husi',  core: true },
+    { key: 'laxidong',   zh: '拉西峒',     en: 'Laxidong',       group: 'husi',  core: true },
+    { key: 'longshan',   zh: '龙山',       en: 'Longshan',       group: 'husi',  core: false },
+    { key: 'xiaolongre', zh: '小龙热',     en: 'Xiaolongre',     group: 'husi',  core: false },
+    { key: 'duogu',      zh: '多谷',       en: 'Duogu',          group: 'husi',  core: false },
+    { key: 'wanmipo',    zh: '碗米坡',     en: 'Wanmipo',        group: 'sasa',  core: true },
+    { key: 'baojing',    zh: '保靖',       en: 'Baojing',        group: 'sasa',  core: false },
+    { key: 'xianren',    zh: '仙仁',       en: 'Xianren',        group: 'xia',   core: true },
+    { key: 'xiadu',      zh: '潭溪下都',   en: 'Tanxi Xiadu',    group: 'south', core: true },
+    { key: 'xiaqieji',   zh: '潭溪下且己', en: 'Tanxi Xiaqieji', group: 'south', core: true },
+    { key: 'tanxi',      zh: '潭溪',       en: 'Tanxi',          group: 'south', core: false },
+    { key: 'poluozhai',  zh: '婆落寨',     en: 'Poluozhai',      group: 'south', core: false },
+    { key: 'xiangnan',   zh: '南部',       en: 'Southern',       group: 'south', core: false }
+  ];
+
+  // Paper key priority per locality (paper transcriptions win over PNT table fallbacks)
+  const PAPER_KEY_TO_LOC = {
+    '他砂词典': 'tasha', TS: 'tasha', TS21: 'tasha', BR: 'tasha',
+    '坡脚词典': 'pojiao', PJ: 'pojiao',
+    '靛房': 'dianfang', DF: 'dianfang',
+    '拉西峒': 'laxidong', FX: 'laxidong',
+    '语保龙山': 'longshan', '60757': 'longshan',
+    '小龙热': 'xiaolongre', XL: 'xiaolongre',
+    '多谷': 'duogu',
+    '语保碗米坡': 'wanmipo', '60823': 'wanmipo', WM: 'wanmipo',
+    '保靖': 'baojing', BJ: 'baojing',
+    '语保仙仁': 'xianren', '60756': 'xianren', '仙仁': 'xianren', XR: 'xianren',
+    '下都（订正）': 'xiadu', '下都': 'xiadu', CB: 'xiadu',
+    '下且己': 'xiaqieji', CJ: 'xiaqieji',
+    '语保潭溪': 'tanxi', '60824': 'tanxi',
+    '婆落寨': 'poluozhai',
+    '向亮南部': 'xiangnan'
+  };
+
+  function wordLocalityKey(w) {
+    const id = String(w.id || '');
+    const src = [...(w.sourceIds || []), w.source || ''].join(' ');
+    const loc = [w.location || '', ...(w.locations || [])].join(' ');
+    const all = `${id} ${src} ${loc}`;
+    if (/60823|碗米坡/.test(all)) return 'wanmipo';
+    if (/60756|仙仁|阳朝/.test(all)) return 'xianren';
+    if (/60757/.test(all)) return 'longshan';
+    if (/下都|luxi-li-2000/.test(all)) return 'xiadu';
+    if (/下且己|且己|nanbu-xiang/.test(all)) return 'xiaqieji';
+    if (/60824|潭溪/.test(all)) return 'tanxi';
+    if (/他砂/.test(all)) return 'tasha';
+    if (/坡脚/.test(all)) return 'pojiao';
+    if (/靛房/.test(all)) return 'dianfang';
+    if (/拉西峒/.test(all)) return 'laxidong';
+    if (/小龙热/.test(all)) return 'xiaolongre';
+    if (/多谷/.test(all)) return 'duogu';
+    if (/婆落寨/.test(all)) return 'poluozhai';
+    return null;
+  }
+
+  function cleanPaperVal(v) {
+    if (!v) return '';
+    const s = String(v).trim();
+    if (!s || s.startsWith('#')) return '';
+    return s;
+  }
+
+  const SOURCE_LABELS = {
+    '他砂词典': ['李启群等 2021（他砂词典）', 'Li et al. 2021 (Tasha)'],
+    TS21: ['李启群等 2021（他砂词典）', 'Li et al. 2021 (Tasha)'],
+    TS: ['Zhou 2020 (TS / Brassett 2004)', 'Zhou 2020 (TS / Brassett 2004)'],
+    BR: ['Brassett et al. 2006', 'Brassett et al. 2006'],
+    '坡脚词典': ['田禹顺、田辉 2021（坡脚词典）', 'Tian & Tian 2021 (Pojiao)'],
+    PJ: ['田禹顺、田辉 2021（坡脚词典）', 'Tian & Tian 2021 (Pojiao)'],
+    '靛房': ['靛房', 'Dianfang'],
+    DF: ['靛房', 'Dianfang'],
+    '拉西峒': ['张伟权 2002（拉西峒）', 'Zhang 2002 (Laxidong)'],
+    FX: ['张伟权 2002（拉西峒）', 'Zhang 2002 (Laxidong)'],
+    '语保龙山': ['语保龙山 (60757)', 'Yubao Longshan (60757)'],
+    '60757': ['语保龙山 (60757)', 'Yubao Longshan (60757)'],
+    '小龙热': ['杨再彪 2011（小龙热）', 'Yang 2011 (Xiaolongre)'],
+    XL: ['杨再彪 2011（小龙热）', 'Yang 2011 (Xiaolongre)'],
+    '多谷': ['张军 2006（多谷）', 'Zhang 2006 (Duogu)'],
+    '语保碗米坡': ['语保碗米坡 (60823)', 'Yubao Wanmipo (60823)'],
+    '60823': ['语保碗米坡 (60823)', 'Yubao Wanmipo (60823)'],
+    WM: ['语保碗米坡 (60823)', 'Yubao Wanmipo (60823)'],
+    BJ: ['向魁益等 2012（保靖）', 'Xiang et al. 2012 (Baojing)'],
+    '语保仙仁': ['语保仙仁 (60756)', 'Yubao Xianren (60756)'],
+    '60756': ['语保仙仁 (60756)', 'Yubao Xianren (60756)'],
+    '仙仁': ['戴庆厦、田静 2005（仙仁）', 'Dai & Tian 2005 (Xianren)'],
+    XR: ['戴庆厦、田静 2005（仙仁）', 'Dai & Tian 2005 (Xianren)'],
+    '下都（订正）': ['李敬忠 2000（下都 CB，订正）', 'Li 2000 (Xiadu CB, rev.)'],
+    '下都': ['李敬忠 2000（下都 CB）', 'Li 2000 (Xiadu CB)'],
+    CB: ['李敬忠 2000（下都 CB）', 'Li 2000 (Xiadu CB)'],
+    '下且己': ['向亮 2017（下且己 CJ）', 'Xiang 2017 (Xiaqieji CJ)'],
+    CJ: ['向亮 2017（下且己 CJ）', 'Xiang 2017 (Xiaqieji CJ)'],
+    '语保潭溪': ['语保潭溪 (60824)', 'Yubao Tanxi (60824)'],
+    '60824': ['语保潭溪 (60824)', 'Yubao Tanxi (60824)'],
+    '婆落寨': ['张军 2006（婆落寨）', 'Zhang 2006 (Poluozhai)'],
+    '向亮南部': ['向亮 2017（南部）', 'Xiang 2017 (Southern)']
+  };
+
+  const GROUP_COLORS = {
+    husi:  { bright: '#b63146', ink: '#923729', fill: '#fdf5f4', border: '#e3c0ba' },
+    sasa:  { bright: '#d39421', ink: '#8b5109', fill: '#fdf8ee', border: '#e6d2aa' },
+    xia:   { bright: '#137e78', ink: '#0b605c', fill: '#f1f9f8', border: '#b7dad7' },
+    south: { bright: '#305a9c', ink: '#294e89', fill: '#f2f6fc', border: '#bfd0e8' }
+  };
+
+  function collectDialectRows(pbzRec, pntRec, glossZh, glossEn) {
+    const paperByLoc = new Map();
+    const putPaper = (loc, val, rawKey) => {
+      const clean = cleanPaperVal(val);
+      if (!loc || !clean || paperByLoc.has(loc)) return;
+      const srcPair = SOURCE_LABELS[rawKey] || [rawKey, rawKey];
+      paperByLoc.set(loc, { val: clean, sourceZh: srcPair[0], sourceEn: srcPair[1] });
+    };
+
+    // Priority 1: PBz 2026 extraReflexes & Zhou (2020) reflexes
+    if (pbzRec?.extraReflexes) {
+      for (const [k, v] of Object.entries(pbzRec.extraReflexes)) putPaper(PAPER_KEY_TO_LOC[k], v, k);
+    }
+    if (pbzRec?.reflexes) {
+      for (const [k, v] of Object.entries(pbzRec.reflexes)) putPaper(PAPER_KEY_TO_LOC[k], v, k);
+    }
+
+    // Priority 2: PNT-2207 readings
+    const pntList = pntRec ? [pntRec] : (pbzRec?.pntLinks || []).map(l => pntById?.get(l.id)).filter(Boolean);
+    for (const p of pntList) {
+      if (!p?.r) continue;
+      for (const k of ['TS21', 'PJ', 'DF', 'FX', '60757', '60823', '60756', 'BJ', 'BR']) {
+        if (p.r[k]) putPaper(PAPER_KEY_TO_LOC[k], p.r[k], k);
+      }
+    }
+
+    // Matching dictionary entries on tujia.biz grouped by locality
+    const wordsByLoc = new Map();
+    const wordsReady = Array.isArray(D.words) && D.words.length && !wordIndexPartial();
+    if (wordsReady) {
+      const enNorm = glossEn ? normalize(glossEn) : '';
+      const zhNorm = glossZh ? historicalSimplify(normalize(glossZh)) : '';
+      const hits = D.words.filter(w =>
+        (enNorm && normalize(w.en) === enNorm) ||
+        (zhNorm && historicalSimplify(normalize(w.zh)) === zhNorm)
+      );
+      for (const w of hits) {
+        const loc = wordLocalityKey(w);
+        if (!loc) continue;
+        if (!wordsByLoc.has(loc)) wordsByLoc.set(loc, []);
+        if (wordsByLoc.get(loc).length < 3) wordsByLoc.get(loc).push(w);
+      }
+    }
+
+    const rows = [];
+    for (const meta of LOCALITY_ROWS) {
+      const paper = paperByLoc.get(meta.key) || null;
+      const matchedWords = wordsByLoc.get(meta.key) || [];
+      if (!meta.core && !paper && !matchedWords.length) continue;
+      rows.push({ ...meta, paper, words: matchedWords });
+    }
+    return rows;
+  }
+
+  function renderUnifiedDialectTable(pbzRec, pntRec, rows) {
+    const trs = [];
+
+    // PBz row inside table
+    if (pbzRec) {
+      const pbzVal = pbzRec.revStatus === 'withdrawn'
+        ? `<span class="rev-withdrawn">${reconstructionForm(pbzRec.origProto)}</span>`
+        : pbzRec.protoChanged && pbzRec.origProto
+          ? `<span class="history-ipa rev-diff" tabindex="0" data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(pbzRec.origProto)}" data-tip-zh="${escAttr(pbzRec.reasonZh)}" data-tip-en="${escAttr(pbzRec.reasonEn)}">${reconstructionForm(pbzRec.proto)}</span>`
+          : `<span class="history-ipa">${reconstructionForm(pbzRec.proto || '—')}</span>`;
+      trs.push(`<tr class="dg-pbz"><td class="hd-loc"><span class="hd-dot"></span>${bi('原始土家语 PBz', 'PBz')}</td><td>${pbzVal}</td></tr>`);
+    }
+
+    // PNT row inside table
+    const pntLinks = pntRec ? [{ id: pntRec.id, pnt: pntRec.pf || pntRec.p3 }] : (pbzRec?.pntLinks || []);
+    if (pntLinks.length || pbzRec?.pnt) {
+      const pntVal = pntLinks.length
+        ? pntLinks.map(l => pntRec ? `<span class="h-pnt-form">${reconstructionForm(l.pnt)}</span>` : `<button type="button" class="hd-link" style="color:#7a2c2f" data-open="${E(l.id)}">${reconstructionForm(l.pnt)}<span class="hd-link-icon">↗</span></button>`).join(' · ')
+        : `<span class="h-pnt-form">${reconstructionForm(pbzRec.pnt)}</span>`;
+      trs.push(`<tr class="dg-pnt"><td class="hd-loc"><span class="hd-dot"></span>${bi('原始北部土家语 PNT', 'PNT')}</td><td>${pntVal}</td></tr>`);
+    }
+
+    let seenNorth = false;
+    let seenSouth = false;
+    for (const row of rows) {
+      const isSouth = row.group === 'south';
+      const addGap = (isSouth && !seenSouth) || (!isSouth && !seenNorth && trs.length > 0);
+      if (isSouth) seenSouth = true;
+      else seenNorth = true;
+
+      let cellHTML = '<span class="h-empty">—</span>';
+      if (row.paper) {
+        const firstWord = row.words[0];
+        if (firstWord) {
+          const extras = row.words.slice(1).map(w =>
+            `<button type="button" class="hd-link" data-open="${E(w.id)}">${E(notationHead(w))}<span class="hd-link-icon">↗</span></button>`
+          ).join('');
+          cellHTML = `<button type="button" class="hd-link" style="white-space:pre-wrap" data-open="${E(firstWord.id)}" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}" data-tip-zh="${escAttr(t('点击查看网站词条', 'Open dictionary entry'))}" data-tip-en="Open dictionary entry">${E(row.paper.val)}<span class="hd-link-icon">↗</span></button>${extras ? `<span class="hd-extra-links">${extras}</span>` : ''}`;
+        } else {
+          cellHTML = `<span class="history-ipa" style="white-space:pre-wrap" tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}">${E(row.paper.val)}</span>`;
+        }
+      } else if (row.words.length) {
+        cellHTML = row.words.map(w =>
+          `<button type="button" class="hd-link" data-open="${E(w.id)}">${E(notationHead(w))}<span class="hd-link-icon">↗</span></button>`
+        ).join(' · ');
+      }
+
+      trs.push(`<tr class="dg-${row.group}${addGap ? ' hd-gap' : ''}"><td class="hd-loc"><span class="hd-dot"></span>${E(isEn() ? row.en : row.zh)}</td><td>${cellHTML}</td></tr>`);
+    }
+
+    if (!trs.length) return '';
+    return `<div class="history-dtable-wrap"><table class="history-dtable"><thead><tr><th>${bi('层级 / 方言点', 'Stage / Variety')}</th><th>${bi('形式', 'Form')}</th></tr></thead><tbody>${trs.join('')}</tbody></table></div>`;
+  }
+
+  function renderEntryFlowSVG(pbzRec, pntRec, rows) {
+    const attested = rows.filter(r => r.paper || r.words.length);
+    const north = attested.filter(r => r.group !== 'south');
+    const south = attested.filter(r => r.group === 'south');
+    const rowH = 32;
+    const gapBetween = north.length && south.length ? 22 : 0;
+    const totalLeaves = north.length + south.length;
+    const H = Math.max(120, totalLeaves * rowH + gapBetween + 28);
+
+    const pbzY = H / 2;
+    const pntY = north.length ? (14 + (north.length * rowH) / 2) : 0;
+    const southY = south.length ? (14 + north.length * rowH + gapBetween + (south.length * rowH) / 2) : 0;
+
+    const pntFormText = pntRec ? (pntRec.pf || pntRec.p3) : (pbzRec?.pntLinks?.[0]?.pnt || pbzRec?.pnt || '');
+    const pbzFormText = pbzRec ? (pbzRec.revStatus === 'withdrawn' ? pbzRec.origProto : pbzRec.proto) : '';
+
+    const nodes = [];
+    const paths = [];
+
+    // Connectors & PBz root
+    if (pbzFormText) {
+      if (north.length) paths.push(`<path d="${curve(126, pbzY, 166, pntY)}" fill="none" stroke="#b89c95" stroke-width="1.5"/>`);
+      if (south.length) paths.push(`<path d="${curve(126, pbzY, 166, southY)}" fill="none" stroke="#aebcd1" stroke-width="1.5"/>`);
+      const pbzTip = pbzRec.protoChanged && pbzRec.origProto
+        ? `data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(pbzRec.origProto)}" data-tip-zh="${escAttr(pbzRec.reasonZh)}" data-tip-en="${escAttr(pbzRec.reasonEn)}"`
+        : '';
+      nodes.push(`
+        <g class="hf-node" ${pbzTip}>
+          <rect x="8" y="${pbzY - 19}" width="118" height="38" rx="6" fill="#fcf8f7" stroke="#923729" stroke-width="1.5"/>
+          <text x="67" y="${pbzY - 4}" text-anchor="middle" font-size="10.5" fill="#923729" font-weight="600">PBz</text>
+          <text x="67" y="${pbzY + 12}" text-anchor="middle" class="history-ipa" font-size="13.5" fill="#2c2220" font-weight="600">${E(pbzFormText)}</text>
+        </g>
+      `);
+    }
+
+    // PNT intermediate node
+    if (north.length) {
+      const pntX = pbzFormText ? 166 : 8;
+      const pntW = 122;
+      nodes.push(`
+        <g class="hf-node">
+          <rect x="${pntX}" y="${pntY - 19}" width="${pntW}" height="38" rx="6" fill="#fbf6f6" stroke="#7a2c2f" stroke-width="1.3"/>
+          <text x="${pntX + pntW / 2}" y="${pntY - 4}" text-anchor="middle" font-size="10.5" fill="#7a2c2f" font-weight="600">PNT</text>
+          <text x="${pntX + pntW / 2}" y="${pntY + 12}" text-anchor="middle" class="history-ipa" font-size="13" fill="#2c2220">${E(pntFormText || '—')}</text>
+        </g>
+      `);
+      north.forEach((r, idx) => {
+        const y = 14 + idx * rowH + rowH / 2;
+        const c = GROUP_COLORS[r.group];
+        paths.push(`<path d="${curve(pntX + pntW, pntY, 330, y)}" fill="none" stroke="${c.bright}" stroke-width="1.25" opacity="0.55"/>`);
+        const val = (r.paper ? r.paper.val : notationHead(r.words[0])).split('\n')[0];
+        const srcTip = r.paper
+          ? `${isEn() ? r.paper.sourceEn : r.paper.sourceZh}`
+          : (r.words[0]?.dialect || t('网站词典', 'Dictionary'));
+        const w = r.words[0];
+        const openAttr = w ? `data-open="${E(w.id)}"` : '';
+        const clickHint = w ? t('点击查看词条', 'Click to open word') : '';
+        nodes.push(`
+          <g class="hf-node ${w ? 'is-link' : ''}" ${openAttr} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcTip)}" data-tip-zh="${escAttr(clickHint)}" data-tip-en="${escAttr(clickHint)}">
+            <rect x="330" y="${y - 12}" width="210" height="24" rx="4" fill="${c.fill}" stroke="${c.border}" stroke-width="1.1"/>
+            <circle cx="342" cy="${y}" r="3.2" fill="${c.bright}"/>
+            <text x="351" y="${y + 4.2}" font-size="12" font-weight="600" fill="${c.ink}">${E(isEn() ? r.en : r.zh)}</text>
+            <text x="${w ? 521 : 532}" y="${y + 4.2}" text-anchor="end" class="history-ipa" font-size="13" fill="#2c2220">${E(val)}</text>
+            ${w ? `<text x="534" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
+          </g>
+        `);
+      });
+    }
+
+    // Southern intermediate node
+    if (south.length) {
+      const sX = pbzFormText ? 166 : 8;
+      const sW = 122;
+      nodes.push(`
+        <g class="hf-node">
+          <rect x="${sX}" y="${southY - 15}" width="${sW}" height="30" rx="6" fill="#f2f6fc" stroke="#294e89" stroke-width="1.3"/>
+          <text x="${sX + sW / 2}" y="${southY + 4.5}" text-anchor="middle" font-size="12" fill="#294e89" font-weight="600">${t('南部', 'Southern')}</text>
+        </g>
+      `);
+      south.forEach((r, idx) => {
+        const y = 14 + north.length * rowH + gapBetween + idx * rowH + rowH / 2;
+        const c = GROUP_COLORS.south;
+        paths.push(`<path d="${curve(sX + sW, southY, 330, y)}" fill="none" stroke="${c.bright}" stroke-width="1.25" opacity="0.55"/>`);
+        const val = (r.paper ? r.paper.val : notationHead(r.words[0])).split('\n')[0];
+        const srcTip = r.paper
+          ? `${isEn() ? r.paper.sourceEn : r.paper.sourceZh}`
+          : (r.words[0]?.dialect || t('网站词典', 'Dictionary'));
+        const w = r.words[0];
+        const openAttr = w ? `data-open="${E(w.id)}"` : '';
+        const clickHint = w ? t('点击查看词条', 'Click to open word') : '';
+        nodes.push(`
+          <g class="hf-node ${w ? 'is-link' : ''}" ${openAttr} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcTip)}" data-tip-zh="${escAttr(clickHint)}" data-tip-en="${escAttr(clickHint)}">
+            <rect x="330" y="${y - 12}" width="210" height="24" rx="4" fill="${c.fill}" stroke="${c.border}" stroke-width="1.1"/>
+            <circle cx="342" cy="${y}" r="3.2" fill="${c.bright}"/>
+            <text x="351" y="${y + 4.2}" font-size="12" font-weight="600" fill="${c.ink}">${E(isEn() ? r.en : r.zh)}</text>
+            <text x="${w ? 521 : 532}" y="${y + 4.2}" text-anchor="end" class="history-ipa" font-size="13" fill="#2c2220">${E(val)}</text>
+            ${w ? `<text x="534" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
+          </g>
+        `);
+      });
+    }
+
+    return `<div class="history-flow-wrap"><svg viewBox="0 0 550 ${H}">${paths.join('')}${nodes.join('')}</svg></div>`;
+  }
+
+  function renderDetailModeTabs() {
+    return `
+      <div class="history-detail-bar" data-ui-content>
+        <div class="history-coord-tabs" role="tablist">
+          <button type="button" role="tab" data-h-dmode="table" aria-selected="${ui.detailMode === 'table'}">${bi('表格', 'Table')}</button>
+          <button type="button" role="tab" data-h-dmode="flow" aria-selected="${ui.detailMode === 'flow'}">${bi('流水图', 'Flow')}</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderDetail(r) {
     ensureData();
+    lastDetailRec = r;
     if (r.isPNT2207) {
-      const sourceMeta = window.PNT_2207?.sources || [];
-      const rows = sourceMeta
-        .filter(([code]) => r.r && r.r[code])
-        .map(([code, shortZh]) => {
-          const shortName = (N_LABELS[code] || [shortZh, shortZh])[isEn() ? 1 : 0];
-          return `<tr><td>${E(shortName)}</td><td class="history-ipa">${E(r.r[code])}</td></tr>`;
-        }).join('');
-
+      let linkedPbz = null;
+      if (r.pbz) {
+        const m = String(r.pbz).match(/^#([?0-9–-]+)/);
+        const id = m && pbzNoToId?.get(m[1]);
+        if (id && typeof R === 'object') linkedPbz = R[id] || null;
+      }
+      const rows = collectDialectRows(linkedPbz, r, linkedPbz?.zh || r.zh, linkedPbz?.en || '');
+      const bodyHTML = ui.detailMode === 'flow'
+        ? renderEntryFlowSVG(linkedPbz, r, rows)
+        : renderUnifiedDialectTable(linkedPbz, r, rows);
       return `
         <div data-ui-content>
           <div class="row"><h2 class="grow">${E(r.zh)}</h2><span class="pill">${E(r.id)}</span></div>
-          <div class="history-lineage-box">
-            ${r.pbz ? `<div class="history-stage"><small>PBz</small>${renderPbzBacklink(r.pbz)}</div><span style="color:var(--muted)">→</span>` : ''}
-            <div class="history-stage"><small>PNT</small><strong style="color:#7a2c2f">${reconstructionForm(r.pf || r.p3)}</strong></div>
-          </div>
-          ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:0 0 14px">${E(r.nt)}</p>` : ''}
-          <div class="table-wrap"><table><thead><tr><th>${bi('北部来源', 'Northern Source')}</th><th>${bi('记录', 'Reflex')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+          ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${E(r.nt)}</p>` : ''}
+          ${renderDetailModeTabs()}
+          ${bodyHTML}
+          ${(!D.words?.length || wordIndexPartial()) && linkedPbz ? `<button data-comparison-words="${E(linkedPbz.id)}">${bi('载入词典链接', 'Load dictionary links')}</button>` : ''}
         </div>
       `;
     }
 
-    const names = { TS: 'TS (Brassett 2004)', FX: '拉西峒', XR: '仙仁', XL: '小龙热', CB: '下都', CJ: '下且己', 'LXD {TS}': 'LXD {TS}', 'CB {CJ}': 'CB {CJ}' };
-    const candidates = (wordIndexPartial() || !Array.isArray(D.words) ? [] : D.words).filter(w => (r.en && normalize(w.en) === normalize(r.en)) || (r.zh && historicalSimplify(normalize(w.zh)) === historicalSimplify(normalize(w.zh)))).slice(0, 10);
-    const pntJump = r.pntLinks?.length
-      ? r.pntLinks.map(l => `<button type="button" class="h-proto-btn h-pnt-form" data-open="${E(l.id)}">${reconstructionForm(l.pnt)}</button>`).join(' · ')
-      : (r.pnt ? `<span class="h-pnt-form">${reconstructionForm(r.pnt)}</span>` : '');
-
-    const extraRows = r.extraReflexes ? Object.entries(r.extraReflexes).map(([k, v]) =>
-      `<tr><td>${E((S_LABELS[k] || [k, k])[isEn() ? 1 : 0])}</td><td class="history-ipa">${E(v)}</td></tr>`
-    ).join('') : '';
-    const baseRows = Object.entries(r.reflexes || {}).map(([k, v]) =>
-      `<tr><td>${E(names[k] || k)}</td><td style="white-space:pre-wrap" class="history-ipa">${!v ? '<span class="muted">—</span>' : String(v).startsWith('#') ? '—' : E(v)}</td></tr>`
-    ).join('');
+    const rows = collectDialectRows(r, null, r.zh, r.en);
+    const bodyHTML = ui.detailMode === 'flow'
+      ? renderEntryFlowSVG(r, null, rows)
+      : renderUnifiedDialectTable(r, null, rows);
 
     return `
       <div class="row"><h2 class="grow">${E(r.zh || r.en)}</h2>${r.no ? `<span class="pill">#${E(r.no)}</span>` : ''}</div>
-      ${r.en ? `<p class="sub" style="margin:2px 0 8px">${E(r.en)}</p>` : ''}
-      <div class="history-lineage-box" data-ui-content>
-        <div class="history-stage">
-          <small>PBz</small>
-          <strong style="color:var(--green)">${r.revStatus === 'withdrawn' ? `<span class="rev-withdrawn">${reconstructionForm(r.origProto)}</span>` : reconstructionForm(r.proto || '—')}</strong>
-        </div>
-        ${r.protoChanged && r.origProto ? `<div class="history-stage"><small>Zhou (2020)</small><strong style="font-size:17px;color:var(--muted)">${reconstructionForm(r.origProto)}</strong></div>` : ''}
-        ${pntJump ? `<span style="color:var(--muted)">→</span><div class="history-stage"><small>PNT</small><div>${pntJump}</div></div>` : ''}
-      </div>
-      ${(r.reasonZh || r.reasonEn) ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:0 0 16px" data-ui-content>${bi(E(r.reasonZh), E(r.reasonEn))}</p>` : ''}
-      ${(extraRows || baseRows) ? `<div class="table-wrap"><table><thead><tr><th>${bi('方言点', 'Variety')}</th><th>${bi('记录', 'Reflex')}</th></tr></thead><tbody>${extraRows}${baseRows}</tbody></table></div>` : ''}
-      ${candidates.length ? `<h3 style="margin-top:22px">${bi('词典记录', 'Dictionary Entries')}</h3><div class="stack">${candidates.map(w => `<button data-open="${w.id}">${E(notationHead(w))} · ${E(w.dialect)}</button>`).join('')}</div>` : (!D.words?.length || wordIndexPartial()) ? `<button data-comparison-words="${E(r.id)}">查看相关词条</button>` : ''}
+      ${r.en ? `<p class="sub" style="margin:2px 0 6px">${E(r.en)}</p>` : ''}
+      ${(r.reasonZh || r.reasonEn) ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px" data-ui-content>${bi(E(r.reasonZh), E(r.reasonEn))}</p>` : ''}
+      ${renderDetailModeTabs()}
+      ${bodyHTML}
+      ${(!D.words?.length || wordIndexPartial()) ? `<button data-comparison-words="${E(r.id)}">${bi('载入词典链接', 'Load dictionary links')}</button>` : ''}
     `;
   }
 
@@ -870,6 +1189,14 @@ window.HistoryPage = (() => {
   window.addEventListener('scroll', hideTooltip, true);
 
   document.addEventListener('click', e => {
+    const dmodeTab = e.target.closest?.('[data-h-dmode]');
+    if (dmodeTab) {
+      ui.detailMode = dmodeTab.dataset.hDmode;
+      hideTooltip();
+      const body = document.getElementById('detail-body');
+      if (body && lastDetailRec) body.innerHTML = renderDetail(lastDetailRec);
+      return;
+    }
     const treeNode = e.target.closest?.('[data-h-tree]');
     if (treeNode) {
       const v = treeNode.dataset.hTree;
