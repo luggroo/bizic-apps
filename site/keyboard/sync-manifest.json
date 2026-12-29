@@ -43,7 +43,7 @@
     "app/src/main/java/biz/tujia/ime/SetupActivity.java": "90d38a876a673aa803f67bd0073031c5fe4e08966d225a02d36c69a474bc94fe",
     "app/build.gradle": "cf46419e091d16e08cda8909df27645ba694dd24f7e2d92777c1847fbc2f07d1",
     "tools/prepare_keyboard_assets.py": "eb708f9deccd011afb8c1ade3ed704b8f0a69e146c136ebb34594a5bab80e6e3",
-    "tools/candidate_previews.py": "a528493499817319b86974f9a895e26e13ff0701746034aa9e9b2a6fd90bed2c",
+    "tools/candidate_previews.py": "48ca8d72ba6bdadd266aae7f6f3de88488f2eead85aa685d945ba7ac79bfecae",
     "app/src/main/java/biz/tujia/ime/KeyboardGuide.java": "785eb49979fa1633e1c3128dc1c4e9af49824b7827df50db6a07e6e49f04cf98",
     "app/src/main/java/biz/tujia/ime/ChineseLookupControls.java": "e7848110e3418a05018323062a39623feb52ff90ffdc8dd2790f90c5dc8ac19c",
     "app/src/main/java/biz/tujia/ime/VerbEndings.java": "9d419247b7fd4fa80637d456e35a76504d00264050ecb6b2d9985b8eb3a497a9",

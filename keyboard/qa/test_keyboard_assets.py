@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 import functools
+import gzip
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from candidate_previews import preview_assets
 from prepare_keyboard_assets import CHINESE_INPUT_SETTINGS, CONVERTER, CONVERTER_FILES, asset_files
 
 
@@ -47,7 +50,13 @@ class KeyboardAssetsTest(unittest.TestCase):
         previews = {key: row for name, data in typing.items() if name.startswith("candidate-previews/")
                     for key, row in json.loads(data).items()}
         self.assertEqual(previews["w684"][3], "ka³⁵")
-        self.assertEqual(previews["ipa:ŋa³⁵:我"][:4], ["w1585", "ngá", "ngaf", "ŋa³⁵"])
+        preview = previews["ipa:ŋa³⁵:我"]
+        self.assertEqual(preview[:4], ["w1585", "ngá", "ngaf", "ŋa³⁵"])
+        self.assertGreater(len(preview), 6, "multiple documented articles must not hide the preview")
+        self.assertIn("han-tujia-566-0affea006692fc", {option[0] for option in preview[6:]})
+        self.assertEqual(len({preview[0], *(option[0] for option in preview[6:])}), len(preview) - 5)
+        self.assertEqual({name: data for name, data in typing.items() if name.startswith("candidate-previews/")},
+                         {name: data for name, data in handwriting.items() if name.startswith("candidate-previews/")})
         self.assertEqual(typing["ipa-completions.tsv"].count("1\tŋa³⁵\t我\n".encode()), 1)
         for name in ("ipa-completions.tsv", "handwriting-ipa.tsv", "handwriting-tones.tsv"):
             self.assertNotIn("²⁴".encode(), handwriting[name])
@@ -58,6 +67,40 @@ class KeyboardAssetsTest(unittest.TestCase):
             path = f"licenses/{name}"
             self.assertIn(path, handwriting)
             self.assertNotIn(path, typing)
+
+
+    def test_ipa_preview_uses_all_matching_articles_and_dialect_evidence(self):
+        def entry(key, dialect, reading, gloss="我"):
+            return {"id": key, "zh": gloss, "dialects": [dialect],
+                    "attestations": [{"id": key + "-witness", "dialect": dialect, "zh": gloss}],
+                    "notations": {"ipa": [{"text": reading, "attestationIds": [key + "-witness"]}]}}
+
+        # A native spelling for a different reading must not be displayed as
+        # if it were attested for the IPA completion.
+        core = entry("z-core", "北部", "ŋa²⁴")
+        core["notations"]["ipa"].append({"text": "ŋa³⁵", "attestationIds": ["z-core-witness"]})
+        entries = [entry("a-northern", "北部", "ŋa²⁴"), core,
+                   entry("b-northern", "北部", "ŋa³⁵"),
+                   entry("c-other-gloss", "北部", "ŋa²⁴", "你"),
+                   entry("s-literal", "南部", "ŋa²⁴"),
+                   entry("s-other-pitch", "南部", "ŋa³⁵")]
+        files = {"words.tsv": ("id\tword\tkind\tdiacritic\trecommended\tmeaning\n"
+                               "z-core\tngaf\ttujia\tngá\t牙\t我\n").encode(),
+                 "northern-words.tsv": "a-northern\tngar\ttujia\tngǎ\t牙\t我\n".encode(),
+                 "handwriting-ipa.tsv": "ngaf\tŋa³⁵\nngar\tŋa²¹\n".encode(),
+                 "ipa-completions.tsv": "1\tŋa³⁵\t我\n2\tŋa²⁴\t我\n1\tŋa³⁵\t未见\n".encode()}
+        with tempfile.TemporaryDirectory() as tmp:
+            dictionary = Path(tmp) / "dictionary.json.gz"
+            with gzip.open(dictionary, "wt", encoding="utf-8") as stream:
+                json.dump({"words": entries, "wordAliases": {}}, stream)
+            previews = {key: row for data in preview_assets(files, dictionary).values()
+                        for key, row in json.loads(data).items()}
+        north = previews["ipa:ŋa³⁵:我"]
+        self.assertEqual(north[:4], ["z-core", "ngá", "ngaf", "ŋa³⁵"])
+        self.assertEqual([option[0] for option in north[6:]], ["a-northern", "b-northern"])
+        self.assertEqual(north[6][1:4], ["", "", "ŋa³⁵"])
+        self.assertEqual(previews["ipa:ŋa²⁴:我"][:4], ["s-literal", "", "", "ŋa²⁴"])
+        self.assertNotIn("ipa:ŋa³⁵:未见", previews)
 
 
 if __name__ == "__main__":
