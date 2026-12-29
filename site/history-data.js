@@ -859,7 +859,6 @@ window.HISTORY_REVISIONS = (() => {
     { id:'pbz-new-36', no:'新增 36', proto:'*duŋ¹ᴸ', zh:'过水、蘸 : 浸', en:'rinse/dip : soak', rhyme:'*uŋ', pnt:'*duŋᴬ', reflexes:{'他砂词典':'tũ⁵³','坡脚词典':'-tuŋ⁵³','语保潭溪':'dʉ¹³'} },
     { id:'pbz-new-37', no:'新增 37', proto:'*pʰuŋ?ᵀ', zh:'一摊、一泡', en:'CLF (puddle)', rhyme:'*uŋ', pnt:'*pʰuŋᶜ', reflexes:{'向亮北部':'pʰoŋ³⁵','下且己':'pʰo⁵³'} },
     { id:'pbz-new-38', no:'新增 38', proto:'*duŋ¹ᴹ?', zh:'柱子', en:'pillar', rhyme:'*uŋ', reflexes:{'语保龙山':'kʰa²¹tʰũ³⁵','语保潭溪':'tsu³⁵dʉ²¹ / tsu¹³dʉ³³'} },
-    { id:'pbz-new-39', no:'新增 39', proto:'*nuŋ?ᵀ', zh:'浑、浊', en:'muddy, turbid', rhyme:'*uŋ', reflexes:{'坡脚词典':'nuŋ³⁵','语保仙仁':'ȵɔŋ³³','语保碗米坡':'nũ³³','语保潭溪':'niõ³³'} },
     { id:'pbz-new-40', no:'新增 40', proto:'*-di¹ᴴ', zh:'趋向“来”', en:'venitive “-come”', rhyme:'*i', reflexes:{'他砂词典':'-ti⁵⁵','下都':'-di⁵⁵'}, noteZh:'可参 #2029“前”*di¹ᴴ。', noteEn:'Compare #2029 “front” *di¹ᴴ.' },
     { id:'pbz-new-41', no:'新增 41', proto:'*mi³', zh:'脚印、手印', en:'footprint, handprint', rhyme:'*i', reflexes:{'他砂词典':'tɕi²¹mi³⁵','坡脚词典':'tɕi²¹mi³⁵','语保龙山':'tɕi²²mi²⁴','语保潭溪':'dʑĩ¹³mi⁵⁵'} },
     { id:'pbz-new-42', no:'新增 42', proto:'*dʑi¹ᴸ', zh:'骑马', en:'to ride (horse)', rhyme:'*i', reflexes:{'他砂词典':'tɕi²¹','坡脚词典':'tɕi⁵³','语保龙山':'tɕi⁵⁵','语保潭溪':'mo²¹dʑi¹³'}, noteZh:'北部似较早借词、南部或近借，但龙山 tɕi⁵⁵ 对潭溪 dʑi¹³ 仍合规则。', noteEn:'Possibly an older loan in North and newer in South, yet Longshan tɕi⁵⁵ : Tanxi dʑi¹³ is regular.' },
@@ -1006,17 +1005,30 @@ window.HISTORY_REVISIONS = (() => {
     '1084': '*Øiᴬ?', '1089': '*ȵeᶜ-dɔᴬ', '1095': '*tsʰɿᴬ', '1107': '*suᴬ',
     '1111': '*Øaᴬ-Øuᴬ', '1116': '*suŋᴮ', '1120': '*-guᶜ', '?5': '*tʰuᴬ',
     '?7': '*tʰuŋᴬ', '?8': '*ɣɤᴮ', '?9': '*dzuᶜ',
+    '2025–2026': '*siᴮ-tʰe(ᴬ~ᶜ)',
     '2029–2030': '*diᴬ-gaᴮ', '2041–2042': '*kʰuᶜ-luᴬ',
-    '2057–2058': '*Øaᴬ-saᴬ', '2111–2112': '*buᴬ-sɤᴬ'
+    '2057–2058': '*Øaᴬ-saᴬ', '2111–2112': '*m̩ᴬ-sɤᴬ',
+    '2119–2120': '*Øaᴬ-leᴬ'
   };
   const PBZ_NORTH_EXTRA = {
+    '8': { '他砂词典': 'ka³⁵' },
+    '2025–2026': { 'TS': 'sɿ²¹ tʰiɛ²⁴ / sɿ²¹ tʰiɛ²⁴ kʰɤ²¹' },
     '2041–2042': { '坡脚词典': 'kʰu³⁵lu⁵³lu²¹' },
     '?7': { '坡脚词典': 'tʰuŋ⁵³' }
+  };
+  const PBZ_DROP_REFLEXES = {
+    '65': ['TS'],
+    '2025–2026': ['XR']
   };
 
   // Enrich D.reconstructions in place with 2026 revisions + 46 new cognates (idempotent)
   function applyRevisions(data) {
     if (!data || !Array.isArray(data.reconstructions) || data._pbzRevisionsApplied) return;
+    const cleanZhGloss = s => String(s || '')
+      .replace(/\s*༴\s*'[^']*'/g, '')
+      .replace(/\s*'[^']*'/g, '')
+      .replace(/\s+v\.$/i, '（动）')
+      .trim();
     const enriched = data.reconstructions.map(r => {
       const no = String(r.no || '');
       const rev = PBZ_REVISIONS[no];
@@ -1024,9 +1036,18 @@ window.HISTORY_REVISIONS = (() => {
       const normOrig = normProto(origProto);
       const fallbackPnt = PBZ_PNT_FALLBACKS[no] || '';
       const fallbackExtra = PBZ_NORTH_EXTRA[no] || null;
+      const baseZh = cleanZhGloss(r.zh);
+      const dropList = [...(rev?.dropReflexes || []), ...(PBZ_DROP_REFLEXES[no] || [])];
+      let reflexes = r.reflexes;
+      if (dropList.length && reflexes) {
+        reflexes = { ...reflexes };
+        for (const k of dropList) reflexes[k] = null;
+      }
       if (!rev) {
         return {
           ...r,
+          reflexes,
+          zh: baseZh,
           origProto,
           proto: normOrig || origProto,
           revStatus: 'unchanged',
@@ -1037,20 +1058,15 @@ window.HISTORY_REVISIONS = (() => {
       }
       const nextProto = rev.status === 'withdrawn' ? '' : (rev.proto || normOrig);
       const protoChanged = rev.status === 'withdrawn' || normProto(nextProto) !== normOrig;
-      const glossChanged = Boolean(rev.zh && rev.zh !== r.zh);
-      let reflexes = r.reflexes;
-      if (Array.isArray(rev.dropReflexes) && rev.dropReflexes.length && reflexes) {
-        reflexes = { ...reflexes };
-        for (const k of rev.dropReflexes) reflexes[k] = null;
-      }
+      const glossChanged = Boolean(rev.zh && rev.zh !== baseZh);
       return {
         ...r,
         reflexes,
         origProto,
-        origZh: r.zh,
+        origZh: baseZh,
         origEn: r.en,
         proto: nextProto,
-        zh: rev.zh || r.zh,
+        zh: rev.zh || baseZh,
         en: rev.en || r.en,
         revStatus: rev.status,
         protoChanged,

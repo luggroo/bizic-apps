@@ -6,7 +6,7 @@ const historicalHanSimplifiedChars=[...historicalHanSimplified];
 const historicalHanMap=new Map([...historicalHanTraditional].map((ch,i)=>[ch,historicalHanSimplifiedChars[i]]));
 function historicalSimplify(text){return [...String(text??'')].map(ch=>historicalHanMap.get(ch)||ch).join('')}
 function historicalContains(text,query){return contains(historicalSimplify(text),historicalSimplify(query))}
-function reconstructionForm(value){return E(phon(value)).replaceAll('?','<sup>?</sup>')}
+function reconstructionForm(value){return E(phon(value)).replace(/(\([ᴬᴮᶜ₁₂~]+\)|[ᴬᴮᶜ][₁₂]?)/g,m=>'<sup class="h-tone">'+m.replaceAll('ᴬ','A').replaceAll('ᴮ','B').replaceAll('ᶜ','C').replaceAll('₁','1').replaceAll('₂','2')+'</sup>').replaceAll('?','<sup>?</sup>')}
 function grammarEntryCards(){return `<div class="grid">${Object.entries(GRAMMAR_LABELS).map(([d,label])=>`<article class="card"><button class="card-title" data-grammar-dialect="${d}">${label}语法</button><p>${d==='north'?'龙山的语音、词汇、句法与例句。':d==='xiaren'?'保靖仙仁的语音、词汇、句法与例句。':'泸溪的语音、构词与句法。'}</p></article>`).join('')}</div>`}
 function reconstructionMatches(r){if(typeof window!=='undefined'&&window.HistoryPage)return HistoryPage.pbzMatches(r);if(!state.q)return true;const versions=r.versions||[];const haystack=[r.no,r.proto,r.zh,r.en,...Object.values(r.reflexes||{}),...versions.flatMap(v=>[v.zh,v.en,...Object.values(v.reflexes||{})])];return historicalContains(haystack.join(' '),state.q)}
 

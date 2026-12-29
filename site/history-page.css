@@ -21,6 +21,12 @@
 .history-ipa {
   font-family: var(--ipa-font);
 }
+.h-tone {
+  font-size: 0.68em;
+  line-height: 0;
+  vertical-align: 0.36em;
+  font-weight: inherit;
+}
 
 html[lang="en"] .bi-zh { display: none !important; }
 html:not([lang="en"]) .bi-en { display: none !important; }
@@ -244,15 +250,16 @@ html:not([lang="en"]) .bi-en { display: none !important; }
 }
 .h-pbz-form {
   font-family: var(--ipa-font);
-  font-size: 17px;
+  font-size: 14.5px;
   color: #923729;
-  font-weight: 500;
+  font-weight: 700;
   white-space: nowrap;
 }
 .h-pnt-form {
   font-family: var(--ipa-font);
-  font-size: 16.5px;
+  font-size: 14.5px;
   color: #7a2c2f;
+  font-weight: 600;
   white-space: nowrap;
 }
 .h-proto-btn:hover {
@@ -264,18 +271,23 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   user-select: none;
 }
 
+.h-north-cell {
+  display: grid;
+  gap: 3px;
+}
 .h-dialects {
   display: flex;
   flex-wrap: wrap;
   gap: 3px 10px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.5;
+  font-weight: 400;
 }
 .h-dpair b {
-  font-weight: 400;
-  font-size: 12px;
+  font-weight: 500;
+  font-size: 14.5px;
   color: var(--muted);
-  margin-right: 3px;
+  margin-right: 4px;
 }
 
 /* 1-to-N PNT derivative tree */
@@ -297,8 +309,7 @@ html:not([lang="en"]) .bi-en { display: none !important; }
 .h-pnt-branch {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(116px, auto) minmax(0, 1fr);
-  gap: 6px 14px;
+  gap: 2px;
   align-items: baseline;
 }
 .h-pnt-branch::before {
@@ -313,10 +324,10 @@ html:not([lang="en"]) .bi-en { display: none !important; }
 .h-pnt-head {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 6px;
 }
 .h-subgloss {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin-left: 0;
 }
@@ -329,6 +340,7 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   .hm-card {
     padding: 13px 4px;
     border-bottom: 1px solid #e4d8d5;
+    font-size: 14.5px;
   }
   .hm-head {
     display: flex;
@@ -340,31 +352,35 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   .hm-no { font-size: 12px; color: var(--muted); }
   .hm-root {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px;
+    gap: 4px 8px;
   }
   .hm-tag {
-    font-size: 11px;
-    font-weight: 600;
-    min-width: 34px;
+    font-size: 14.5px;
+    font-weight: 700;
     color: var(--muted);
   }
   .hm-tag.t-pbz { color: #923729; }
   .hm-tag.t-pnt { color: #7a2c2f; }
   .hm-tag.t-s { color: #294e89; }
   .hm-children {
-    margin: 4px 0 0 11px;
+    margin: 5px 0 0 11px;
     padding-left: 12px;
     border-left: 1.5px solid #decac5;
     display: grid;
-    gap: 5px;
+    gap: 6px;
   }
   .hm-branch {
     position: relative;
+    display: grid;
+    gap: 3px;
+  }
+  .hm-branch-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 8px;
+    gap: 4px 8px;
   }
   .hm-branch::before {
     content: "";
@@ -376,7 +392,8 @@ html:not([lang="en"]) .bi-en { display: none !important; }
     background: #decac5;
   }
   .hm-pnt-only {
-    padding-left: 23px;
+    display: grid;
+    gap: 3px;
   }
 }
 
@@ -435,8 +452,8 @@ html:not([lang="en"]) .bi-en { display: none !important; }
 }
 .history-dtable td.hd-loc {
   white-space: nowrap;
-  font-weight: 550;
-  font-size: 13px;
+  font-weight: 500;
+  font-size: 14.5px;
   border-left: 3px solid transparent;
   width: 1%;
 }
@@ -523,11 +540,20 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   user-select: text;
   -webkit-user-select: text;
 }
-.history-dtable tr.dg-pbz td.hd-loc { border-left-color: #923729; color: #923729; }
+.history-dtable td {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.history-dtable td.hd-loc {
+  word-break: keep-all;
+  white-space: nowrap;
+}
+.history-dtable tr.dg-pbz td.hd-loc { border-left-color: #923729; color: #923729; font-weight: 700; }
 .history-dtable tr.dg-pbz .hd-dot { background: #923729; }
 .history-dtable tr.dg-pbz td { background: #fcf8f7; }
+.history-dtable tr.dg-pbz .history-ipa { font-weight: 700; color: #923729; }
 
-.history-dtable tr.dg-pnt td.hd-loc { border-left-color: #7a2c2f; color: #7a2c2f; }
+.history-dtable tr.dg-pnt td.hd-loc { border-left-color: #7a2c2f; color: #7a2c2f; font-weight: 700; }
 .history-dtable tr.dg-pnt .hd-dot { background: #7a2c2f; }
 .history-dtable tr.dg-pnt td { background: #fbf6f6; }
 
@@ -539,7 +565,8 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   font-size: 14.5px;
   font-weight: 400;
 }
-.history-dtable .h-pnt-form { color: #7a2c2f; }
+.history-dtable tr.dg-pnt .h-pnt-form,
+.history-dtable tr.dg-pnt .hd-link { font-weight: 600; color: #7a2c2f; }
 
 /* Entry Flow Diagram Mode */
 .history-flow-wrap {
@@ -548,12 +575,15 @@ html:not([lang="en"]) .bi-en { display: none !important; }
   background: #fcf9f8;
   padding: 10px 8px;
   margin: 4px 0 14px;
+  max-width: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 .history-flow-wrap svg {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
 }
 .hf-node {

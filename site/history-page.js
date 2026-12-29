@@ -90,7 +90,6 @@ window.HistoryPage = (() => {
     '新增 31': ['NT1311'],
     '新增 32': ['NT0387'],
     '新增 34': ['NT1136'],
-    '新增 39': ['NT0323', 'NT1862'],
     '新增 43': ['NT0187'],
     '新增 45': ['NT1977']
   };
@@ -308,8 +307,8 @@ window.HistoryPage = (() => {
 
     if (ui.phonTab === 'tone') {
       const pTones = [
-        { id: 'A1', lbl: '*A₁', nVal: '55 · +po⁵⁵', y: 42 },
-        { id: 'A2', lbl: '*A₂', nVal: '53 · +po²¹', y: 92 },
+        { id: 'A1', lbl: '*A¹', nVal: '55 · +po⁵⁵', y: 42 },
+        { id: 'A2', lbl: '*A²', nVal: '53 · +po²¹', y: 92 },
         { id: 'B',  lbl: '*B',  nVal: '21 / 33',    y: 144 },
         { id: 'C',  lbl: '*C',  nVal: '35 / 13',    y: 198 }
       ];
@@ -422,8 +421,196 @@ window.HistoryPage = (() => {
     return false;
   }
 
+  // Calibrated PNT -> Northern sound-law evaluator (subset match: d=0 only if present, else d<=1)
+  const PNT_INITS_H = ['tsʰ','tɕʰ','ts','tɕ','dz','dʑ','pʰ','tʰ','kʰ','p','b','t','d','k','g','m','n','ȵ','ŋ','l','s','z','ɕ','ʑ','x','ɣ','Ø','ʔ'];
+  const ATT_INITS_H = ['tsʰ','tɕʰ','tʂʰ','ts','tɕ','tʂ','dz','dʑ','dʐ','pʰ','tʰ','kʰ','p','b','t','d','k','g','m','n','ȵ','ŋ','l','s','z','ɕ','ʑ','ʂ','ʐ','x','ɣ','h','ɦ','ɸ','f','v','w','j','ʔ','r','ɹ'];
+  const normLawIPA = s => String(s || '')
+    .replace(/ʦ/g, 'ts').replace(/ʨ/g, 'tɕ').replace(/ǳ/g, 'dz').replace(/ʥ/g, 'dʑ')
+    .replace(/ɲ/g, 'ȵ').replace(/ɳ/g, 'ȵ').replace(/ɡ/g, 'g')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, d => '0123456789'['⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d)]);
+
+  function parsePntSyls(pf) {
+    const s = normLawIPA(pf).replace(/^\*/, '').split(/[/／]/)[0].trim();
+    const out = [];
+    for (let p of s.split('-').filter(Boolean)) {
+      const tm = p.match(/(\([ᴬᴮᶜ₁₂~]+\)|[ᴬᴮᶜ][₁₂]?)$/);
+      const tones = new Set();
+      if (tm) {
+        for (const ch of tm[1]) {
+          if (ch === 'ᴬ') tones.add('A');
+          else if (ch === 'ᴮ') tones.add('B');
+          else if (ch === 'ᶜ') tones.add('C');
+        }
+        p = p.slice(0, p.length - tm[0].length);
+      }
+      let init = '';
+      for (const ci of PNT_INITS_H) { if (p.startsWith(ci)) { init = ci; p = p.slice(ci.length); break; } }
+      if ((!p || p === '\u0329') && (init === 'ŋ' || init === 'm' || init === 'n')) p = init + p;
+      out.push({ init: init || 'Ø', rhyme: p, tones });
+    }
+    return out;
+  }
+
+  function parseAttSyls(v) {
+    let s = normLawIPA(v).replace(/'[^']*'/g, '').replace(/\[[^\]]*\]/g, '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '').replace(/[;；,，。?？]/g, ' ').trim();
+    s = s.replace(/(\d{2})-\d{2}/g, '$1');
+    const syls = [];
+    const re = /([^\d\s\-·]+)(\d{1,3})?/g;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      let seg = m[1].trim(), tone = m[2] || '';
+      if (!seg) continue;
+      let init = '';
+      for (const ci of ATT_INITS_H) { if (seg.startsWith(ci)) { init = ci; seg = seg.slice(ci.length); break; } }
+      if ((!seg || seg === '\u0329') && (init === 'm' || init === 'n' || init === 'ŋ')) { seg = init + seg; init = 'Ø'; }
+      syls.push({ init: init || 'Ø', rhyme: seg, tone });
+    }
+    return syls;
+  }
+
+  function pntInitOk(pi, pr, ai, ar) {
+    if (pi === ai) return true;
+    if (pr === 'm\u0329') return ['p','b','m','Ø'].includes(ai);
+    if (pr === 'ŋ\u0329') return ['Ø','ʔ','w','ɣ','ŋ','m','n'].includes(ai);
+    const dv = { b: ['p','b'], d: ['t','d'], g: ['k','g'], dz: ['ts','dz'], dʑ: ['tɕ','dʑ'] };
+    if (dv[pi] && dv[pi].includes(ai)) return true;
+    const isFront = /^[iɪj]|^e|^ɛ/.test(pr) || /^[iɪj]/.test(ar);
+    if (isFront) {
+      if (pi === 'ts' && (ai === 'tɕ' || ai === 'ts')) return true;
+      if (pi === 'tsʰ' && (ai === 'tɕʰ' || ai === 'tsʰ')) return true;
+      if (pi === 'dz' && (ai === 'dʑ' || ai === 'tɕ' || ai === 'ts' || ai === 'dz')) return true;
+      if (pi === 's' && (ai === 'ɕ' || ai === 's')) return true;
+      if (pi === 'z' && (ai === 'ʑ' || ai === 'j' || ai === 'z')) return true;
+    }
+    if (pi === 'tɕ' && ai === 'ts') return true;
+    if (pi === 'tɕʰ' && ai === 'tsʰ') return true;
+    if (pi === 'dʑ' && (ai === 'tɕ' || ai === 'dʑ' || ai === 'ts' || ai === 'dz')) return true;
+    if (pi === 'ɕ' && (ai === 's' || ai === 'x')) return true;
+    if (pi === 'ʑ' && (ai === 'z' || ai === 'j' || ai === 'Ø')) return true;
+    if (pi === 'n' && (ai === 'l' || ai === 'ȵ')) return true;
+    if (pi === 'l' && (ai === 'n' || ai === 'ȵ')) return true;
+    if (pi === 'ȵ' && (ai === 'n' || ai === 'l' || ai === 'ŋ' || ai === 'j')) return true;
+    if (pi === 'Ø' && ['ʔ','j','w','ɣ','ŋ','v','ʑ','h','ɦ'].includes(ai)) return true;
+    if (pi === 'ʔ' && ['Ø','j','w','ɣ','ŋ','ʔ'].includes(ai)) return true;
+    if (pi === 'ɣ' && ['Ø','ʔ','h','ɦ','x','g','j','w','ŋ','r','z'].includes(ai)) return true;
+    if (pi === 'x' && ['h','ɸ','f','ɕ','ɣ'].includes(ai)) return true;
+    if (pi === 'ŋ' && ['Ø','ʔ','ȵ','n','ɣ','w'].includes(ai)) return true;
+    if (pi === 'z' && ['ʑ','ʐ','r','ɹ','j','dz','ts'].includes(ai)) return true;
+    return false;
+  }
+
+  function pntRhymeOk(pi, pr, ar, loc) {
+    if (pr === ar) return true;
+    if (pr === 'm\u0329') return ['m\u0329','m','u','ɨ','ɯ','i','o','ɔ','ə','ɤ'].includes(ar);
+    if (pr === 'ŋ\u0329') return ['ŋ\u0329','ŋ','eŋ','uŋ','ũ','ẽ','ɜ̃','ɔ̃','ɤŋ','en','əŋ','ɘŋ','ən','an','ĩ','iŋ','oŋ','ɔŋ'].includes(ar);
+    const isVelar = ['k','kʰ','g','x','ɣ','ŋ'].includes(pi);
+    const isLabial = ['p','pʰ','b','m'].includes(pi);
+    const isXia = /^(60756|XR|仙仁|语保仙仁|xianren)$/.test(loc);
+    const isWanmi = /^(60823|WM|语保碗米坡|wanmipo)$/.test(loc);
+    if (pr === 'a') return ['a','ɑ','ia','ua','ɐ','æ','ə'].includes(ar);
+    if (/^(ã|an|aŋ)$/.test(pr)) return ['ã','an','aŋ','ɑŋ','ɑn','ãŋ','iã','ian','iaŋ','uã','uan','uaŋ','a','æ̃','en','eŋ','əŋ','ən'].includes(ar);
+    if (pr === 'ɔ' || pr === 'o') return ['o','ɔ','uo','uɔ','ɤ','ə','ou','əu','au','u','io','iɔ','oŋ','ɔŋ'].includes(ar);
+    if (/^(ɔ̃|oŋ|ɔŋ)$/.test(pr)) return ['ɔ̃','õ','oŋ','ɔŋ','uŋ','ũ','uɔ̃','uoŋ','on','ɔn','o','ɔ','aŋ','ɑŋ'].includes(ar);
+    if (pr === 'uŋ' || pr === 'ũ') return ['uŋ','ũ','oŋ','ɔŋ','õ','ɔ̃','un','uən','əŋ','u','iŋ','in','iuŋ','yŋ','ioŋ'].includes(ar);
+    if (/^(iŋ|ĩ|in)$/.test(pr)) return ['iŋ','ĩ','in','ieŋ','iən','əŋ','ən','eŋ','en','ẽ','ɜ̃','uŋ','ĩŋ','i','yŋ'].includes(ar);
+    if (/^(eŋ|ẽ|en|əŋ|ən)$/.test(pr)) return ['eŋ','ẽ','en','əŋ','ən','ɜ̃','ɘŋ','iŋ','ĩ','in','ieŋ','iẽ','uŋ','ũ','aŋ','an','ã','ɤ̃','ɛ̃'].includes(ar);
+    if (pr === 'u') return ['u','ɯ','ɨ','ʊ','ou','əu','uo','o','ɔ','y','iu','uŋ','ũ','ei','əi'].includes(ar);
+    if (pr === 'ɨ') return ['ɨ','ɯ','u','ei','əi','ɤ','ə','i','ɿ','ʊ'].includes(ar);
+    if (pr === 'i') {
+      if (['ts','tsʰ','dz','s','z'].includes(pi) && ['i','ɿ','ɨ','ɯ','ɪ','ie','iɛ','e','ei'].includes(ar)) return true;
+      if (isVelar && isXia && ['ə','ɤ','ɯ','ɨ'].includes(ar)) return true;
+      if (isVelar && isWanmi && ['ɤe','ɯe','ə','ɨ','ɯ'].includes(ar)) return true;
+      return ['i','ɪ','ɨ','ɯ','ie','iɛ','e','ei','y','ɿ','iu','iə'].includes(ar);
+    }
+    if (pr === 'ɿ') return ['ɿ','i','ɨ','ɯ','ɪ','ʅ'].includes(ar);
+    if (pr === 'e') return ['e','ie','iɛ','ɛ','ɤ','ə','ɤe','ɯe','ɨe','ei','i','ɨ','ɯ','əi','ue','uɛ','ia','ai'].includes(ar);
+    if (pr === 'ɤ') {
+      if (isLabial && isXia && ['ɔ','o'].includes(ar)) return true;
+      return ['ɤ','e','ə','ie','iɛ','ɛ','ɤe','ɯe','ɨe','əu','ou','ɘ','o','uɤ','ue','ɨ','ɯ','ei','i'].includes(ar);
+    }
+    if (pr === 'ɛ' || pr === 'ai') return ['ai','ae','ɛ','e','ie','iɛ','ei','ɤe','ɯe','ɨe','a','i','ɤ','ə','uai','uei','iai'].includes(ar);
+    if (pr === 'au') return ['au','ɑu','ao','ou','əu','ɔ','o','iau','iu','u','a','ɤu'].includes(ar);
+    if (pr === 'ia') return ['ia','iɛ','ie','a','ja','iɑ','e','ɛ'].includes(ar);
+    if (/^(iã|ian|iaŋ)$/.test(pr)) return ['iã','ian','iaŋ','iɑŋ','iɛ̃','iẽ','ien','ieŋ','ã','an','aŋ','iŋ','in','ĩ'].includes(ar);
+    if (/^(iau|iu|iəu)$/.test(pr)) return ['iau','iu','iou','iəu','au','ou','əu','io','iɔ','u','y','ie','iɛ'].includes(ar);
+    if (pr === 'ie' || pr === 'iɛ') return ['ie','iɛ','e','ɛ','i','ia','ɤ','ə','ei','ai','ɯe'].includes(ar);
+    if (pr === 'io' || pr === 'iɔ') return ['io','iɔ','o','ɔ','uo','iu','iau','ie','iɛ','y'].includes(ar);
+    if (pr === 'ua') return ['ua','wa','a','uɑ','uo','o','ɔ','ue'].includes(ar);
+    if (/^(uã|uan|uaŋ)$/.test(pr)) return ['uã','uan','uaŋ','uɑŋ','ã','an','aŋ','oŋ','ɔŋ','uŋ','ũ'].includes(ar);
+    if (pr === 'uai') return ['uai','ai','ae','ue','uɛ','uei','ui','ɛ','e'].includes(ar);
+    if (/^(ue|uɛ|ui|uei)$/.test(pr)) return ['ue','uɛ','ui','uei','ei','e','ɛ','ie','iɛ','u','i','ɯe','ɤe','uo','o'].includes(ar);
+    if (pr === 'uo') return ['uo','o','ɔ','uɔ','u','ou','əu','ɤ'].includes(ar);
+    if (pr === 'ei' || pr === 'əi') return ['ei','əi','e','i','ai','ie','iɛ','ui','uei','ɨ','ɯ','ɤ'].includes(ar);
+    if (pr === 'ou' || pr === 'əu') return ['ou','əu','u','o','ɔ','au','ɤ','ə','iu'].includes(ar);
+    return (/[\u0303nŋ]$/.test(pr) || pr.includes('\u0303')) && (/[\u0303nŋ]$/.test(ar) || ar.includes('\u0303')) && pr[0] === ar[0];
+  }
+
+  function pntToneOk(pntTones, t, loc, isMulti) {
+    if (!pntTones.size || !t) return true;
+    const isWanmi = /^(60823|WM|语保碗米坡|wanmipo)$/.test(loc);
+    const isBJ = /^(BJ|保靖|baojing)$/.test(loc);
+    const isXia = /^(60756|XR|仙仁|语保仙仁|xianren)$/.test(loc);
+    const isPojiaoY = /^(60757|语保龙山|pojiao)$/.test(loc);
+    for (const pt of pntTones) {
+      if (pt === 'A') {
+        if (['55','53','51','54','44'].includes(t)) return true;
+        if ((isXia || isPojiaoY || isWanmi) && t === '33') return true;
+        if (isBJ && isMulti && ['21','35'].includes(t)) return true;
+      }
+      if (pt === 'B') {
+        if (['21','22','11','31'].includes(t)) return true;
+        if ((isXia || isWanmi || isPojiaoY) && t === '33') return true;
+        if ((isXia || isWanmi) && isMulti && ['55','53','13'].includes(t)) return true;
+        if (isBJ && isMulti && ['55','53'].includes(t)) return true;
+      }
+      if (pt === 'C') {
+        if (['35','24','25','45'].includes(t)) return true;
+        if (isWanmi && ['13','33','31','55'].includes(t)) return true;
+        if (isXia && ['33','35','54','53','55'].includes(t)) return true;
+      }
+    }
+    return false;
+  }
+
+  function evalNorthVariant(pntSyls, attSyls, loc) {
+    const N = pntSyls.length, M = attSyls.length;
+    if (!N || !M) return { dist: 99, exactLen: false };
+    if (M < N) return { dist: (N - M) * 3, exactLen: false };
+    const isMulti = M > 1 || N > 1;
+    let best = 999;
+    for (let i = 0; i <= M - N; i++) {
+      let d = 0;
+      for (let j = 0; j < N; j++) {
+        const ps = pntSyls[j], as = attSyls[i + j];
+        if (!pntInitOk(ps.init, ps.rhyme, as.init, as.rhyme)) d++;
+        if (!pntRhymeOk(ps.init, ps.rhyme, as.rhyme, loc)) d++;
+        if (!pntToneOk(ps.tones, as.tone, loc, isMulti)) d++;
+      }
+      if (d < best) best = d;
+    }
+    return { dist: best, exactLen: M === N };
+  }
+
+  function filterNorthVariantsByPNT(raw, pntForm, loc) {
+    const s = String(raw || '').trim();
+    if (!s || !pntForm) return s;
+    const vars = s.split(/\s*(?:[/／;；]|\n)\s*/).map(x => x.trim()).filter(Boolean);
+    if (vars.length <= 1) return s;
+    // Keep explicit pronoun case doublets (nom. / acc.) intact
+    if (/\(nom\.\)/i.test(s) && /\(acc\.\)/i.test(s)) return s;
+    const pSyls = parsePntSyls(pntForm);
+    if (!pSyls.length) return s;
+    const scored = vars.map((v, idx) => ({ v, idx, ...evalNorthVariant(pSyls, parseAttSyls(v), loc) }));
+    const has0 = scored.some(x => x.dist === 0);
+    const keep = has0 ? scored.filter(x => x.dist === 0) : scored.filter(x => x.dist <= 1);
+    if (!keep.length) return s;
+    keep.sort((a, b) => (a.exactLen === b.exactLen ? a.idx - b.idx : a.exactLen ? -1 : 1));
+    return keep.map(x => x.v).join(' / ');
+  }
+
   function pickNorthPairs(pbzRec, pntItem) {
     const out = [];
+    const pntForm = pntItem ? (pntItem.pf || pntItem.p3) : (pbzRec?.pntLinks?.[0]?.pnt || pbzRec?.pnt || '');
     const pntOrder = ui.node === 'sasa'
       ? ['60823', 'TS21', 'PJ', '60756', 'FX', '60757', 'BR']
       : ui.node === 'xia'
@@ -452,11 +639,12 @@ window.HistoryPage = (() => {
         const val = merged[k];
         if (val && !String(val).startsWith('#')) {
           const lbl = (S_LABELS[k] || [k, k])[isEn() ? 1 : 0];
+          const filtered = filterNorthVariantsByPNT(val, pntForm, k);
           if (!out.some(x => x[0] === lbl)) {
             if ((ui.node === 'sasa' && k === '语保碗米坡') || (ui.node === 'xia' && (k === 'XR' || k === '语保仙仁'))) {
-              out.unshift([lbl, String(val).split('\n')[0]]);
+              out.unshift([lbl, filtered.split('\n')[0]]);
             } else if (out.length < 3) {
-              out.push([lbl, String(val).split('\n')[0]]);
+              out.push([lbl, filtered.split('\n')[0]]);
             }
           }
         }
@@ -479,9 +667,47 @@ window.HistoryPage = (() => {
     return out;
   }
 
+  function cleanFlowIPA(raw) {
+    let s = String(raw || '').split('\n')[0];
+    s = s.replace(/\s*'[^']*'/g, '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s*（[^）]*）/g, '').replace(/\s*\([^)]*\)/g, '');
+    s = s.replace(/[;；,，\s]+$/g, '').trim();
+    if (s.length > 18 && s.includes('/')) {
+      const first = s.split(/\s*[/／]\s*/)[0].trim();
+      if (first) s = first;
+    }
+    return s;
+  }
+
+  function formatDialectText(raw, enMode) {
+    let s = String(raw || '').trim();
+    s = s.replace(/;\s*$/gm, '').replace(/;\s+(?=')/g, ' ');
+    s = s.replace(/'([^']*)'/g, (_, inner) => {
+      const m = inner.match(/^([^()]+?)\s*\(([^()]+)\)$/);
+      if (m) {
+        const a = m[1].trim(), b = m[2].trim();
+        const aHasZh = /[\u4e00-\u9fff]/.test(a), bHasZh = /[\u4e00-\u9fff]/.test(b);
+        if (aHasZh && !bHasZh) return enMode ? `(${b})` : `（${a}）`;
+        if (!aHasZh && bHasZh) return enMode ? `(${a})` : `（${b}）`;
+      }
+      const hasZh = /[\u4e00-\u9fff]/.test(inner);
+      const hasLat = /[a-zA-Z]/.test(inner);
+      if (hasLat && !hasZh) return enMode ? `(${inner.trim()})` : '';
+      if (hasZh && !hasLat) return enMode ? '' : `（${inner.trim()}）`;
+      return `(${inner.trim()})`;
+    });
+    if (!enMode) s = s.replace(/\s*\[[^\]\u4e00-\u9fff]*\]/g, '');
+    return s.replace(/[ \t]{2,}/g, ' ').replace(/\s+;/g, ';').replace(/;\s*$/gm, '').trim();
+  }
+
+  function formatDialectHTML(raw) {
+    const zh = formatDialectText(raw, false);
+    const en = formatDialectText(raw, true);
+    return zh === en ? E(zh) : bi(E(zh), E(en));
+  }
+
   function pairsHTML(pairs) {
     if (!pairs.length) return '<span class="h-empty">—</span>';
-    return `<div class="h-dialects">${pairs.map(([l, v]) => `<span class="h-dpair"><b>${E(l)}</b><span class="history-ipa">${E(v)}</span></span>`).join('')}</div>`;
+    return `<div class="h-dialects">${pairs.map(([l, v]) => `<span class="h-dpair"><b>${E(l)}</b><span class="history-ipa">${E(cleanFlowIPA(v) || v)}</span></span>`).join('')}</div>`;
   }
 
   function pbzCellHTML(r) {
@@ -563,28 +789,30 @@ window.HistoryPage = (() => {
       const openId = r ? r.id : ps[0]?.id;
       const zh = r ? (r.zh || r.en) : ps[0]?.zh;
       const en = r?.en || '';
-      const dispGloss = isEn() && en ? en : zh;
+      const glossHTML = en ? bi(E(zh), E(en)) : E(zh);
       const glossBtn = r?.glossChanged
-        ? `<button type="button" class="h-gloss-btn" data-open="${E(openId)}"><span class="rev-diff" data-rev-tip="1" data-tip-orig="2020: ${escAttr(r.origZh)}" data-tip-zh="${escAttr(r.reasonZh)}" data-tip-en="${escAttr(r.reasonEn)}">${E(dispGloss)}</span></button>`
-        : `<button type="button" class="h-gloss-btn" data-open="${E(openId)}">${E(dispGloss)}</button>`;
+        ? `<button type="button" class="h-gloss-btn" data-open="${E(openId)}"><span class="rev-diff" data-rev-tip="1" data-tip-orig="2020: ${escAttr(r.origZh)}" data-tip-zh="${escAttr(r.reasonZh)}" data-tip-en="${escAttr(r.reasonEn)}">${glossHTML}</span></button>`
+        : `<button type="button" class="h-gloss-btn" data-open="${E(openId)}">${glossHTML}</button>`;
 
-      let pntCol = '<span class="h-empty">—</span>';
-      let northCol = pairsHTML(pickNorthPairs(r, null));
+      let northCell = '<span class="h-empty">—</span>';
       if (ps.length === 1) {
-        pntCol = pntFormBtn(ps[0], zh, false);
-        northCol = pairsHTML(pickNorthPairs(r, ps[0]));
+        const np = pickNorthPairs(r, ps[0]);
+        northCell = `<div class="h-north-cell"><div>${pntFormBtn(ps[0], zh, false)}</div>${np.length ? pairsHTML(np) : ''}</div>`;
       } else if (ps.length > 1) {
-        pntCol = `<div class="h-pnt-tree">${ps.map(p => `<div class="h-pnt-branch"><span>${pntFormBtn(p, zh, true)}</span>${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')}</div>`;
-        northCol = '';
+        northCell = `<div class="h-pnt-tree">${ps.map(p => `<div class="h-pnt-branch"><div>${pntFormBtn(p, zh, true)}</div>${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')}</div>`;
       } else if (r?.pnt) {
-        pntCol = `<span class="h-pnt-form">${reconstructionForm(r.pnt)}</span>`;
+        const np = pickNorthPairs(r, null);
+        northCell = `<div class="h-north-cell"><div><span class="h-pnt-form">${reconstructionForm(r.pnt)}</span></div>${np.length ? pairsHTML(np) : ''}</div>`;
+      } else {
+        const np = pickNorthPairs(r, null);
+        if (np.length) northCell = pairsHTML(np);
       }
 
       return `
         <tr>
           <td>${glossBtn}</td>
           <td>${pbzCellHTML(r)}</td>
-          ${ps.length > 1 ? `<td colspan="2">${pntCol}</td>` : `<td>${pntCol}</td><td>${northCol}</td>`}
+          <td>${northCell}</td>
           <td>${pairsHTML(pickSouthPairs(r))}</td>
         </tr>
       `;
@@ -596,29 +824,39 @@ window.HistoryPage = (() => {
       const openId = r ? r.id : ps[0]?.id;
       const zh = r ? (r.zh || r.en) : ps[0]?.zh;
       const en = r?.en || '';
-      const dispGloss = isEn() && en ? en : zh;
+      const glossHTML = en ? bi(E(zh), E(en)) : E(zh);
 
       let tree = '';
       if (r) {
-        const pBranches = ps.length
-          ? ps.map(p => `<div class="hm-branch"><span class="hm-tag t-pnt">PNT</span>${pntFormBtn(p, zh, ps.length > 1)}${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')
-          : (r.pnt
-            ? `<div class="hm-branch"><span class="hm-tag t-pnt">PNT</span><span class="h-pnt-form">${reconstructionForm(r.pnt)}</span>${pairsHTML(pickNorthPairs(r, null))}</div>`
-            : (pickNorthPairs(r, null).length ? `<div class="hm-branch"><span class="hm-tag t-pnt">${t('北部', 'North')}</span>${pairsHTML(pickNorthPairs(r, null))}</div>` : ''));
+        const northTag = `<span class="hm-tag t-pnt">${bi('北部', 'Northern')}</span>`;
+        let pBranches = '';
+        if (ps.length === 1) {
+          const np = pickNorthPairs(r, ps[0]);
+          pBranches = `<div class="hm-branch"><div class="hm-branch-head">${northTag}${pntFormBtn(ps[0], zh, false)}</div>${np.length ? pairsHTML(np) : ''}</div>`;
+        } else if (ps.length > 1) {
+          pBranches = `<div class="hm-branch"><div class="hm-branch-head">${northTag}</div><div class="h-pnt-tree">${ps.map(p => `<div class="h-pnt-branch"><div>${pntFormBtn(p, zh, true)}</div>${pairsHTML(pickNorthPairs(r, p))}</div>`).join('')}</div></div>`;
+        } else if (r.pnt) {
+          const np = pickNorthPairs(r, null);
+          pBranches = `<div class="hm-branch"><div class="hm-branch-head">${northTag}<span class="h-pnt-form">${reconstructionForm(r.pnt)}</span></div>${np.length ? pairsHTML(np) : ''}</div>`;
+        } else {
+          const np = pickNorthPairs(r, null);
+          if (np.length) pBranches = `<div class="hm-branch"><div class="hm-branch-head">${northTag}</div>${pairsHTML(np)}</div>`;
+        }
         const sPairs = pickSouthPairs(r);
-        const sBranch = sPairs.length ? `<div class="hm-branch"><span class="hm-tag t-s">${t('南部', 'South')}</span>${pairsHTML(sPairs)}</div>` : '';
+        const sBranch = sPairs.length ? `<div class="hm-branch"><div class="hm-branch-head"><span class="hm-tag t-s">${bi('南部', 'Southern')}</span></div>${pairsHTML(sPairs)}</div>` : '';
         tree = `
           <div class="hm-root"><span class="hm-tag t-pbz">PBz</span>${pbzCellHTML(r)}</div>
           ${(pBranches || sBranch) ? `<div class="hm-children">${pBranches}${sBranch}</div>` : ''}
         `;
       } else if (ps[0]) {
-        tree = `<div class="hm-root hm-pnt-only"><span class="hm-tag t-pnt">PNT</span>${pntFormBtn(ps[0], zh, false)}${pairsHTML(pickNorthPairs(null, ps[0]))}</div>`;
+        const np = pickNorthPairs(null, ps[0]);
+        tree = `<div class="hm-pnt-only"><div class="hm-branch-head"><span class="hm-tag t-pnt">${bi('北部', 'Northern')}</span>${pntFormBtn(ps[0], zh, false)}</div>${np.length ? pairsHTML(np) : ''}</div>`;
       }
 
       return `
         <article class="hm-card">
           <div class="hm-head">
-            <button type="button" class="h-gloss-btn" data-open="${E(openId)}">${E(dispGloss)}</button>
+            <button type="button" class="h-gloss-btn" data-open="${E(openId)}">${glossHTML}</button>
           </div>
           ${tree}
         </article>
@@ -632,8 +870,7 @@ window.HistoryPage = (() => {
             <tr>
               <th>${bi('义项', 'Gloss')}</th>
               <th class="col-pbz">PBz</th>
-              <th class="col-pnt">PNT</th>
-              <th>${bi('北部', 'Northern')}</th>
+              <th class="col-pnt">${bi('北部', 'Northern')}</th>
               <th class="col-south">${bi('南部', 'Southern')}</th>
             </tr>
           </thead>
@@ -873,29 +1110,35 @@ window.HistoryPage = (() => {
     south: { bright: '#305a9c', ink: '#294e89', fill: '#f2f6fc', border: '#bfd0e8' }
   };
 
+  const SOUTH_LOC_SET = new Set(['xiadu', 'xiaqieji', 'poluozhai', 'xiangnan']);
+
   function collectDialectRows(pbzRec, pntRec, glossZh, glossEn) {
     const paperByLoc = new Map();
-    const putPaper = (loc, val, rawKey) => {
-      const clean = cleanPaperVal(val);
+    const pntList = pntRec ? [pntRec] : (pbzRec?.pntLinks || []).map(l => pntById?.get(l.id)).filter(Boolean);
+    const primaryPnt = pntRec ? (pntRec.pf || pntRec.p3) : (pntList[0]?.pf || pntList[0]?.p3 || pbzRec?.pnt || '');
+    const putPaper = (loc, val, rawKey, filterNorth) => {
+      let clean = cleanPaperVal(val);
       if (!loc || !clean || paperByLoc.has(loc)) return;
+      if (filterNorth && primaryPnt && !SOUTH_LOC_SET.has(loc)) {
+        clean = filterNorthVariantsByPNT(clean, primaryPnt, rawKey);
+      }
       const srcPair = SOURCE_LABELS[rawKey] || [rawKey, rawKey];
       paperByLoc.set(loc, { val: clean, sourceZh: srcPair[0], sourceEn: srcPair[1] });
     };
 
-    // Priority 1: PBz 2026 extraReflexes & Zhou (2020) reflexes
+    // Priority 1: PBz 2026 extraReflexes & Zhou (2020) reflexes (Northern variants filtered by PNT laws)
     if (pbzRec?.extraReflexes) {
-      for (const [k, v] of Object.entries(pbzRec.extraReflexes)) putPaper(PAPER_KEY_TO_LOC[k], v, k);
+      for (const [k, v] of Object.entries(pbzRec.extraReflexes)) putPaper(PAPER_KEY_TO_LOC[k], v, k, true);
     }
     if (pbzRec?.reflexes) {
-      for (const [k, v] of Object.entries(pbzRec.reflexes)) putPaper(PAPER_KEY_TO_LOC[k], v, k);
+      for (const [k, v] of Object.entries(pbzRec.reflexes)) putPaper(PAPER_KEY_TO_LOC[k], v, k, true);
     }
 
     // Priority 2: PNT-2207 readings
-    const pntList = pntRec ? [pntRec] : (pbzRec?.pntLinks || []).map(l => pntById?.get(l.id)).filter(Boolean);
     for (const p of pntList) {
       if (!p?.r) continue;
       for (const k of ['TS21', 'PJ', 'DF', 'FX', '60757', '60823', '60756', 'BJ', 'BR']) {
-        if (p.r[k]) putPaper(PAPER_KEY_TO_LOC[k], p.r[k], k);
+        if (p.r[k]) putPaper(PAPER_KEY_TO_LOC[k], p.r[k], k, false);
       }
     }
 
@@ -1011,13 +1254,14 @@ window.HistoryPage = (() => {
       let cellHTML = '<span class="h-empty">—</span>';
       if (row.paper) {
         const firstWord = row.words[0];
+        const paperHTML = formatDialectHTML(row.paper.val);
         if (firstWord) {
           const extras = row.words.slice(1).map(w =>
             `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(wordLinkLabel(w))}<span class="hd-link-icon">↗</span></button>`
           ).join('');
-          cellHTML = `<button type="button" class="hd-link history-ipa" style="white-space:pre-wrap" data-open="${E(firstWord.id)}" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}" data-tip-zh="${escAttr(t('点击查看网站词条', 'Open dictionary entry'))}" data-tip-en="Open dictionary entry">${E(row.paper.val)}<span class="hd-link-icon">↗</span></button>${extras ? `<span class="hd-extra-links">${extras}</span>` : ''}`;
+          cellHTML = `<button type="button" class="hd-link history-ipa" style="white-space:pre-wrap" data-open="${E(firstWord.id)}" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}" data-tip-zh="${escAttr(t('点击查看网站词条', 'Open dictionary entry'))}" data-tip-en="Open dictionary entry">${paperHTML}<span class="hd-link-icon">↗</span></button>${extras ? `<span class="hd-extra-links">${extras}</span>` : ''}`;
         } else {
-          cellHTML = `<span class="history-ipa" style="white-space:pre-wrap" tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}">${E(row.paper.val)}</span>`;
+          cellHTML = `<span class="history-ipa" style="white-space:pre-wrap" tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}">${paperHTML}</span>`;
         }
       } else if (row.words.length) {
         cellHTML = row.words.map(w =>
@@ -1030,6 +1274,33 @@ window.HistoryPage = (() => {
 
     if (!trs.length) return '';
     return `<div class="history-dtable-wrap"><table class="history-dtable"><thead><tr><th>${bi('层级 / 方言点', 'Stage / Variety')}</th><th>${bi('形式', 'Form')}</th></tr></thead><tbody>${trs.join('')}</tbody></table></div>`;
+  }
+
+  function formatProtoSVG(value) {
+    return E(value).replace(/(\([ᴬᴮᶜ₁₂~]+\)|[ᴬᴮᶜ][₁₂]?)/g, m =>
+      `<tspan baseline-shift="super" font-size="70%">${m.replaceAll('ᴬ', 'A').replaceAll('ᴮ', 'B').replaceAll('ᶜ', 'C').replaceAll('₁', '1').replaceAll('₂', '2')}</tspan>`
+    );
+  }
+
+  function estTextW(str, fs) {
+    let w = 0;
+    for (const ch of String(str || '')) {
+      if (/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch)) w += fs * 1.02;
+      else if (/[⁰¹²³⁴⁵⁶⁷⁸⁹ᴬᴮᶜᴴᴹᴸᵀʰʲʷ̩̃̄́̌̀]/.test(ch)) w += fs * 0.38;
+      else if (/\s/.test(ch)) w += fs * 0.28;
+      else if (/[il1ɪɨɿ.,:;!|']/.test(ch)) w += fs * 0.36;
+      else if (/[mwMWæœŋɳȵɲɕʑ]/.test(ch)) w += fs * 0.72;
+      else w += fs * 0.56;
+    }
+    return w;
+  }
+
+  function fitSvgTextAttrs(str, maxW, baseFs, minFs = 9.5) {
+    let fs = baseFs;
+    while (fs > minFs && estTextW(str, fs) > maxW) fs = Math.max(minFs, +(fs - 0.8).toFixed(1));
+    const est = estTextW(str, fs);
+    const tl = est > maxW ? ` textLength="${Math.floor(maxW)}" lengthAdjust="spacingAndGlyphs"` : '';
+    return { fs, tl };
   }
 
   function renderEntryFlowSVG(pbzRec, pntRec, rows) {
@@ -1048,93 +1319,112 @@ window.HistoryPage = (() => {
     const pntFormText = pntRec ? (pntRec.pf || pntRec.p3) : (pbzRec?.pntLinks?.[0]?.pnt || pbzRec?.pnt || '');
     const pbzFormText = pbzRec ? (pbzRec.revStatus === 'withdrawn' ? pbzRec.origProto : pbzRec.proto) : '';
 
+    // Precompute clean leaf labels & IPA forms so boxes never clip or overlap
+    const prepLeaf = r => {
+      const raw = r.paper ? r.paper.val : wordLinkLabel(r.words[0]);
+      const val = cleanFlowIPA(raw) || String(raw || '').split('\n')[0].trim();
+      const locLbl = isEn() ? r.en : r.zh;
+      const w = r.words[0] || null;
+      return { r, raw, val, locLbl, w };
+    };
+    const northLeaves = north.map(prepLeaf);
+    const southLeaves = south.map(prepLeaf);
+    const allLeaves = [...northLeaves, ...southLeaves];
+
+    const pbzW = pbzFormText ? Math.min(162, Math.max(114, Math.ceil(estTextW(pbzFormText, 13) + 22))) : 0;
+    const pntX = pbzFormText ? (8 + pbzW + 26) : 8;
+    const pntW = Math.min(196, Math.max(122, Math.ceil(estTextW(pntFormText || '—', 13) + 22)));
+    const leafX = pntX + pntW + 30;
+    const maxLeafNeed = allLeaves.reduce((mx, lf) => {
+      const lblW = estTextW(lf.locLbl, 12.5);
+      const valW = estTextW(lf.val, 13);
+      return Math.max(mx, 28 + lblW + 14 + valW + (lf.w ? 22 : 12));
+    }, 216);
+    const leafW = Math.min(272, Math.max(216, Math.ceil(maxLeafNeed)));
+    const W = Math.max(560, leafX + leafW + 8);
+
     const nodes = [];
     const paths = [];
 
-    // Connectors & PBz root
+    // Connectors & PBz root (uniform 13px IPA, bold for proto)
     if (pbzFormText) {
-      if (north.length) paths.push(`<path d="${curve(126, pbzY, 166, pntY)}" fill="none" stroke="#b89c95" stroke-width="1.5"/>`);
-      if (south.length) paths.push(`<path d="${curve(126, pbzY, 166, southY)}" fill="none" stroke="#aebcd1" stroke-width="1.5"/>`);
+      if (north.length) paths.push(`<path d="${curve(8 + pbzW, pbzY, pntX, pntY)}" fill="none" stroke="#b89c95" stroke-width="1.5"/>`);
+      if (south.length) paths.push(`<path d="${curve(8 + pbzW, pbzY, pntX, southY)}" fill="none" stroke="#aebcd1" stroke-width="1.5"/>`);
       const pbzTip = pbzRec.protoChanged && pbzRec.origProto
         ? `data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(pbzRec.origProto)}" data-tip-zh="${escAttr(pbzRec.reasonZh)}" data-tip-en="${escAttr(pbzRec.reasonEn)}"`
         : '';
+      const pbzFit = fitSvgTextAttrs(pbzFormText, pbzW - 14, 13, 9.5);
       nodes.push(`
         <g class="hf-node" ${pbzTip}>
-          <rect x="8" y="${pbzY - 19}" width="118" height="38" rx="6" fill="#fcf8f7" stroke="#923729" stroke-width="1.5"/>
-          <text x="67" y="${pbzY - 4}" text-anchor="middle" font-size="10.5" fill="#923729" font-weight="600">PBz</text>
-          <text x="67" y="${pbzY + 12}" text-anchor="middle" class="history-ipa" font-family="var(--ipa-font)" font-size="13" fill="#2c2220" font-weight="600">${E(pbzFormText)}</text>
+          <rect x="8" y="${pbzY - 21}" width="${pbzW}" height="42" rx="6" fill="#fcf8f7" stroke="#923729" stroke-width="1.5"/>
+          <text x="${8 + pbzW / 2}" y="${pbzY - 4}" text-anchor="middle" font-size="12.5" fill="#923729" font-weight="700">PBz</text>
+          <text x="${8 + pbzW / 2}" y="${pbzY + 13}" text-anchor="middle" class="history-ipa" font-family="var(--ipa-font)" font-size="${pbzFit.fs}"${pbzFit.tl} fill="#2c2220" font-weight="700">${formatProtoSVG(pbzFormText)}</text>
         </g>
       `);
     }
 
-    // 北部 (PNT) intermediate node
-    if (north.length) {
-      const pntX = pbzFormText ? 166 : 8;
-      const pntW = 122;
+    const pushLeaf = (lf, y, c) => {
+      const { r, raw, val, locLbl, w } = lf;
+      const srcBase = r.paper
+        ? (isEn() ? r.paper.sourceEn : r.paper.sourceZh)
+        : (w?.dialect || t('网站词典', 'Dictionary'));
+      const fullNote = formatDialectText(raw, isEn());
+      const noteLine = fullNote && fullNote !== val ? fullNote : '';
+      const clickHint = w ? t('点击查看词条', 'Click to open word') : '';
+      const tipBody = [noteLine, clickHint].filter(Boolean).join(' · ');
+      const openAttr = w ? `data-open="${E(w.id)}"` : '';
+      const lblW = estTextW(locLbl, 12.5);
+      const valMaxW = Math.max(60, leafW - 22 - lblW - 10 - (w ? 18 : 8));
+      const valFit = fitSvgTextAttrs(val, valMaxW, 13, 9.5);
+      const valRight = leafX + leafW - (w ? 19 : 8);
       nodes.push(`
-        <g class="hf-node">
-          <rect x="${pntX}" y="${pntY - 19}" width="${pntW}" height="38" rx="6" fill="#fbf6f6" stroke="#7a2c2f" stroke-width="1.3"/>
-          <text x="${pntX + pntW / 2}" y="${pntY - 4}" text-anchor="middle" font-size="11" fill="#7a2c2f" font-weight="600">${t('北部', 'Northern')}</text>
-          <text x="${pntX + pntW / 2}" y="${pntY + 12}" text-anchor="middle" class="history-ipa" font-family="var(--ipa-font)" font-size="13" fill="#7a2c2f">${E(pntFormText || '—')}</text>
+        <g class="hf-node ${w ? 'is-link' : ''}" ${openAttr} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcBase)}" data-tip-zh="${escAttr(tipBody)}" data-tip-en="${escAttr(tipBody)}">
+          <rect x="${leafX}" y="${y - 12}" width="${leafW}" height="24" rx="4" fill="${c.fill}" stroke="${c.border}" stroke-width="1.1"/>
+          <circle cx="${leafX + 12}" cy="${y}" r="3.2" fill="${c.bright}"/>
+          <text x="${leafX + 21}" y="${y + 4.4}" font-size="12.5" font-weight="500" fill="${c.ink}">${E(locLbl)}</text>
+          <text x="${valRight}" y="${y + 4.4}" text-anchor="end" class="history-ipa" font-family="var(--ipa-font)" font-size="${valFit.fs}"${valFit.tl} font-weight="400" fill="#2c2220">${E(val)}</text>
+          ${w ? `<text x="${leafX + leafW - 6}" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
         </g>
       `);
-      north.forEach((r, idx) => {
+    };
+
+    // 北部 (PNT) intermediate node (uniform 13px IPA, bold)
+    if (northLeaves.length) {
+      const pntFit = fitSvgTextAttrs(pntFormText || '—', pntW - 14, 13, 8.8);
+      nodes.push(`
+        <g class="hf-node">
+          <rect x="${pntX}" y="${pntY - 21}" width="${pntW}" height="42" rx="6" fill="#fbf6f6" stroke="#7a2c2f" stroke-width="1.3"/>
+          <text x="${pntX + pntW / 2}" y="${pntY - 4}" text-anchor="middle" font-size="12.5" fill="#7a2c2f" font-weight="700">${t('北部', 'Northern')}</text>
+          <text x="${pntX + pntW / 2}" y="${pntY + 13}" text-anchor="middle" class="history-ipa" font-family="var(--ipa-font)" font-size="${pntFit.fs}"${pntFit.tl} font-weight="600" fill="#7a2c2f">${formatProtoSVG(pntFormText || '—')}</text>
+        </g>
+      `);
+      northLeaves.forEach((lf, idx) => {
         const y = 14 + idx * rowH + rowH / 2;
-        const c = GROUP_COLORS[r.group];
-        paths.push(`<path d="${curve(pntX + pntW, pntY, 330, y)}" fill="none" stroke="${c.bright}" stroke-width="1.25" opacity="0.55"/>`);
-        const val = (r.paper ? r.paper.val : wordLinkLabel(r.words[0])).split('\n')[0];
-        const srcTip = r.paper
-          ? `${isEn() ? r.paper.sourceEn : r.paper.sourceZh}`
-          : (r.words[0]?.dialect || t('网站词典', 'Dictionary'));
-        const w = r.words[0];
-        const openAttr = w ? `data-open="${E(w.id)}"` : '';
-        const clickHint = w ? t('点击查看词条', 'Click to open word') : '';
-        nodes.push(`
-          <g class="hf-node ${w ? 'is-link' : ''}" ${openAttr} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcTip)}" data-tip-zh="${escAttr(clickHint)}" data-tip-en="${escAttr(clickHint)}">
-            <rect x="330" y="${y - 12}" width="210" height="24" rx="4" fill="${c.fill}" stroke="${c.border}" stroke-width="1.1"/>
-            <circle cx="342" cy="${y}" r="3.2" fill="${c.bright}"/>
-            <text x="351" y="${y + 4.2}" font-size="12" font-weight="600" fill="${c.ink}">${E(isEn() ? r.en : r.zh)}</text>
-            <text x="${w ? 521 : 532}" y="${y + 4.2}" text-anchor="end" class="history-ipa" font-family="var(--ipa-font)" font-size="13" fill="#2c2220">${E(val)}</text>
-            ${w ? `<text x="534" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
-          </g>
-        `);
+        const c = GROUP_COLORS[lf.r.group];
+        paths.push(`<path d="${curve(pntX + pntW, pntY, leafX, y)}" fill="none" stroke="${c.bright}" stroke-width="1.25" opacity="0.55"/>`);
+        pushLeaf(lf, y, c);
       });
     }
 
     // Southern intermediate node
-    if (south.length) {
-      const sX = pbzFormText ? 166 : 8;
-      const sW = 122;
+    if (southLeaves.length) {
+      const sX = pntX;
+      const sW = pntW;
       nodes.push(`
         <g class="hf-node">
           <rect x="${sX}" y="${southY - 15}" width="${sW}" height="30" rx="6" fill="#f2f6fc" stroke="#294e89" stroke-width="1.3"/>
-          <text x="${sX + sW / 2}" y="${southY + 4.5}" text-anchor="middle" font-size="12" fill="#294e89" font-weight="600">${t('南部', 'Southern')}</text>
+          <text x="${sX + sW / 2}" y="${southY + 4.5}" text-anchor="middle" font-size="12.5" fill="#294e89" font-weight="700">${t('南部', 'Southern')}</text>
         </g>
       `);
-      south.forEach((r, idx) => {
-        const y = 14 + north.length * rowH + gapBetween + idx * rowH + rowH / 2;
+      southLeaves.forEach((lf, idx) => {
+        const y = 14 + northLeaves.length * rowH + gapBetween + idx * rowH + rowH / 2;
         const c = GROUP_COLORS.south;
-        paths.push(`<path d="${curve(sX + sW, southY, 330, y)}" fill="none" stroke="${c.bright}" stroke-width="1.25" opacity="0.55"/>`);
-        const val = (r.paper ? r.paper.val : wordLinkLabel(r.words[0])).split('\n')[0];
-        const srcTip = r.paper
-          ? `${isEn() ? r.paper.sourceEn : r.paper.sourceZh}`
-          : (r.words[0]?.dialect || t('网站词典', 'Dictionary'));
-        const w = r.words[0];
-        const openAttr = w ? `data-open="${E(w.id)}"` : '';
-        const clickHint = w ? t('点击查看词条', 'Click to open word') : '';
-        nodes.push(`
-          <g class="hf-node ${w ? 'is-link' : ''}" ${openAttr} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcTip)}" data-tip-zh="${escAttr(clickHint)}" data-tip-en="${escAttr(clickHint)}">
-            <rect x="330" y="${y - 12}" width="210" height="24" rx="4" fill="${c.fill}" stroke="${c.border}" stroke-width="1.1"/>
-            <circle cx="342" cy="${y}" r="3.2" fill="${c.bright}"/>
-            <text x="351" y="${y + 4.2}" font-size="12" font-weight="600" fill="${c.ink}">${E(isEn() ? r.en : r.zh)}</text>
-            <text x="${w ? 521 : 532}" y="${y + 4.2}" text-anchor="end" class="history-ipa" font-family="var(--ipa-font)" font-size="13" fill="#2c2220">${E(val)}</text>
-            ${w ? `<text x="534" y="${y + 3.8}" text-anchor="end" font-size="10.5" fill="${c.ink}">↗</text>` : ''}
-          </g>
-        `);
+        paths.push(`<path d="${curve(sX + sW, southY, leafX, y)}" fill="none" stroke="${c.bright}" stroke-width="1.25" opacity="0.55"/>`);
+        pushLeaf(lf, y, c);
       });
     }
 
-    return `<div class="history-flow-wrap"><svg viewBox="0 0 550 ${H}">${paths.join('')}${nodes.join('')}</svg></div>`;
+    return `<div class="history-flow-wrap"><svg viewBox="0 0 ${W} ${H}">${paths.join('')}${nodes.join('')}</svg></div>`;
   }
 
   function renderDetailModeTabs() {
@@ -1166,9 +1456,10 @@ window.HistoryPage = (() => {
       const bodyHTML = ui.detailMode === 'flow'
         ? renderEntryFlowSVG(linkedPbz, r, rows)
         : renderUnifiedDialectTable(linkedPbz, r, rows);
+      const titleHTML = linkedPbz?.en ? bi(E(r.zh), E(linkedPbz.en)) : E(r.zh);
       return `
         <div data-ui-content>
-          <div class="row"><h2 class="grow">${E(r.zh)}</h2><span class="pill">${E(r.id)}</span></div>
+          <div class="row"><h2 class="grow">${titleHTML}</h2><span class="pill">${E(r.id)}</span></div>
           ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${E(r.nt)}</p>` : ''}
           ${renderDetailModeTabs()}
           ${bodyHTML}
@@ -1180,10 +1471,10 @@ window.HistoryPage = (() => {
     const bodyHTML = ui.detailMode === 'flow'
       ? renderEntryFlowSVG(r, null, rows)
       : renderUnifiedDialectTable(r, null, rows);
+    const titleHTML = r.en ? bi(E(r.zh || r.en), E(r.en)) : E(r.zh || '');
 
     return `
-      <div class="row"><h2 class="grow">${E(r.zh || r.en)}</h2>${r.no ? `<span class="pill">#${E(r.no)}</span>` : ''}</div>
-      ${r.en ? `<p class="sub" style="margin:2px 0 6px">${E(r.en)}</p>` : ''}
+      <div class="row" data-ui-content><h2 class="grow">${titleHTML}</h2>${r.no ? `<span class="pill">#${E(r.no)}</span>` : ''}</div>
       ${(r.reasonZh || r.reasonEn) ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px" data-ui-content>${bi(E(r.reasonZh), E(r.reasonEn))}</p>` : ''}
       ${renderDetailModeTabs()}
       ${bodyHTML}
@@ -1207,7 +1498,8 @@ window.HistoryPage = (() => {
     const orig = target.dataset.tipOrig || '';
     const reason = isEn() ? (target.dataset.tipEn || target.dataset.tipZh || '') : (target.dataset.tipZh || '');
     if (!orig && !reason) return;
-    tip.innerHTML = `${orig ? `<div class="history-tooltip-orig">${E(orig)}</div>` : ''}${reason ? `<p class="history-tooltip-reason">${E(reason)}</p>` : ''}`;
+    const origHTML = /[ᴬᴮᶜ]/.test(orig) ? reconstructionForm(orig) : E(orig);
+    tip.innerHTML = `${orig ? `<div class="history-tooltip-orig">${origHTML}</div>` : ''}${reason ? `<p class="history-tooltip-reason">${E(reason)}</p>` : ''}`;
     tip.classList.add('visible');
     const rect = target.getBoundingClientRect();
     const tw = tip.offsetWidth, th = tip.offsetHeight;
