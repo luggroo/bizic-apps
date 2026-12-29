@@ -621,8 +621,10 @@ const server=http.createServer((req,res)=>{
   await p.locator('dialog[open] .history-flow-wrap').waitFor();
   assert.equal(await p.evaluate(()=>D.words.length),0,'a comparison opens without the dictionary index');
   assert(!requests.some(url=>/word-search|brassett-grammar\.js|grammar-data\.js|grammar-dialects\.js|ui-translations\.js/.test(url)),'Chinese comparison browsing avoids dictionary and grammar payloads');
-  await p.locator('[data-comparison-words]').click();await p.waitForFunction(count=>D.words.length===count,wordCount);await p.locator('dialog[open] .history-flow-wrap').waitFor();
-  assert.equal(requests.filter(url=>/word-search-(?:first|rest)\./.test(url)).length,2,'related dictionary links load only on request');await p.close();
+  assert.equal(await p.locator('[data-comparison-words]').count(),0,'no manual dictionary-links button is needed');
+  assert(await p.locator('dialog[open] .hf-node.is-link[data-open]').count()>0,'precomputed clickable word links render immediately in flow mode');
+  await p.locator('dialog[open] .hf-node.is-link[data-open]').first().click();
+  await p.waitForSelector('dialog[open] h1.word');await p.close();
 
   p=await page();requests=[];p.on('request',r=>requests.push(r.url()));let proseAttempts=0;
   await p.route('**/grammar-reviewed-i18n.js*',route=>++proseAttempts===1?route.fulfill({status:503,body:'busy'}):route.continue());

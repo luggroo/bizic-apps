@@ -919,6 +919,8 @@ window.HistoryPage = (() => {
 
     const wordsByLoc = new Map();
     const wordsReady = Array.isArray(D.words) && D.words.length && !wordIndexPartial();
+    const entryKey = pntRec?.id || pbzRec?.id || '';
+    const precomputed = entryKey && typeof window !== 'undefined' && window.HISTORY_WORD_LINKS ? window.HISTORY_WORD_LINKS[entryKey] : null;
     if (wordsReady) {
       const enNorm = glossEn ? normalize(glossEn) : '';
       const zhNorm = glossZh ? historicalSimplify(normalize(glossZh)) : '';
@@ -952,6 +954,10 @@ window.HistoryPage = (() => {
         const bucket = wordsByLoc.get(h.loc);
         if (!bucket.some(x => x.id === h.w.id) && bucket.length < 3) bucket.push(h.w);
       }
+    } else if (precomputed) {
+      for (const [loc, tuples] of Object.entries(precomputed)) {
+        wordsByLoc.set(loc, tuples.map(([id, head]) => ({ id, _precomputedHead: head })));
+      }
     }
 
     const rows = [];
@@ -962,6 +968,10 @@ window.HistoryPage = (() => {
       rows.push({ ...meta, paper, words: matchedWords });
     }
     return rows;
+  }
+
+  function wordLinkLabel(w) {
+    return w?._precomputedHead !== undefined ? w._precomputedHead : notationHead(w);
   }
 
   function renderUnifiedDialectTable(pbzRec, pntRec, rows) {
@@ -999,7 +1009,7 @@ window.HistoryPage = (() => {
         const firstWord = row.words[0];
         if (firstWord) {
           const extras = row.words.slice(1).map(w =>
-            `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(notationHead(w))}<span class="hd-link-icon">↗</span></button>`
+            `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(wordLinkLabel(w))}<span class="hd-link-icon">↗</span></button>`
           ).join('');
           cellHTML = `<button type="button" class="hd-link history-ipa" style="white-space:pre-wrap" data-open="${E(firstWord.id)}" data-rev-tip="1" data-tip-orig="${escAttr(isEn() ? row.paper.sourceEn : row.paper.sourceZh)}" data-tip-zh="${escAttr(t('点击查看网站词条', 'Open dictionary entry'))}" data-tip-en="Open dictionary entry">${E(row.paper.val)}<span class="hd-link-icon">↗</span></button>${extras ? `<span class="hd-extra-links">${extras}</span>` : ''}`;
         } else {
@@ -1007,7 +1017,7 @@ window.HistoryPage = (() => {
         }
       } else if (row.words.length) {
         cellHTML = row.words.map(w =>
-          `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(notationHead(w))}<span class="hd-link-icon">↗</span></button>`
+          `<button type="button" class="hd-link history-ipa" data-open="${E(w.id)}">${E(wordLinkLabel(w))}<span class="hd-link-icon">↗</span></button>`
         ).join(' · ');
       }
 
@@ -1068,7 +1078,7 @@ window.HistoryPage = (() => {
         const y = 14 + idx * rowH + rowH / 2;
         const c = GROUP_COLORS[r.group];
         paths.push(`<path d="${curve(pntX + pntW, pntY, 330, y)}" fill="none" stroke="${c.bright}" stroke-width="1.25" opacity="0.55"/>`);
-        const val = (r.paper ? r.paper.val : notationHead(r.words[0])).split('\n')[0];
+        const val = (r.paper ? r.paper.val : wordLinkLabel(r.words[0])).split('\n')[0];
         const srcTip = r.paper
           ? `${isEn() ? r.paper.sourceEn : r.paper.sourceZh}`
           : (r.words[0]?.dialect || t('网站词典', 'Dictionary'));
@@ -1101,7 +1111,7 @@ window.HistoryPage = (() => {
         const y = 14 + north.length * rowH + gapBetween + idx * rowH + rowH / 2;
         const c = GROUP_COLORS.south;
         paths.push(`<path d="${curve(sX + sW, southY, 330, y)}" fill="none" stroke="${c.bright}" stroke-width="1.25" opacity="0.55"/>`);
-        const val = (r.paper ? r.paper.val : notationHead(r.words[0])).split('\n')[0];
+        const val = (r.paper ? r.paper.val : wordLinkLabel(r.words[0])).split('\n')[0];
         const srcTip = r.paper
           ? `${isEn() ? r.paper.sourceEn : r.paper.sourceZh}`
           : (r.words[0]?.dialect || t('网站词典', 'Dictionary'));
@@ -1158,7 +1168,6 @@ window.HistoryPage = (() => {
           ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${E(r.nt)}</p>` : ''}
           ${renderDetailModeTabs()}
           ${bodyHTML}
-          ${(!D.words?.length || wordIndexPartial()) ? `<button data-comparison-words="${E(r.id)}">${bi('载入词典链接', 'Load dictionary links')}</button>` : ''}
         </div>
       `;
     }
@@ -1174,7 +1183,6 @@ window.HistoryPage = (() => {
       ${(r.reasonZh || r.reasonEn) ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px" data-ui-content>${bi(E(r.reasonZh), E(r.reasonEn))}</p>` : ''}
       ${renderDetailModeTabs()}
       ${bodyHTML}
-      ${(!D.words?.length || wordIndexPartial()) ? `<button data-comparison-words="${E(r.id)}">${bi('载入词典链接', 'Load dictionary links')}</button>` : ''}
     `;
   }
 
