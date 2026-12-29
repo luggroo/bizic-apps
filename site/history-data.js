@@ -819,9 +819,9 @@ window.HISTORY_REVISIONS = (() => {
   // 46 newly established / reconstructed Northern–Southern cognate sets (2026)
   const PBZ_NEW_COGNATES = [
     // Low & Mid Rhymes (22 sets)
-    { id:'pbz-new-01', no:'新增 01', proto:'*gɑ²', zh:'傻、痴', en:'foolish', rhyme:'*ɑ', reflexes:{'坡脚词典':'ka²¹','下都':'go³⁵','语保潭溪':'go³⁵'} },
-    { id:'pbz-new-02', no:'新增 02', proto:'*-bɑ¹ᴹ', zh:'臂 : 大腿', en:'arm : thigh', rhyme:'*ɑ', reflexes:{'多谷':'-pa⁴⁴','婆落寨':'-bo³³'}, noteZh:'身体部位词交叉比对：多谷“臂”不送气 -pa⁴⁴ 对婆落寨“大腿”-bo³³。', noteEn:'Cross-matched anatomical final: Duogu “arm” -pa⁴⁴ vs. Poluozhai “thigh” -bo³³.' },
-    { id:'pbz-new-03', no:'新增 03', proto:'*-pʰɑᵀ', zh:'腿脚 : 臂', en:'leg/foot : arm', rhyme:'*ɑ', reflexes:{'多谷':'-pʰa²¹','婆落寨':'-pʰo²¹'}, noteZh:'与新增 02 互补交叉：多谷“腿脚”-pʰa²¹ 对婆落寨“臂”-pʰo²¹。', noteEn:'Complementary cross-match with New 02: Duogu “leg” -pʰa²¹ vs. Poluozhai “arm” -pʰo²¹.' },
+    { id:'pbz-new-01', no:'新增 01', proto:'*gɑ²', zh:'傻、痴', en:'foolish', rhyme:'*ɑ', pnt:'*gaᴮ', reflexes:{'坡脚词典':'ka²¹','下都':'go³⁵','语保潭溪':'go³⁵'} },
+    { id:'pbz-new-02', no:'新增 02', proto:'*-bɑ¹ᴹ', zh:'臂 : 大腿', en:'arm : thigh', rhyme:'*ɑ', pnt:'*-baᴬ', reflexes:{'多谷':'-pa⁴⁴','婆落寨':'-bo³³'}, noteZh:'身体部位词交叉比对：多谷“臂”不送气 -pa⁴⁴ 对婆落寨“大腿”-bo³³。', noteEn:'Cross-matched anatomical final: Duogu “arm” -pa⁴⁴ vs. Poluozhai “thigh” -bo³³.' },
+    { id:'pbz-new-03', no:'新增 03', proto:'*-pʰɑᵀ', zh:'腿脚 : 臂', en:'leg/foot : arm', rhyme:'*ɑ', pnt:'*-pʰaᴮ', reflexes:{'多谷':'-pʰa²¹','婆落寨':'-pʰo²¹'}, noteZh:'与新增 02 互补交叉：多谷“腿脚”-pʰa²¹ 对婆落寨“臂”-pʰo²¹。', noteEn:'Complementary cross-match with New 02: Duogu “leg” -pʰa²¹ vs. Poluozhai “arm” -pʰo²¹.' },
     { id:'pbz-new-04', no:'新增 04', proto:'*ɹɑᵀ', zh:'扇风、扇翅', en:'to fan, flap wings', rhyme:'*ɑ', pnt:'*zaᴬ', reflexes:{'他砂词典':'za⁵³','坡脚词典':'za⁵³','向亮南部':'zo³⁵'} },
     { id:'pbz-new-05', no:'新增 05', proto:'*kɑ-tɕe?', zh:'茄子', en:'eggplant', rhyme:'*ɑ', reflexes:{'他砂词典':'kʰa⁵⁵-','坡脚词典':'kʰa⁵³tɕʰie⁵³tɕʰi⁵³','多谷':'kʰa⁴⁴tɕʰie⁵³-','下都':'ko³³tɕie⁵⁵','婆落寨':'ko¹³tɕie⁵³'}, noteZh:'北部 kʰ、tɕʰ 对南部 k、tɕ 同于“青蛙”（或涉送气同化）。', noteEn:'Northern kʰ-, tɕʰ- : Southern k-, tɕ- parallels “frog” (possible aspiration assimilation).' },
     { id:'pbz-new-06', no:'新增 06', proto:'*bɑ²', zh:'山坡', en:'slope', rhyme:'*ɑ', reflexes:{'他砂词典':'pa²¹','坡脚词典':'pa²¹','语保潭溪':'bo³⁵','婆落寨':'bo¹³'} },
@@ -829,15 +829,15 @@ window.HISTORY_REVISIONS = (() => {
     { id:'pbz-new-08', no:'新增 08', proto:'*-tæ¹ᴴ?', zh:'前肢 : 翅、鳍', en:'forelimb : wing, fin', rhyme:'*æ', reflexes:{'他砂词典':'tɕiɛ³⁵ta⁵⁵','保靖':'tɕie³⁵ta⁵⁵','下都':'tɕie¹³ta⁵⁵'}, noteZh:'首节见原 #46“手”，此处补拟末节。', noteEn:'First syllable belongs to #46 “hand”; final syllable reconstructed here.' },
     { id:'pbz-new-09', no:'新增 09', proto:'*kæᵀ-tɕiC?ᵀ-bɑ²', zh:'青蛙、蝌蚪', en:'frog, tadpole', rhyme:'*æ', reflexes:{'坡脚词典':'kʰa⁵³tɕʰie²¹pa²¹','小龙热':'kʰa⁵⁵tɕʰe²¹pa²¹','下都':'ka²¹tɕi²¹po³⁵','语保潭溪':'ka²¹tɕi²¹po³⁵'}, noteZh:'原表 3-2 仅列南部，或为汉借但是符合南北对应规律；末节 pa²¹ 对 po³⁵ 规则，潭溪“蝌蚪”后加小称 -bie²¹。', noteEn:'Zhou Table 3-2 Southern only; possibly a Chinese loan yet follows regular N–S correspondences; Tanxi “tadpole” adds diminutive -bie²¹.' },
     { id:'pbz-new-10', no:'新增 10', proto:'*d[æ/ɤ]ᵀ', zh:'大前、后天', en:'2 days before/after', rhyme:'*æ', reflexes:{'他砂词典':'mi³⁵ta⁵⁵niɛ²¹','坡脚词典':'mi³⁵ta⁵³ni²¹','语保仙仁':'-ta⁵⁵-','语保潭溪':'a²¹de²¹niã³³'} },
-    { id:'pbz-new-11', no:'新增 11', proto:'*tsʰæ-g[u/ɯ]?', zh:'螃蟹、蟛蜞', en:'crab', rhyme:'*æ', reflexes:{'坡脚词典':'tsʰa⁵³ku⁵³','下都':'tsʰa⁵⁵gu⁵⁵','语保潭溪':'tsʰa⁵⁵ku²¹'} },
+    { id:'pbz-new-11', no:'新增 11', proto:'*tsʰæ-g[u/ɯ]?', zh:'螃蟹、蟛蜞', en:'crab', rhyme:'*æ', pnt:'*tsʰaᴬ-guᴬ', reflexes:{'坡脚词典':'tsʰa⁵³ku⁵³','下都':'tsʰa⁵⁵gu⁵⁵','语保潭溪':'tsʰa⁵⁵ku²¹'} },
     { id:'pbz-new-12', no:'新增 12', proto:'*gɑC¹ᴴ', zh:'同伴、伙伴', en:'companion, partner', rhyme:'*ɑC', reflexes:{'他砂词典':'a³⁵ko⁵³','坡脚词典':'a³⁵kuo³⁵','语保龙山':'a²⁴kuo⁵⁵','语保潭溪':'a¹³ga⁵⁵'}, noteZh:'潭溪见语保 2337。', noteEn:'Tanxi Yubao 2337.' },
     { id:'pbz-new-13', no:'新增 13', proto:'*kʰɑC¹ᴴ?', zh:'困难', en:'difficult', rhyme:'*ɑC', reflexes:{'他砂词典':'kʰo⁵⁵kʰɨ⁵⁵','坡脚词典':'kʰo⁵³kʰi⁵³','语保龙山':'kʰo⁵⁵kʰɨ⁵⁵','下都':'kʰõ⁵⁵kʰi³³'}, noteZh:'李敬忠 p. 256 首节作 kʰõ⁵⁵，疑借汉语“困”，鼻化未解，不列为 *oC 例。', noteEn:'Li (2000, p. 256) kʰõ⁵⁵, likely borrowed from Chinese kùn with unexplained nasalization; excluded from *oC.' },
     { id:'pbz-new-14', no:'新增 14', proto:'*ɣe¹ᴴ', zh:'张、片（纸）', en:'CLF sheet (of paper)', rhyme:'*e', pnt:'*ɣiᴬ', reflexes:{'他砂词典':'ɣɨ⁵⁵','坡脚词典':'ɣi⁵³','多谷':'ɣɨ⁴⁴','下都':'gie⁵⁵','婆落寨':'ɣie⁵³'}, noteZh:'与 #2070“学”末节同呈多谷 ɣɨ⁴⁴ 对婆落寨 ɣie⁵³，共同确立 *ɣe¹ᴴ。', noteEn:'Matches #2070 “learn” (Duogu ɣɨ⁴⁴ vs. Poluozhai ɣie⁵³), jointly establishing *ɣe¹ᴴ.' },
     { id:'pbz-new-15', no:'新增 15', proto:'*tɕʰe²', zh:'嚼', en:'to chew', rhyme:'*e', reflexes:{'坡脚词典':'tɕʰie²¹','语保潭溪':'tɕʰe³⁵'}, noteZh:'南部保留塞擦音 tɕʰ-，与 #1054“碗”*tɕʰɑj²（南部塞化 tʰ-）构成最小对；借源待查。', noteEn:'Southern retains affricate tɕʰ-, contrasting with #1054 “bowl” *tɕʰɑj² (Southern stop tʰ-); loan status to check.' },
-    { id:'pbz-new-16', no:'新增 16', proto:'*ɣɤ¹ᴴ', zh:'针、针眼', en:'needle, eye of needle', rhyme:'*ɤ', reflexes:{'语保仙仁':'a⁵³ɣə³³','小龙热':'a⁵⁵ɣə⁵³','语保潭溪':'a¹³ɣe⁵⁵'} },
-    { id:'pbz-new-17', no:'新增 17', proto:'*dɤ[¹ᴴ/³]', zh:'腰、脊背', en:'waist, back', rhyme:'*ɤ', reflexes:{'他砂词典':'a⁵⁵tiɛ²¹','语保仙仁':'a⁵³ti³³','语保潭溪':'a¹³de⁵⁵'} },
+    { id:'pbz-new-16', no:'新增 16', proto:'*ɣɤ¹ᴴ', zh:'针、针眼', en:'needle, eye of needle', rhyme:'*ɤ', pnt:'*Øaᴬ-ɣɤᴬ', reflexes:{'语保仙仁':'a⁵³ɣə³³','小龙热':'a⁵⁵ɣə⁵³','语保潭溪':'a¹³ɣe⁵⁵'} },
+    { id:'pbz-new-17', no:'新增 17', proto:'*dɤ[¹ᴴ/³]', zh:'腰、脊背', en:'waist, back', rhyme:'*ɤ', pnt:'*Øaᴬ-deᴮ', reflexes:{'他砂词典':'a⁵⁵tiɛ²¹','语保仙仁':'a⁵³ti³³','语保潭溪':'a¹³de⁵⁵'} },
     { id:'pbz-new-18', no:'新增 18', proto:'*tsʰɤ⁴', zh:'舀', en:'to ladle out', rhyme:'*ɤ', reflexes:{'他砂词典':'tsʰɤ³⁵','坡脚词典':'tsʰe³⁵','下都':'tsʰe²¹','语保潭溪':'-tsʰe²¹'}, noteZh:'与 #54“水”*tsʰɤ² 同声韵不同调。', noteEn:'Shares initial and rhyme with #54 “water” *tsʰɤ² but differs in tone.' },
-    { id:'pbz-new-19', no:'新增 19', proto:'*ɣɤ¹ᴴ', zh:'萎、瘦', en:'withered, thin', rhyme:'*ɤ', reflexes:{'他砂词典':'ɣɤ⁵⁵','坡脚词典':'ɣie⁵³','婆落寨':'ɣie⁵³','语保潭溪':'ɣe⁵⁵'} },
+    { id:'pbz-new-19', no:'新增 19', proto:'*ɣɤ¹ᴴ', zh:'萎、瘦', en:'withered, thin', rhyme:'*ɤ', pnt:'*ɣɤᴬ', reflexes:{'他砂词典':'ɣɤ⁵⁵','坡脚词典':'ɣie⁵³','婆落寨':'ɣie⁵³','语保潭溪':'ɣe⁵⁵'} },
     { id:'pbz-new-20', no:'新增 20', proto:'*-ɣɤᵀ', zh:'米', en:'husked rice', rhyme:'*ɤ', reflexes:{'他砂词典':'tsɿ²¹ɣɤ²¹','坡脚词典':'tsi²¹ɣie²¹','婆落寨':'si¹³ɣie⁵³','语保潭溪':'si¹³ɣe⁵⁵'} },
     { id:'pbz-new-21', no:'新增 21', proto:'*ɹɤ?ᵀ', zh:'脓', en:'pus', rhyme:'*ɤ', reflexes:{'他砂词典':'zɤ³⁵','坡脚词典':'ze³⁵','语保碗米坡':'zɤe³³-','语保潭溪':'zi¹³tsʰe³³-'} },
     { id:'pbz-new-22', no:'新增 22', proto:'*pɤ¹ᴴ', zh:'睾丸', en:'testicle', rhyme:'*ɤ', reflexes:{'他砂词典':'-pʰɤ⁵⁵-','坡脚词典':'-pʰe⁵³-','向亮北部':'le³⁵pʰɯe⁵⁵','下且己':'la³⁵pɯe⁵³'}, noteZh:'原表 1-11 仅列北部，此次补南部下且己对应。', noteEn:'Zhou Table 1-11 Northern only; Southern Xiaqieji cognate added here.' },
@@ -845,28 +845,28 @@ window.HISTORY_REVISIONS = (() => {
     // High, Checked & Nasal Rhymes (24 sets)
     { id:'pbz-new-23', no:'新增 23', proto:'*tsʰiC⁴?', zh:'放屁、响屁', en:'to fart', rhyme:'*iC', pnt:'*tsʰiᶜ', reflexes:{'他砂词典':'sɤ²¹tsʰɿ³⁵','语保仙仁':'sə³³tɕʰi³⁵','语保潭溪':'lɨ²¹tɕi²¹'}, noteZh:'南部不送气；北部龙山舌尖化对保靖舌面化，支持 PNT *tsʰi。', noteEn:'Southern unaspirated; Longshan apical vs. Baojing palatal supports PNT *tsʰi.' },
     { id:'pbz-new-24', no:'新增 24', proto:'*tsʰiC²?', zh:'一只 : 独眼', en:'single : one-eyed', rhyme:'*iC', reflexes:{'他砂词典':'tsʰɿ²¹','语保仙仁':'-tɕʰi⁵⁵','下都':'-tɕi³⁵','语保潭溪':'-tɕi³⁵'}, noteZh:'南部不送气。', noteEn:'Unaspirated in Southern Tujia.' },
-    { id:'pbz-new-25', no:'新增 25', proto:'*b[o/oC]ᵀ', zh:'疙瘩、疮', en:'boil, sore', rhyme:'*o', reflexes:{'他砂词典':'pu²¹sɿ²¹','坡脚词典':'pu²¹si²¹','下都':'tso²¹bo²¹','向亮南部':'tsʰo²¹bu²¹','语保潭溪':'-bo²¹'}, noteZh:'南部向亮（117、978）记 bu、李敬忠（pp. 196–197）记 bo，暂记两可。', noteEn:'Xiang (117, 978) writes bu while Li (pp. 196–197) writes bo; provisionally written *b[o/oC]ᵀ.' },
+    { id:'pbz-new-25', no:'新增 25', proto:'*b[o/oC]ᵀ', zh:'疙瘩、疮', en:'boil, sore', rhyme:'*o', pnt:'*buᴮ-sɿᴮ', reflexes:{'他砂词典':'pu²¹sɿ²¹','坡脚词典':'pu²¹si²¹','下都':'tso²¹bo²¹','向亮南部':'tsʰo²¹bu²¹','语保潭溪':'-bo²¹'}, noteZh:'南部向亮（117、978）记 bu、李敬忠（pp. 196–197）记 bo，暂记两可。', noteEn:'Xiang (117, 978) writes bu while Li (pp. 196–197) writes bo; provisionally written *b[o/oC]ᵀ.' },
     { id:'pbz-new-26', no:'新增 26', proto:'*moC¹ᴹ', zh:'朋友、亲戚', en:'friend, kin', rhyme:'*oC', reflexes:{'他砂词典':'mu-','坡脚词典':'mu⁵³ni²¹','语保龙山':'mu⁵⁵ȵi²²','下都':'la³³mo³³','婆落寨':'na³³mo³³','语保潭溪':'a³³mo³³'}, noteZh:'向亮（189、229）与李敬忠（pp. 199、202）均记 mo，支持 *oC。', noteEn:'Both Xiang (189, 229) and Li (pp. 199, 202) record mo, supporting *oC.' },
-    { id:'pbz-new-27', no:'新增 27', proto:'*soC³', zh:'饭勺 : 水瓢', en:'rice ladle : water dipper', rhyme:'*oC', reflexes:{'他砂词典':'pʰa²¹su³⁵','坡脚词典':'pʰa²¹su³⁵','语保龙山':'pʰa²¹su²⁴','下都':'m̩²¹so⁵⁵','语保潭溪':'mo¹³so⁵⁵'}, noteZh:'末节 su³⁵ 对 so⁵⁵ 韵母同“龙”、升调对高调合第三调；向亮（471）与李敬忠（p. 214）均记 so。', noteEn:'Final su³⁵ vs. so⁵⁵ matches “dragon” in rhyme and Tone 3 (rising : high); both Xiang and Li record so.' },
+    { id:'pbz-new-27', no:'新增 27', proto:'*soC³', zh:'饭勺 : 水瓢', en:'rice ladle : water dipper', rhyme:'*oC', pnt:'*pʰaᴮ-suᶜ', reflexes:{'他砂词典':'pʰa²¹su³⁵','坡脚词典':'pʰa²¹su³⁵','语保龙山':'pʰa²¹su²⁴','下都':'m̩²¹so⁵⁵','语保潭溪':'mo¹³so⁵⁵'}, noteZh:'末节 su³⁵ 对 so⁵⁵ 韵母同“龙”、升调对高调合第三调；向亮（471）与李敬忠（p. 214）均记 so。', noteEn:'Final su³⁵ vs. so⁵⁵ matches “dragon” in rhyme and Tone 3 (rising : high); both Xiang and Li record so.' },
     { id:'pbz-new-28', no:'新增 28', proto:'*pʰu⁴', zh:'薅、锄草', en:'to weed, hoe', rhyme:'*u', pnt:'*pʰɨᶜ', reflexes:{'他砂词典':'pʰɨ³⁵','坡脚词典':'pʰu³⁵','小龙热':'pʰu³⁵','婆落寨':'za⁵³pʰu²¹'} },
     { id:'pbz-new-29', no:'新增 29', proto:'*xu²', zh:'河沟 : 溪', en:'ditch : stream', rhyme:'*u', reflexes:{'他砂词典':'xu²¹pʰa²¹','坡脚词典':'xu²¹pʰa²¹','语保龙山':'ɸu²²pʰai²⁴','语保潭溪':'fu³⁵'} },
     { id:'pbz-new-30', no:'新增 30', proto:'*lu¹ᴸ', zh:'捞鱼、挽袖', en:'scoop fish, roll up sleeves', rhyme:'*u', reflexes:{'他砂词典':'lu⁵³∼lu⁵⁵','语保龙山':'lu⁵⁵','语保潭溪':'lu¹³'}, noteZh:'“挽袖”或涉汉语借词“撸、捋”。', noteEn:'“Roll up sleeves” may involve Chinese lū/luō.' },
     { id:'pbz-new-31', no:'新增 31', proto:'*buᵀ', zh:'摔跤、摔破', en:'to wrestle, fall/smash', rhyme:'*u', pnt:'*bɨᴮ', reflexes:{'他砂词典':'ta⁵⁵pɨ²¹','坡脚词典':'ta⁵³pu²¹','语保潭溪':'bu¹³'}, noteZh:'析出北部交互前缀 ta⁵³- 后词根 -pɨ²¹/-pu²¹ 对潭溪 bu¹³（北 21 对南 13 调类非常规）。', noteEn:'After removing reciprocal ta⁵³-, root -pɨ²¹/-pu²¹ matches Tanxi bu¹³ (non-regular tone correspondence).' },
     { id:'pbz-new-32', no:'新增 32', proto:'*kɯ⁴-', zh:'掐、弯缩', en:'to pinch, bend/shrink', rhyme:'*ɯ', reflexes:{'他砂词典':'kʰu³⁵su⁵⁵, kʰu³⁵tʰu⁵⁵','坡脚词典':'kʰu³⁵su³⁵','语保龙山':'kʰu²⁴su⁵⁵','语保潭溪':'kʉ²¹dzʉ¹³, kʉ³³dʉ³³'}, noteZh:'“掐”潭溪 0778、2669 均读 kʉ²¹dzʉ¹³，据此定第四调；末节对应不规则暂不拟。', noteEn:'Tanxi 0778/2669 “pinch” kʉ²¹dzʉ¹³ fixes Tone 4; irregular final syllables left unreconstructed.' },
-    { id:'pbz-new-33', no:'新增 33', proto:'*bɯᵀ', zh:'散开、崩缺', en:'to scatter, chip/collapse', rhyme:'*ɯ', reflexes:{'坡脚词典':'pu⁵³si²¹','语保潭溪':'bʉ²¹'}, noteZh:'他砂“松开”pu⁵⁵lo²¹ 读 u 不读 ɨ，证 PBz *ɯ 在他砂归 u。', noteEn:'Tasha “loosen” pu⁵⁵lo²¹ reads u (not ɨ), confirming PBz *ɯ > Tasha u.' },
+    { id:'pbz-new-33', no:'新增 33', proto:'*bɯᵀ', zh:'散开、崩缺', en:'to scatter, chip/collapse', rhyme:'*ɯ', pnt:'*buᴬ-sɿᴮ', reflexes:{'坡脚词典':'pu⁵³si²¹','语保潭溪':'bʉ²¹'}, noteZh:'他砂“松开”pu⁵⁵lo²¹ 读 u 不读 ɨ，证 PBz *ɯ 在他砂归 u。', noteEn:'Tasha “loosen” pu⁵⁵lo²¹ reads u (not ɨ), confirming PBz *ɯ > Tasha u.' },
     { id:'pbz-new-34', no:'新增 34', proto:'*tʰɯᵀ', zh:'读', en:'to read', rhyme:'*ɯ', reflexes:{'他砂词典':'tʰu⁵⁵','坡脚词典':'tʰu⁵³','语保龙山':'tʰu⁵⁵','语保潭溪':'-tʰʉ²¹'} },
     { id:'pbz-new-35', no:'新增 35', proto:'*mu[ŋ]⁴', zh:'棵、根（量）', en:'CLF (plant)', rhyme:'*uŋ', reflexes:{'多谷':'mũ⁴⁴','婆落寨':'mu²¹'} },
-    { id:'pbz-new-36', no:'新增 36', proto:'*duŋ¹ᴸ', zh:'过水、蘸 : 浸', en:'rinse/dip : soak', rhyme:'*uŋ', reflexes:{'他砂词典':'tũ⁵³','坡脚词典':'-tuŋ⁵³','语保潭溪':'dʉ¹³'} },
-    { id:'pbz-new-37', no:'新增 37', proto:'*pʰuŋ?ᵀ', zh:'一摊、一泡', en:'CLF (puddle)', rhyme:'*uŋ', reflexes:{'向亮北部':'pʰoŋ³⁵','下且己':'pʰo⁵³'} },
+    { id:'pbz-new-36', no:'新增 36', proto:'*duŋ¹ᴸ', zh:'过水、蘸 : 浸', en:'rinse/dip : soak', rhyme:'*uŋ', pnt:'*duŋᴬ', reflexes:{'他砂词典':'tũ⁵³','坡脚词典':'-tuŋ⁵³','语保潭溪':'dʉ¹³'} },
+    { id:'pbz-new-37', no:'新增 37', proto:'*pʰuŋ?ᵀ', zh:'一摊、一泡', en:'CLF (puddle)', rhyme:'*uŋ', pnt:'*pʰuŋᶜ', reflexes:{'向亮北部':'pʰoŋ³⁵','下且己':'pʰo⁵³'} },
     { id:'pbz-new-38', no:'新增 38', proto:'*duŋ¹ᴹ?', zh:'柱子', en:'pillar', rhyme:'*uŋ', reflexes:{'语保龙山':'kʰa²¹tʰũ³⁵','语保潭溪':'tsu³⁵dʉ²¹ / tsu¹³dʉ³³'} },
     { id:'pbz-new-39', no:'新增 39', proto:'*nuŋ?ᵀ', zh:'浑、浊', en:'muddy, turbid', rhyme:'*uŋ', reflexes:{'坡脚词典':'nuŋ³⁵','语保仙仁':'ȵɔŋ³³','语保碗米坡':'nũ³³','语保潭溪':'niõ³³'} },
     { id:'pbz-new-40', no:'新增 40', proto:'*-di¹ᴴ', zh:'趋向“来”', en:'venitive “-come”', rhyme:'*i', reflexes:{'他砂词典':'-ti⁵⁵','下都':'-di⁵⁵'}, noteZh:'可参 #2029“前”*di¹ᴴ。', noteEn:'Compare #2029 “front” *di¹ᴴ.' },
     { id:'pbz-new-41', no:'新增 41', proto:'*mi³', zh:'脚印、手印', en:'footprint, handprint', rhyme:'*i', reflexes:{'他砂词典':'tɕi²¹mi³⁵','坡脚词典':'tɕi²¹mi³⁵','语保龙山':'tɕi²²mi²⁴','语保潭溪':'dʑĩ¹³mi⁵⁵'} },
     { id:'pbz-new-42', no:'新增 42', proto:'*dʑi¹ᴸ', zh:'骑马', en:'to ride (horse)', rhyme:'*i', reflexes:{'他砂词典':'tɕi²¹','坡脚词典':'tɕi⁵³','语保龙山':'tɕi⁵⁵','语保潭溪':'mo²¹dʑi¹³'}, noteZh:'北部似较早借词、南部或近借，但龙山 tɕi⁵⁵ 对潭溪 dʑi¹³ 仍合规则。', noteEn:'Possibly an older loan in North and newer in South, yet Longshan tɕi⁵⁵ : Tanxi dʑi¹³ is regular.' },
     { id:'pbz-new-43', no:'新增 43', proto:'*si?ᵀ', zh:'醒', en:'to wake up', rhyme:'*i', reflexes:{'他砂词典':'niɛ³⁵sɿ⁵⁵','坡脚词典':'nie³⁵si³⁵','语保龙山':'ne³⁵si³⁵','语保潭溪':'nie²¹ɕi³⁵'} },
-    { id:'pbz-new-44', no:'新增 44', proto:'*sɿ⁴', zh:'气、气息', en:'breath, air', rhyme:'*ɿ', reflexes:{'向亮北部':'sɿ³⁵sɿ⁵³','向亮南部':'sɿ²¹sɿ³¹'} },
+    { id:'pbz-new-44', no:'新增 44', proto:'*sɿ⁴', zh:'气、气息', en:'breath, air', rhyme:'*ɿ', pnt:'*sɿᶜ', reflexes:{'向亮北部':'sɿ³⁵sɿ⁵³','向亮南部':'sɿ²¹sɿ³¹'} },
     { id:'pbz-new-45', no:'新增 45', proto:'*sɿ⁴?', zh:'纱 : 绳', en:'yarn : rope', rhyme:'*ɿ', reflexes:{'他砂词典':'tsɿ³⁵la⁵⁵','下都':'si²¹lo⁵⁵'}, noteZh:'末节参 #2008。', noteEn:'For final syllable, cf. #2008.' },
-    { id:'pbz-new-46', no:'新增 46', proto:'*sɿᵀ', zh:'青苔', en:'moss', rhyme:'*ɿ', reflexes:{'语保仙仁':'laŋ³³sɿ³³','语保龙山':'a²¹sɿ²¹','语保潭溪':'la¹³si³³'}, noteZh:'只比末节。', noteEn:'Compares final syllable only.' }
+    { id:'pbz-new-46', no:'新增 46', proto:'*sɿᵀ', zh:'青苔', en:'moss', rhyme:'*ɿ', pnt:'*-sɿᴮ', reflexes:{'语保仙仁':'laŋ³³sɿ³³','语保龙山':'a²¹sɿ²¹','语保潭溪':'la¹³si³³'}, noteZh:'只比末节。', noteEn:'Compares final syllable only.' }
   ];
 
   // Representative Proto-Northern Tujia (PNT) reconstructions from PNT-Long (2,207-set study)
@@ -997,6 +997,23 @@ window.HISTORY_REVISIONS = (() => {
     return 'other';
   }
 
+  // Derived PNT forms for PBz entries not present in PNT-2207 (keeps revStatus unchanged)
+  const PBZ_PNT_FALLBACKS = {
+    '2': '*daᴬ', '3': '*daᶜ', '29': '*dɔᴮ', '45': '*ɕeᴮ', '47': '*beᴮ',
+    '59': '*bɤᴮ', '62': '*xɤᴮ', '87': '*biᴮ', '97': '*miᴮ', '105': '*tɕʰiᶜ',
+    '142': '*Øuᴮ', '1013': '*pʰaᴬ', '1014': '*pʰaᶜ-ȵiᴬ', '1023': '*tʰaᶜ',
+    '1033': '*kʰɤᴮ', '1042': '*tsʰɤᴬ', '1056': '*pʰiᴬ', '1076': '*tʰiᵀ',
+    '1084': '*Øiᴬ?', '1089': '*ȵeᶜ-dɔᴬ', '1095': '*tsʰɿᴬ', '1107': '*suᴬ',
+    '1111': '*Øaᴬ-Øuᴬ', '1116': '*suŋᴮ', '1120': '*-guᶜ', '?5': '*tʰuᴬ',
+    '?7': '*tʰuŋᴬ', '?8': '*ɣɤᴮ', '?9': '*dzuᶜ',
+    '2029–2030': '*diᴬ-gaᴮ', '2041–2042': '*kʰuᶜ-luᴬ',
+    '2057–2058': '*Øaᴬ-saᴬ', '2111–2112': '*buᴬ-sɤᴬ'
+  };
+  const PBZ_NORTH_EXTRA = {
+    '2041–2042': { '坡脚词典': 'kʰu³⁵lu⁵³lu²¹' },
+    '?7': { '坡脚词典': 'tʰuŋ⁵³' }
+  };
+
   // Enrich D.reconstructions in place with 2026 revisions + 46 new cognates (idempotent)
   function applyRevisions(data) {
     if (!data || !Array.isArray(data.reconstructions) || data._pbzRevisionsApplied) return;
@@ -1005,12 +1022,16 @@ window.HISTORY_REVISIONS = (() => {
       const rev = PBZ_REVISIONS[no];
       const origProto = String(r.proto || '');
       const normOrig = normProto(origProto);
+      const fallbackPnt = PBZ_PNT_FALLBACKS[no] || '';
+      const fallbackExtra = PBZ_NORTH_EXTRA[no] || null;
       if (!rev) {
         return {
           ...r,
           origProto,
           proto: normOrig || origProto,
           revStatus: 'unchanged',
+          pnt: fallbackPnt,
+          extraReflexes: fallbackExtra,
           rhymeGroup: inferRhyme(normOrig)
         };
       }
@@ -1036,8 +1057,8 @@ window.HISTORY_REVISIONS = (() => {
         glossChanged,
         reasonZh: rev.reasonZh || '',
         reasonEn: rev.reasonEn || '',
-        extraReflexes: rev.extraReflexes || null,
-        pnt: rev.pnt || '',
+        extraReflexes: rev.extraReflexes || fallbackExtra,
+        pnt: rev.pnt || fallbackPnt,
         rhymeGroup: rev.status === 'withdrawn' ? inferRhyme(normOrig) : inferRhyme(nextProto)
       };
     });
