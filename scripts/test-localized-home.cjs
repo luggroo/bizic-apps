@@ -129,6 +129,18 @@ let server,base=process.env.BASE_URL;
    await p.locator('[data-ui-language-link=en]').click();await p.waitForSelector('.word-card');await ready(p);
    assert.equal(await p.evaluate(()=>state.q),'吃');assert.equal(await p.evaluate(()=>TujiaUI.language),'en');
    const knowledge=p.locator('aside>nav>[data-view=knowledge]'),submenu=p.locator('#knowledge-nav');
+   const checkEqualNav=async()=>{
+    assert(await p.evaluate(()=>{
+     const items=[...document.querySelectorAll('aside>nav>button,aside>nav>a')];
+     const widths=items.map(el=>el.getBoundingClientRect().width);
+     const knowledge=items.find(el=>el.dataset.view==='knowledge');
+     return widths.length===7 && widths.every(w=>w>0&&Math.abs(w-widths[0])<1)
+      && ['none','normal'].includes(getComputedStyle(knowledge,'::after').content);
+    }),'desktop navigation entries are equally wide without a dropdown arrow');
+   };
+   await checkEqualNav();
+   await p.setViewportSize({width:1024,height:900});await checkEqualNav();
+   await p.setViewportSize({width:1280,height:900});
    await knowledge.hover();await submenu.waitFor({state:'visible'});
    assert.deepEqual(await submenu.locator('.ui-secondary').allTextContents(),['Reference grammar','Transliteration guide','Historical comparison']);
    await knowledge.press('ArrowDown');assert.equal(await submenu.locator('a').first().evaluate(a=>a===document.activeElement),true);
@@ -143,6 +155,7 @@ let server,base=process.env.BASE_URL;
    }
    await p.selectOption('#ui-language','zh');await ready(p);await p.mouse.move(10,400);await knowledge.hover();await submenu.waitFor({state:'visible'});
    assert.deepEqual(await submenu.locator('.ui-secondary').allTextContents(),['参考语法','记音对应','历史比较']);
+   await checkEqualNav();
    await p.setViewportSize({width:390,height:844});await submenu.waitFor({state:'hidden'});
    assert.equal(await knowledge.getAttribute('aria-expanded'),null);
    await p.setViewportSize({width:1280,height:900});await p.selectOption('#ui-language','en');await ready(p);

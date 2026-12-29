@@ -117,10 +117,6 @@ body>aside>nav :is(button,a.nav-entry,a.nav-repo-link,summary) .bilingual-label>
 /* The overflow-scrolling top bar must not clip the reader submenu. */
 #knowledge-nav {display:none}
 @media(min-width:901px) {
-  body>aside>nav>.knowledge-nav-trigger:after {
-    content:'';width:6px;height:6px;margin:0 1px 3px 7px;
-    border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)
-  }
   #knowledge-nav:not([hidden]) {
     display:flex;flex-direction:column;position:fixed;z-index:2;
     min-width:190px;max-width:calc(100vw - 16px);padding:5px 0;
@@ -299,7 +295,14 @@ html[lang=en] body>aside>nav :is(button,a.nav-entry,a.nav-repo-link,summary) .bi
     border-bottom:1px solid var(--line);overflow:visible
   }
   body>aside>.brand {display:flex;align-items:center;margin:0;padding:0;height:100%}
-  body>aside>nav,body>aside>nav#site-nav {flex:1 1 auto;min-width:0;height:100%;padding:0}
+  body>aside>nav,body>aside>nav#site-nav {flex:1 1 auto;min-width:0;height:100%;padding:0;gap:4px}
+  /* Give every primary navigation entry the same width, even when the top bar scrolls. */
+  body>aside>nav>:is(button,a.nav-entry,a.nav-repo-link) {
+    flex:1 0 96px;min-width:0;max-width:128px;padding:0 4px;text-align:center
+  }
+  html[lang=en] body>aside>nav>:is(button,a.nav-entry,a.nav-repo-link) {flex-basis:108px}
+  body>aside>nav>:is(button,a)>.bilingual-label {align-items:center}
+  body>aside>nav>:is(button,a)>.bilingual-label>* {white-space:normal;text-wrap:balance}
   body>aside~.shell {
     margin:0;padding-top:calc(var(--mast) + var(--strip));
     background:var(--bg);border:0;border-radius:0;box-shadow:none;min-height:100dvh

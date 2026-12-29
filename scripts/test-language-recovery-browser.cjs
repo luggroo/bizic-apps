@@ -79,7 +79,7 @@ let server,base=process.env.BASE_URL;
    let release;const gate=new Promise(resolve=>{release=resolve});
    await p.route('**/grammar-reviewed-i18n.js*',async route=>{await gate;await route.fulfill({status:503,body:'busy'});});
    await p.evaluate(()=>{window.pendingLanguage=TujiaUI.setLanguage('en')});
-   await selectTab(p,view);await p.waitForSelector(view==='history'?'#history-lexicon':'.corpus-card');
+   await selectTab(p,view);await p.waitForSelector(view==='history'?'#history-lexicon .h-gloss-btn:visible':'.corpus-card');
    release();await p.evaluate(()=>window.pendingLanguage);
    assert.equal(await p.evaluate(()=>state.view),view);assert.equal(await p.evaluate(()=>TujiaUI.language),'en');
    assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');assert.equal(new URL(p.url()).searchParams.get('lang'),'en');
