@@ -190,9 +190,7 @@ function wordCardNotation(w,pos=''){
  if(!head)return title;
  // Prefer the same regional reading as the detail heading. Source records
  // without a convertible spelling keep a single attested pronunciation.
- const mode=isSouthernWord(w)?southernDisplay:spellingDisplay;
- const cached=typeof w._cardIPA==='string'?w._cardIPA:w._cardIPA?.[mode];
- const main=cached??((typeof entryPronunciation==='function'&&typeof ENTRY_PHONES!=='undefined'&&entryPronunciation(w,values))||defaultWordIPA(w));
+ const main=(typeof entryPronunciation==='function'&&typeof ENTRY_PHONES!=='undefined'&&entryPronunciation(w,values))||defaultWordIPA(w);
  if(!main)return title;
  const ipa=main.split(/[~～/／]/u).find(p=>p.trim());
  return ipa?title+`<span class="word-ipa" data-script="ipa">${ipaReadingHTML(ipa)}${formHeadwordHTML(w,ipa)}</span>`:title;

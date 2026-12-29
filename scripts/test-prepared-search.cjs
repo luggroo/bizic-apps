@@ -163,12 +163,8 @@ for(let i=0;i<fullWords.length;i++){
  for(const mode of ['accent',baseline.isSouthernWord(a)?'poj':'ye']){
   for(const c of [baseline,fast,compact]){c.mode=mode;vm.runInContext('spellingDisplay=mode;southernDisplay=mode;',c);}
   equal(baseline.notationHead(a),fast.notationHead(b),a.id+' '+mode);
-  // This comparison deliberately runs without the representative-reading table.
-  // The startup test separately compares every cached representative to the
-  // former runtime computation in a complete reader context.
-  const {_cardIPA:ignoredFast,...fallbackFast}=b,{_cardIPA:ignoredCompact,...fallbackCompact}=c;
-  equal(baseline.wordCardNotation(a),fast.wordCardNotation(fallbackFast),a.id+' '+mode+' loan shading and paired forms');
-  equal(baseline.wordTable([a]),compact.wordTable([fallbackCompact]),a.id+' '+mode+' compact card, loan shading and POS');
+  equal(baseline.wordCardNotation(a),fast.wordCardNotation(b),a.id+' '+mode+' loan shading and paired forms');
+  equal(baseline.wordTable([a]),compact.wordTable([c]),a.id+' '+mode+' compact card, loan shading and POS');
   equal(baseline.notationCells(a),fast.notationCells(b),a.id+' '+mode+' alternative loan shading');
  }
 }

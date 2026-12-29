@@ -65,4 +65,4 @@ node scripts/test-baojing-examples-browser.cjs build/web
 
 [Dictionary 的三部专著原始词表、对照例句和归并规则](https://github.com/luggroo/bizic-dictionary/tree/main/research/tujia-southern-books)由 Dictionary 维护。Apps 使用锁定版本的数据，并维护对应的南北部记音转换、南部调型变体展示和书页引用；北部比较词表的原始见证不会自动改变输入法候选词表。发布前运行 `node scripts/test-tujia-southern-books.cjs site`，检查三部来源、南部双套拼写、同源归并及 454 条例句。
 
-词典网页的 `homophone-search.js` 与列表代表音字段由 Apps 构建时从同一锁定的词库、同音组和已有读音函数生成。不新增需要人工维护的词库或方言标注，原始词条、见证、同音组与来源完整数据仍按原路径保留。
+词典网页的 `homophone-search.js`由 Apps 构建时从同一锁定的词库、同音组生成。不新增需要人工维护的词库或方言标注，原始词条、见证、同音组与来源完整数据仍按原路径保留。

@@ -39,12 +39,6 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
    ctx.mode=mode;vm.runInContext('spellingDisplay=mode;southernDisplay=mode;',ctx);
    mini._display[mode]=ctx.completeSpellings(w).map(v=>({text:v.text,loanRanges:ctx.spellingLoanRanges(w,v,mode),...(v.ambiguous?{ambiguous:true}:{}),...(v.ipaForms?{ipaForms:v.ipaForms}:{})}));
   }
-  const fallback=ctx.defaultWordIPA(mini);
-  const cardIPA=Object.fromEntries(Object.entries(mini._display).map(([mode,values])=>[mode,ctx.entryPronunciation(mini,values)||fallback]).filter(([,ipa])=>ipa!==fallback));
-  const readings=Object.values(cardIPA);
-  // The representative is normally shared by both spelling modes. Store it
-  // once; retain mode-specific overrides if a future spelling needs them.
-  if(readings.length)mini._cardIPA=readings.length===Object.keys(mini._display).length&&new Set(readings).size===1?readings[0]:cardIPA;
   mini._chunk=Math.floor(i/chunkSize);coreWords.push(mini);
  }
  vm.runInContext("spellingDisplay='accent';southernDisplay='accent';",ctx);

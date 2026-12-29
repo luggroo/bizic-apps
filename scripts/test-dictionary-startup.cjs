@@ -10,22 +10,22 @@ const create=()=>vm.createContext({console,URL,URLSearchParams,document:{addEven
 const run=(ctx,names)=>names.forEach(name=>vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name}));
 const light=create(),full=create();
 const display=['ipa-normalize.js','notation-ui.js','southern-notation.js','yubao.js'];
-const list=['semantic-categories.js','word-classes.js','word-index.js'];
+const list=['semantic-categories.js','word-classes.js','word-index.js','entry-pronunciations.js','word-entry.js'];
 run(light,[...display,...list,'homophone-search.js','homophones.js']);
-run(full,['notation-profiles.js',...display,'notation-pairs.js',...list,'homophone-groups.js','homophones.js','entry-pronunciations.js','word-entry.js']);
+run(full,['notation-profiles.js',...display,'notation-pairs.js',...list,'homophone-groups.js','homophones.js']);
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8').split("window.addEventListener('popstate'")[0];
 for(const [ctx,data] of [[light,home],[full,core]]){
  vm.runInContext(app,ctx);
  ctx.data=data;ctx.payload=packed;
  vm.runInContext("D=data;S=Object.fromEntries([...(D.sourceVariants||[]),...D.sources].map(s=>[s.id,s]));D={...D,...WordIndex.unpack(payload)};W=Object.fromEntries(D.words.map(w=>[w.id,w]));",ctx);
 }
-assert.equal(vm.runInContext("typeof NOTATION_CONFIG+' '+typeof ENTRY_PHONES+' '+typeof HOMOPHONE_GROUPS",light),'undefined undefined undefined');
+assert.equal(vm.runInContext("typeof NOTATION_CONFIG+' '+typeof HOMOPHONE_GROUPS",light),'undefined undefined');
 const plain=value=>JSON.parse(JSON.stringify(value));
 assert.deepEqual(plain(vm.runInContext('HOMOPHONE_SEARCH',light)),plain(vm.runInContext('homophoneSearchData(HOMOPHONE_GROUPS,ENTRY_VARIETIES)',full)));
 const words=vm.runInContext('D.words',light),complete=vm.runInContext('D.words',full);
 let count=0;
 for(const [i,w] of words.entries()){
- const { _cardIPA,...uncached}=complete[i];
+ const uncached=complete[i];
  assert.equal(w.id,uncached.id);
  assert.deepEqual([...light.dialectTags(w)],[...full.dialectTags(uncached)],w.id+' dialect');
  for(const mode of Object.keys(w._display)){
@@ -41,6 +41,6 @@ for(const mode of ['accent','ye','poj'])for(const dialect of ['','北部','龙�
  for(const q of queries){a.state.q=b.state.q=q;assert.equal(a.search(),b.search(),q+' '+mode+' '+dialect);}
 }
 // A later detail/notation route must register the identical full rule table.
-run(light,['notation-profiles.js','notation-pairs.js','homophone-groups.js','entry-pronunciations.js','word-entry.js']);
+run(light,['notation-profiles.js','notation-pairs.js','homophone-groups.js']);
 assert.deepEqual(plain(vm.runInContext('NOTATION_CONFIG',light)),plain(vm.runInContext('NOTATION_CONFIG',full)));
 console.log('PASS: '+count+' representative cards; '+words.length+' dialect tags; '+queries.length*18+' homophone query/mode/dialect combinations; identical deferred notation profiles.');

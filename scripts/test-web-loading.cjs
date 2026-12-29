@@ -40,7 +40,7 @@ const server=http.createServer((req,res)=>{
   {
    const phone=await page({isMobile:true,hasTouch:true});
    const requested=new Set();phone.on('request',r=>requested.add(new URL(r.url()).pathname));
-   const deferredAssets=['/homophone-groups.js','/entry-pronunciations.js','/notation-profiles.js','/prepared/catalogue.json.gz'];
+   const deferredAssets=['/homophone-groups.js','/notation-profiles.js','/prepared/catalogue.json.gz'];
    await phone.goto(base+'#words');
    const cards=phone.locator('#word-results .word-card-content');
    await cards.first().waitFor();
