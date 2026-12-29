@@ -62,3 +62,5 @@ Swift Package 和 Android、浏览器的候选均使用 `keyboard/shared/` 的 C
 ## 读本、发布与回退
 
 运行 `make offline` 导出读本。`make check-sync` 比较候选表、索引、读本及清单。核对打包内容见[离线读本](offline-reader.md)，资料版本和故障处理见 [Android 更新](offline-data-updates.md)。网站部署见 [Pages](../GITHUB_PAGES.md)。
+
+网站词典的轻量首屏只推迟完整记音规则注册。`notation-pairs.js` 在加载完整记音模块时执行同一套调查点注册函数，因此不改变输入法、离线读本或记音互转的规则。`test-dictionary-startup.cjs` 比较两种加载顺序产生的完整配置。

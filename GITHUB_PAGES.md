@@ -46,3 +46,17 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory production
 1. 核对 `main` 的提交和 [dictionary.lock.json](dictionary.lock.json)。合并或推送到 `main` 后，查看 [Actions](https://github.com/luggroo/bizic-apps/actions/workflows/pages.yml) 对应的自动运行；必须先通过构建、数据完整性、网站检索、浏览器及生产路径检查，再确认 `deploy` 作业成功。正式部署仅限 Apps 仓库、`main`、`www.tujia.biz`，并在部署前核对构建提交仍是最新 `main`。如遇更新的提交，旧构建停止发布，由新提交的自动运行负责部署。需要重试当前 `main` 时，也可手动勾选 `deploy`。
 2. 检查 [例句语料](https://www.tujia.biz/#corpus) 的《土家语课本》第四册（24 课、603 组土汉对照句段）及逐课详情，以及李敬忠、向亮、张军三部专著的词条、记音、引用和 454 条南部例句，再检查 [首页](https://www.tujia.biz/)、[英文页](https://www.tujia.biz/en/)、词条深链接、搜索和网页键盘。核对 [数据摘要](https://www.tujia.biz/text/contract.json)、`robots.txt`、`sitemap-index.xml` 和 Search Console 验证文件。页面的 canonical、hreflang 与 sitemap 使用 `https://www.tujia.biz/`，不提交会重定向的裸域名或 hash 路由。
 3. 如需回退，在 Apps 恢复上一版网站代码和数据锁，合并后由新的 `main` 自动部署。域名沿用现有配置。Android 数据包另由 Dictionary 发布。
+
+## 词典首屏加载与测速
+
+网页词典先读取现有 3,000 词摘要，再后台补齐其余搜索摘要。摘要保留搜索与筛选字段、列表读音、词性、同音检索头部和方言标签；生成文件 `homophone-search.js` 从完整同音组派生，不单独维护。列表继续使用共享的 `entry-pronunciations.js` 代表音表和 `word-entry.js` 中的读音函数，不在每个检索记录重复存储读音。完整记音转换规则、同音组、词条证据和来源目录仅在详情、同音总览或其他需要它们的页面加载。旧网页和离线阅读器保留原依赖路径。`page-loader.js` 仍负责资源版本、去重、失败重试和导航状态。
+
+Pages 检查中的 `test-dictionary-startup.cjs` 比较完整与精简资源的全部读音、同音链接、方言标签；`test-web-loading.cjs` 验证分批加载、详情、失败重试和导航。测速时用同一 `dictionary.lock.json` 分别构建改动前后的完整网站，再运行（默认每个网络配置每版三次，交替测量，输出中位数，时间单位 ms、流量单位字节）：
+
+```sh
+CHROMIUM_EXECUTABLE="$(command -v chromium)" node scripts/benchmark-dictionary-loading.cjs /path/to/before/build/web /path/to/after/build/web 3
+```
+
+测速使用空浏览器上下文与本地静态服务器、模拟桌面和快慢移动网络。首条结果和全词库可用是不同指标；首次展开详情须另测，避免将开页的性能收益误认为所有操作都更快。实际访问速度还受设备、CDN、网络和浏览器缓存影响。
+
+独立的分享词条页不使用主站的路由加载器：仅在可补载历史比较内容的路由详情中输出临时占位，避免分享页产生永久空占位；两种详情的词条证据仍使用相同的呈现函数。

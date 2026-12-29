@@ -38,3 +38,5 @@ node scripts/test-skill-contract.cjs build/data
 For the browser test, install Playwright and Chromium as in the [compatibility workflow](../.github/workflows/check-skill-contract.yml), then run `node scripts/test-readable-dictionary.cjs build/data`. The test follows text links with JavaScript disabled. The [Translator verifier](https://github.com/luggroo/bizic-translator/blob/main/scripts/verify-site-contract.py) checks every shard and source witness against a matching Dictionary checkout.
 
 Coordinate changes to IDs, notation, fields or routes across all three repositories. Exercise existing Android v1 clients before publishing. Keep the static lookup usable offline.
+
+网页词典分批搜索摘要与同音检索头部是 Apps 内部呈现资源。首次加载不读完整同音组或词条出处；点击详情后仍取原词条 ID 的完整证据、别名和来源。`test-dictionary-startup.cjs` 验证摘要呈现与完整规则一致，`test-prepared-search.cjs` 验证搜索与词性，导出仍使用完整记录。Translator 的静态文本分片与外部契约不变。

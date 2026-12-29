@@ -203,9 +203,13 @@ function southernMappingHTML(){
  mappingTable('南部常见声调变体与同源归并',['调型交替','音韵机制','对应词例'],SOUTH_TONE_VARIANT_ROWS)+
  '<p>'+SOUTH_PINYIN_RULES+'</p><p>'+W_INITIAL_RULES+'</p><p>'+SOUTH_SOURCE_RIME_RULES+'</p><p>'+SOUTH_BOOK_RULES+'</p><p>'+SOUTH_DOTLESS_I_RULES+'</p><p>南部白话字将 /dz, dʑ/ 写 j，/z/ 写 r；/ts, tɕ/ 统一写 c，/tsʰ, tɕʰ/ 统一写 ch，/s, ɕ/ 统一写 s。前元音 i、ü 前通常读为腭化音；这仅是正字法合并，不代表这些音在全部材料中已证明互补分布，原始 IPA 仍可在词条出处查看。</p><p>'+SOUTH_APICAL_RULES+'</p><p>田德生“鼻涕”的 /ɨ̃/ 写 en。原始音标可在词条出处中查看。</p></details>';
 }
-for(const [id,title,count,notes] of [
+function registerSouthernProfiles(){
+ if(NOTATION_CONFIG.profiles.some(p=>p.id==='yubao-60824'))return;
+ for(const [id,title,count,notes] of [
  ['yubao-60824','中国语保 · 南部潭溪',2884,[]],
  ['luxi-li-2000','李敬忠（2000）《泸溪土家语》',2134,['ᴇ/iᴇ/ᴇ̃→e/ie/en，ũ→on，m̩→mu，h/ħ/ʕ→h，词首 ʔ 省略；印刷变体调 54→55、34→35、23/12→13。']],
  ['nanbu-xiang','向亮《南部土家语研究》· 南部',1312,['ᴇ→ai，混合鼻尾 -n/-ŋ 归并对应鼻化韵（oŋ/ũ→on），m̩→mu；53/51→55（ā）、31→55（ā）、55/33→33（不标调）。']],
  ['zhang-jun-2006','张军（2006）《土家语语音研究》· 婆落寨',2153,['oʉ/ioʉ→eu/ieu，aʉ/iaʉ→au/iau，yei→ü，ɨi/ii 按 /ɨ/ 分声母转写，æ̃ 组并入 ã 组，ũ/iũ→on/ion；53→55（ā），45→35（á），13 保留（ǎ）。']]
 ])NOTATION_CONFIG.profiles.push({id,source:id,title,kind:'south',count,dialects:['南部'],status:'南部双方案',notes});
+}
+if(typeof NOTATION_CONFIG!=='undefined')registerSouthernProfiles();

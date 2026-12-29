@@ -20,6 +20,16 @@ const SitePages=(()=>{
  };
  const assets=JSON.parse(document.getElementById('site-assets')?.textContent||'{}');
  const packaged=document.documentElement?.dataset?.edition==='offline';
+ // The generated asset is the feature marker, so old/packaged shells retain
+ // their existing dependency graph without relying on new prepared records.
+ const compactWords=!packaged&&!!assets['homophone-search.js'];
+ if(compactWords){
+  definitions['notation-display']={files:['ipa-normalize.js','notation-ui.js','southern-notation.js','yubao.js']};
+  definitions.notation={requires:['notation-display'],files:['notation-profiles.js','notation-pairs.js'],css:['notation-pairs.css']};
+  definitions['word-list']={requires:['notation-display'],files:['semantic-categories.js','word-classes.js','word-index.js','word-class-ui.js','homophone-search.js','homophones.js','entry-pronunciations.js','word-entry.js']};
+  definitions['word-detail']={requires:['word-list','notation'],files:['homophone-groups.js']};
+  definitions.dictionary.requires=['word-detail'];
+ }
  if(!packaged)definitions.knowledge={files:['knowledge-map.js','knowledge.js'],css:['knowledge.css']};
  const localAssets=new Map();
  const reads=new Map(),loaded=new Set(),groups=new Map(),readyGroups=new Set(),data=new Map(),readyData=new Set();
@@ -61,12 +71,15 @@ const SitePages=(()=>{
  function group(name){
   if(!groups.has(name))groups.set(name,(async()=>{
    const definition=definitions[name];
-   await Promise.all((definition.requires||[]).map(group));
+   const dependencies=Promise.all((definition.requires||[]).map(group));
    const names=[...(definition.css||[]),...definition.files];
    if(packaged){
+    await dependencies;
     for(const asset of names)await loadLocalAsset(asset);
    }else{
-    const sources=await Promise.all(names.map(readAsset));
+    // Fetch in parallel; execute in dependency order. A slow request must
+    // not delay the start of the other independent resource downloads.
+    const [sources]=await Promise.all([Promise.all(names.map(readAsset)),dependencies]);
     names.forEach((name,i)=>execute(name,sources[i]));
    }
    readyGroups.add(name);
@@ -98,6 +111,7 @@ const SitePages=(()=>{
    if(view==='keyboard')modules.add('keyboard');
    if(view==='words'){
     modules.add('word-list');
+    if(next.senses&&compactWords)modules.add('word-detail');
     const lookup=next.view==='words'||(next.view==='home'&&next.q);
     const first=wordBatches.enabled&&!next.senses&&lookup&&(next.page||1)===1&&(!id||W?.[id]);
     parts.add(first?'word-search-first':'word-search');
@@ -131,7 +145,7 @@ const SitePages=(()=>{
    if(modules.has('grammar'))modules.add('grammar-en');
    if(modules.has('corpus'))modules.add('corpus-en');
   }
-  if([...modules].some(name=>name!=='keyboard'&&name!=='knowledge'))parts.add('catalogue');
+  if([...modules].some(name=>name!=='keyboard'&&name!=='knowledge'&&(!compactWords||name!=='word-list')))parts.add('catalogue');
   return {modules:[...modules],parts:[...parts]};
  }
  function isReady(next,id){const n=needs(next,id);return n.modules.every(x=>readyGroups.has(x))&&n.parts.every(x=>readyData.has(x));}

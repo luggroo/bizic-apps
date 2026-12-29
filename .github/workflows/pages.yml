@@ -65,6 +65,7 @@ jobs:
           node scripts/test-skill-contract.cjs site
           node scripts/test-stedt-gloss-review.cjs site
           node scripts/test-prepared-search.cjs site
+          node scripts/test-dictionary-startup.cjs site
           node scripts/test-prepared-readers.cjs site
           node scripts/test-prepared-loader.cjs site
           node scripts/test-prepared-version.cjs site

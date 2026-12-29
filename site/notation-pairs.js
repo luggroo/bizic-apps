@@ -3,6 +3,9 @@
  * Comparative data is read from its original TS/FX/XR column, before merging versions.
  */
 'use strict';
+// The web word list can load display helpers before the full profile table.
+if(typeof registerSouthernProfiles==='function')registerSouthernProfiles();
+if(typeof registerNorthernSurveyProfiles==='function')registerNorthernSurveyProfiles();
 const NOTATION_PAIR_SOURCES = {
  'zhou-ts':{title:'Zhou 2020\nTS (Brassett)',point:'TS'},
  'zhou-fx':{title:'Zhang 2002\nvia Zhou 2020',point:'FX'},

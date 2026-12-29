@@ -174,7 +174,7 @@ function wanmipoSpelling(raw){
  }
  return pos&& !text.slice(pos).trim()?{ye:ye+text.slice(pos),accent:accent+text.slice(pos)}:null;
 }
-NOTATION_CONFIG.profiles.push({id:'yubao-60823',source:'yubao-60823',title:'中国语保 · 保靖碗米坡',kind:'ipa',status:'按表层调值转写',count:2990,dialects:['北部 · 保靖碗米坡'],notes:['碗米坡按表层调值转写：13→f／á，33→r／不标调，55→x／ā，53→v／à，31→r／ǎ。33、31在叶式拼音中同写r；调号拼音中33不标，31写ǎ。不标调表示33调值，不表示轻声。']});
+
 
 // Point-specific survey orthographies; original IPA remains untouched.
 function northernSurveySpelling(raw,point){
@@ -201,6 +201,9 @@ function northernSurveySpelling(raw,point){
  }
  const tail=text.slice(pos);return pos&&/^[\s（）()]*$/.test(tail)?{ye:ye+tail,accent:accent+tail}:null;
 }
+function registerNorthernSurveyProfiles(){
+ if(NOTATION_CONFIG.profiles.some(p=>p.id==='yubao-60823'))return;
+ NOTATION_CONFIG.profiles.push({id:'yubao-60823',source:'yubao-60823',title:'中国语保 · 保靖碗米坡',kind:'ipa',status:'按表层调值转写',count:2990,dialects:['北部 · 保靖碗米坡'],notes:['碗米坡按表层调值转写：13→f／á，33→r／不标调，55→x／ā，53→v／à，31→r／ǎ。33、31在叶式拼音中同写r；调号拼音中33不标，31写ǎ。不标调表示33调值，不表示轻声。']});
 for(const [point,title,count,notes] of [
  ['60756','保靖仙仁（阳朝）',2883,'55→x，35→f，33→r，53→v；e→ei，ə→e，ɛ→ai；j/q/x/y对应声母后的e、ɛ统一写jie/qie/xie/ye；ȵ→ni，ȵe/ȵɛ→nie；零声母un→wen；ɚ→er。'],
  ['60757','龙山',2008,'按当前表层归并：55／33→x，53→v，24→f，22／21→r。an 与 aŋ 分别写 an、ang；异常调值保留 IPA。']
@@ -209,3 +212,5 @@ for(const [id,source,title,count,notes] of [
  ['nanbu-xiang:north','nanbu-xiang','向亮《南部土家语研究》· 龙山栏',1127,'55/33→x，35→f，21→r，53→v；e→e（非 ie），ᴇ→ai，ɯe→e，ɯ/ɿ/ɨ→i，ɯu/əɯ→ou，iəɯ→iu；an/ã→ang，oŋ→ong，ioŋ→iong。'],
  ['zhang-jun-2006:north','zhang-jun-2006','张军（2006）《土家语语音研究》· 龙山多谷村',2370,'44→x，24→f，21→r，53/51→v；e→e（非 ie），ɨe→e，ɨ→i，ɨu→ou，uo→o；ã→ang，ũ→ong，iũ→iong，uẽ→un。']
 ])NOTATION_CONFIG.profiles.push({id,source,title,kind:'ipa',status:'按专著规则转写',count,dialects:['北部 · 龙山'],notes:[notes]});
+}
+if(typeof NOTATION_CONFIG!=='undefined')registerNorthernSurveyProfiles();

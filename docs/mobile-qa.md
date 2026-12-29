@@ -78,3 +78,7 @@ BROWSER=webkit node scripts/test-mobile-navigation.cjs
 电脑端主导航的语言知识下拉菜单：鼠标悬停或键盘聚焦时显示三个阅读入口，直接点击主标签仍进入地图总览。检查中英标签、移入菜单和 Esc 关闭；900px 及以下继续使用原有栏目导航。
 
 历史比较列表根据屏幕宽度显示桌面表格或手机卡片；回归脚本从可见的比较义项打开详情，并检查默认流水图与表格切换。
+
+词典首屏分批加载：`test-web-loading.cjs` 检查手机发现词条、检索、分页、点开详情及延迟资源请求；`scripts/benchmark-dictionary-loading.cjs` 用相同词库版本、不同网络与 CPU 限速测量冷启动首条结果、全量索引及首次详情。复现命令见 [Pages](../GITHUB_PAGES.md)。
+
+独立分享词条的同音链接保留按内容定宽，主站详情仍可与历史比较区并列使用整行宽度；`test-lexical-forms-browser.cjs` 同时检查分享链接的实际宽度、完整详情标记及原始单词条按需请求。

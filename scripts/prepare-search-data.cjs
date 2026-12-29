@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const zlib=require('node:zlib'),crypto=require('node:crypto');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'../site'));const marks={};
 const ctx=vm.createContext({console,URL,URLSearchParams,Map,Set,window:{addEventListener(){}},localStorage:{getItem:()=>null},document:{addEventListener(){}},fetch:async name=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8'))})});
-const files=['brassett-grammar.js','grammar-data.js','comparison-merge.js','research.js','grammar-dialects.js','south-zhou-phonology.js','notation-profiles.js','ipa-normalize.js','notation-ui.js','southern-notation.js','longshan-texts.js','corpus-player.js','corpus-search.js','grammar-integrated.js','grammar-evidence.js','grammar-notation.js','grammar-reviewed-data.js','grammar-xiaren-data.js','grammar-glosses.js','grammar-reviewed.js','yubao.js','semantic-categories.js','lexical-reviews.js','word-classes.js','word-merge-groups.js','han-tujia-cross-source-groups.js','lexical-variant-groups.js', 'semantic-gloss-reviews.js','longshan-sense-groups.js','lexical-form-reviews.js','word-merge.js','editorial-notes.js','spelling-boundaries.js','notation-pairs.js','ui-translations.js','content-translations.js','word-index.js','entry-pronunciations.js','word-entry.js'];
+const files=['brassett-grammar.js','grammar-data.js','comparison-merge.js','research.js','grammar-dialects.js','south-zhou-phonology.js','notation-profiles.js','ipa-normalize.js','notation-ui.js','southern-notation.js','longshan-texts.js','corpus-player.js','corpus-search.js','grammar-integrated.js','grammar-evidence.js','grammar-notation.js','grammar-reviewed-data.js','grammar-xiaren-data.js','grammar-glosses.js','grammar-reviewed.js','yubao.js','semantic-categories.js','lexical-reviews.js','word-classes.js','word-merge-groups.js','han-tujia-cross-source-groups.js','lexical-variant-groups.js', 'semantic-gloss-reviews.js','longshan-sense-groups.js','lexical-form-reviews.js','word-merge.js','editorial-notes.js','spelling-boundaries.js','notation-pairs.js','ui-translations.js','content-translations.js','word-index.js','entry-pronunciations.js','word-entry.js','homophone-groups.js','homophones.js'];
 let canonicalUI;
 for(const f of files){
  vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
@@ -55,6 +55,10 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
  const summaries=coreWords.map((w,i)=>({...w,_classReview:w._classReview||null,
   _display:Object.fromEntries(Object.entries(w._display).map(([mode,values])=>[mode,values.map(v=>({...v,...(v.ipaForms?{ipaForms:v.ipaForms.map(ipa=>ctx.displayReviewedIPA(data.words[i],ipa))}:{})}))]))
  }));
+ // A compact, independent header file keeps all same-sound links and locality
+ // badges available before the full groups/entry reader are loaded.
+ const homophoneSearch=vm.runInContext('homophoneSearchData(HOMOPHONE_GROUPS,ENTRY_VARIETIES)',ctx);
+ fs.writeFileSync(path.join(root,'homophone-search.js'),'/* Generated from homophone-groups.js. */\nconst HOMOPHONE_SEARCH='+JSON.stringify(homophoneSearch)+';\n');
  const pack=vm.runInContext('WordIndex.pack',ctx),wordIndex=pack(summaries,core.wordAliases);
  const classes=vm.runInContext('WordClasses',ctx);
  const classCounts=classes.initialize(summaries);
@@ -129,7 +133,9 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
  const corpusReadings=Object.fromEntries(deferredReadings.map(c=>[c.id,c.ipa]));
  const readingSources=[...new Set(deferredReadings.map(c=>c.source))];
  write('corpus-readings',corpusReadings);
- const home={...core,_corpusReadingSources:readingSources,_wordBatches:wordBatches,words:[],wordAliases:{},sources:core.sources.map(({id,title,url,originalBook})=>({id,title,url,originalBook})),sourceVariants:core.sourceVariants.map(({id,title,url,originalBook})=>({id,title,url,originalBook})),corpus:core.corpus.map(({id})=>({id})),reconstructions:core.reconstructions.map(({id})=>({id})),_counts:{words:coreWords.length,sources:core.sources.length,corpus:core.corpus.length},_sourceWordCounts:sourceWordCounts};
+ const home={...core,_corpusReadingSources:readingSources,_wordBatches:wordBatches,words:[],wordAliases:{},sources:core.sources.map(({id,title,url,originalBook,dialect})=>({id,title,url,originalBook,dialect})),sourceVariants:core.sourceVariants.map(({id,title,url,originalBook,dialect})=>({id,title,url,originalBook,dialect})),corpus:core.corpus.map(({id})=>({id})),reconstructions:core.reconstructions.map(({id})=>({id})),_counts:{words:coreWords.length,sources:core.sources.length,corpus:core.corpus.length},_sourceWordCounts:sourceWordCounts};
+ // Every selected entry already carries _entryNotes. The home shell needs no notes.
+ delete home.editorialNotesByWordId;
  write('home',home);
  write('words-index',{words:coreWords,wordAliases:core.wordAliases});
  write('word-search',wordIndex);
@@ -150,7 +156,7 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
  ctx.data=data;vm.runInContext('D=data;',ctx);
  // Loan scopes and precomputed spellings live in coreWords, not data.words.
  // Include them so returning readers request the refreshed prepared payload.
- const version=crypto.createHash('sha256').update(JSON.stringify(core)).update(JSON.stringify(data)).update(JSON.stringify(wordIndex)).update(JSON.stringify(wordBatches)).update(JSON.stringify(corpusIndex)).update(JSON.stringify(corpusSearch)).update(JSON.stringify(notationPairs)).update(entryHash.digest()).digest('hex').slice(0,16);
+ const version=crypto.createHash('sha256').update(JSON.stringify(core)).update(JSON.stringify(data)).update(JSON.stringify(wordIndex)).update(JSON.stringify(wordBatches)).update(JSON.stringify(home)).update(JSON.stringify(corpusIndex)).update(JSON.stringify(corpusSearch)).update(JSON.stringify(notationPairs)).update(entryHash.digest()).digest('hex').slice(0,16);
  const index=path.join(root,'index.html');
  let html=fs.readFileSync(index,'utf8').replace(/<main id="main">[\s\S]*?<\/main>/,'<main id="main">'+ctx.overview()+'</main>');
  html=html.replace(/<meta name="prepared-data-version"[^>]*>/g,'').replace(/<link[^>]*data-prepared-preload[^>]*>/g,'');
