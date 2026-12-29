@@ -1350,7 +1350,7 @@ window.HistoryPage = (() => {
     const maxLeafNeed = allLeaves.reduce((mx, lf) => {
       const lblW = estTextW(lf.locLbl, 12.5);
       const valW = estTextW(lf.val, 13);
-      return Math.max(mx, 28 + lblW + 14 + valW + (lf.w ? 22 : 12));
+      return Math.max(mx, 28 + lblW + 14 + valW + 22);
     }, 216);
     const leafW = Math.min(272, Math.max(216, Math.ceil(maxLeafNeed)));
     const W = Math.max(560, leafX + leafW + 8);
@@ -1388,9 +1388,9 @@ window.HistoryPage = (() => {
       const tipBody = [noteLine, clickHint].filter(Boolean).join(' · ');
       const openAttr = w ? `data-open="${E(w.id)}"` : '';
       const lblW = estTextW(locLbl, 12.5);
-      const valMaxW = Math.max(60, leafW - 22 - lblW - 10 - (w ? 18 : 8));
+      const valMaxW = Math.max(60, leafW - 22 - lblW - 10 - 18);
       const valFit = fitSvgTextAttrs(val, valMaxW, 13, 9.5);
-      const valRight = leafX + leafW - (w ? 19 : 8);
+      const valRight = leafX + leafW - 19;
       nodes.push(`
         <g class="hf-node ${w ? 'is-link' : ''}" ${openAttr} tabindex="0" data-rev-tip="1" data-tip-orig="${escAttr(srcBase)}" data-tip-zh="${escAttr(tipBody)}" data-tip-en="${escAttr(tipBody)}">
           <rect x="${leafX}" y="${y - 12}" width="${leafW}" height="24" rx="4" fill="${isCur ? '#fceee9' : c.fill}" stroke="${isCur ? '#923729' : c.border}" stroke-width="${isCur ? '1.8' : '1.1'}"/>
@@ -1442,75 +1442,57 @@ window.HistoryPage = (() => {
     return `<div class="history-flow-wrap"><svg viewBox="0 0 ${W} ${H}">${paths.join('')}${nodes.join('')}</svg></div>`;
   }
 
-  function formatStForm(raw) {
-    const s = String(raw || '');
-    if (!isEn()) return s;
-    return s
-      .replaceAll('茶堡 ', 'Japhug ')
-      .replaceAll('卓克基 ', 'Cogtse ')
-      .replaceAll('古藏 ', 'OT ')
-      .replaceAll('将来 ', 'fut. ')
-      .replaceAll('（借）', '(loan)').replaceAll('(借)', '(loan)')
-      .replaceAll('(价)', '(price)')
-      .replaceAll('(背负)', '(carry on back)')
-      .replaceAll('(啜泣)', '(sob)')
-      .replaceAll('(暂比)', '(tent.)')
-      .replaceAll('存疑', 'uncert.')
-      .replaceAll('排除', 'excl.');
-  }
-
-  function stEntryForPbz(pbzRec) {
+  function stRowsForPbz(pbzRec) {
     if (!pbzRec?.no) return null;
     const map = window.HISTORY_REVISIONS?.ST_COMPARISONS;
-    return map ? (map[String(pbzRec.no)] || null) : null;
+    const rows = map ? map[String(pbzRec.no)] : null;
+    return Array.isArray(rows) && rows.length ? rows : null;
   }
 
-  // Full Sino-Tibetan comparison block (with notes & exclusions) — lives inside the Historical Comparison modal
-  function renderSTModalBlock(pbzRec) {
-    const st = stEntryForPbz(pbzRec);
-    if (!st) return '';
-    const statusMap = {
-      I:   ['同源', 'Cognate', 'st-i'],
-      II:  ['部分对应', 'Partial match', 'st-ii'],
-      III: ['排除比较', 'Excluded', 'st-iii']
-    };
-    const [sZh, sEn, sCls] = statusMap[st.status] || statusMap.I;
-    const items = [
-      st.wt  && [t('藏文', 'WT'), formatStForm(st.wt)],
-      st.gy  && [t('嘉绒', 'Gyalrongic'), formatStForm(st.gy)],
-      st.plb && [t('缅彝', 'PLB'), formatStForm(st.plb)]
-    ].filter(Boolean);
-    const secStr = isEn() ? String(st.sec || '').replace('表 ', 'Table ') : String(st.sec || '');
-    const note = isEn() ? (st.noteEn || st.noteZh || '') : (st.noteZh || '');
+  // 3-column Sino-Tibetan cognate table (confirmed cognates only, zero explanatory prose)
+  // Col 1: Language + dialect/variety | Col 2: Pronunciation/form only | Col 3: Concise citation + STEDT link
+  function renderSTTable(pbzRec, opts = {}) {
+    const rows = stRowsForPbz(pbzRec);
+    if (!rows) return '';
+    const trs = rows.map(row => {
+      const citePart = row.cite ? `<span>${E(row.cite)}</span>` : '';
+      const stedtPart = row.stedt
+        ? `<a class="history-st-link" href="https://larc-iu.github.io/stedt/etymon/${Number(row.stedt)}/" target="_blank" rel="noopener">STEDT #${Number(row.stedt)} ↗</a>`
+        : '';
+      const srcCell = [citePart, stedtPart].filter(Boolean).join(' ');
+      return `
+        <tr>
+          <td class="history-st-lang">${bi(E(row.langZh), E(row.langEn))}</td>
+          <td class="history-st-form history-ipa">${E(row.form)}</td>
+          <td class="history-st-src"><span class="history-st-src-inner">${srcCell}</span></td>
+        </tr>
+      `;
+    }).join('');
     return `
-      <section class="history-st-box" data-ui-content>
-        <div class="history-st-head">
-          <h3>${bi('汉藏语比较', 'Sino-Tibetan Comparison')}</h3>
-          <span class="history-st-tag ${sCls}">${bi(sZh, sEn)}</span>
-          ${secStr ? `<span class="history-st-sec">${E(secStr)}</span>` : ''}
+      <section class="history-st-box${opts.compact ? ' is-compact' : ''}" data-ui-content>
+        <h3>${bi('汉藏语比较', 'Sino-Tibetan Comparison')}</h3>
+        <div class="history-st-wrap">
+          <table class="history-st-table">
+            <thead>
+              <tr>
+                <th>${bi('语言', 'Language')}</th>
+                <th>${bi('形式', 'Form')}</th>
+                <th>${bi('出处', 'Source')}</th>
+              </tr>
+            </thead>
+            <tbody>${trs}</tbody>
+          </table>
         </div>
-        ${items.length ? `<dl class="history-st-grid">${items.map(([k, v]) => `<dt>${E(k)}</dt><dd class="history-ipa">${E(v)}</dd>`).join('')}</dl>` : ''}
-        ${note ? `<p class="history-st-note">${E(note)}</p>` : ''}
       </section>
     `;
   }
 
-  // Compact bare-data Sino-Tibetan cognate strip for word entries (Group I/II only, zero explanatory prose)
+  function renderSTModalBlock(pbzRec) {
+    return renderSTTable(pbzRec, { compact: false });
+  }
+
   function renderSTWordStrip(pbzRec) {
-    const st = stEntryForPbz(pbzRec);
-    if (!st || st.status === 'III') return '';
-    const items = [
-      st.wt  && [t('藏文', 'WT'), formatStForm(st.wt)],
-      st.gy  && [t('嘉绒', 'Gyalrongic'), formatStForm(st.gy)],
-      st.plb && [t('缅彝', 'PLB'), formatStForm(st.plb)]
-    ].filter(Boolean);
-    if (!items.length) return '';
-    return `
-      <div class="weh-st-row" data-ui-content>
-        <span class="weh-st-lbl">${bi('汉藏关系词', 'Sino-Tibetan')}</span>
-        <span class="weh-st-items">${items.map(([k, v]) => `<span class="weh-st-item"><b>${E(k)}</b> <span class="history-ipa">${E(v)}</span></span>`).join('')}</span>
-      </div>
-    `;
+    return renderSTTable(pbzRec, { compact: true });
   }
 
   function renderDetailModeTabs(mode, attrName) {
