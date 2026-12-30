@@ -68,8 +68,15 @@ for(const [raw,accent,poj] of [
 // Northern monograph converter profiles
 assert.equal(ctx.convertNotation('mɯe³⁵','nanbu-xiang:north').rows[0].ye,'mef');
 assert.equal(ctx.convertNotation('nau²¹ tshɿ²¹','nanbu-xiang:north').rows[0].ye,'naorcir');
-assert.equal(ctx.convertNotation('si⁵³zi²¹','zhang-jun-2006:north').rows[0].ye,'sivrir');
-assert.equal(ctx.convertNotation('ze²⁴','zhang-jun-2006:north').rows[0].ye,'ref');
+assert(ctx.convertNotation('ze²⁴','zhang-jun-2006:north').error);
+assert(!core.words.some(w=>w.id.startsWith('zhang-jun-2006-n-')));
+assert(core.words.some(w=>w.sourceIds?.includes('zhang-jun-2006')&&w.dialects?.includes('南部')));
+const original=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root,'dictionary.json.gz'))));
+assert(!JSON.stringify(original).includes('zhang-jun-2006-n-'),'raw app dictionary must exclude Northern witnesses');
+const retained=readGZ('entries/'+resolve('han-tujia-171-c98a2854a6b411'));
+assert(retained.attestations.some(a=>a.id==='nanbu-xiang-n-0010'),'other merged Northern source remains');
+assert(!retained.attestations.some(a=>a.id.startsWith('zhang-jun-2006-n-')));
+for(const f of ['history-word-links.js','pnt-data.js'])assert(!fs.readFileSync(path.join(root,f),'utf8').includes('zhang-jun-2006-n-'),'excluded links in '+f);
 
 // 3. Expanded Southern tone-variant cognate merges & lexicalToneVariants (accent + poj)
 const rainCanonical=resolve('yubao-60824-v-0009');
@@ -119,11 +126,11 @@ assert.notEqual(resolve('yubao-60824-v-0031'),resolve('yubao-60824-v-1948'),'hom
 
 // 4. Notation guide & UI translations
 const guide=ctx.notationGuide();
-for(const snippet of ['分来源声调与语流合并','南部常见声调变体与同源归并','张军 2006（龙山多谷村）与向亮（龙山比较栏）','李敬忠 2000']){
+for(const snippet of ['分来源声调与语流合并','南部常见声调变体与同源归并','向亮（龙山比较栏）','李敬忠 2000']){
  assert(guide.includes(snippet),'notationGuide missing '+snippet);
 }
 const ui=vm.runInContext('UI_TRANSLATIONS',ctx);
-for(const key of ['分来源声调与语流合并','南部常见声调变体与同源归并','张军 2006（龙山多谷村）与向亮（龙山比较栏）',vm.runInContext('SOUTH_BOOK_RULES',ctx)]){
+for(const key of ['分来源声调与语流合并','南部常见声调变体与同源归并','向亮（龙山比较栏）',vm.runInContext('SOUTH_BOOK_RULES',ctx)]){
  assert(ui[key],'missing English translation for '+key);
 }
 
@@ -132,4 +139,4 @@ const corpus=readGZ('corpus-index').corpus;
 assert.equal(corpus.filter(c=>c.source==='luxi-li-2000'&&c.bookSentence).length,285);
 assert.equal(corpus.filter(c=>c.source==='nanbu-xiang'&&c.bookSentence).length,169);
 
-console.log('PASS: 3 sources, 5 converter profiles, exact + systematic Southern tone-variant cognate merges, lexicalToneVariants (accent/poj), homonym separation, notation guide, translations, and 454 Southern sentences.');
+console.log('PASS: 3 sources, 4 converter profiles, exact + systematic Southern tone-variant cognate merges, lexicalToneVariants (accent/poj), homonym separation, notation guide, translations, and 454 Southern sentences.');
