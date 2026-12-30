@@ -97,6 +97,7 @@ public final class KeyboardTest extends Instrumentation {
             }
             if (suite.equals("setup-guide")) testSetupGuide();
             if (suite.equals("backspace-trace")) testBackspaceTrace();
+            if (suite.equals("edge-edit")) testEdgeEditing();
             if (suite.equals("all") || suite.equals("ipa")) testIpaInput();
             if (suite.equals("candidate-layout") || suite.equals("typing-only")) testCandidateLayout();
             if (suite.equals("han-live")) {
@@ -2975,6 +2976,73 @@ public final class KeyboardTest extends Instrumentation {
         if (!pageCards("联想 中午，半日猜").isEmpty())
             throw new AssertionError("Private editor personalized a repeated continuation");
         expectText(host.first, "早来半日猜。早来");
+    }
+
+
+    /** Literal unknown inputs avoid relying on dictionary frequency/ranking. All typing is via actual touch events. */
+    private void testEdgeEditing() {
+        stage("Rapid consecutive unmatched input and repeated backspace without waiting for individual candidates");
+        openPredictionKeyboard();
+        press("叶氏拼音");
+        press("q");
+        expectText(host.first, "q");
+        awaitKeyboardAtRest();
+        Rect q = waitForNode("q", false);
+        Rect v = waitForNode("v", false);
+        Rect z = waitForNode("z", false);
+        Rect del = waitForNode("退格", false);
+        String burst = "vqzqvqzqvqzqvqzqvqz";
+        long began = SystemClock.uptimeMillis();
+        for (char key : burst.toCharArray()) {
+            Rect target = key == 'q' ? q : key == 'v' ? v : z;
+            tapBurst(target);
+        }
+        expectText(host.first, "q" + burst);
+        stage("All " + (burst.length() + 1) + " letters survived the burst; elapsed "
+                + (SystemClock.uptimeMillis() - began) + " ms");
+        captureFrame("edge-burst.png");
+        for (int i = 0; i < 6; i++) tapBurst(del);
+        expectText(host.first, ("q" + burst).substring(0, burst.length() - 5));
+        captureFrame("edge-backspace.png");
+
+        stage("A real selected range is replaced; surrounding Han characters survive insertion and deletion");
+        newPredictionEditor();
+        press("叶氏拼音");
+        runOnMainSync(() -> { host.first.setText("左abc右"); host.first.setSelection(1, 4); });
+        SystemClock.sleep(400);
+        press("q");
+        expectText(host.first, "左q右");
+        press("退格");
+        expectText(host.first, "左右");
+        captureFrame("edge-selection.png");
+
+        stage("Backspace beside an emoji must not leave a broken UTF-16 surrogate");
+        runOnMainSync(() -> { host.first.setText("甲😀乙"); host.first.setSelection(3); });
+        SystemClock.sleep(400);
+        press("退格");
+        expectText(host.first, "甲乙");
+        captureFrame("edge-emoji.png");
+
+        stage("Switch fields during an unmatched draft; input must not leak into the old or new field");
+        newPredictionEditor();
+        press("叶氏拼音");
+        type("qvq");
+        expectText(host.first, "qvq");
+        tapField(host.second);
+        waitAbsent("待选拼写 qvq");
+        expectText(host.second, "");
+        type("vzq");
+        expectText(host.second, "vzq");
+        expectText(host.first, "qvq");
+        captureFrame("edge-field-switch.png");
+    }
+
+    private void tapBurst(Rect r) {
+        long start = SystemClock.uptimeMillis();
+        inject(start, MotionEvent.ACTION_DOWN, r.centerX(), r.centerY());
+        SystemClock.sleep(20);
+        inject(start, MotionEvent.ACTION_UP, r.centerX(), r.centerY());
+        SystemClock.sleep(35);
     }
 
     private void testDelayedSelection() {
