@@ -63,10 +63,20 @@ async function hierarchy(file, compressed = false) {
 
 async function privacyButton(id) {
   const file = '/data/local/tmp/bizic-reader-privacy.xml';
+  let attempts = 0;
   return await waitFor(async () => {
     const tree = await hierarchy(file);
     const node = tree.match(/<node\b[^>]*>/g)?.find(row => row.includes('resource-id="' + pkg + ':id/' + id + '"'));
-    if (!node) return undefined;
+    if (!node) {
+      if (++attempts % 2 === 0) {
+        const size = (await shell('wm', 'size')).match(/(\d+)x(\d+)/g)?.at(-1)?.split('x').map(Number);
+        if (size) {
+          const [w, h] = size, down = id === 'privacy_summary' ? false : attempts % 8 !== 0;
+          await shell('input', 'swipe', String(Math.round(w/2)), String(Math.round(h*(down ? .75 : .30))), String(Math.round(w/2)), String(Math.round(h*(down ? .30 : .75))), '450');
+        }
+      }
+      return undefined;
+    }
     const position = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
     if (!position) return undefined;
     const [left, top, right, bottom] = position.slice(1).map(Number);
@@ -78,13 +88,15 @@ async function privacyButton(id) {
 
 async function acknowledgePrivacy(info) {
   await waitFor(() => activeActivity('PrivacyActivity'), 'first launch privacy disclosure');
+  await capture('first-launch-privacy-unscrolled');
   await privacyButton('privacy_accept');
   const summary = await privacyButton('privacy_summary');
   const initial = await privacyButton('privacy_diagnostics');
   const screen = await capture('first-launch-privacy');
   const english = summary.text.startsWith('This app does not connect to the internet.');
   assert.match(summary.text, english ? /off by default/i : /默认关闭/);
-  assert(summary.top < screen.height / 2, 'The offline statement should appear near the top');
+  // At 200% the disclosure may legitimately require vertical scrolling.
+  info.privacySummaryInTopHalf = summary.top < screen.height / 2;
   for (const element of [summary, initial]) {
     assert(element.left >= 0 && element.right <= screen.width && element.right > element.left);
     assert(element.top >= 0 && element.bottom <= screen.height && element.bottom > element.top);
@@ -101,7 +113,7 @@ async function acknowledgePrivacy(info) {
   info.launchStartedAt = Date.now();
   await shell('input', 'tap', String(button.x), String(button.y));
   await waitFor(() => activeActivity('LearningActivity'), 'first launch opens the reader home');
-  info.checks.push('The initial viewport states the offline policy and shows the default-off diagnostics checkbox; exit leaves the disclosure pending');
+  info.checks.push('The 200% disclosure can be read and the default-off diagnostic control reached; exit leaves the disclosure pending');
 }
 
 async function returnFromPrivacy(info, language) {
@@ -164,6 +176,7 @@ async function main() {
          'Use a fresh emulator with the application absent');
   await fs.mkdir(evidence, {recursive: true});
   const state = {};
+  state.fontScale = await shell('settings', 'get', 'system', 'font_scale');
   for (const key of ['airplane_mode_on', 'wifi_on'])
     state[key] = await shell('settings', 'get', 'global', key);
   const info = {serial, fingerprint: await shell('getprop', 'ro.build.fingerprint'),
@@ -174,6 +187,12 @@ async function main() {
   let disabledWifi = false;
   let devices = [];
   try {
+    // Test-only branch: use the device's Android accessibility font setting, not CSS zoom.
+    await shell('settings', 'put', 'system', 'font_scale', '2.0');
+    info.fontScale = Number(await shell('settings', 'get', 'system', 'font_scale'));
+    assert.equal(info.fontScale, 2, 'Android system font scale must be 200%');
+    console.log('Android system font_scale:', info.fontScale);
+    await delay(750);
     await airplaneMode(true);
     // Android can remember Wi-Fi in airplane mode. Check ConnectivityService:
     // a WebView without ACCESS_NETWORK_STATE can report online with all radios off.
@@ -258,6 +277,8 @@ async function main() {
     } finally {
       await airplaneMode(state.airplane_mode_on === '1');
       if (disabledWifi && state.wifi_on === '1') await shell('svc', 'wifi', 'enable');
+      if (state.fontScale === 'null') await shell('settings', 'delete', 'system', 'font_scale');
+      else await shell('settings', 'put', 'system', 'font_scale', state.fontScale);
     }
   }
 }
