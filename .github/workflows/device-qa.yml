@@ -57,9 +57,7 @@ jobs:
   ime:
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(github.event_name == 'pull_request'
-        && '{"include":[{"api-level":28,"suite":"ipa"},{"api-level":35,"suite":"ipa"},{"api-level":28,"suite":"live-output"},{"api-level":35,"suite":"live-output"},{"api-level":35,"suite":"chinese-input"},{"api-level":35,"suite":"setup-guide"}]}'
-        || format('{{"include":[{{"api-level":{0},"suite":"{1}"}}]}}', inputs.api_level || '35', inputs.suite || 'all')) }}
+      matrix: ${{ fromJSON('{"include":[{"api-level":35,"suite":"edge-edit"},{"api-level":35,"suite":"core"},{"api-level":35,"suite":"host"},{"api-level":35,"suite":"window"},{"api-level":35,"suite":"trial"},{"api-level":35,"suite":"punctuation"},{"api-level":35,"suite":"learning-ime"},{"api-level":35,"suite":"hand-words"},{"api-level":35,"suite":"han-senses"},{"api-level":35,"suite":"ipa"},{"api-level":35,"suite":"live-output"},{"api-level":35,"suite":"sounds"},{"api-level":35,"suite":"chinese-input"},{"api-level":28,"suite":"edge-edit"},{"api-level":28,"suite":"host"}]}') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
