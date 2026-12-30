@@ -40,7 +40,7 @@ async function openSharedEntry() {
  body.setAttribute('aria-busy', 'true');
  try {
   const {_reader, ...word} = await readSharedEntry(requestedEntry);
-  Object.assign(word, _reader.head);
+  Object.assign(word, _reader.head, {_history: _reader.history ?? null});
   Object.assign(UI_TRANSLATIONS, word._translations);
   D = {words: _reader.links, sourceAliases: _reader.aliases};
   S = _reader.sources;

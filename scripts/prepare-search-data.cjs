@@ -146,7 +146,7 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
   if(!/^[A-Za-z0-9_-]+$/.test(w.id))throw Error('Invalid entry ID: '+w.id);
   const {_search,_semantic,...entry}=w,notes=ctx.editorialNotesFor(w);
   const labels=notes.flatMap(n=>[n.kind,n.text,n.literalMeaning,n.originalMeaning]).filter(text=>translations[text]);
-  const payload={...entry,_history:historyContexts.get(w.id)||null,_reader:readerContext(w,i),_entryNotes:notes,_translations:Object.fromEntries(labels.map(text=>[text,translations[text]]))};
+  const payload={...entry,_reader:{...readerContext(w,i),history:historyContexts.get(w.id)||null},_entryNotes:notes,_translations:Object.fromEntries(labels.map(text=>[text,translations[text]]))};
   entryHash.update(JSON.stringify(payload));write('entries/'+w.id,payload);
  });
  const sourceWordCounts={};for(const w of coreWords)for(const id of w.sourceIds||[w.source])sourceWordCounts[id]=(sourceWordCounts[id]||0)+1;
