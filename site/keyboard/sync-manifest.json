@@ -111,7 +111,7 @@
     "longshan-texts.js": "ceabb318e7c4aea8a39794fb50647d4907a2d265ecb2d5c50447bc587cbcefec",
     "longshan-texts.json": "c5dd1e4ad1382ac63a34462c5ca8c319450e4cbb259e4eada73e78b21eae4cf7",
     "notation-profiles.js": "c55a952891410ff74f78253178bf3089a1af2b5a809dbc3555135b2d4cb0872b",
-    "notation-ui.js": "109bb8fe7beb652839bc9110e3d179578d17d7cea10888c55a9ee58b90bf7107",
+    "notation-ui.js": "65000b8ee9b7ecdd634706cc1c9dee692942c81222c0890e28540635fb4ff49f",
     "semantic-gloss-reviews.js": "3f5ae4f3d9c809ca204812034ee54465a00b8c75ccb8f369cee2a6a7fe1c0b52",
     "southern-notation.js": "8cdb550a51bf9133295aee1142cb769e7c84a468b47996e158770842f3698a37",
     "spelling-boundaries.js": "1024abe6a4402476138bc12042733b95f43cde97bb4b0bf0a648be4ea3a1ee43",
@@ -146,7 +146,7 @@
     "yubao-60824-5.json": "239e744c26c0e32b70587b059fb8e8fc92a36ec3fbac9ae5f09ad44ac5841ddb",
     "yubao-english.json": "93403ed5900aca1dcc367638b838cb4505df9b1d202ce2a0719a996d12cfd184",
     "yubao-manifest.json": "cb29eed737f9a085840c1cb0507da8cf97402bbf2989bb5e92dd6d7b55dfbcc0",
-    "yubao.js": "fa9767148bc9704caa67c55a8d0d6b1ce9ace56e45b93d688cb1dcf6c436dbe2"
+    "yubao.js": "94b492fe87ef598c214115a0d57dec1c943288e800575b3c40c174e622a6e08e"
   },
   "wasmSHA256": "b13b6a5377ff0a314d244fef297502546042b88c33935bf9e4c828465502afff"
 }
