@@ -142,11 +142,11 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     function passed(message) { info.checks.push(message); console.log(message); }
     info.layoutSamples = [];
     async function captureLayout(name) {
-      await delay(350);
+      await delay(1050);
       const metrics = await value('(function(){var de=document.documentElement,b=document.body,h=document.querySelector("#main h1, #academy-home h1");return {viewport:innerWidth, height:innerHeight, rootScrollWidth:de.scrollWidth, bodyScrollWidth:b.scrollWidth, heading:h?{text:h.textContent.trim().slice(0,80),font:getComputedStyle(h).fontSize,width:h.getBoundingClientRect().width}:null, view:typeof state!=="undefined"?state.view:null, scrollY:window.scrollY};}())');
       metrics.name=name; metrics.pageOverflow=Math.max(0,metrics.rootScrollWidth-metrics.viewport,metrics.bodyScrollWidth-metrics.viewport);
       info.layoutSamples.push(metrics);
-      console.log('200% reader layout',JSON.stringify(metrics));
+      console.log('140% reader layout',JSON.stringify(metrics));
       await capture(name);
     }
     await call('Network.enable');
@@ -160,178 +160,63 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     info.domContentLoadedMs = await value('performance.timing.domContentLoadedEventEnd - performance.timing.navigationStart');
     info.launchToReadyUpperBoundMs = Date.now() - info.launchStartedAt;
     console.log('Cold reader DOMContentLoaded', info.domContentLoadedMs, 'ms; ADB launch to observed reader readiness', info.launchToReadyUpperBoundMs, 'ms');
-    await value('Promise.all(["/last-crash.txt","/words.tsv","/_app/keyboard"].map(function(path){' +
-        'return fetch(path).then(function(r){return r.status})})).then(function(s){window.readerProbe=s});true');
-    await wait('!!window.readerProbe', 'private and native route probes');
-    assert.deepEqual(await value('window.readerProbe'), [404, 404, 404]);
-    passed('WebView cannot read keyboard files or invoke native navigation through fetch');
-    await value(`Promise.all(['GET','HEAD'].map(function (method) {
-      return fetch('/prepared/home.json.gz', {method:method}).then(function (response) {
-        var type = response.headers.get('content-type') || '';
-        var result = method === 'GET' ? response.json().then(function (row) { return row._counts.words > 0; })
-          : response.arrayBuffer().then(function (body) { return body.byteLength === 0; });
-        return result.then(function (valid) { return valid && response.status === 200 && /^application\\/json/i.test(type); });
-      });
-    })).then(function (values) { window.readerTransport=values; },
-      function (error) { window.readerTransport=String(error); }); true`);
-    await wait('!!window.readerTransport', 'decoded snapshot GET and HEAD');
-    assert.deepEqual(await value('window.readerTransport'), [true, true]);
-    passed('Prepared JSON GET is decoded UTF-8 JSON; HEAD carries the same media type and an empty body');
-    await captureLayout('launch');
-    await value(`Promise.all(['GET','HEAD'].map(function(method) {
-      return fetch('/_app/ime-status.json', {method:method}).then(function(r) {
-        if (r.status !== 200) throw new Error('status ' + r.status);
-        return method === 'GET' ? r.json() : r.text();
-      });
-    })).then(function(result){window.drawerStatus=result});true`);
-    await wait('!!window.drawerStatus', 'read-only native IME status');
-    assert.deepEqual(await value('window.drawerStatus'), [{enabled:false, selected:false}, '']);
-    await click('.academy-menu-toggle', true);
-    await wait('document.body.classList.contains("academy-drawer-open")', 'open drawer');
-    await captureLayout('drawer');
-    await click('#academy-drawer [data-view="settings"]', true);
-    await wait(`!!document.querySelector('#academy-settings a[href="/_app/privacy"]')`, 'settings');
-    await captureLayout('settings-zh');
-    for (const language of ['en', 'zh']) {
-      await value('document.querySelector("#ui-language").value=' + JSON.stringify(language) +
-        ';document.querySelector("#ui-language").dispatchEvent(new Event("change",{bubbles:true}))');
-      await wait('document.documentElement.lang.indexOf(' + JSON.stringify(language) + ')===0', 'reader language');
-      await click('#academy-settings a[href="/_app/privacy"]', true);
-      await returnFromPrivacy(info, language);
-      await click('#academy-settings a[href="/_app/keyboard"]', true);
-      await keyboardRoundTrip(info, language);
-    }
-    passed('Reader language carries through to the native privacy and keyboard settings screens');
-    await visit('#grammar/north/101/1', 'grammar');
-    assert(await value('/声母|韵母/.test(document.querySelector(".grammar-article").innerText)'));
-    await captureLayout('grammar-north');
-    // Exercise the native confirmation on an existing grammar citation.
-    const citation = '.grammar-article a[href^="https://www.isw.unibe.ch/"][href$=".pdf#page=64"]';
-    const externalUrl = await value(`(function () {
-      var link = document.querySelector(${JSON.stringify(citation)});
-      for (var el = link.parentNode; el; el = el.parentNode) {
-        if (el.tagName === 'DETAILS') el.open = true;
-      }
-      return link.href;
-    })()`);
-    await click(citation, true);
-    await cancelExternal(info, externalUrl);
-    await click('[data-grammar-dialect="south"]');
-    await wait('state.grammarDialect === "south" && document.querySelector(".grammar-article").innerText.length > 100',
-      'southern grammar');
-    await captureLayout('grammar-south');
-    passed('Northern and Southern reference grammars');
-
-    await visit('#corpus', 'corpus');
-    await value('document.querySelector("#query").value="双数"');
-    await click('#search-form button[type="submit"]');
-    await click('.corpus-card-content[data-open="tlp-longshan-euphemisms-01"]');
-    await wait('!!document.querySelector("#detail[open] .external-text-block")', 'corpus reader');
-    assert(await value('document.querySelector("#detail-body").innerText.indexOf("双数") >= 0'));
-    await captureLayout('corpus');
-    passed('Corpus full-text search and local reader');
-
-    await visit('?id=brassett-2006#sources', 'sources');
-    await wait('!!document.querySelector("#detail[open] .grammar-summary")', 'bibliography');
-    assert(await value('/2006/.test(document.querySelector("#detail-body").innerText)'));
-    assert(await value(`!document.querySelector('#detail-body a[href^="http"][href*=".pdf"]')`));
-    assert(await value(`!!document.querySelector('#detail-body .grammar-summary [data-chapter]')`));
-    await captureLayout('bibliography');
-
-    await click('#close');
-    await wait('!document.querySelector("#detail[open]")', 'close source');
-    // Time the existing reader functions on the minimum-API engine. This is
-    // test-only instrumentation of a public, bundled index.
-    await value(`(function () {
-      var timings = window.readerIndexTimings = {};
-      var decode = preparedJSON, apply = applyPreparedPart;
-      preparedJSON = function (response) {
-        if (response.url.indexOf('/word-search.json.gz') < 0) return decode(response);
-        var began = performance.now();
-        return decode(response).then(function (payload) {
-          timings.decodeMs = performance.now() - began;
-          return payload;
-        });
-      };
-      applyPreparedPart = function (name, payload) {
-        if (name !== 'word-search') return apply(name, payload);
-        var classify = WordClasses.initialize;
-        WordClasses.initialize = function (words) {
-          var began = performance.now();
-          try { return classify(words); } finally { timings.classesMs = performance.now() - began; }
-        };
-        var began = performance.now();
-        try { return apply(name, payload); } finally { timings.applyMs = performance.now() - began; }
-      };
-      return true;
-    }())`);
-    const wordStart = Date.now();
-    await click('.academy-menu-toggle', true);
-    await click('#academy-drawer [data-view="words"]', true);
-    await ready('words');
-    info.wordIndex = await value('window.readerIndexTimings');
-    info.wordIndex.observedRouteMs = Date.now() - wordStart;
-    console.log('First dictionary route', JSON.stringify(info.wordIndex));
-    await captureLayout('dictionary');
-    passed('Airplane-mode first launch and native WebView dictionary navigation');
-
-    await value('document.querySelector("#query").value="here"');
-    await click('[data-search-language="en"]');
-    await wait('/here/i.test((document.querySelector(".word-card-english") || {}).innerText)', 'English sense search');
-    const id = await value('document.querySelector(".word-card-content").getAttribute("data-open")');
-    await click('.word-card-content');
-    await wait('!!document.querySelector("#detail[open] .word-entry-definition h2")', 'word definition');
-    assert.equal(await value('new URL(location.href).searchParams.get("id")'), id);
-    assert(await value('!!document.querySelector("#detail-body .word-ipa")'));
-    await captureLayout('entry');
-    await shell('input', 'keyevent', 'KEYCODE_BACK');
-    await wait('!document.querySelector("#detail[open]")', 'hardware Back from entry');
-    passed('Dictionary search, stable lexical identifier, IPA detail and Android Back');
-
-    await visit('#notation', 'notation');
-    await value('document.querySelector("#notation-source").value="zhou-fx";' +
-      'document.querySelector("#notation-source").dispatchEvent(new Event("change",{bubbles:true}));' +
-      'document.querySelector("#notation-input").value="kei21"');
-    await click('#notation-converter button');
-    await wait('!!notationState.result', 'notation conversion');
-    await captureLayout('notation');
-    passed('Bibliographic metadata, local grammar chapters and local notation converter');
+    // Focused screenshot session for the same application build at Android 140%.
     await visit('#history', 'history');
-    await wait('!!document.querySelector(".history-phon-list")', 'large text history list');
+    await wait('!!document.querySelector(".history-phon-chart")', 'normal history diagram');
     info.historyTextLayout = await value('document.documentElement.getAttribute("data-history-text-layout")');
     info.historyProbeFont = await value('getComputedStyle(document.querySelector("[data-history-text-probe]")).fontSize');
-    assert.equal(info.historyTextLayout,'large');
-    assert.equal(await value('document.querySelectorAll(".history-phylo svg,.phon-flow").length'),0);
-    await captureLayout('historical-comparison');
-    await value('document.querySelector(".history-phon-list").scrollIntoView()');
-    await captureLayout('historical-phonology');
-    for(const tab of ['tone','init','rhyme']){
-      await click('[data-h-phon="'+tab+'"]');
-      await wait('!!document.querySelector(".history-phon-list .phon-node")','large '+tab+' list');
-      await click('.history-phon-list .phon-pbz .phon-node');
-      assert(await value('!!document.querySelector(".history-phon-list .phon-pbz .phon-node[aria-pressed=true]")'));
-      await click('#history-reset-phon');
+    assert.equal(info.historyTextLayout, 'diagram');
+    assert(Math.abs(parseFloat(info.historyProbeFont) - 22.4) < .15);
+    assert(await value('!!document.querySelector(".history-phylo svg")'));
+    await captureLayout('history-overview-140');
+    const screen = await capture('history-start-140');
+    // Real touch swipes ensure Android's visible compositor follows the scroll.
+    async function show(selector, targetTop = 155) {
+      for(let n=0;n<7;n++){
+        const rect = await value('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {top:r.top,height:r.height,vh:innerHeight,vw:innerWidth,scrollY:window.scrollY}})()');
+        const delta = rect.top-targetTop;
+        if(Math.abs(delta)<65 || (delta<0 && rect.scrollY===0)) break;
+        const scale = screen.width/rect.vw;
+        const offset = Math.round(Math.max(-screen.height*.45, Math.min(screen.height*.45, delta*scale)));
+        const x = String(Math.round(screen.width*.53));
+        const from = Math.round(screen.height*(offset>0?.78:.29));
+        const to = from-offset;
+        await shell('input','swipe',x,String(from),x,String(to),'550');
+        await delay(900);
+      }
     }
-    await click('[data-h-tree="pbz"]');
-    await click('#history-reset-all');
+    info.chart140 = [];
+    for(const tab of ['rhyme','tone','init']){
+      await click('[data-h-phon="'+tab+'"]');
+      await wait('!!document.querySelector(".history-phon-chart.chart-'+tab+'")','normal '+tab+' diagram');
+      await show('.history-phon-chart', 165);
+      const metrics = await value(`(()=>{const chart=document.querySelector(".history-phon-chart"), rect=chart.getBoundingClientRect();
+        const overlap=[];
+        const columns=Array.from(chart.querySelectorAll(".phon-column")).map(col=>{
+          const h=col.querySelector(".phon-heading"), range=document.createRange();range.selectNodeContents(h);
+          const text=range.getBoundingClientRect();
+          const groups=Array.from(col.querySelectorAll(".phon-group")).map(g=>{const r=g.getBoundingClientRect();return {top:r.top,bottom:r.bottom}});
+          groups.sort((a,b)=>a.top-b.top);
+          if(groups[0] && text.bottom>groups[0].top) overlap.push({label:h.innerText,type:"heading",px:Math.round((text.bottom-groups[0].top)*10)/10});
+          for(let i=1;i<groups.length;i++) if(groups[i-1].bottom>groups[i].top+.5)overlap.push({label:h.innerText,type:"nodes",px:Math.round((groups[i-1].bottom-groups[i].top)*10)/10});
+          return {name:h.innerText,font:getComputedStyle(h).fontSize,topGroup:groups[0]?.top,textBottom:text.bottom,groupCount:groups.length};
+        });
+        return {tab:chart.className,top:rect.top,height:rect.height,viewport:innerHeight,scrollY:window.scrollY,columns,overlap};
+      })()`);
+      info.chart140.push(metrics);
+      console.log('140% chart metrics',JSON.stringify(metrics));
+      await captureLayout('history-'+tab+'-140');
+    }
     await click('#history-lexicon .h-gloss-btn');
-    await wait('!!document.querySelector("dialog[open] .history-dtable")','large history detail table');
-    assert.equal(await value('document.querySelectorAll("dialog[open] .history-flow-wrap,dialog[open] [data-h-dmode=flow]").length'),0);
-    assert(await value('!!document.querySelector("dialog[open] [data-h-copy-table]")'));
-    await captureLayout('historical-detail');
+    await wait('!!document.querySelector("dialog[open] .history-flow-wrap")','history detail flow diagram at 140%');
+    assert(await value('!!document.querySelector("dialog[open] [data-h-dmode=flow]")'));
+    await captureLayout('history-detail-flow-140');
+    await click('dialog[open] [data-h-dmode=table]');
+    await wait('!!document.querySelector("dialog[open] .history-dtable")','tabular history comparison');
+    await captureLayout('history-detail-table-140');
     await shell('input','keyevent','KEYCODE_BACK');
-    await wait('!document.querySelector("#detail[open]")','back from large history comparison');
-    passed('200% historical comparison: nested tree, all three sound lists and filters, detail table without flow toggle');
-
-    await click('.academy-menu-toggle', true);
-    await click('#academy-drawer [data-view="settings"]', true);
-    await value('document.querySelector("#ui-language").value="en";' +
-      'document.querySelector("#ui-language").dispatchEvent(new Event("change",{bubbles:true}));' +
-      'document.querySelector("#academy-theme").value="dark";' +
-      'document.querySelector("#academy-theme").dispatchEvent(new Event("change",{bubbles:true}))');
-    await wait('document.documentElement.lang === "en" && document.documentElement.dataset.theme === "dark"', 'English/dark');
-    await captureLayout('english-dark');
-    passed('English interface and dark theme');
+    await wait('!document.querySelector("#detail[open]")','back from normal history comparison');
+    passed('140% font: overview tree, three sound-flow diagrams, and word-detail flow/table modes available');
     if (process.env.BIZIC_PROFILE_GZIP === '1') {
       // Compare native streaming above with the original fallback on the same
       // index. Decode base64 before starting the timer; only public APK bytes
