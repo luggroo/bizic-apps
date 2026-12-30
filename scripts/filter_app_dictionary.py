@@ -10,9 +10,7 @@ def excluded(value):
     return isinstance(value, str) and value.startswith(PREFIX)
 
 
-def filter_dictionary(root):
-    path = root / 'dictionary.json'
-    data = json.loads(path.read_text(encoding='utf8'))
+def filter_dictionary_data(data):
     words = data['words']
     # These witnesses must be separate records before Apps applies merge groups.
     # Stop rather than discard another source if the upstream schema changes.
@@ -30,6 +28,12 @@ def filter_dictionary(root):
                                          if len(kept := [i for i in group if not excluded(i)]) > 1]
     data['editorialNotesByWordId'] = {k: v for k, v in data.get('editorialNotesByWordId', {}).items()
                                       if not excluded(k)}
+    return data
+
+
+def filter_dictionary(root):
+    path = root / 'dictionary.json'
+    data = filter_dictionary_data(json.loads(path.read_text(encoding='utf8')))
     encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf8')
     path.write_bytes(encoded)
     (root / 'dictionary.json.gz').write_bytes(gzip.compress(encoded, compresslevel=9, mtime=0))

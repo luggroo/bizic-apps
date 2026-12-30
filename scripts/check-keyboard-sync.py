@@ -7,6 +7,9 @@ import gzip
 import hashlib
 import json
 import re
+import subprocess
+
+from filter_app_dictionary import filter_dictionary_data
 from collections import defaultdict
 from pathlib import Path
 from zipfile import ZipFile
@@ -157,10 +160,20 @@ def main():
         if keyboard_forms[word['id']].isdisjoint(normalize(form['text']) for form in forms):
             raise ValueError('Northern website entry is missing from keyboard: ' + word['id'])
     paths = sorted(set(SITE_FILES) | {p.name for p in SITE.glob('yubao-*.json')})
+    # In a Pages build the staged archive replaces the locked upstream input.
+    # Verify its exact filtered contents while recording the upstream digest.
+    lock = json.loads((ROOT / 'dictionary.lock.json').read_text())
+    cache = ROOT / '.cache/dictionary' / lock['commit']
+    upstream = subprocess.check_output(['git', '--git-dir', str(cache), 'show', lock['commit'] + ':site/dictionary.json.gz'])
+    staged = (SITE / 'dictionary.json.gz').read_bytes()
+    if staged != upstream:
+        expected_dictionary = filter_dictionary_data(json.loads(gzip.decompress(upstream)))
+        if json.loads(gzip.decompress(staged)) != expected_dictionary:
+            raise ValueError('Staged dictionary differs from the filtered upstream input')
     result = {
         'schema': 1,
         'keyboardFiles': {name: digest((keyboard / name).read_bytes()) for name in KEYBOARD_FILES},
-        'dictionaryFiles': {name: digest((SITE / name).read_bytes()) for name in paths},
+        'dictionaryFiles': {name: digest(upstream if name == 'dictionary.json.gz' else (SITE / name).read_bytes()) for name in paths},
         'wasmSHA256': digest(base64.b64decode(engine['wasm'], validate=True)),
     }
     # Keep the standalone spelling keyboard in sync with the shared legal syllables.
