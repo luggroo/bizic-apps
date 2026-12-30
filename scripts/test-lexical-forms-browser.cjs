@@ -191,6 +191,7 @@ async function compareSharedEntry(context, sidebar, base) {
     await ready(sidebar, 'w2087');
     await sidebar.waitForFunction(() => !wordIndexPartial());
     await shared.locator('.entry-heading').waitFor();
+    if (await shared.locator('[data-word-history-section]').count()) await sidebar.locator('[data-word-history-section]').waitFor();
     if (await shared.locator('link[href*="desktop/theme.css"]').count()) {
       assert.match(await shared.locator('#detail').evaluate(el => getComputedStyle(el).borderImageSource), /taitai\.webp/);
     }
@@ -222,6 +223,51 @@ async function compareSharedEntry(context, sidebar, base) {
   }
 }
 
+async function compareHistoricalEntry(context, sidebar, base, device) {
+  const id = 'yubao-60757-v-2081';
+  const shared = await context.newPage(), requests = [], pageErrors = [];
+  shared.on('request', request => requests.push(request.url()));
+  shared.on('pageerror', error => pageErrors.push(error.message));
+  const section = '[data-word-history-section="' + id + '"]';
+  try {
+    for (const language of ['zh', 'en']) {
+      requests.length = 0;
+      await Promise.all([
+        sidebar.goto(base + '?id=' + id + '&lang=' + language + '#words'),
+        shared.goto(base + 'entry/?id=' + id + '&lang=' + language)
+      ]);
+      await ready(sidebar, id);
+      for (const page of [sidebar, shared]) {
+        await page.locator(section).waitFor();
+        await page.waitForFunction(lang => TujiaUI.language === lang, language);
+        assert.equal(await page.locator(section + ' [data-h-wmode="flow"]').getAttribute('aria-selected'), 'true');
+      }
+      for (const mode of ['flow', 'table', 'flow']) {
+        for (const page of [sidebar, shared]) {
+          await page.locator(section + ' [data-h-wmode="' + mode + '"]').click();
+          await page.locator(section + (mode === 'flow' ? ' .history-flow-wrap' : ' .history-dtable')).waitFor();
+          if (mode === 'table') assert.equal(await page.locator(section + ' [data-h-copy-table]').count(), 1);
+        }
+        assert.equal(await shared.locator(section).innerHTML(), await sidebar.locator(section).innerHTML(), device + ': ' + language + ' ' + mode + ' history parity');
+      }
+      assert.deepEqual(requests.filter(url => url.includes('/prepared/')).map(url => new URL(url).pathname), [mount + 'prepared/entries/' + id + '.json.gz'], 'standalone history needs no whole dictionary or history bundle');
+      assert(await shared.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    // An old witness ID redirects to the merged canonical historical entry.
+    await shared.goto(base + 'entry/?id=w1552&lang=zh');
+    await shared.locator(section).waitFor();
+    assert.equal(await shared.evaluate(() => currentDetail), id);
+    // Reconstruction links in the diagram must navigate to the main history view.
+    await shared.locator(section + ' .history-flow-wrap g[data-open="pbz-all-199"]').click();
+    await shared.waitForURL(url => url.hash === '#history' && url.searchParams.get('id') === 'pbz-all-199');
+    await shared.locator('#detail-body .history-flow-wrap').waitFor();
+    assert.deepEqual(pageErrors, [], 'no shared history render or navigation errors');
+    console.log('PASS: ' + device + ' shared and sidebar blood history, both languages, flow/table and legacy alias.');
+  } finally {
+    await shared.close();
+  }
+}
+
 async function main() {
   fs.mkdirSync(output, { recursive: true });
   const base = await serve();
@@ -240,6 +286,7 @@ async function main() {
     });
     page.on('response', response => collectHTTPFailure(response, device.name, base));
     await compareSharedEntry(context, page, base);
+    await compareHistoricalEntry(context, page, base, device.name);
     for (const entry of entries) {
       await page.goto(base + '?id=' + entry.id + '#words?q=' + encodeURIComponent(entry.query));
       await ready(page, entry.canonical);

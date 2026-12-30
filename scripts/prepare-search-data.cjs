@@ -102,6 +102,19 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
   }
  }
  fs.writeFileSync(historyFile,'window.HISTORY_WORD_LINKS='+JSON.stringify(historyLinks)+';\n');
+ // Resolve historical comparisons against the same canonical IDs and revision
+ // pipeline as the full reader, without changing the raw history data bundle.
+ ctx.window.HISTORY_WORD_LINKS=historyLinks;
+ for(const file of ['history-data.js','pnt-data.js','history-page.js']){
+  vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});
+ }
+ vm.runInContext('D={...data};R=Object.fromEntries(D.reconstructions.map(r=>[r.id,r]));',ctx);
+ const historyContexts=new Map();
+ for(const w of data.words){
+  const history=ctx.window.HistoryPage.wordHistoryContext(w);
+  if(history)historyContexts.set(w.id,history);
+ }
+ vm.runInContext('D=data;R=undefined;',ctx);
  const zhGlossIndex=new Map(),enGlossIndex=new Map();
  const summaryKeys=summaries.map((w,i)=>{
   const keys=ctx.synonymGlossKeys(w);
@@ -133,7 +146,7 @@ let prev=performance.now();function mark(name){const n=performance.now();marks[n
   if(!/^[A-Za-z0-9_-]+$/.test(w.id))throw Error('Invalid entry ID: '+w.id);
   const {_search,_semantic,...entry}=w,notes=ctx.editorialNotesFor(w);
   const labels=notes.flatMap(n=>[n.kind,n.text,n.literalMeaning,n.originalMeaning]).filter(text=>translations[text]);
-  const payload={...entry,_reader:readerContext(w,i),_entryNotes:notes,_translations:Object.fromEntries(labels.map(text=>[text,translations[text]]))};
+  const payload={...entry,_history:historyContexts.get(w.id)||null,_reader:readerContext(w,i),_entryNotes:notes,_translations:Object.fromEntries(labels.map(text=>[text,translations[text]]))};
   entryHash.update(JSON.stringify(payload));write('entries/'+w.id,payload);
  });
  const sourceWordCounts={};for(const w of coreWords)for(const id of w.sourceIds||[w.source])sourceWordCounts[id]=(sourceWordCounts[id]||0)+1;

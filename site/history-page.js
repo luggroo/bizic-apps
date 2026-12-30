@@ -1528,8 +1528,8 @@ window.HistoryPage = (() => {
   // 3-column Sino-Tibetan cognate table (confirmed cognates only, zero explanatory prose)
   // Col 1: Language + dialect/variety | Col 2: Pronunciation/form only | Col 3: Concise citation + STEDT link
   function renderSTTable(pbzRec, opts = {}) {
-    const rows = stRowsForPbz(pbzRec);
-    if (!rows) return '';
+    const rows = Object.hasOwn(opts, 'rows') ? opts.rows : stRowsForPbz(pbzRec);
+    if (!rows?.length) return '';
     const trs = rows.map(row => {
       const citePart = row.cite ? `<span>${E(row.cite)}</span>` : '';
       const stedtPart = row.stedt
@@ -1567,8 +1567,8 @@ window.HistoryPage = (() => {
     return renderSTTable(pbzRec, { compact: false });
   }
 
-  function renderSTWordStrip(pbzRec) {
-    return renderSTTable(pbzRec, { compact: true });
+  function renderSTWordStrip(pbzRec, rows) {
+    return renderSTTable(pbzRec, { compact: true, rows });
   }
 
   function renderDetailModeTabs(mode, attrName) {
@@ -1684,13 +1684,18 @@ window.HistoryPage = (() => {
 
   function hasWordHistory(w) {
     if (!w?.id) return false;
+    if (Object.hasOwn(w, '_history')) return Boolean(w._history);
     return ensureWordReverseIndex().has(w.id);
   }
 
-  function renderWordHistory(w) {
-    if (!w?.id) return '';
+  // The same language-neutral model feeds both the full reader and the small
+  // standalone entry payload. It contains only the primary comparison, its
+  // dialect witnesses, and the related reconstruction/cognate links.
+  function wordHistoryContext(w) {
+    if (!w?.id) return null;
+    if (Object.hasOwn(w, '_history')) return w._history;
     const hits = ensureWordReverseIndex().get(w.id);
-    if (!hits?.length) return '';
+    if (!hits?.length) return null;
     const primary = hits[0];
     const rec = primary.rec;
     let pbzRec = rec.isPNT2207 ? null : rec;
@@ -1702,11 +1707,19 @@ window.HistoryPage = (() => {
     }
     const rows = collectDialectRows(pbzRec, pntRec, pbzRec?.zh || pntRec?.zh || w.zh, pbzRec?.en || w.en || '');
     const curLoc = primary.loc || wordLocalityKey(w) || '';
+    return { pbzRec, pntRec, rows, curLoc,
+      hits: hits.map(({rec: {id, no, isPNT2207}}) => ({id, no, isPNT2207})),
+      stRows: stRowsForPbz(pbzRec) };
+  }
+
+  function renderWordHistory(w) {
+    const context = wordHistoryContext(w);
+    if (!context) return '';
+    const { pbzRec, pntRec, rows, curLoc, hits, stRows } = context;
     const bodyHTML = ui.wordMode === 'flow'
       ? renderEntryFlowSVG(pbzRec, pntRec, rows, { currentLoc: curLoc, inWordEntry: true })
       : renderUnifiedDialectTable(pbzRec, pntRec, rows, { currentLoc: curLoc, inWordEntry: true });
-    const modalLinks = hits.map(h => {
-      const r = h.rec;
+    const modalLinks = hits.map(r => {
       const tag = r.isPNT2207 ? r.id : (r.no ? '#' + r.no : r.id);
       return `<a class="weh-modal-link" href="?id=${encodeURIComponent(r.id)}#history" data-open="${E(r.id)}">${bi('查看详情', 'View details')}${hits.length > 1 ? ' ' + E(tag) : ''} ↗</a>`;
     }).join('');
@@ -1731,7 +1744,7 @@ window.HistoryPage = (() => {
         </div>
         <div class="weh-diagram" data-ui-content>${bodyHTML}</div>
         ${histNotes}
-        ${renderSTWordStrip(pbzRec)}
+        ${renderSTWordStrip(pbzRec, stRows)}
       </section>
     `;
   }
@@ -1821,7 +1834,9 @@ window.HistoryPage = (() => {
     const svgOpen = e.target.closest?.('g[data-open]');
     if (svgOpen && svgOpen.dataset.open) {
       hideTooltip();
-      if (typeof openDetail === 'function') openDetail(svgOpen.dataset.open);
+      if (document.body.hasAttribute('data-entry-page') && typeof historySharePath === 'function') {
+        location.assign(new URL('./' + historySharePath(svgOpen.dataset.open), document.baseURI));
+      } else if (typeof openDetail === 'function') openDetail(svgOpen.dataset.open);
       return;
     }
     const dmodeTab = e.target.closest?.('[data-h-dmode]');
@@ -1935,5 +1950,5 @@ window.HistoryPage = (() => {
     langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
-  return { renderView, renderDetail, renderWordHistory, hasWordHistory, pbzTable, pbzMatches, ensureData };
+  return { renderView, renderDetail, renderWordHistory, hasWordHistory, wordHistoryContext, pbzTable, pbzMatches, ensureData };
 })();
