@@ -273,7 +273,7 @@ function matchRecord(pbzRec, pntRec, glossZh, glossEn) {
   for (const p of pntList) {
     if (!p?.r) continue;
     for (const k of ['TS21', 'PJ', 'DF', 'FX', '60757', '60823', '60756', 'BJ', 'BR']) {
-      if (p.r[k]) putPaper(PAPER_KEY_TO_LOC[k], p.r[k]);
+      if (p.r[k]) putPaper(k === 'BJ' && p.witnesses?.BJ ? 'baojing' : PAPER_KEY_TO_LOC[k], p.r[k]);
     }
   }
 
@@ -324,6 +324,21 @@ function matchRecord(pbzRec, pntRec, glossZh, glossEn) {
       }
     }
     if (best) byLoc[loc] = [[best.id, best.head]];
+  }
+  // Source-specific comparisons can have several forms at the same point.
+  // Keep each reading paired with its own original word ID. The reader build
+  // maps those IDs to canonical entries even after dictionary mergers.
+  if (pntRec?.witnesses) {
+    const reviewed = {};
+    for (const [key, ids] of Object.entries(pntRec.witnesses)) {
+      const loc = key === 'BJ' ? 'baojing' : PAPER_KEY_TO_LOC[key];
+      const forms = pntRec.r[key]?.split(' / ');
+      if (!loc || forms?.length !== ids.length || !ids.length) {
+        throw Error(`Invalid witness list for ${pntRec.id} / ${key}`);
+      }
+      ids.forEach((id, i) => (reviewed[loc] ||= []).push([id, forms[i], key]));
+    }
+    Object.assign(byLoc, reviewed);
   }
   return Object.keys(byLoc).length ? byLoc : null;
 }

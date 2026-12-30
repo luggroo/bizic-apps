@@ -43,6 +43,7 @@ window.HistoryPage = (() => {
     '60757': ['坡脚', 'Pojiao'],
     FX: ['拉西峒', 'Laxidong'],
     BJ: ['保靖', 'Baojing'],
+    '多谷': ['多谷', 'Duogu'],
     '60823': ['碗米坡', 'Wanmipo'],
     '60756': ['仙仁', 'Xianren'],
     XR: ['仙仁', 'Xianren'],
@@ -113,6 +114,8 @@ window.HistoryPage = (() => {
       for (const e of pntEntries) {
         const rec = { ...e, isPNT2207: true };
         R[e.id] = rec;
+        // Retired IDs remain valid share links without adding duplicate rows.
+        for (const alias of e.aliases || []) R[alias] = rec;
         pntById.set(e.id, rec);
       }
       D._pnt2207Registered = true;
@@ -598,9 +601,10 @@ window.HistoryPage = (() => {
         : ['他砂词典', '坡脚词典', '小龙热', 'XL', 'FX', '多谷', '语保龙山', 'TS', 'XR', '语保碗米坡'];
 
     if (pntItem?.r) {
+      if (pntItem.witnesses) pntOrder.push('多谷', 'BJ');
       for (const k of pntOrder) {
         if (pntItem.r[k] && out.length < 3) {
-          const lbl = (N_LABELS[k] || [k, k])[isEn() ? 1 : 0];
+          const lbl = k === '60757' && pntItem.witnesses ? t('龙山', 'Longshan') : (N_LABELS[k] || [k, k])[isEn() ? 1 : 0];
           if (!out.some(x => x[0] === lbl)) out.push([lbl, pntItem.r[k]]);
         }
       }
@@ -818,7 +822,9 @@ window.HistoryPage = (() => {
         bag.push(r.no, r.proto, r.origProto, r.zh, r.origZh, r.en, r.pnt, ...Object.values(r.reflexes || {}), ...Object.values(r.extraReflexes || {}));
       }
       for (const p of ps) {
-        bag.push(p.id, p.zh, p.pf, p.p3, p.pbz, ...Object.values(p.r || {}));
+        bag.push(p.id, p.zh, p.en, p.pf, p.p3, p.pbz, ...Object.values(p.r || {}));
+        if (p.aliases) bag.push(...p.aliases);
+        if (p.compare) bag.push(p.compare.form);
       }
       if (!historicalContains(bag.filter(Boolean).join(' '), state.q)) return false;
     }
@@ -835,7 +841,7 @@ window.HistoryPage = (() => {
       const ps = row.pntRecs;
       const openId = r ? r.id : ps[0]?.id;
       const zh = r ? (r.zh || r.en) : ps[0]?.zh;
-      const en = r?.en || '';
+      const en = r ? r.en : ps[0]?.en;
       const glossHTML = en ? bi(E(zh), E(en)) : E(zh);
       const glossBtn = r?.glossChanged
         ? `<button type="button" class="h-gloss-btn" data-open="${E(openId)}"><span class="rev-diff" data-rev-tip="1" data-tip-orig="2020: ${escAttr(r.origZh)}" data-tip-zh="${escAttr(r.reasonZh)}" data-tip-en="${escAttr(r.reasonEn)}">${glossHTML}</span></button>`
@@ -870,7 +876,7 @@ window.HistoryPage = (() => {
       const ps = row.pntRecs;
       const openId = r ? r.id : ps[0]?.id;
       const zh = r ? (r.zh || r.en) : ps[0]?.zh;
-      const en = r?.en || '';
+      const en = r ? r.en : ps[0]?.en;
       const glossHTML = en ? bi(E(zh), E(en)) : E(zh);
 
       let tree = '';
@@ -1129,7 +1135,7 @@ window.HistoryPage = (() => {
     '拉西峒': ['张伟权 2002（拉西峒）', 'Zhang 2002 (Laxidong)'],
     FX: ['张伟权 2002（拉西峒）', 'Zhang 2002 (Laxidong)'],
     '语保龙山': ['语保坡脚 (60757)', 'Yubao Pojiao (60757)'],
-    '60757': ['语保坡脚 (60757)', 'Yubao Pojiao (60757)'],
+    '60757': ['语保龙山 (60757)', 'Yubao Longshan (60757)'],
     '小龙热': ['杨再彪 2011（小龙热）', 'Yang 2011 (Xiaolongre)'],
     XL: ['杨再彪 2011（小龙热）', 'Yang 2011 (Xiaolongre)'],
     '多谷': ['张军 2006（多谷）', 'Zhang 2006 (Duogu)'],
@@ -1188,7 +1194,7 @@ window.HistoryPage = (() => {
     for (const p of pntList) {
       if (!p?.r) continue;
       for (const k of ['TS21', 'PJ', 'DF', 'FX', '60757', '60823', '60756', 'BJ', 'BR']) {
-        if (p.r[k]) putPaper(PAPER_KEY_TO_LOC[k], p.r[k], k, false);
+        if (p.r[k]) putPaper(k === 'BJ' && p.witnesses?.BJ ? 'baojing' : PAPER_KEY_TO_LOC[k], p.r[k], k, false);
       }
     }
 
@@ -1251,6 +1257,17 @@ window.HistoryPage = (() => {
 
     const rows = [];
     for (const meta of LOCALITY_ROWS) {
+      // Reviewed variants each have their own transcription, source and link.
+      // Keep them separate even when the dictionary groups them under one ID.
+      const witnesses = precomputed?.[meta.key];
+      if (witnesses?.[0]?.[2]) {
+        for (const [id, val, source] of witnesses) {
+          const [sourceZh, sourceEn] = SOURCE_LABELS[source];
+          const [zh, en] = source === '60757' ? ['龙山', 'Longshan'] : [meta.zh, meta.en];
+          rows.push({ ...meta, zh, en, paper: { val, sourceZh, sourceEn }, words: [{ id, _precomputedHead: val }] });
+        }
+        continue;
+      }
       const paper = paperByLoc.get(meta.key) || null;
       const matchedWords = paper ? (wordsByLoc.get(meta.key) || []) : [];
       if (!meta.core && !paper) continue;
@@ -1569,6 +1586,16 @@ window.HistoryPage = (() => {
     `;
   }
 
+  function pntNote(text, compare) {
+    const note = E(text).replace(/NT[0-9]{4}/g, id => pntById?.has(id)
+      ? `<a class="history-st-link" href="?id=${id}#history" data-open="${id}">${id}</a>`
+      : id);
+    if (!compare) return note;
+    const { tag, attrs } = dictionaryTarget(compare, 'button');
+    const label = E(compare.form);
+    return note.replace(label, `<${tag} class="history-st-link history-ipa" ${attrs}>${label} ↗</${tag}>`);
+  }
+
   function renderDetail(r) {
     ensureData();
     lastDetailRec = r;
@@ -1583,14 +1610,15 @@ window.HistoryPage = (() => {
       const bodyHTML = ui.detailMode === 'flow'
         ? renderEntryFlowSVG(linkedPbz, r, rows)
         : renderUnifiedDialectTable(linkedPbz, r, rows);
-      const titleHTML = linkedPbz?.en ? bi(E(r.zh), E(linkedPbz.en)) : E(r.zh);
+      const en = r.en || linkedPbz?.en;
+      const titleHTML = en ? bi(E(r.zh), E(en)) : E(r.zh);
       const pbzNote = (linkedPbz?.reasonZh || linkedPbz?.reasonEn)
-        ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${bi(E(linkedPbz.reasonZh), E(linkedPbz.reasonEn))}</p>`
+        ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px"><strong>PBz</strong> · ${bi(E(linkedPbz.reasonZh), E(linkedPbz.reasonEn))}</p>`
         : '';
       return `
         <div data-ui-content>
           <div class="row"><h2 class="grow">${titleHTML}</h2><span class="pill">${E(r.id)}</span></div>
-          ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${r.ntEn ? bi(E(r.nt), E(r.ntEn)) : E(r.nt)}</p>` : ''}
+          ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${r.ntEn ? bi(pntNote(r.nt, r.compare), pntNote(r.ntEn, r.compare)) : pntNote(r.nt, r.compare)}</p>` : ''}
           ${pbzNote}
           ${renderDetailModeTabs(ui.detailMode, 'data-h-dmode')}
           ${bodyHTML}
