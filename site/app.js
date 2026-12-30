@@ -953,7 +953,7 @@ function wordDetail(w){
  const links=typeof Homophones==='undefined'?'':Homophones.links(w);
  const historyNotes=typeof wordEntryHistoryNotesHTML==='function'?wordEntryHistoryNotesHTML(w):'';
  const readingNotes=typeof wordEntryReadingNotesHTML==='function'?wordEntryReadingNotesHTML(w):'';
- const historySection=typeof HistoryPage!=='undefined'&&D?.reconstructions?.length?HistoryPage.renderWordHistory(w):'';
+ const historySection=typeof HistoryPage!=='undefined'&&(Object.hasOwn(w,'_history')||D?.reconstructions?.length)?HistoryPage.renderWordHistory(w):'';
  const historyBlock=historySection||(historyNotes?`<section class="word-entry-history is-notes-only" data-word-history-notes="${E(w.id)}"><div class="weh-head"><div class="weh-title"><h3 data-ui-english="Historical comparison">历史比较</h3></div></div>${historyNotes}</section>`:'');
  const provenance=dictionaryProvenance(w,variants,readingNotes);
  const definition=reader?reader.definition(w,glosses,metadata):`

@@ -19,3 +19,24 @@ for(let i=0;i<full.length;i++){
 }
 assert(fs.statSync(path.join(root,'prepared/corpus-index.json.gz')).size<fs.statSync(path.join(root,'prepared/corpus.json.gz')).size/4,'the catalogue does not carry all transcripts');
 console.log('PASS: '+full.length+' corpus summaries, all standalone source records, complete search text and English title aliases.');
+
+// Validate every canonical entry against the same live reverse index used by
+// the sidebar, including entries merged from original historical witnesses.
+const core=read('core');
+ctx.historyData=read('history');
+vm.runInContext('D=historyData;R=Object.fromEntries(D.reconstructions.map(r=>[r.id,r]));',ctx);
+for(const name of ['history-data.js','pnt-data.js','history-word-links.js','history-page.js']){
+ vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name});
+}
+let linked=0,pntOnly=0,st=0;
+for(const word of core.words){
+ const expected=ctx.window.HistoryPage.wordHistoryContext(word);
+ const actual=read('entries/'+word.id)._reader.history;
+ assert.deepEqual(actual,JSON.parse(JSON.stringify(expected)),word.id+' standalone history matches the sidebar model');
+ if(expected){linked++;if(!expected.pbzRec)pntOnly++;if(expected.stRows?.length)st++;}
+}
+assert(linked>100&&pntOnly>0&&st>0,'linked PBz, standalone PNT and Sino-Tibetan comparisons checked');
+const blood=read('entries/yubao-60757-v-2081')._reader.history;
+assert(blood?.hits.some(hit=>hit.id==='pbz-all-199'),'merged blood entry retains PBz comparison');
+assert(blood.rows.some(row=>row.words.some(w=>w.id==='yubao-60757-v-2081')),'comparison keeps canonical merged dictionary link');
+console.log('PASS: all '+core.words.length+' standalone history models; '+linked+' linked ('+pntOnly+' PNT-only; '+st+' Sino-Tibetan).');
