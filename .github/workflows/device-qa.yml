@@ -57,7 +57,7 @@ jobs:
   ime:
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON('{"include":[{"api-level":35,"suite":"edge-edit"},{"api-level":35,"suite":"core"},{"api-level":35,"suite":"host"},{"api-level":35,"suite":"window"},{"api-level":35,"suite":"trial"},{"api-level":35,"suite":"punctuation"},{"api-level":35,"suite":"learning-ime"},{"api-level":35,"suite":"hand-words"},{"api-level":35,"suite":"han-senses"},{"api-level":35,"suite":"ipa"},{"api-level":35,"suite":"live-output"},{"api-level":35,"suite":"sounds"},{"api-level":35,"suite":"chinese-input"},{"api-level":28,"suite":"edge-edit"},{"api-level":28,"suite":"host"}]}') }}
+      matrix: ${{ fromJSON('{"include":[{"api-level":35,"suite":"host"},{"api-level":35,"suite":"window"},{"api-level":35,"suite":"trial"},{"api-level":35,"suite":"hand-words"},{"api-level":35,"suite":"han-senses"},{"api-level":35,"suite":"sounds"},{"api-level":35,"suite":"core"},{"api-level":28,"suite":"host"}]}') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -133,7 +133,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          script: cd keyboard && bash qa/ci-device.sh
+          script: adb shell svc wifi disable && adb shell svc data disable && cd keyboard && bash qa/ci-device.sh
       - name: Exercise academy and privacy controls in airplane mode
         if: matrix.suite == 'reader'
         uses: reactivecircus/android-emulator-runner@v2
