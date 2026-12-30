@@ -66,6 +66,14 @@ async function privacyButton(id) {
   let attempts = 0;
   return await waitFor(async () => {
     const tree = await hierarchy(file);
+    // A host launcher ANR is not a Bizic app failure: dismiss only that known
+    // emulator-system overlay, then retry the real accessibility control.
+    if (/Pixel Launcher isn(?:'|&apos;|&#39;)t responding/i.test(tree)) {
+      console.warn('Dismissed unrelated Pixel Launcher ANR in disposable emulator');
+      await shell('am', 'force-stop', 'com.google.android.apps.nexuslauncher');
+      await delay(750);
+      return undefined;
+    }
     const node = tree.match(/<node\b[^>]*>/g)?.find(row => row.includes('resource-id="' + pkg + ':id/' + id + '"'));
     if (!node) {
       if (++attempts % 2 === 0) {
@@ -192,6 +200,9 @@ async function main() {
     info.fontScale = Number(await shell('settings', 'get', 'system', 'font_scale'));
     assert.equal(info.fontScale, 2, 'Android system font scale must be 200%');
     console.log('Android system font_scale:', info.fontScale);
+    // The launcher was observed to ANR after the system font change. It is
+    // unrelated to the app; stop it before launching the fresh test APK.
+    await shell('am', 'force-stop', 'com.google.android.apps.nexuslauncher');
     await delay(750);
     await airplaneMode(true);
     // Android can remember Wi-Fi in airplane mode. Check ConnectivityService:
