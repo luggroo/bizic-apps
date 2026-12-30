@@ -140,6 +140,15 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
         String(Math.round(frame.screenY + scale * point.y)));
     }
     function passed(message) { info.checks.push(message); console.log(message); }
+    info.layoutSamples = [];
+    async function captureLayout(name) {
+      await delay(350);
+      const metrics = await value('(function(){var de=document.documentElement,b=document.body,h=document.querySelector("#main h1, #academy-home h1");return {viewport:innerWidth, height:innerHeight, rootScrollWidth:de.scrollWidth, bodyScrollWidth:b.scrollWidth, heading:h?{text:h.textContent.trim().slice(0,80),font:getComputedStyle(h).fontSize,width:h.getBoundingClientRect().width}:null, view:typeof state!=="undefined"?state.view:null, scrollY:window.scrollY};}())');
+      metrics.name=name; metrics.pageOverflow=Math.max(0,metrics.rootScrollWidth-metrics.viewport,metrics.bodyScrollWidth-metrics.viewport);
+      info.layoutSamples.push(metrics);
+      console.log('200% reader layout',JSON.stringify(metrics));
+      await capture(name);
+    }
     await call('Network.enable');
     await call('Runtime.enable');
     await call('Console.enable');
@@ -168,7 +177,7 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     await wait('!!window.readerTransport', 'decoded snapshot GET and HEAD');
     assert.deepEqual(await value('window.readerTransport'), [true, true]);
     passed('Prepared JSON GET is decoded UTF-8 JSON; HEAD carries the same media type and an empty body');
-    await capture('launch');
+    await captureLayout('launch');
     await value(`Promise.all(['GET','HEAD'].map(function(method) {
       return fetch('/_app/ime-status.json', {method:method}).then(function(r) {
         if (r.status !== 200) throw new Error('status ' + r.status);
@@ -179,9 +188,10 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     assert.deepEqual(await value('window.drawerStatus'), [{enabled:false, selected:false}, '']);
     await click('.academy-menu-toggle', true);
     await wait('document.body.classList.contains("academy-drawer-open")', 'open drawer');
-    await capture('drawer');
+    await captureLayout('drawer');
     await click('#academy-drawer [data-view="settings"]', true);
     await wait(`!!document.querySelector('#academy-settings a[href="/_app/privacy"]')`, 'settings');
+    await captureLayout('settings-zh');
     for (const language of ['en', 'zh']) {
       await value('document.querySelector("#ui-language").value=' + JSON.stringify(language) +
         ';document.querySelector("#ui-language").dispatchEvent(new Event("change",{bubbles:true}))');
@@ -194,7 +204,7 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     passed('Reader language carries through to the native privacy and keyboard settings screens');
     await visit('#grammar/north/101/1', 'grammar');
     assert(await value('/声母|韵母/.test(document.querySelector(".grammar-article").innerText)'));
-    await capture('grammar-north');
+    await captureLayout('grammar-north');
     // Exercise the native confirmation on an existing grammar citation.
     const citation = '.grammar-article a[href^="https://www.isw.unibe.ch/"][href$=".pdf#page=64"]';
     const externalUrl = await value(`(function () {
@@ -209,7 +219,7 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     await click('[data-grammar-dialect="south"]');
     await wait('state.grammarDialect === "south" && document.querySelector(".grammar-article").innerText.length > 100',
       'southern grammar');
-    await capture('grammar-south');
+    await captureLayout('grammar-south');
     passed('Northern and Southern reference grammars');
 
     await visit('#corpus', 'corpus');
@@ -218,7 +228,7 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     await click('.corpus-card-content[data-open="tlp-longshan-euphemisms-01"]');
     await wait('!!document.querySelector("#detail[open] .external-text-block")', 'corpus reader');
     assert(await value('document.querySelector("#detail-body").innerText.indexOf("双数") >= 0'));
-    await capture('corpus');
+    await captureLayout('corpus');
     passed('Corpus full-text search and local reader');
 
     await visit('?id=brassett-2006#sources', 'sources');
@@ -226,7 +236,7 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     assert(await value('/2006/.test(document.querySelector("#detail-body").innerText)'));
     assert(await value(`!document.querySelector('#detail-body a[href^="http"][href*=".pdf"]')`));
     assert(await value(`!!document.querySelector('#detail-body .grammar-summary [data-chapter]')`));
-    await capture('bibliography');
+    await captureLayout('bibliography');
 
     await click('#close');
     await wait('!document.querySelector("#detail[open]")', 'close source');
@@ -262,7 +272,7 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     info.wordIndex = await value('window.readerIndexTimings');
     info.wordIndex.observedRouteMs = Date.now() - wordStart;
     console.log('First dictionary route', JSON.stringify(info.wordIndex));
-    await capture('dictionary');
+    await captureLayout('dictionary');
     passed('Airplane-mode first launch and native WebView dictionary navigation');
 
     await value('document.querySelector("#query").value="here"');
@@ -273,7 +283,7 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
     await wait('!!document.querySelector("#detail[open] .word-entry-definition h2")', 'word definition');
     assert.equal(await value('new URL(location.href).searchParams.get("id")'), id);
     assert(await value('!!document.querySelector("#detail-body .word-ipa")'));
-    await capture('entry');
+    await captureLayout('entry');
     await shell('input', 'keyevent', 'KEYCODE_BACK');
     await wait('!document.querySelector("#detail[open]")', 'hardware Back from entry');
     passed('Dictionary search, stable lexical identifier, IPA detail and Android Back');
@@ -284,7 +294,34 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
       'document.querySelector("#notation-input").value="kei21"');
     await click('#notation-converter button');
     await wait('!!notationState.result', 'notation conversion');
+    await captureLayout('notation');
     passed('Bibliographic metadata, local grammar chapters and local notation converter');
+    await visit('#history', 'history');
+    await wait('!!document.querySelector(".history-phon-list")', 'large text history list');
+    info.historyTextLayout = await value('document.documentElement.getAttribute("data-history-text-layout")');
+    info.historyProbeFont = await value('getComputedStyle(document.querySelector("[data-history-text-probe]")).fontSize');
+    assert.equal(info.historyTextLayout,'large');
+    assert.equal(await value('document.querySelectorAll(".history-phylo svg,.phon-flow").length'),0);
+    await captureLayout('historical-comparison');
+    await value('document.querySelector(".history-phon-list").scrollIntoView()');
+    await captureLayout('historical-phonology');
+    for(const tab of ['tone','init','rhyme']){
+      await click('[data-h-phon="'+tab+'"]');
+      await wait('!!document.querySelector(".history-phon-list .phon-node")','large '+tab+' list');
+      await click('.history-phon-list .phon-pbz .phon-node');
+      assert(await value('!!document.querySelector(".history-phon-list .phon-pbz .phon-node[aria-pressed=true]")'));
+      await click('#history-reset-phon');
+    }
+    await click('[data-h-tree="pbz"]');
+    await click('#history-reset-all');
+    await click('#history-lexicon .h-gloss-btn');
+    await wait('!!document.querySelector("dialog[open] .history-dtable")','large history detail table');
+    assert.equal(await value('document.querySelectorAll("dialog[open] .history-flow-wrap,dialog[open] [data-h-dmode=flow]").length'),0);
+    assert(await value('!!document.querySelector("dialog[open] [data-h-copy-table]")'));
+    await captureLayout('historical-detail');
+    await shell('input','keyevent','KEYCODE_BACK');
+    await wait('!document.querySelector("#detail[open]")','back from large history comparison');
+    passed('200% historical comparison: nested tree, all three sound lists and filters, detail table without flow toggle');
 
     await click('.academy-menu-toggle', true);
     await click('#academy-drawer [data-view="settings"]', true);
@@ -293,7 +330,7 @@ async function exerciseLegacyUI({adb, shell, socket, info, capture, keyboardRoun
       'document.querySelector("#academy-theme").value="dark";' +
       'document.querySelector("#academy-theme").dispatchEvent(new Event("change",{bubbles:true}))');
     await wait('document.documentElement.lang === "en" && document.documentElement.dataset.theme === "dark"', 'English/dark');
-    await capture('english-dark');
+    await captureLayout('english-dark');
     passed('English interface and dark theme');
     if (process.env.BIZIC_PROFILE_GZIP === '1') {
       // Compare native streaming above with the original fallback on the same
