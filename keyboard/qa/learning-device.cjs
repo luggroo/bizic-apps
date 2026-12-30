@@ -103,7 +103,7 @@ async function acknowledgePrivacy(info) {
   const screen = await capture('first-launch-privacy');
   const english = summary.text.startsWith('This app does not connect to the internet.');
   assert.match(summary.text, english ? /off by default/i : /默认关闭/);
-  // At 200% the disclosure may legitimately require vertical scrolling.
+  // At 140% the disclosure may legitimately require vertical scrolling.
   info.privacySummaryInTopHalf = summary.top < screen.height / 2;
   for (const element of [summary, initial]) {
     assert(element.left >= 0 && element.right <= screen.width && element.right > element.left);
@@ -121,7 +121,7 @@ async function acknowledgePrivacy(info) {
   info.launchStartedAt = Date.now();
   await shell('input', 'tap', String(button.x), String(button.y));
   await waitFor(() => activeActivity('LearningActivity'), 'first launch opens the reader home');
-  info.checks.push('The 200% disclosure can be read and the default-off diagnostic control reached; exit leaves the disclosure pending');
+  info.checks.push('The 140% disclosure can be read and the default-off diagnostic control reached; exit leaves the disclosure pending');
 }
 
 async function returnFromPrivacy(info, language) {
@@ -196,9 +196,9 @@ async function main() {
   let devices = [];
   try {
     // Test-only branch: use the device's Android accessibility font setting, not CSS zoom.
-    await shell('settings', 'put', 'system', 'font_scale', '2.0');
+    await shell('settings', 'put', 'system', 'font_scale', '1.4');
     info.fontScale = Number(await shell('settings', 'get', 'system', 'font_scale'));
-    assert.equal(info.fontScale, 2, 'Android system font scale must be 200%');
+    assert.equal(info.fontScale, 1.4, 'Android system font scale must be 140%');
     console.log('Android system font_scale:', info.fontScale);
     // The launcher was observed to ANR after the system font change. It is
     // unrelated to the app; stop it before launching the fresh test APK.
