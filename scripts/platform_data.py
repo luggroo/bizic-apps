@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import sys
 
+from filter_app_dictionary import filter_dictionary
+
 REPO = Path(__file__).resolve().parents[1]
 SITE = REPO / 'site'
 SCRIPTS = REPO / 'scripts'
@@ -46,6 +48,7 @@ def prepare_data(root, font_archive=None, offline=False):
         if offline and archive.name not in ('data.json.gz', 'dictionary.json.gz'):
             continue
         archive.with_suffix('').write_bytes(gzip.decompress(archive.read_bytes()))
+    filter_dictionary(root)
     font_args = ['--archive', str(font_archive.resolve())] if font_archive else []
     run(sys.executable, SCRIPTS / 'prepare-webfonts.py', root, *font_args)
     run(sys.executable, SCRIPTS / 'apply-gloss-reviews.py', root)

@@ -64,3 +64,5 @@ node scripts/test-baojing-examples-browser.cjs build/web
 ## 南部专著词表与例句
 
 [Dictionary 的三部专著原始词表、对照例句和归并规则](https://github.com/luggroo/bizic-dictionary/tree/main/research/tujia-southern-books)由 Dictionary 维护。Apps 使用锁定版本的数据，并维护对应的南北部记音转换、南部调型变体展示和书页引用；北部比较词表的原始见证不会自动改变输入法候选词表。发布前运行 `node scripts/test-tujia-southern-books.cjs site`，检查三部来源、南部双套拼写、同源归并及 454 条例句。
+
+Apps 构建时从暂存副本排除张军（2006）多谷村北部词表，并移除其相关的来源合并成员和词条链接；Dictionary 中的原始词表不变。婆落寨南部词表和其他北部来源照常使用。
