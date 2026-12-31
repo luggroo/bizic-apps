@@ -1,8 +1,7 @@
 package biz.tujia.ime;
 
-import android.content.res.AssetManager;
-
 import java.io.ByteArrayOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -14,13 +13,38 @@ final class NativeCore {
 
     private NativeCore() { }
 
+    private static final class LocalAssetStream extends FilterInputStream {
+        final int size;
+        LocalAssetStream(InputStream input, int size) {
+            super(input);
+            this.size = size;
+        }
+    }
+
+    // Opt in only for local assets whose underlying streams report their
+    // available length. For concatenated assets pass all component streams,
+    // as SequenceInputStream.available() only describes the current one.
+    static InputStream withLengthHint(InputStream source, InputStream... parts) {
+        if (source == null) return null;
+        try {
+            long size = 0;
+            if (parts.length == 0) size = source.available();
+            else for (InputStream part : parts) size += part.available();
+            if (size >= 0 && size <= Integer.MAX_VALUE)
+                return new LocalAssetStream(source, (int) size);
+        } catch (IOException ignored) {
+            // Reading may succeed even when a size is unavailable.
+        }
+        return source;
+    }
+
     static byte[] readAsset(InputStream source) throws IOException {
         try (InputStream input = source) {
-            // Android assets report their remaining length. Read these directly
+            // Local assets can report their remaining length. Read these directly
             // into the final JNI byte array, avoiding a growing backing buffer
             // and a full second copy in ByteArrayOutputStream.toByteArray().
-            if (input instanceof AssetManager.AssetInputStream) {
-                byte[] data = new byte[input.available()];
+            if (input instanceof LocalAssetStream) {
+                byte[] data = new byte[((LocalAssetStream) input).size];
                 int offset = 0;
                 while (offset < data.length) {
                     int count = input.read(data, offset, data.length - offset);
