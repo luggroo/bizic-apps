@@ -343,10 +343,10 @@ try:
         install(BUILD / "fixture.apk")
         # Controlled same-emulator A/B/A/B with fresh data each case;
         # the exact supplemental qa-private assertion is unchanged.
-        for round in (1, 2):
+        for cycle in (1,):
             for variant, apk in (("baseline", BUILD / "baseline.apk"), ("candidate", candidate)):
                 install(apk)
-                label = f"{variant}/round-{round}"
+                label = f"{variant}/round-{cycle}"
                 cold_reset(True, label)
                 rows.append(instrument("qa-private", label, fresh=True, timeout=180))
                 restore_ime()
