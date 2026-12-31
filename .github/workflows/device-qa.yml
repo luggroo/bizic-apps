@@ -1,147 +1,77 @@
-# One-off manual QA branch override. Do not merge into the routine workflow.
+# One-off supplemental QA branch; not for production merges.
 name: Android device QA
-run-name: Independent Android comprehensive QA · ${{ github.ref_name }}
-
+run-name: Supplemental Android typing edge QA · ${{ github.ref_name }}
 on:
   workflow_dispatch:
     inputs:
       api_level:
-        description: 'Ignored: this standalone matrix tests both supported API levels'
         type: choice
         default: '35'
         options: ['35', '28']
       suite:
-        description: 'Ignored: this branch runs the entire comprehensive matrix'
+        description: 'Ignored: tests typing edges at all three system font scales'
         type: choice
         default: all
         options: [all, core, han-live, reader, host, trial, web, window, sounds, compact, long-word, typography, han-senses, regional, hand-layout, hand-landscape, hand-words, hand-ux, ipa, ipa-detail, ipa-150, ui-layout, outputs, live-output, chinese-input, setup-guide]
       release_tag:
-        description: 'Leave blank; builds the checked-out candidate'
         type: string
         default: ''
       apk_sha256:
-        description: 'Leave blank; builds the checked-out candidate'
         type: string
         default: ''
-
 permissions:
   contents: read
-
-env:
-  BASELINE_SHA: c303f7d9d6121cca7059ca0f0d59e1d4cf42cce8
-
+  actions: read
 jobs:
-  build:
+  typing-edges:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/dictionary
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.25.0
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: gradle
-      - name: Install toolchain
-        run: >-
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
-          'ndk;28.2.13676358' 'cmake;3.22.1'
-      - name: Build candidate and standalone QA fixture
-        working-directory: keyboard
-        run: |
-          test -z "${{ inputs.release_tag }}" && test -z "${{ inputs.apk_sha256 }}"
-          mkdir -p build
-          ./gradlew --no-daemon :app:assembleHandwritingDebug
-          cp app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk build/qa-keyboard.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/qa-keyboard.apk
-          python3 qa/prepare-comprehensive.py
-          ./tools/build-apk.sh --device-test build/fixture.apk
-      - name: Build identical baseline variant from pinned parent
-        run: |
-          git fetch --depth=1 origin "$BASELINE_SHA"
-          git worktree add --detach "$RUNNER_TEMP/baseline" "$BASELINE_SHA"
-          # The locked dictionary is immutable and can reuse the downloaded cache.
-          mkdir -p "$RUNNER_TEMP/baseline/.cache"
-          if [[ -d .cache/dictionary ]]; then
-            ln -s "$GITHUB_WORKSPACE/.cache/dictionary" "$RUNNER_TEMP/baseline/.cache/dictionary"
-          fi
-          cd "$RUNNER_TEMP/baseline"
-          python3 tools/dictionary.py
-          cd keyboard
-          ./gradlew --no-daemon :app:assembleHandwritingDebug
-          cp app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk "$GITHUB_WORKSPACE/keyboard/build/baseline.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$GITHUB_WORKSPACE/keyboard/build/baseline.apk"
-          cd "$GITHUB_WORKSPACE/keyboard/build"
-          sha256sum qa-keyboard.apk baseline.apk fixture.apk > checksums.txt
-          printf 'candidate=%s\nbaseline=%s\n' "$GITHUB_SHA" "$BASELINE_SHA" > commits.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: comprehensive-apks
-          path: |
-            keyboard/build/qa-keyboard.apk
-            keyboard/build/baseline.apk
-            keyboard/build/fixture.apk
-            keyboard/build/checksums.txt
-            keyboard/build/commits.txt
-          compression-level: 0
-          retention-days: 3
-  installed-device:
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {api: 28, suite: cold-stress, font: '1.0'}
-          - {api: 35, suite: cold-stress, font: '1.0'}
-          - {api: 35, suite: memory, font: '1.0'}
-          - {api: 28, suite: ipa, font: '1.0'}
-          - {api: 35, suite: ipa, font: '1.0'}
-          - {api: 35, suite: live-output, font: '1.0'}
-          - {api: 35, suite: chinese-input, font: '1.0'}
-          - {api: 35, suite: punctuation, font: '1.0'}
+          - {api: 35, suite: qa-edge-supplement, font: '1.0'}
+          - {api: 35, suite: qa-edge-supplement, font: '1.4'}
+          - {api: 35, suite: qa-edge-supplement, font: '2.0'}
           - {api: 28, suite: host, font: '1.0'}
-          - {api: 35, suite: window, font: '1.0'}
-          - {api: 35, suite: qa-edge, font: '1.0'}
-          - {api: 35, suite: qa-edge, font: '1.4'}
-          - {api: 35, suite: qa-edge, font: '2.0'}
-          - {api: 35, suite: hand-landscape, font: '1.0'}
-          - {api: 35, suite: setup-guide, font: '1.0'}
-          - {api: 35, suite: reader, font: '1.0'}
-          - {api: 35, suite: reader, font: '1.4'}
-          - {api: 35, suite: reader, font: '2.0'}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        if: matrix.suite == 'reader'
-        with:
-          node-version: '24'
       - uses: actions/download-artifact@v4
         with:
           name: comprehensive-apks
           path: keyboard/build
-      - run: cd keyboard/build && sha256sum --check checksums.txt
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 53054308818
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify the unchanged candidate and compile only the revised standalone test fixture
+        working-directory: keyboard
+        run: |
+          cd build
+          sha256sum --check checksums.txt
+          cd ..
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          python3 qa/prepare-comprehensive.py
+          ./tools/build-apk.sh --device-test build/fixture.apk
+          cd build
+          sha256sum qa-keyboard.apk baseline.apk fixture.apk > checksums.txt
+          printf 'supplement_fixture_revision=%s\n' "$GITHUB_SHA" >> commits.txt
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Free unused SDK disk space
+      - name: Free unused SDK space
         run: |
           unused=()
           for dir in "$ANDROID_HOME"/ndk/*; do
             if [[ -f "$dir/package.xml" ]]; then unused+=("ndk;${dir##*/}"); fi
           done
           if ((${#unused[@]})); then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "${unused[@]}"; fi
-          df -h "$ANDROID_HOME"
-      - name: Run installed-device suite and capture evidence
+      - name: Test independent edge cases on the same installed candidate
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -153,7 +83,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: qa-api${{ matrix.api }}-${{ matrix.suite }}-font${{ matrix.font }}
+          name: qa-supplement-api${{ matrix.api }}-${{ matrix.suite }}-font${{ matrix.font }}
           path: keyboard/build/device-qa/
           if-no-files-found: warn
           retention-days: 14
