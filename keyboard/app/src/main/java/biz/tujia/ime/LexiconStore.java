@@ -43,8 +43,13 @@ final class LexiconStore {
                  InputStream ipa = assets.open("handwriting-ipa.tsv");
                  InputStream tones = Handwriting.ENABLED ? assets.open("handwriting-tones.tsv") : null;
                  InputStream glossPinyin = assets.open("gloss-pinyin.tsv")) {
-                result = new CandidateEngine(new java.io.SequenceInputStream(words, northern), ngrams, syllables, senses,
-                        readings, ipa, tones, glossPinyin);
+                // The combined lexicon is the largest input. Use both local
+                // lengths, not SequenceInputStream.available() alone.
+                InputStream combined = NativeCore.withLengthHint(
+                        new java.io.SequenceInputStream(words, northern), words, northern);
+                result = new CandidateEngine(combined, NativeCore.withLengthHint(ngrams),
+                        NativeCore.withLengthHint(syllables), NativeCore.withLengthHint(senses),
+                        NativeCore.withLengthHint(readings), ipa, tones, NativeCore.withLengthHint(glossPinyin));
             } catch (IOException | RuntimeException | LinkageError failure) {
                 Log.e("TujiaIME", "Could not load bundled dictionary", failure);
                 result = null;
