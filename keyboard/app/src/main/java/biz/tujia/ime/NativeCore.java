@@ -1,9 +1,12 @@
 package biz.tujia.ime;
 
+import android.content.res.AssetManager;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 /** Only UTF-8 asset data and UTF-16 editor offsets cross this boundary. */
 final class NativeCore {
@@ -12,12 +15,53 @@ final class NativeCore {
     private NativeCore() { }
 
     static byte[] readAsset(InputStream source) throws IOException {
-        try (InputStream input = source; ByteArrayOutputStream contents = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[8192];
-            int size;
-            while ((size = input.read(buffer)) != -1) contents.write(buffer, 0, size);
-            return contents.toByteArray();
+        try (InputStream input = source) {
+            // Android assets report their remaining length. Read these directly
+            // into the final JNI byte array, avoiding a growing backing buffer
+            // and a full second copy in ByteArrayOutputStream.toByteArray().
+            if (input instanceof AssetManager.AssetInputStream) {
+                byte[] data = new byte[input.available()];
+                int offset = 0;
+                while (offset < data.length) {
+                    int count = input.read(data, offset, data.length - offset);
+                    if (count < 0) return Arrays.copyOf(data, offset);
+                    if (count == 0) {
+                        int next = input.read();
+                        if (next == -1) return Arrays.copyOf(data, offset);
+                        data[offset++] = (byte) next;
+                    } else {
+                        offset += count;
+                    }
+                }
+                int next = input.read();
+                if (next == -1) return data;
+                // Keep the behavior correct even if the reported length is not
+                // exact: carry the consumed bytes into the streaming fallback.
+                try (ByteArrayOutputStream contents = new ByteArrayOutputStream(data.length)) {
+                    contents.write(data);
+                    contents.write(next);
+                    return readRemaining(input, contents);
+                }
+            }
+            // Other stream types need not report their total length.
+            try (ByteArrayOutputStream contents = new ByteArrayOutputStream()) {
+                return readRemaining(input, contents);
+            }
         }
+    }
+
+    private static byte[] readRemaining(InputStream input, ByteArrayOutputStream contents) throws IOException {
+        byte[] buffer = new byte[8192];
+        int size;
+        while ((size = input.read(buffer)) != -1) {
+            if (size > 0) contents.write(buffer, 0, size);
+            else {
+                int next = input.read();
+                if (next == -1) break;
+                contents.write(next);
+            }
+        }
+        return contents.toByteArray();
     }
 
     static byte[] encode(String text) {
