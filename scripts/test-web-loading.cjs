@@ -720,6 +720,42 @@ const server=http.createServer((req,res)=>{
    await p.locator('#history-reset-all').click();
    assert.equal(await count(),all);
    assert.equal(await clear.count(),0);
+   // A fixed-width viewport cannot tell us Android WebView's text zoom.
+   // Enlarge the measured font instead to emulate each side of the threshold.
+   const zoom=percent=>p.evaluate(percent=>{
+     document.querySelector('[data-history-text-probe]').style.fontSize=(16*percent/100)+'px';
+     window.dispatchEvent(new Event('resize'));
+   },percent);
+   const signatures=()=>p.locator('.phon-node').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.hCol+':'+n.dataset.hPkey))].sort());
+   for(const name of ['rhyme','tone','init']){
+     await tab(name);
+     const before=await signatures();
+     await zoom(130);
+     await p.locator('.history-phon-chart').waitFor();
+     await zoom(150);
+     await p.locator('.history-phon-list').waitFor();
+     assert.equal(await p.locator('.phon-flow, .history-phylo svg').count(),0);
+     assert.deepEqual(await signatures(),before,'every sound remains selectable in large text mode');
+     const ids=await p.locator('.phon-node').evaluateAll(nodes=>nodes.map(n=>n.id));
+     assert.equal(new Set(ids).size,ids.length,'repeated list sounds have unique focus targets');
+     const first=p.locator('.phon-pbz .phon-node').first();
+     const value=await first.getAttribute('data-h-pkey');
+     await first.click();
+     assert((await sound('pbz',value).evaluateAll(nodes=>nodes.map(n=>n.ariaPressed))).every(v=>v==='true'));
+     await zoom(200);
+     await p.locator('.history-phon-list').waitFor();
+     await zoom(100);
+     await p.locator('.history-phon-chart').waitFor();
+     assert.equal(await sound('pbz',value).first().getAttribute('aria-pressed'),'true','selection survives returning to diagram');
+     await clear.click();
+     assert.equal(await count(),all);
+   }
+   await zoom(150);
+   await p.locator('[data-h-tree="pbz"]').click();
+   assert.equal(await p.locator('[data-h-tree="pbz"]').getAttribute('aria-pressed'),'true');
+   await p.locator('#history-reset-all').click();
+   await zoom(100);
+   await p.locator('.history-phylo svg').waitFor();
   }
   const historyEntry=p.locator('#history-lexicon .h-gloss-btn:visible').first();
   await historyEntry.click();
@@ -730,6 +766,16 @@ const server=http.createServer((req,res)=>{
   await p.locator('dialog[open] [data-h-copy-table]').waitFor();
   await p.locator('dialog[open] [data-h-dmode="flow"]').click();
   await p.locator('dialog[open] .history-flow-wrap').waitFor();
+  const textZoom=percent=>p.evaluate(percent=>{
+    document.querySelector('[data-history-text-probe]').style.fontSize=(16*percent/100)+'px';
+    window.dispatchEvent(new Event('resize'));
+  },percent);
+  await textZoom(200);
+  await p.locator('dialog[open] .history-dtable').waitFor();
+  assert.equal(await p.locator('dialog[open] .history-flow-wrap, dialog[open] [data-h-dmode="flow"]').count(),0);
+  await p.locator('dialog[open] [data-h-copy-table]').waitFor();
+  await textZoom(100);
+  await p.locator('dialog[open] .history-flow-wrap').waitFor();
   assert.equal(await p.evaluate(()=>D.words.length),0,'a comparison opens without the dictionary index');
   assert(!requests.some(url=>/word-search|brassett-grammar\.js|grammar-data\.js|grammar-dialects\.js|ui-translations\.js/.test(url)),'Chinese comparison browsing avoids dictionary and grammar payloads');
   assert.equal(await p.locator('[data-comparison-words]').count(),0,'no manual dictionary-links button is needed');
@@ -738,6 +784,12 @@ const server=http.createServer((req,res)=>{
   await dialectLinks.first().click();
   await p.waitForSelector('dialog[open] h1.word');
   assert(!requests.some(url=>/word-search|entry-aliases/.test(url)),'history links open canonical entries without loading search or alias indexes');
+  await p.locator('dialog[open] .word-entry-history .history-flow-wrap').waitFor();
+  await textZoom(200);
+  await p.locator('dialog[open] .word-entry-history .history-dtable').waitFor();
+  assert.equal(await p.locator('dialog[open] .word-entry-history [data-h-wmode="flow"]').count(),0);
+  await textZoom(100);
+  await p.locator('dialog[open] .word-entry-history .history-flow-wrap').waitFor();
   await p.close();
 
   p=await page({isMobile:true,hasTouch:true});

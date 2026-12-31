@@ -20,6 +20,55 @@ window.HistoryPage = (() => {
   let wordToRecsCache = null;
   let lastDetailRec = null;
 
+  // Android's WebView textZoom changes computed font sizes, not the viewport
+  // width. Measure an explicit base size rather than guessing from screen size.
+  const LARGE_TEXT_SCALE = 1.5;
+  let historyTextProbe = null;
+  let lastLargeText = null;
+  let historyTextObserver = null;
+
+  function largeHistoryText() {
+    if (!document.body || typeof document.createElement !== 'function' || typeof window.getComputedStyle !== 'function') return false;
+    if (!historyTextProbe || !historyTextProbe.parentNode) {
+      historyTextProbe = document.createElement('span');
+      historyTextProbe.setAttribute('aria-hidden', 'true');
+      historyTextProbe.setAttribute('data-history-text-probe', '');
+      historyTextProbe.style.cssText = 'position:fixed;left:0;top:0;width:1em;height:1em;font-size:16px;visibility:hidden;pointer-events:none;overflow:hidden;margin:0;padding:0;border:0';
+      document.body.appendChild(historyTextProbe);
+      if (typeof ResizeObserver !== 'undefined') {
+        historyTextObserver?.disconnect();
+        historyTextObserver = new ResizeObserver(refreshHistoryTextLayout);
+        historyTextObserver.observe(historyTextProbe);
+      }
+    }
+    const textScale = parseFloat(window.getComputedStyle(historyTextProbe).fontSize) / 16 || 1;
+    const viewportScale = window.visualViewport?.scale || 1;
+    const large = textScale * viewportScale >= LARGE_TEXT_SCALE - 0.001;
+    lastLargeText = large;
+    document.documentElement.setAttribute('data-history-text-layout', large ? 'large' : 'diagram');
+    return large;
+  }
+
+  function refreshHistoryTextLayout() {
+    if (lastLargeText === null) return;
+    const previous = lastLargeText;
+    if (largeHistoryText() === previous) return;
+    hideTooltip();
+    if (typeof state === 'object' && state?.view === 'history' && typeof render === 'function') render();
+    const body = document.getElementById('detail-body');
+    const dlg = document.getElementById('detail');
+    if (!body || !(dlg?.open || document.body.hasAttribute('data-entry-page'))) return;
+    const wordSec = body.querySelector('[data-word-history-section]');
+    if (wordSec) {
+      const wid = wordSec.dataset.wordHistorySection;
+      if (wid && typeof W === 'object' && W?.[wid]) wordSec.outerHTML = renderWordHistory(W[wid]);
+    } else if (lastDetailRec && body.querySelector('.history-flow-wrap, .history-dtable')) {
+      body.innerHTML = renderDetail(lastDetailRec);
+    }
+  }
+  window.addEventListener('resize', refreshHistoryTextLayout);
+  window.visualViewport?.addEventListener('resize', refreshHistoryTextLayout);
+
   function bi(zh, en) {
     return `<span class="bi-zh">${zh}</span><span class="bi-en">${en}</span>`;
   }
@@ -154,6 +203,22 @@ window.HistoryPage = (() => {
   // ---------- 1. Phylogenetic Cladogram ----------
   function renderPhyloHTML() {
     const n = ui.node;
+    if (largeHistoryText()) {
+      const item = (id, label, locations = '') => `<button type="button" class="history-tree-item" data-h-tree="${id}" aria-pressed="${n === id}">${label}</button>${locations ? `<span class="history-tree-locations">${locations}</span>` : ''}`;
+      return `<nav class="history-phylo history-phylo-list" data-ui-content aria-label="${t('土家语谱系树', 'Bizic Phylogenetic Tree')}">
+        <ul><li>${item('pbz', t('原始土家语 PBz', 'Proto-Bizic (PBz)'))}
+          <ul><li>${item('pnt', t('原始北部土家语 PNT', 'Proto-Northern (PNT)'))}
+            <ul>
+              <li>${item('husi', t('福石', 'Husi'), t('他砂 · 坡脚 · 拉西峒 · 小龙热', 'Tasha · Pojiao · Laxidong · Xiaolongre'))}</li>
+              <li>${item('sasa', t('沙沙', 'Sasa'), t('碗米坡', 'Wanmipo'))}</li>
+              <li>${item('xia', t('厦', 'Xia'), t('仙仁', 'Xianren'))}</li>
+            </ul>
+          </li><li>${item('south', t('南部土家语', 'Southern Tujia'))}
+            <ul><li>${item('south', t('潭溪', 'Tanxi'), t('下都 · 下且己 · 婆罗寨', 'Xiadu · Xiaqieji · Poluozhai'))}</li></ul>
+          </li></ul>
+        </li></ul>
+      </nav>`;
+    }
     return `
       <div class="history-phylo" data-ui-content>
         <svg viewBox="0 0 806 118" role="navigation" aria-label="${t('土家语谱系树', 'Bizic Phylogenetic Tree')}">
@@ -295,22 +360,31 @@ window.HistoryPage = (() => {
     const tokens = node => node.lbl.split(' ');
     const active = (col, node) => tokens(node).some(value => selected(col)?.has(value));
 
-    function column(col, nodes) {
+    function nodeGroup(col, node, rowId = '', secondary = false) {
       const name = t(...PHON_COLUMNS[col]);
+      const tip = node.rev ? `data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(node.rev)}" data-tip-zh="${escAttr(node.tipZh)}" data-tip-en="${escAttr(node.tipEn)}"` : '';
+      const parts = tokens(node);
+      const buttons = parts.map((value, i) => {
+        if (isSeparator(value)) return `<span aria-hidden="true">${value}</span>`;
+        const label = `${name} ${t(...PHON_TABS[tab])} ${value}`;
+        return `<button type="button" class="phon-node history-ipa" id="phon-${col}-${node.y}-${i}${rowId}"
+          data-h-col="${col}" data-h-pkey="${value}" aria-label="${label}"
+          aria-pressed="${!!selected(col)?.has(value)}" ${tip}>${value}</button>`;
+      }).join('');
+      return `<div class="phon-group${parts.length > 4 ? ' phon-wrap' : ''}${secondary ? ' phon-secondary' : ''}"${rowId ? '' : ` style="top:${100 * node.y / height}%"`}>${buttons}${node.note ? `<span>${node.note}</span>` : ''}</div>`;
+    }
+
+    function column(col, nodes) {
       return `<div class="phon-column phon-${col}">
-        <div class="phon-heading">${name}</div>
-        ${nodes.map(node => {
-          const tip = node.rev ? `data-rev-tip="1" data-tip-orig="Zhou (2020): ${escAttr(node.rev)}" data-tip-zh="${escAttr(node.tipZh)}" data-tip-en="${escAttr(node.tipEn)}"` : '';
-          const parts = tokens(node);
-          const buttons = parts.map((value, i) => {
-            if (isSeparator(value)) return `<span aria-hidden="true">${value}</span>`;
-            const label = `${name} ${t(...PHON_TABS[tab])} ${value}`;
-            return `<button type="button" class="phon-node history-ipa" id="phon-${col}-${node.y}-${i}"
-              data-h-col="${col}" data-h-pkey="${value}" aria-label="${label}"
-              aria-pressed="${!!selected(col)?.has(value)}" ${tip}>${value}</button>`;
-          }).join('');
-          return `<div class="phon-group${parts.length > 4 ? ' phon-wrap' : ''}" style="top:${100 * node.y / height}%">${buttons}${node.note ? `<span>${node.note}</span>` : ''}</div>`;
-        }).join('')}
+        <div class="phon-heading">${t(...PHON_COLUMNS[col])}</div>
+        ${nodes.map(node => nodeGroup(col, node)).join('')}
+      </div>`;
+    }
+
+    function listCell(col, edges, rowId) {
+      return `<div class="phon-list-cell phon-${col}">
+        <div class="phon-heading">${t(...PHON_COLUMNS[col])}</div>
+        ${edges.map(([node, secondary], i) => nodeGroup(col, node, rowId + '-' + i, secondary)).join('')}
       </div>`;
     }
 
@@ -341,6 +415,22 @@ window.HistoryPage = (() => {
       right = rows.map((r, i) => [pbz[i], pnt.find(p => p.id === r.pId)]);
     }
     const north = tab === 'tone' ? pnt.map(p => ({ y: p.y, lbl: p.nVal })) : null;
+    if (largeHistoryText()) {
+      return `<div class="history-phon-list">
+        ${pbz.map((r, i) => {
+          const rowId = '-row' + i;
+          const fromSouth = left.filter(([, b]) => b === r).map(([s]) => [s, false]);
+          const toPnt = right.filter(([b]) => b === r).map(([, p, dashed]) => [p, dashed]);
+          const toNorth = north ? toPnt.map(([p]) => [north[pnt.indexOf(p)], false]) : [];
+          return `<div class="phon-list-row">
+            ${listCell('south', fromSouth, rowId)}
+            ${listCell('pbz', [[r, false]], rowId)}
+            ${listCell('pnt', toPnt, rowId)}
+            ${north ? listCell('north', toNorth, rowId) : ''}
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
     return `<div class="history-phon-chart chart-${tab}" style="--chart-height:${height}px">
       ${column('south', south)}${flows('south', 'pbz', left)}
       ${column('pbz', pbz)}${flows('pbz', 'pnt', right)}${column('pnt', pnt)}
@@ -1571,16 +1661,16 @@ window.HistoryPage = (() => {
     return renderSTTable(pbzRec, { compact: true, rows });
   }
 
-  function renderDetailModeTabs(mode, attrName) {
+  function renderDetailModeTabs(mode, attrName, large = false) {
     const copyBtn = mode === 'table'
       ? `<button type="button" class="history-copy-btn" data-h-copy-table="1">${bi('复制表格', 'Copy table')}</button>`
       : '';
     return `
       <div class="history-detail-bar" data-ui-content>
-        <div class="history-coord-tabs" role="tablist">
+        ${large ? '' : `<div class="history-coord-tabs" role="tablist">
           <button type="button" role="tab" ${attrName}="flow" aria-selected="${mode === 'flow'}">${bi('流水图', 'Flow')}</button>
           <button type="button" role="tab" ${attrName}="table" aria-selected="${mode === 'table'}">${bi('表格', 'Table')}</button>
-        </div>
+        </div>`}
         ${copyBtn}
       </div>
     `;
@@ -1599,6 +1689,8 @@ window.HistoryPage = (() => {
   function renderDetail(r) {
     ensureData();
     lastDetailRec = r;
+    const large = largeHistoryText();
+    const mode = large ? 'table' : ui.detailMode;
     if (r.isPNT2207) {
       let linkedPbz = null;
       if (r.pbz) {
@@ -1607,7 +1699,7 @@ window.HistoryPage = (() => {
         if (id && typeof R === 'object') linkedPbz = R[id] || null;
       }
       const rows = collectDialectRows(linkedPbz, r, linkedPbz?.zh || r.zh, linkedPbz?.en || '');
-      const bodyHTML = ui.detailMode === 'flow'
+      const bodyHTML = mode === 'flow'
         ? renderEntryFlowSVG(linkedPbz, r, rows)
         : renderUnifiedDialectTable(linkedPbz, r, rows);
       const en = r.en || linkedPbz?.en;
@@ -1620,7 +1712,7 @@ window.HistoryPage = (() => {
           <div class="row"><h2 class="grow">${titleHTML}</h2><span class="pill">${E(r.id)}</span></div>
           ${r.nt ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px">${r.ntEn ? bi(pntNote(r.nt, r.compare), pntNote(r.ntEn, r.compare)) : pntNote(r.nt, r.compare)}</p>` : ''}
           ${pbzNote}
-          ${renderDetailModeTabs(ui.detailMode, 'data-h-dmode')}
+          ${renderDetailModeTabs(mode, 'data-h-dmode', large)}
           ${bodyHTML}
           ${renderSTModalBlock(linkedPbz)}
         </div>
@@ -1628,7 +1720,7 @@ window.HistoryPage = (() => {
     }
 
     const rows = collectDialectRows(r, null, r.zh, r.en);
-    const bodyHTML = ui.detailMode === 'flow'
+    const bodyHTML = mode === 'flow'
       ? renderEntryFlowSVG(r, null, rows)
       : renderUnifiedDialectTable(r, null, rows);
     const titleHTML = r.en ? bi(E(r.zh || r.en), E(r.en)) : E(r.zh || '');
@@ -1636,7 +1728,7 @@ window.HistoryPage = (() => {
     return `
       <div class="row" data-ui-content><h2 class="grow">${titleHTML}</h2>${r.no ? `<span class="pill">#${E(r.no)}</span>` : ''}</div>
       ${(r.reasonZh || r.reasonEn) ? `<p style="font-size:13.5px;line-height:1.65;color:#4f3f3d;margin:6px 0 8px" data-ui-content>${bi(E(r.reasonZh), E(r.reasonEn))}</p>` : ''}
-      ${renderDetailModeTabs(ui.detailMode, 'data-h-dmode')}
+      ${renderDetailModeTabs(mode, 'data-h-dmode', large)}
       ${bodyHTML}
       ${renderSTModalBlock(r)}
     `;
@@ -1716,14 +1808,16 @@ window.HistoryPage = (() => {
     const context = wordHistoryContext(w);
     if (!context) return '';
     const { pbzRec, pntRec, rows, curLoc, hits, stRows } = context;
-    const bodyHTML = ui.wordMode === 'flow'
+    const large = largeHistoryText();
+    const mode = large ? 'table' : ui.wordMode;
+    const bodyHTML = mode === 'flow'
       ? renderEntryFlowSVG(pbzRec, pntRec, rows, { currentLoc: curLoc, inWordEntry: true })
       : renderUnifiedDialectTable(pbzRec, pntRec, rows, { currentLoc: curLoc, inWordEntry: true });
     const modalLinks = hits.map(r => {
       const tag = r.isPNT2207 ? r.id : (r.no ? '#' + r.no : r.id);
       return `<a class="weh-modal-link" href="?id=${encodeURIComponent(r.id)}#history" data-open="${E(r.id)}">${bi('查看详情', 'View details')}${hits.length > 1 ? ' ' + E(tag) : ''} ↗</a>`;
     }).join('');
-    const copyBtn = ui.wordMode === 'table'
+    const copyBtn = mode === 'table'
       ? `<button type="button" class="history-copy-btn" data-h-copy-table="1">${bi('复制表格', 'Copy table')}</button>`
       : '';
     const histNotes = typeof wordEntryHistoryNotesHTML === 'function' ? wordEntryHistoryNotesHTML(w) : '';
@@ -1736,10 +1830,10 @@ window.HistoryPage = (() => {
           </div>
           <div class="weh-controls">
             ${copyBtn}
-            <div class="history-coord-tabs" role="tablist">
-              <button type="button" role="tab" data-h-wmode="flow" aria-selected="${ui.wordMode === 'flow'}">${bi('流水图', 'Flow')}</button>
-              <button type="button" role="tab" data-h-wmode="table" aria-selected="${ui.wordMode === 'table'}">${bi('表格', 'Table')}</button>
-            </div>
+            ${large ? '' : `<div class="history-coord-tabs" role="tablist">
+              <button type="button" role="tab" data-h-wmode="flow" aria-selected="${mode === 'flow'}">${bi('流水图', 'Flow')}</button>
+              <button type="button" role="tab" data-h-wmode="table" aria-selected="${mode === 'table'}">${bi('表格', 'Table')}</button>
+            </div>`}
           </div>
         </div>
         <div class="weh-diagram" data-ui-content>${bodyHTML}</div>

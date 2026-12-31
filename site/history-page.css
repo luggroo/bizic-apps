@@ -878,3 +878,129 @@ body .phon-group .phon-node:focus-visible { outline-offset: 0; }
   background: transparent;
 }
 
+
+
+/* At large text sizes, use naturally wrapping HTML instead of fixed-coordinate
+   diagrams. No user preference is changed when entering or leaving this layout. */
+.history-phylo-list {
+  overflow: visible;
+}
+.history-phylo-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.history-phylo-list ul ul {
+  border-left: 2px solid #d9cac6;
+  margin: 6px 0 0 6px;
+  padding-left: 10px;
+}
+.history-phylo-list li {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+.history-tree-item {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+  border: 1px solid #d9cac6;
+  border-radius: 5px;
+  padding: 5px 8px;
+  color: #923729;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.history-tree-item[data-h-tree="south"] { color: #294e89; }
+.history-tree-item[aria-pressed="true"] {
+  color: #fff;
+  background: #923729;
+  border-color: #923729;
+}
+.history-tree-item[data-h-tree="south"][aria-pressed="true"] {
+  color: #fff;
+  background: #294e89;
+  border-color: #294e89;
+}
+.history-tree-locations {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4f3f3d;
+  padding-left: 4px;
+}
+.history-phon-list {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.phon-list-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 6px 10px;
+  border-bottom: 1px solid #e4d8d5;
+  padding: 6px 0 10px;
+}
+.phon-list-row:last-child { border-bottom: 0; }
+.phon-list-cell {
+  flex: 1 1 4.5em;
+  min-width: 0;
+  max-width: 100%;
+  --phon-ink: #923729;
+  --phon-fill: #fff;
+  --phon-line: #d9cac6;
+}
+.phon-list-cell.phon-south { --phon-ink: #294e89; --phon-fill: #f5f8fc; --phon-line: #c8d3e3; }
+.phon-list-cell.phon-pnt { --phon-ink: #7a2c2f; --phon-fill: #fbf6f6; --phon-line: #dfc9ca; }
+.phon-list-cell.phon-north { --phon-ink: #4f3f3d; --phon-fill: #faf6f5; }
+.history-phon-list .phon-heading {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.history-phon-list .phon-group {
+  position: static;
+  transform: none;
+  flex-wrap: wrap;
+  width: auto;
+  margin-top: 4px;
+  padding: 1px;
+}
+.history-phon-list .phon-group.phon-secondary { border-style: dashed; }
+.history-phon-list .phon-node {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 34px;
+  height: auto;
+  padding: 4px 5px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.history-phon-list .phon-group span { overflow-wrap: anywhere; }
+html[data-history-text-layout="large"] .history-dtable {
+  table-layout: fixed;
+}
+html[data-history-text-layout="large"] .history-dtable th,
+html[data-history-text-layout="large"] .history-dtable td.hd-loc,
+html[data-history-text-layout="large"] .history-dtable .hd-link {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+html[data-history-text-layout="large"] .history-dtable td.hd-loc {
+  width: auto;
+}
+html[data-history-text-layout="large"] .history-dtable th:first-child { width: 43%; }
+html[data-history-text-layout="large"] .history-dtable .hd-extra-links {
+  margin-left: 0;
+  max-width: 100%;
+}
+html[data-history-text-layout="large"] .history-detail-bar,
+html[data-history-text-layout="large"] .weh-controls {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-history-text-layout="large"] .history-copy-btn { white-space: normal; }
