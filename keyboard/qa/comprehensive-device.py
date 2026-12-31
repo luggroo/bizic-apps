@@ -339,6 +339,18 @@ try:
         save(OUT / "memory-comparison.json", json.dumps(memory_summary, indent=2))
         if not memory_summary["candidate"]["samples"]:
             raise RuntimeError("No candidate PSS measurements; cannot claim memory verification")
+    elif args.suite == "qa-private-compare":
+        install(BUILD / "fixture.apk")
+        # Controlled same-emulator A/B/A/B with fresh data each case;
+        # the exact supplemental qa-private assertion is unchanged.
+        for round in (1, 2):
+            for variant, apk in (("baseline", BUILD / "baseline.apk"), ("candidate", candidate)):
+                install(apk)
+                label = f"{variant}/round-{round}"
+                cold_reset(True, label)
+                rows.append(instrument("qa-private", label, fresh=True, timeout=180))
+                restore_ime()
+                uninstall(PKG)
     elif args.suite == "qa-edge-supplement":
         install(candidate)
         install(BUILD / "fixture.apk")
