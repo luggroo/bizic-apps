@@ -41,6 +41,7 @@ import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.SurroundingText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -101,7 +102,47 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
     private boolean shifted, symbols, direct, numeric, compact, handPanelActive;
     private OutputForm handFormat;
     private String draft = "";
-    private boolean draftInEditor;
+    private boolean draftInEditor, draftEditInProgress;
+    private DraftOwner draftOwner;
+    private PausedDraft pausedDraft;
+
+    // The raw preedit has already been committed to the host. Keep only its owned text
+    // and exact caret across an IME view restart, never infer a preedit from host text.
+    private static final class DraftOwner {
+        final InputConnection connection;
+        final String packageName, fieldName;
+        final int fieldId, inputType;
+
+        DraftOwner(InputConnection connection, EditorInfo info) {
+            this.connection = connection;
+            packageName = info.packageName;
+            fieldName = info.fieldName;
+            fieldId = info.fieldId;
+            inputType = info.inputType;
+        }
+
+        boolean matches(InputConnection current, EditorInfo info, boolean restarting) {
+            if (current == null || info == null || TextUtils.isEmpty(packageName)
+                    || !TextUtils.equals(packageName, info.packageName) || fieldId != info.fieldId
+                    || !TextUtils.equals(fieldName, info.fieldName) || inputType != info.inputType)
+                return false;
+            // A restart can replace the connection wrapper. Require a real field ID
+            // before allowing that; do not transfer state between anonymous editors.
+            return current == connection || restarting && fieldId > 0;
+        }
+    }
+
+    private static final class PausedDraft {
+        final DraftOwner owner;
+        final String text;
+        final int cursor;
+
+        PausedDraft(DraftOwner owner, String text, int cursor) {
+            this.owner = owner;
+            this.text = text;
+            this.cursor = cursor;
+        }
+    }
     private VerbEndings verbEndings;
     private String verbSurface = "", verbKey = "", endingChain = "";
     private double verbConfidence;
@@ -197,6 +238,8 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         destroyed = true;
         ipaSuggestions.close();
         inputViewActive = false;
+        draftOwner = null;
+        pausedDraft = null;
         KeyboardSettings.observeChanges(this, outputSettingsListener, false);
         settingsHandler.removeCallbacks(applyOutputSettings);
         closeKeyAlternatives();
@@ -238,9 +281,22 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         ExtractedTextRequest request = new ExtractedTextRequest();
         request.hintMaxChars = 1;
         ExtractedText text = connection.getExtractedText(request, 0);
-        if (text == null || text.startOffset < 0 || text.selectionStart < 0 || text.selectionEnd < 0) return -1;
-        int start = text.startOffset + text.selectionStart, end = text.startOffset + text.selectionEnd;
-        return ((long) start << 32) | (end & 0xffffffffL);
+        if (text != null && text.startOffset >= 0 && text.selectionStart >= 0 && text.selectionEnd >= 0) {
+            int start = text.startOffset + text.selectionStart, end = text.startOffset + text.selectionEnd;
+            return ((long) start << 32) | (end & 0xffffffffL);
+        }
+        // Certain hosts temporarily decline extraction, including during editor startup.
+        // API 31+ offers an alternate absolute cursor report; do not guess an offset.
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            SurroundingText surrounding = connection.getSurroundingText(1, 1, 0);
+            if (surrounding != null && surrounding.getOffset() >= 0
+                    && surrounding.getSelectionStart() >= 0 && surrounding.getSelectionEnd() >= 0) {
+                int start = surrounding.getOffset() + surrounding.getSelectionStart();
+                int end = surrounding.getOffset() + surrounding.getSelectionEnd();
+                return ((long) start << 32) | (end & 0xffffffffL);
+            }
+        }
+        return -1;
     }
 
     @Override public void onConfigurationChanged(Configuration next) {
@@ -280,16 +336,44 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         }
     }
 
+    private PausedDraft draftToPause() {
+        if (!direct && mode <= HAN && draftOwner != null && draftInEditor && !draft.isEmpty()
+                && selStart == selEnd && selEnd >= draft.length())
+            return new PausedDraft(draftOwner, draft, selEnd);
+        return pausedDraft;
+    }
+
+    private void restorePausedDraft(EditorInfo info) {
+        PausedDraft saved = pausedDraft;
+        pausedDraft = null;
+        InputConnection current = getCurrentInputConnection();
+        if (saved == null || direct || mode > HAN || !saved.owner.matches(current, info, false)) return;
+        long actual = extractedCursor(current);
+        if (actual == -1) return;
+        selStart = (int) (actual >>> 32);
+        selEnd = (int) actual;
+        if (selStart != saved.cursor || selEnd != saved.cursor
+                || !TextUtils.equals(saved.text, current.getTextBeforeCursor(saved.text.length(), 0))) return;
+        draft = saved.text;
+        draftInEditor = true;
+        draftOwner = saved.owner;
+    }
+
     @Override public void onStartInput(EditorInfo editor, boolean restarting) {
         super.onStartInput(editor, restarting);
         ipaSuggestions.reset();
         inputViewActive = false;
         boolean retain = restarting && sameReflowEditor(editor);
         if (!retain) {
+            PausedDraft saved = restarting ? draftToPause() : null;
             reflowEditor = null;
             resetDraft();
             selStart = editor.initialSelStart;
             selEnd = editor.initialSelEnd;
+            InputConnection current = getCurrentInputConnection();
+            if (saved != null && saved.owner.matches(current, editor, true)) {
+                pausedDraft = new PausedDraft(new DraftOwner(current, editor), saved.text, saved.cursor);
+            }
         }
         // Two tokens supply a fixed trigram context. Longer histories enable local adaptation.
         historyLimit = (editor.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
@@ -306,6 +390,7 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
                 variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
                 variation == InputType.TYPE_TEXT_VARIATION_URI));
         if (!retain) {
+            if (direct) pausedDraft = null;
             symbols = numeric;
             shifted = false;
         }
@@ -319,6 +404,7 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         if (sameReflowEditor(editor)) return;
         typingMode = KeyboardSettings.typingMode(this);
         if (mode <= HAN) mode = typingMode;
+        restorePausedDraft(editor);
         readSentenceBoundary();
         layoutKeyboard();
         String prefix = KeyboardGuide.COMMAND + "/";
@@ -443,7 +529,11 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         inputViewActive = false;
         ipaSuggestions.invalidate();
         guideCue++;
-        if (!sameReflowEditor(getCurrentInputEditorInfo())) resetDraft();
+        if (!sameReflowEditor(getCurrentInputEditorInfo())) {
+            PausedDraft saved = finishingInput ? null : draftToPause();
+            resetDraft();
+            pausedDraft = saved;
+        }
         super.onFinishInputView(finishingInput);
     }
 
@@ -478,6 +568,8 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         selectingTone = false;
         draft = "";
         draftInEditor = false;
+        draftOwner = null;
+        pausedDraft = null;
         pendingWordSeparator = false;
         resetCandidatePage();
         candidates = Collections.emptyList();
@@ -498,6 +590,10 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
                                              int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, candidatesStart, candidatesEnd);
         int revision = ++selectionRevision;
+        // The paused draft will be checked against the live caret and exact suffix
+        // when the view becomes active; a queued callback from the old view is not
+        // enough evidence to either discard it or expose it in a new editor.
+        if (!inputViewActive && pausedDraft != null) return;
         if (newStart == newEnd && expectedSelections.contains(newEnd)) {
             while (!expectedSelections.isEmpty() && expectedSelections.removeFirst() != newEnd) { }
             if (!expectedSelections.isEmpty()) return;
@@ -505,12 +601,13 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
             if (inIpaMode() && newEnd == selEnd) return;
         } else if (newStart != selStart || newEnd != selEnd) {
             if (inIpaMode()) ipaSuggestions.invalidate();
-            if ((draftInEditor || pendingWordSeparator) && surface != null && inputViewActive) {
+            if ((draftInEditor || draftEditInProgress || pendingWordSeparator)
+                    && surface != null && inputViewActive) {
                 // Some editors report an older caret while replying to a selection callback.
                 // Read the cursor once the callback has returned and the host can answer.
                 surface.post(() -> {
                     if (selectionRevision == revision && inputViewActive) {
-                        verifyEditorSelection(newStart, newEnd);
+                        verifyEditorSelection(newStart, newEnd, revision, true);
                     }
                 });
             } else {
@@ -535,9 +632,20 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         updateCandidates();
     }
 
-    private void verifyEditorSelection(int start, int end) {
+    private void verifyEditorSelection(int start, int end, int revision, boolean retry) {
         InputConnection editor = getCurrentInputConnection();
         long actual = editor == null ? -1 : extractedCursor(editor);
+        if (actual == -1 && retry && editor != null && surface != null) {
+            // Never clear an owned draft on the first transient extraction failure
+            // after a stale callback. Retry once on the same active input and revision.
+            final int reportedStart = start, reportedEnd = end;
+            surface.post(() -> {
+                if (selectionRevision == revision && inputViewActive
+                        && editor == getCurrentInputConnection())
+                    verifyEditorSelection(reportedStart, reportedEnd, revision, false);
+            });
+            return;
+        }
         if (actual != -1) {
             start = (int) (actual >>> 32);
             end = (int) actual;
@@ -2458,10 +2566,25 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
     }
 
     private void appendDraft(String text) {
-        if (draft.isEmpty()) endingSpace = false;
-        if (!commitTypedText(text)) return;
-        draftInEditor = true;
-        draft += text;
+        boolean first = draft.isEmpty();
+        if (first) endingSpace = false;
+        InputConnection editor = getCurrentInputConnection();
+        EditorInfo info = getCurrentInputEditorInfo();
+        draftEditInProgress = true;
+        try {
+            if (!commitTypedText(text)) return;
+            draftInEditor = true;
+            draft += text;
+            if (first && editor != null && info != null) draftOwner = new DraftOwner(editor, info);
+            // Some startup EditorInfo instances contain -1/-1. If the first edit
+            // obtained no absolute anchor, synchronise it now that commit succeeded.
+            if (first && editor != null && (selStart < 0 || selEnd < 0)) {
+                long actual = extractedCursor(editor);
+                if (actual != -1 && (int) (actual >>> 32) == (int) actual) expect((int) actual);
+            }
+        } finally {
+            draftEditInProgress = false;
+        }
         updateCandidates();
     }
 
@@ -3322,6 +3445,7 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
                 if (!replaceTypedText(getCurrentInputConnection(), endingDraft(), append)) return;
                 draft = "";
                 draftInEditor = false;
+                draftOwner = null;
             }
             endingSpace = false;
             if (canLearnWords()) {
@@ -3370,7 +3494,10 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
             rememberUserWord(spellingForm(), draft);
         }
         draft = remainder;
-        if (draft.isEmpty()) draftInEditor = false;
+        if (draft.isEmpty()) {
+            draftInEditor = false;
+            draftOwner = null;
+        }
         pendingWordSeparator = mode == SPELL && draft.isEmpty();
         updateCandidates();
     }
@@ -3383,6 +3510,7 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
             recentWords = previousSyllable = sentenceEnd(draft.charAt(draft.length() - 1)) ? "<s>" : "";
             draft = "";
             draftInEditor = false;
+            draftOwner = null;
             pendingWordSeparator = mode == SPELL;
             updateCandidates();
         }
@@ -3623,7 +3751,10 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
             String shorter = draft.substring(0, draft.offsetByCodePoints(draft.length(), -1));
             if (draftInEditor && !replaceTypedText(getCurrentInputConnection(), draft, shorter, trace)) return;
             draft = shorter;
-            if (draft.isEmpty()) draftInEditor = false;
+            if (draft.isEmpty()) {
+                draftInEditor = false;
+                draftOwner = null;
+            }
             updateCandidates();
             return;
         }
