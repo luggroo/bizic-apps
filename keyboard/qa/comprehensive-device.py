@@ -339,6 +339,15 @@ try:
         save(OUT / "memory-comparison.json", json.dumps(memory_summary, indent=2))
         if not memory_summary["candidate"]["samples"]:
             raise RuntimeError("No candidate PSS measurements; cannot claim memory verification")
+    elif args.suite == "qa-edge-supplement":
+        install(candidate)
+        install(BUILD / "fixture.apk")
+        # Each fixture runs independently, so a failure in an early assertion
+        # does not skip the remaining user-facing edge cases.
+        for suite in ("qa-delayed", "qa-hidden", "qa-no-id", "qa-private"):
+            label = suite
+            cold_reset(True, label)
+            rows.append(instrument(suite, label, fresh=True, timeout=240))
     elif args.suite == "cold-stress":
         install(candidate)
         install(BUILD / "fixture.apk")
