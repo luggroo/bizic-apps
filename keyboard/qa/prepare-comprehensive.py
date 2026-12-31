@@ -9,9 +9,11 @@ assert s.count(anchor) == 1
 s = s.replace(anchor, '''            if (suite.equals("qa-cold")) qaCold(false);
             if (suite.equals("qa-cold-restart")) qaCold(true);
             if (suite.equals("qa-edge")) qaEdge();
+            if (suite.equals("qa-delayed")) qaDelayedSelection();
+            if (suite.equals("qa-hidden")) qaHideAndEdit();
+            if (suite.equals("qa-no-id")) qaIndependentEditors();
+            if (suite.equals("qa-private")) qaPrivate();
             if (suite.equals("qa-memory")) qaMemory();
-            if (suite.equals("host") || suite.equals("window") || suite.equals("hand-landscape"))
-                testFirstInput();
 ''' + anchor, 1)
 anchor = '    private void testFirstInput() {'
 assert s.count(anchor) == 1
@@ -60,10 +62,43 @@ s = s.replace(anchor, '''
 
     private void qaEdge() {
         qaCold(false);
-        stage("QA same-editor cursor and input restart, repeated old selection, backspace");
-        testDelayedSelection();
-        captureFrame("qa-edge-caret.png");
+        qaDelayedSelection();
+        qaHideAndEdit();
+        qaIndependentEditors();
+        qaPrivate();
+    }
 
+    private void qaDelayedSelection() {
+        // Current first visible semantic candidate, confirmed on the actual
+        // 140% failure screenshot. The former Farmer completion was not
+        // guaranteed to be on the first candidate page.
+        openPredictionKeyboard();
+        press("调号拼音");
+        type("jie");
+        expectText(host.first, "jie");
+        repeatOldSelection();
+        press("退格");
+        expectText(host.first, "ji");
+        for (char key : "exie".toCharArray()) press(String.valueOf(key));
+        expectText(host.first, "jiexie");
+        repeatOldSelection();
+        waitForNode("待选拼写 jiexie", false);
+        if (pollNode("jiéxié", false, 90_000) == null)
+            throw new AssertionError("Missing actual lexical form for jiexie: " + visibleControls());
+        awaitKeyboardAtRest();
+        Card match = visibleForm("jiéxié");
+        captureFrame("qa-delayed-candidate.png");
+        tap(match.bounds.centerX(), match.bounds.centerY());
+        expectText(host.first, "jiéxié");
+        runOnMainSync(() -> host.first.setSelection(1));
+        press("退格");
+        expectText(host.first, "iéxié");
+        captureFrame("qa-edge-caret.png");
+        stage("QA stale callbacks preserved live draft; semantic candidate committed; real caret-position deletion verified");
+    }
+
+    private void qaHideAndEdit() {
+        qaCold(false);
         // Partial and empty draft editing; a deleted candidate must not
         // resurface from an asynchronous result after clearing the draft.
         openPredictionKeyboard();
@@ -89,6 +124,27 @@ s = s.replace(anchor, '''
         expectText(host.first, "架");
         captureFrame("qa-edge-reopen.png");
 
+        // Hide and show the same editor without changing its focus or text,
+        // not just creating a new EditText.
+        openPredictionKeyboard();
+        press("汉字谐音");
+        type("ga");
+        qaAwaitGa();
+        press("隐藏键盘");
+        waitAbsent("隐藏键盘");
+        tapField(host.first);
+        runOnMainSync(() -> host.getSystemService(InputMethodManager.class).showSoftInput(host.first, InputMethodManager.SHOW_IMPLICIT));
+        waitForNode("隐藏键盘", false);
+        expectText(host.first, "ga");
+        Card again = qaAwaitGa();
+        tap(again.bounds.centerX(), again.bounds.centerY());
+        expectText(host.first, "架");
+        captureFrame("qa-edge-same-editor-reopen.png");
+        stage("QA hide/reopen and real draft commit completed");
+    }
+
+    private void qaIndependentEditors() {
+        qaCold(false);
         stage("QA different editors with no IDs and identical text/caret");
         runOnMainSync(() -> {
             host.nativeScenario(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_DONE, false);
@@ -108,7 +164,11 @@ s = s.replace(anchor, '''
         press("退格");
         expectText(host.second, "g");
         expectText(host.first, "ga");
+        stage("QA identical text and caret in two no-ID editors did not transfer candidates");
+    }
 
+    private void qaPrivate() {
+        qaCold(false);
         stage("QA password and symbol input; no candidate leakage");
         runOnMainSync(() -> host.nativeScenario(InputType.TYPE_CLASS_TEXT |
                 InputType.TYPE_TEXT_VARIATION_PASSWORD, EditorInfo.IME_ACTION_DONE, false));
@@ -163,5 +223,8 @@ s = s.replace(anchor, '''
     }
 
 ''' + anchor, 1)
+host_anchor = '            if (suite.equals("all") || suite.equals("host")) new HostCompatibility(this, host).run();'
+assert s.count(host_anchor) == 1
+s = s.replace(host_anchor, '            if (suite.equals("host")) testFirstInput();\n' + host_anchor, 1)
 source.write_text(s)
 print("Comprehensive fixture extensions installed in isolated checkout.")
