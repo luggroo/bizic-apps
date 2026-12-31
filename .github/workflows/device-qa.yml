@@ -1,6 +1,6 @@
 # One-off supplemental QA branch; not for production merges.
 name: Android device QA
-run-name: Supplemental Android typing edge QA · ${{ github.ref_name }}
+run-name: Baseline vs candidate punctuation transition QA · ${{ github.ref_name }}
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +9,7 @@ on:
         default: '35'
         options: ['35', '28']
       suite:
-        description: 'Ignored: tests typing edges at all three system font scales'
+        description: 'Ignored: tests baseline and candidate on one emulator'
         type: choice
         default: all
         options: [all, core, han-live, reader, host, trial, web, window, sounds, compact, long-word, typography, han-senses, regional, hand-layout, hand-landscape, hand-words, hand-ux, ipa, ipa-detail, ipa-150, ui-layout, outputs, live-output, chinese-input, setup-guide]
@@ -30,10 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 35, suite: qa-edge-supplement, font: '1.0'}
-          - {api: 35, suite: qa-edge-supplement, font: '1.4'}
-          - {api: 35, suite: qa-edge-supplement, font: '2.0'}
-          - {api: 28, suite: host, font: '1.0'}
+          - {api: 35, suite: qa-private-compare, font: '1.0'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -71,7 +68,7 @@ jobs:
             if [[ -f "$dir/package.xml" ]]; then unused+=("ndk;${dir##*/}"); fi
           done
           if ((${#unused[@]})); then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "${unused[@]}"; fi
-      - name: Test independent edge cases on the same installed candidate
+      - name: Compare identical private-to-punctuation test on both APKs
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
