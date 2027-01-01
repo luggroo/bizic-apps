@@ -2,6 +2,10 @@
 
 正式网站由 Apps 的 [Bizic Apps production Pages](.github/workflows/pages.yml) 发布。PR 和手动运行都能构建网站，但 PR 不会部署。`main` 每次更新都会重新构建，通过全部检查后自动部署到正式域名。手动运行仍可只构建（默认），或勾选 `deploy` 重新发布当前 `main`。
 
+## Android 下载入口
+
+在 `#mobile` 页，GitHub 下载直链和 Gitee 镜像都指向同一当前发布标签。已核验的打字版使用 Gitee 附件直链；手写版同步期间进入该标签的附件列表，避免显示尚未上传的文件直链。超过 Gitee 附件大小限制的 APK 以 ZIP 提供，需解压后安装；中英文提示在 `site/ui-core-translations.js` 同步维护。旧版本附件清理后，不再将网站下载入口回退到失效的旧版本。
+
 ## 语言知识
 
 网页首页、主导航和翻译页通过 `#knowledge` 进入「语言知识」。手机首页将它放在「词汇检索」右侧。电脑端七个主导航入口等宽，悬停「语言知识」可直接进入参考语法、记音对应、历史比较；键盘聚焦或按下方向键也可打开菜单。原有的 `#grammar`、`#notation` 和 `#history` 链接仍能直接打开各自的页面。网页标签「bíxí mǒ áhxī」与离线版分别在 `site/ui-language.js` 的 `knowledge` 和 `offlineKnowledge` 中维护。
