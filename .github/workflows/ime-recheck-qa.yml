@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [n1, full1, full2]
+        lane: [rev140, rev200, more200a, more200b]
     env:
       LANE: ${{ matrix.lane }}
     steps:
