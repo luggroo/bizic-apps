@@ -32,7 +32,7 @@ public final class ContentUpdateJob extends JobService {
     @Override public boolean onStartJob(JobParameters job) {
         tasks.put(job, worker.submit(() -> {
             boolean reschedule = false;
-            if (job.getId() == 703) {
+            if (job.getJobId() == 703) {
                 boolean retry = false;
                 File saved = ContentChannel.active(this);
                 try {
