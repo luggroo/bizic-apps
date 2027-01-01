@@ -1,0 +1,74 @@
+name: Verify actual mobile download and keyboard deployment (one off)
+on:
+  push:
+    branches: [qa/web-prefix-current-20270101]
+    paths: ['.github/workflows/verify-mobile-web-production.yml']
+permissions:
+  contents: read
+jobs:
+  public-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Wait until both public assets serve the expected versions
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,json,re,time,urllib.request,urllib.parse
+          root='https://www.tujia.biz/'
+          def get(url):
+              req=urllib.request.Request(url, headers={'Cache-Control':'no-cache','User-Agent':'Bizic public release verification'})
+              with urllib.request.urlopen(req,timeout=20) as response:
+                  return response.read()
+          expected='69f5337229e012c765c9a3f0c4fad6ab91adfd877aab03c3f46e6ead96b49efa'
+          for attempt in range(48):
+              try:
+                  home=get(root+'?check=compact-prefix-'+str(attempt)).decode()
+                  src=re.search(r'src="([^"]*app\.js\?v=[^"]+)"',home)[1]
+                  app=get(urllib.parse.urljoin(root,src)).decode()
+                  assert "const version='0.5.0';" in app and "const mirrorVersion=edition==='keyboard'&&kind==='typing'?version:'0.4.13';" in app, 'mobile page still on older code'
+                  frame=get(root+'keyboard/index.html?check='+str(attempt)).decode()
+                  engine_src=re.search(r'data-src="([^"]+)"',frame)[1]
+                  raw=get(urllib.parse.urljoin(root+'keyboard/',engine_src))
+                  prefix=b'globalThis.tujiaCoreData='
+                  engine=json.loads(raw[len(prefix):].rstrip()[:-1])
+                  sha=hashlib.sha256(base64.b64decode(engine['wasm'])).hexdigest()
+                  assert sha==expected, 'web engine still on '+sha
+                  print('PUBLIC SITE VERIFIED: 0.5.0 download code and compact WASM',sha,engine_src,flush=True)
+                  break
+              except Exception as exc:
+                  print('Waiting for deployment',attempt+1,str(exc)[:200],flush=True)
+                  time.sleep(30)
+          else:
+              raise SystemExit('Timed out waiting for both assets')
+          PY
+      - name: Verify actual mobile page and web typing in Chromium
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/public-qa --no-save --ignore-scripts --silent playwright@1.58.2
+          NODE_PATH=/tmp/public-qa/node_modules node - <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+            try{
+              const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+              await page.goto('https://www.tujia.biz/?verify=compact-prefix#mobile');
+              const links=page.locator('a[href*="github.com/luggroo/bizic-apps/releases/download/v0.5.0/"]');
+              await links.first().waitFor({timeout:60000});
+              assert.equal(await links.count(),4);
+              console.log('PUBLIC UI:',await links.evaluateAll(items=>items.map(e=>e.href)));
+              await page.screenshot({path:'/tmp/mobile-downloads-050.png',fullPage:true});
+              await page.goto('https://www.tujia.biz/keyboard/index.html?verify=compact-prefix');
+              await page.locator('#engineLoad').waitFor({state:'hidden',timeout:90000});
+              await page.evaluate(()=>change('ga'));
+              await page.locator('#candidates .word').first().waitFor({timeout:15000});
+              console.log('PUBLIC KEYBOARD: ga candidates',await page.locator('#candidates .word').allTextContents());
+              await page.screenshot({path:'/tmp/web-keyboard-compact.png',fullPage:true});
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-web-release-screenshots
+          path: /tmp/*-050.png
+          if-no-files-found: ignore
+          retention-days: 7
