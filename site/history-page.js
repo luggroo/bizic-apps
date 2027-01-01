@@ -3,6 +3,9 @@
 'use strict';
 
 window.HistoryPage = (() => {
+  // Fixed-coordinate SVG labels collide when Android enlarges only the text.
+  const tableOnly = /(?:^| )BizicTableView\/1(?: |$)/.test(window.navigator?.userAgent || '');
+  const initialMode = tableOnly ? 'table' : 'flow';
   const ui = {
     node: '',        // '' | 'pbz' | 'pnt' | 'south'
     phonTab: 'rhyme', // 'rhyme' | 'tone' | 'init'
@@ -10,8 +13,8 @@ window.HistoryPage = (() => {
     rev: '',         // '' | 'revised' | 'new' | 'multi' | 'withdrawn' | 'loan'
     syl: '',         // '' | '1' | '2' | '3+'
     toneSup: '',     // '' | '稳' | '中' | '低'
-    detailMode: 'flow', // 'table' | 'flow'
-    wordMode: 'flow'    // 'table' | 'flow'
+    detailMode: initialMode, // 'table' | 'flow'
+    wordMode: initialMode  // 'table' | 'flow'
   };
 
   let unifiedCache = null;
@@ -1571,16 +1574,21 @@ window.HistoryPage = (() => {
     return renderSTTable(pbzRec, { compact: true, rows });
   }
 
+  function modeTabs(mode, attrName) {
+    if (tableOnly) return '';
+    return `<div class="history-coord-tabs" role="tablist">
+      <button type="button" role="tab" ${attrName}="flow" aria-selected="${mode === 'flow'}">${bi('流水图', 'Flow')}</button>
+      <button type="button" role="tab" ${attrName}="table" aria-selected="${mode === 'table'}">${bi('表格', 'Table')}</button>
+    </div>`;
+  }
+
   function renderDetailModeTabs(mode, attrName) {
     const copyBtn = mode === 'table'
       ? `<button type="button" class="history-copy-btn" data-h-copy-table="1">${bi('复制表格', 'Copy table')}</button>`
       : '';
     return `
       <div class="history-detail-bar" data-ui-content>
-        <div class="history-coord-tabs" role="tablist">
-          <button type="button" role="tab" ${attrName}="flow" aria-selected="${mode === 'flow'}">${bi('流水图', 'Flow')}</button>
-          <button type="button" role="tab" ${attrName}="table" aria-selected="${mode === 'table'}">${bi('表格', 'Table')}</button>
-        </div>
+        ${modeTabs(mode, attrName)}
         ${copyBtn}
       </div>
     `;
@@ -1736,10 +1744,7 @@ window.HistoryPage = (() => {
           </div>
           <div class="weh-controls">
             ${copyBtn}
-            <div class="history-coord-tabs" role="tablist">
-              <button type="button" role="tab" data-h-wmode="flow" aria-selected="${ui.wordMode === 'flow'}">${bi('流水图', 'Flow')}</button>
-              <button type="button" role="tab" data-h-wmode="table" aria-selected="${ui.wordMode === 'table'}">${bi('表格', 'Table')}</button>
-            </div>
+            ${modeTabs(ui.wordMode, 'data-h-wmode')}
           </div>
         </div>
         <div class="weh-diagram" data-ui-content>${bodyHTML}</div>

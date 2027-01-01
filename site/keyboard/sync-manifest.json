@@ -36,7 +36,7 @@
     "tools/web-demo/ui/core-runtime.js": "dbb0d6d330847625696f14f219317cf0a3dc615e8e299410d4faa7ebc9d5de41",
     "app/src/main/cpp/jni.cpp": "fdf2bfe2488204b0c194a0f82c882b64f14b2b49af25ce0c4ece91d8c62c293b",
     "app/src/main/java/biz/tujia/ime/NativeCore.java": "b8970317c2018f48f497c253649354d61736d4b521dbf3c1e1713303a8a6a65b",
-    "app/src/main/java/biz/tujia/ime/TujiaIme.java": "cb6258280371733f63e8347e12de15ce4d8aefe26f6df1ff1343e91f7ae09d9f",
+    "app/src/main/java/biz/tujia/ime/TujiaIme.java": "59e4ad3c6576abe9459bf39c54a4c580c48b517c81c29cf3ef6784f6b20c9979",
     "app/src/main/java/biz/tujia/ime/CandidateEngine.java": "ef2d5295ad989d13e2ba837a512ab90c790faebf89f61c82354332ebdee0d200",
     "app/src/main/java/biz/tujia/ime/ChineseInputConfig.java": "dcc729018d1fd0b541744d9e3349874de6dc638b26d3cfef7c318c650a4270dc",
     "app/src/main/java/biz/tujia/ime/ChineseInputOptions.java": "dda1e8d7471fda4af6da1eb2c84b57f3c4b3bd8623c09ee2191bbf8006be07f5",
