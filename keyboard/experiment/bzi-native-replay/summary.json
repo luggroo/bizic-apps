@@ -1,0 +1,2400 @@
+{
+  "typing": {
+    "base": {
+      "startup": {
+        "runs": 9,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1372.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2422.0,
+            "Pss_File": 1590.0,
+            "Rss": 3676.0,
+            "VmHWM": 3720.0,
+            "VmRSS": 3720.0
+          },
+          "startup": {
+            "open_us": 61171.1,
+            "first_us": 192.966,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 24548.0,
+            "Private_Dirty": 6036.0,
+            "Pss": 30820.0,
+            "Pss_File": 24784.0,
+            "Rss": 32204.0,
+            "VmHWM": 32204.0,
+            "VmRSS": 32204.0
+          }
+        },
+        "raw_open_ms": [
+          87.103,
+          61.171,
+          62.598,
+          63.139,
+          59.162,
+          60.409,
+          59.875,
+          60.279,
+          65.982
+        ],
+        "raw_first_ms": [
+          0.204,
+          0.193,
+          0.194,
+          0.196,
+          0.187,
+          0.178,
+          0.181,
+          0.224,
+          0.184
+        ]
+      },
+      "perf": {
+        "runs": 3,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1324.0,
+            "Private_Dirty": 832.0,
+            "Pss": 2378.0,
+            "Pss_File": 1542.0,
+            "Rss": 3632.0,
+            "VmHWM": 3676.0,
+            "VmRSS": 3676.0
+          },
+          "startup": {
+            "open_us": 61940.0,
+            "first_us": 185.775,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 24556.0,
+            "Private_Dirty": 6036.0,
+            "Pss": 30832.0,
+            "Pss_File": 24792.0,
+            "Rss": 32216.0,
+            "VmHWM": 32216.0,
+            "VmRSS": 32216.0
+          },
+          "mem_half": {
+            "Private_Clean": 24696.0,
+            "Private_Dirty": 12980.0,
+            "Pss": 37913.0,
+            "Pss_File": 24933.0,
+            "Rss": 39304.0,
+            "VmHWM": 40460.0,
+            "VmRSS": 39304.0
+          },
+          "mem_end": {
+            "Private_Clean": 24752.0,
+            "Private_Dirty": 22884.0,
+            "Pss": 47874.0,
+            "Pss_File": 24990.0,
+            "Rss": 49268.0,
+            "VmHWM": 49268.0,
+            "VmRSS": 49268.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 8.132,
+            "p95_us": 108.941,
+            "p99_us": 802.38,
+            "max_us": 6121.48
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 248.619,
+            "p95_us": 1034.58,
+            "p99_us": 1643.08,
+            "max_us": 2176.47
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 68.332,
+            "p95_us": 285.764,
+            "p99_us": 379.914,
+            "max_us": 717.003
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 15277.0,
+            "p50_us": 56.153,
+            "p95_us": 272.183,
+            "p99_us": 587.871,
+            "max_us": 1215.19
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 28123.0,
+            "p50_us": 29.303,
+            "p95_us": 110.624,
+            "p99_us": 253.756,
+            "max_us": 750.983
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 123.313,
+            "p95_us": 493.502,
+            "p99_us": 744.243,
+            "max_us": 94116.0
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 548.0,
+            "candidates": 20079.0,
+            "p50_us": 31.607,
+            "p95_us": 102.592,
+            "p99_us": 210.682,
+            "max_us": 360.885
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.36,
+            "p95_us": 2.003,
+            "p99_us": 5.258,
+            "max_us": 106.588
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.543,
+            "p95_us": 3.946,
+            "p99_us": 5.298,
+            "max_us": 26.95
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.904,
+            "p95_us": 61.2,
+            "p99_us": 114.269,
+            "max_us": 1405.39
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 37.936,
+            "p95_us": 218.905,
+            "p99_us": 321.677,
+            "max_us": 469.967
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 798.0,
+            "candidates": 22262.0,
+            "p50_us": 39.519,
+            "p95_us": 299.904,
+            "p99_us": 607.54,
+            "max_us": 5333.46
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 163.923,
+            "p95_us": 518.749,
+            "p99_us": 638.226,
+            "max_us": 932.813
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25699.0,
+            "candidates": 916705.0,
+            "p50_us": 66.529,
+            "p95_us": 436.948,
+            "p99_us": 711.134,
+            "max_us": 94116.0
+          }
+        }
+      },
+      "verify": {
+        "runs": 1,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 0.0,
+            "Private_Dirty": 1156.0,
+            "Pss": 1814.0,
+            "Pss_File": 978.0,
+            "Rss": 3680.0,
+            "VmHWM": 3724.0,
+            "VmRSS": 3724.0
+          },
+          "startup": {
+            "open_us": 66693.0,
+            "first_us": 196.651,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 22896.0,
+            "Private_Dirty": 6660.0,
+            "Pss": 30233.0,
+            "Pss_File": 24197.0,
+            "Rss": 32244.0,
+            "VmHWM": 32244.0,
+            "VmRSS": 32244.0
+          },
+          "mem_half": {
+            "Private_Clean": 22896.0,
+            "Private_Dirty": 13732.0,
+            "Pss": 37686.0,
+            "Pss_File": 24694.0,
+            "Rss": 40112.0,
+            "VmHWM": 40508.0,
+            "VmRSS": 40112.0
+          },
+          "mem_end": {
+            "Private_Clean": 24724.0,
+            "Private_Dirty": 24968.0,
+            "Pss": 49865.0,
+            "Pss_File": 25649.0,
+            "Rss": 51356.0,
+            "VmHWM": 51356.0,
+            "VmRSS": 51356.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 7.822,
+            "p95_us": 106.848,
+            "p99_us": 805.974,
+            "max_us": 5869.19
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 249.901,
+            "p95_us": 1030.62,
+            "p99_us": 1558.36,
+            "max_us": 12053.3
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 67.82,
+            "p95_us": 280.786,
+            "p99_us": 396.738,
+            "max_us": 1442.51
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 15277.0,
+            "p50_us": 54.34,
+            "p95_us": 247.096,
+            "p99_us": 460.252,
+            "max_us": 6077.94
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 28123.0,
+            "p50_us": 28.813,
+            "p95_us": 96.794,
+            "p99_us": 183.201,
+            "max_us": 471.499
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 124.605,
+            "p95_us": 489.005,
+            "p99_us": 735.81,
+            "max_us": 98156.7
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 548.0,
+            "candidates": 20079.0,
+            "p50_us": 30.375,
+            "p95_us": 81.561,
+            "p99_us": 120.538,
+            "max_us": 1004.86
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.391,
+            "p95_us": 2.043,
+            "p99_us": 5.228,
+            "max_us": 63.755
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.384,
+            "p95_us": 3.795,
+            "p99_us": 4.577,
+            "max_us": 26.83
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 16.063,
+            "p95_us": 61.952,
+            "p99_us": 111.986,
+            "max_us": 401.415
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 36.815,
+            "p95_us": 218.023,
+            "p99_us": 327.396,
+            "max_us": 819.655
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 798.0,
+            "candidates": 22262.0,
+            "p50_us": 37.936,
+            "p95_us": 292.994,
+            "p99_us": 605.768,
+            "max_us": 2589.34
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 166.587,
+            "p95_us": 513.471,
+            "p99_us": 627.39,
+            "max_us": 974.365
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25699.0,
+            "candidates": 916705.0,
+            "p50_us": 66.879,
+            "p95_us": 437.198,
+            "p99_us": 702.671,
+            "max_us": 98156.7
+          }
+        }
+      },
+      "trace_sha256": "3fce178340adf3c3bda62c774a6de40259cf2e179a8dd8b76dfb9599289448a6",
+      "trace_matches_base": true,
+      "trace_rows": 33413
+    },
+    "compact": {
+      "startup": {
+        "runs": 9,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1324.0,
+            "Private_Dirty": 832.0,
+            "Pss": 2374.0,
+            "Pss_File": 1542.0,
+            "Rss": 3628.0,
+            "VmHWM": 3672.0,
+            "VmRSS": 3672.0
+          },
+          "startup": {
+            "open_us": 50673.3,
+            "first_us": 172.376,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 20696.0,
+            "Private_Dirty": 6040.0,
+            "Pss": 26972.0,
+            "Pss_File": 20932.0,
+            "Rss": 28356.0,
+            "VmHWM": 28356.0,
+            "VmRSS": 28356.0
+          }
+        },
+        "raw_open_ms": [
+          51.977,
+          50.432,
+          53.451,
+          49.531,
+          53.34,
+          49.251,
+          49.883,
+          50.673,
+          50.741
+        ],
+        "raw_first_ms": [
+          0.206,
+          0.193,
+          0.165,
+          0.198,
+          0.172,
+          0.166,
+          0.18,
+          0.167,
+          0.168
+        ]
+      },
+      "perf": {
+        "runs": 3,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1372.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2426.0,
+            "Pss_File": 1590.0,
+            "Rss": 3680.0,
+            "VmHWM": 3724.0,
+            "VmRSS": 3724.0
+          },
+          "startup": {
+            "open_us": 65639.4,
+            "first_us": 192.185,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 20724.0,
+            "Private_Dirty": 6040.0,
+            "Pss": 27004.0,
+            "Pss_File": 20960.0,
+            "Rss": 28388.0,
+            "VmHWM": 28388.0,
+            "VmRSS": 28388.0
+          },
+          "mem_half": {
+            "Private_Clean": 20844.0,
+            "Private_Dirty": 13004.0,
+            "Pss": 34085.0,
+            "Pss_File": 21081.0,
+            "Rss": 35476.0,
+            "VmHWM": 36648.0,
+            "VmRSS": 35476.0
+          },
+          "mem_end": {
+            "Private_Clean": 20860.0,
+            "Private_Dirty": 22904.0,
+            "Pss": 44006.0,
+            "Pss_File": 21098.0,
+            "Rss": 45400.0,
+            "VmHWM": 45400.0,
+            "VmRSS": 45400.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 7.771,
+            "p95_us": 95.412,
+            "p99_us": 781.438,
+            "max_us": 5726.13
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 260.947,
+            "p95_us": 1077.59,
+            "p99_us": 1649.91,
+            "max_us": 2320.9
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 73.169,
+            "p95_us": 297.361,
+            "p99_us": 419.061,
+            "max_us": 655.402
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 15277.0,
+            "p50_us": 57.485,
+            "p95_us": 265.234,
+            "p99_us": 526.091,
+            "max_us": 1301.6
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 28123.0,
+            "p50_us": 29.624,
+            "p95_us": 108.982,
+            "p99_us": 245.534,
+            "max_us": 930.88
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 127.769,
+            "p95_us": 489.496,
+            "p99_us": 743.312,
+            "max_us": 92739.6
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 548.0,
+            "candidates": 20079.0,
+            "p50_us": 32.498,
+            "p95_us": 107.89,
+            "p99_us": 214.669,
+            "max_us": 373.023
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.331,
+            "p95_us": 1.933,
+            "p99_us": 4.727,
+            "max_us": 68.832
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.223,
+            "p95_us": 3.555,
+            "p99_us": 4.487,
+            "max_us": 20.66
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.493,
+            "p95_us": 59.979,
+            "p99_us": 116.222,
+            "max_us": 444.93
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 39.529,
+            "p95_us": 222.029,
+            "p99_us": 342.929,
+            "max_us": 477.678
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 798.0,
+            "candidates": 22262.0,
+            "p50_us": 37.166,
+            "p95_us": 293.826,
+            "p99_us": 586.189,
+            "max_us": 4545.38
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 163.293,
+            "p95_us": 525.709,
+            "p99_us": 672.216,
+            "max_us": 923.319
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25699.0,
+            "candidates": 916705.0,
+            "p50_us": 68.311,
+            "p95_us": 442.325,
+            "p99_us": 708.311,
+            "max_us": 92739.6
+          }
+        }
+      },
+      "verify": {
+        "runs": 1,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 740.0,
+            "Private_Dirty": 1152.0,
+            "Pss": 2186.0,
+            "Pss_File": 1354.0,
+            "Rss": 3676.0,
+            "VmHWM": 3720.0,
+            "VmRSS": 3720.0
+          },
+          "startup": {
+            "open_us": 51959.4,
+            "first_us": 182.15,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 19036.0,
+            "Private_Dirty": 6648.0,
+            "Pss": 26362.0,
+            "Pss_File": 20326.0,
+            "Rss": 28372.0,
+            "VmHWM": 28372.0,
+            "VmRSS": 28372.0
+          },
+          "mem_half": {
+            "Private_Clean": 19036.0,
+            "Private_Dirty": 13744.0,
+            "Pss": 33838.0,
+            "Pss_File": 20830.0,
+            "Rss": 36264.0,
+            "VmHWM": 36632.0,
+            "VmRSS": 36264.0
+          },
+          "mem_end": {
+            "Private_Clean": 19036.0,
+            "Private_Dirty": 25408.0,
+            "Pss": 45504.0,
+            "Pss_File": 20900.0,
+            "Rss": 47936.0,
+            "VmHWM": 47936.0,
+            "VmRSS": 47936.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 8.102,
+            "p95_us": 92.197,
+            "p99_us": 791.923,
+            "max_us": 5664.12
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 257.632,
+            "p95_us": 1059.53,
+            "p99_us": 1731.22,
+            "max_us": 5656.0
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 69.493,
+            "p95_us": 284.922,
+            "p99_us": 388.195,
+            "max_us": 500.041
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 15277.0,
+            "p50_us": 55.232,
+            "p95_us": 251.092,
+            "p99_us": 501.814,
+            "max_us": 3626.51
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 28123.0,
+            "p50_us": 29.513,
+            "p95_us": 96.283,
+            "p99_us": 159.998,
+            "max_us": 598.657
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 127.95,
+            "p95_us": 485.78,
+            "p99_us": 727.708,
+            "max_us": 90621.4
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 548.0,
+            "candidates": 20079.0,
+            "p50_us": 31.527,
+            "p95_us": 83.765,
+            "p99_us": 154.018,
+            "max_us": 616.133
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.42,
+            "p95_us": 2.063,
+            "p99_us": 7.2,
+            "max_us": 107.38
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.293,
+            "p95_us": 3.626,
+            "p99_us": 4.596,
+            "max_us": 26.85
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.412,
+            "p95_us": 58.707,
+            "p99_us": 110.244,
+            "max_us": 599.208
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 39.068,
+            "p95_us": 200.617,
+            "p99_us": 321.336,
+            "max_us": 445.841
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 798.0,
+            "candidates": 22262.0,
+            "p50_us": 36.774,
+            "p95_us": 285.523,
+            "p99_us": 588.182,
+            "max_us": 1858.61
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 164.334,
+            "p95_us": 516.005,
+            "p99_us": 630.024,
+            "max_us": 943.94
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25699.0,
+            "candidates": 916705.0,
+            "p50_us": 67.349,
+            "p95_us": 436.817,
+            "p99_us": 697.914,
+            "max_us": 90621.4
+          }
+        }
+      },
+      "trace_sha256": "3fce178340adf3c3bda62c774a6de40259cf2e179a8dd8b76dfb9599289448a6",
+      "trace_matches_base": true,
+      "trace_rows": 33413
+    },
+    "extract": {
+      "startup": {
+        "runs": 9,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1372.0,
+            "Private_Dirty": 832.0,
+            "Pss": 2422.0,
+            "Pss_File": 1590.0,
+            "Rss": 3676.0,
+            "VmHWM": 3720.0,
+            "VmRSS": 3720.0
+          },
+          "startup": {
+            "open_us": 62384.2,
+            "first_us": 202.07,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 1676.0,
+            "Private_Dirty": 28928.0,
+            "Pss": 30836.0,
+            "Pss_File": 24804.0,
+            "Rss": 32220.0,
+            "VmHWM": 32220.0,
+            "VmRSS": 32220.0
+          }
+        },
+        "raw_open_ms": [
+          59.62,
+          60.9,
+          64.326,
+          63.42,
+          60.719,
+          62.384,
+          63.496,
+          67.826,
+          62.281
+        ],
+        "raw_first_ms": [
+          0.176,
+          0.172,
+          0.19,
+          0.212,
+          0.205,
+          0.202,
+          0.269,
+          0.303,
+          0.175
+        ]
+      },
+      "perf": {
+        "runs": 3,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1340.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2394.0,
+            "Pss_File": 1558.0,
+            "Rss": 3676.0,
+            "VmHWM": 3720.0,
+            "VmRSS": 3720.0
+          },
+          "startup": {
+            "open_us": 61853.6,
+            "first_us": 194.198,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 8192.0,
+            "Private_Dirty": 20740.0,
+            "Pss": 30804.0,
+            "Pss_File": 24768.0,
+            "Rss": 32228.0,
+            "VmHWM": 32228.0,
+            "VmRSS": 32228.0
+          },
+          "mem_half": {
+            "Private_Clean": 8192.0,
+            "Private_Dirty": 27684.0,
+            "Pss": 37909.0,
+            "Pss_File": 24925.0,
+            "Rss": 39312.0,
+            "VmHWM": 40508.0,
+            "VmRSS": 39312.0
+          },
+          "mem_end": {
+            "Private_Clean": 8264.0,
+            "Private_Dirty": 37588.0,
+            "Pss": 47853.0,
+            "Pss_File": 24969.0,
+            "Rss": 49264.0,
+            "VmHWM": 49264.0,
+            "VmRSS": 49264.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 7.522,
+            "p95_us": 96.212,
+            "p99_us": 806.316,
+            "max_us": 6022.41
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 244.072,
+            "p95_us": 1011.56,
+            "p99_us": 1621.77,
+            "max_us": 2015.33
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 68.482,
+            "p95_us": 272.043,
+            "p99_us": 371.53,
+            "max_us": 420.763
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 15277.0,
+            "p50_us": 54.861,
+            "p95_us": 259.715,
+            "p99_us": 507.011,
+            "max_us": 1972.33
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 28123.0,
+            "p50_us": 28.623,
+            "p95_us": 104.826,
+            "p99_us": 270.141,
+            "max_us": 766.606
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 121.56,
+            "p95_us": 476.737,
+            "p99_us": 716.983,
+            "max_us": 93830.3
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 548.0,
+            "candidates": 20079.0,
+            "p50_us": 30.826,
+            "p95_us": 114.419,
+            "p99_us": 223.372,
+            "max_us": 313.695
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.341,
+            "p95_us": 1.963,
+            "p99_us": 5.147,
+            "max_us": 120.669
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.294,
+            "p95_us": 3.716,
+            "p99_us": 5.358,
+            "max_us": 95.221
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.533,
+            "p95_us": 60.64,
+            "p99_us": 108.28,
+            "max_us": 601.542
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 36.624,
+            "p95_us": 205.825,
+            "p99_us": 311.742,
+            "max_us": 537.076
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 798.0,
+            "candidates": 22262.0,
+            "p50_us": 37.656,
+            "p95_us": 294.607,
+            "p99_us": 593.059,
+            "max_us": 5220.59
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 169.592,
+            "p95_us": 530.106,
+            "p99_us": 714.589,
+            "max_us": 2283.45
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25699.0,
+            "candidates": 916705.0,
+            "p50_us": 65.678,
+            "p95_us": 428.214,
+            "p99_us": 691.304,
+            "max_us": 93830.3
+          }
+        }
+      },
+      "verify": {
+        "runs": 1,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 0.0,
+            "Private_Dirty": 836.0,
+            "Pss": 1681.0,
+            "Pss_File": 845.0,
+            "Rss": 3648.0,
+            "VmHWM": 3692.0,
+            "VmRSS": 3692.0
+          },
+          "startup": {
+            "open_us": 63177.5,
+            "first_us": 174.279,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 24.0,
+            "Private_Dirty": 28932.0,
+            "Pss": 29971.0,
+            "Pss_File": 23931.0,
+            "Rss": 32228.0,
+            "VmHWM": 32228.0,
+            "VmRSS": 32228.0
+          },
+          "mem_half": {
+            "Private_Clean": 24.0,
+            "Private_Dirty": 35884.0,
+            "Pss": 37369.0,
+            "Pss_File": 24377.0,
+            "Rss": 40104.0,
+            "VmHWM": 40488.0,
+            "VmRSS": 40104.0
+          },
+          "mem_end": {
+            "Private_Clean": 16.0,
+            "Private_Dirty": 47112.0,
+            "Pss": 48626.0,
+            "Pss_File": 24406.0,
+            "Rss": 51400.0,
+            "VmHWM": 51400.0,
+            "VmRSS": 51400.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 7.731,
+            "p95_us": 99.267,
+            "p99_us": 778.034,
+            "max_us": 6173.42
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 254.296,
+            "p95_us": 1083.02,
+            "p99_us": 1708.89,
+            "max_us": 2314.15
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 66.648,
+            "p95_us": 297.09,
+            "p99_us": 387.485,
+            "max_us": 492.41
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 15277.0,
+            "p50_us": 56.674,
+            "p95_us": 198.895,
+            "p99_us": 448.184,
+            "max_us": 1114.0
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 545.0,
+            "candidates": 28123.0,
+            "p50_us": 29.143,
+            "p95_us": 94.24,
+            "p99_us": 162.17,
+            "max_us": 277.501
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 124.424,
+            "p95_us": 496.005,
+            "p99_us": 743.533,
+            "max_us": 116434.0
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 548.0,
+            "candidates": 20079.0,
+            "p50_us": 31.116,
+            "p95_us": 94.139,
+            "p99_us": 133.097,
+            "max_us": 253.355
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.37,
+            "p95_us": 1.983,
+            "p99_us": 4.747,
+            "max_us": 62.783
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.414,
+            "p95_us": 3.845,
+            "p99_us": 5.388,
+            "max_us": 49.633
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 16.044,
+            "p95_us": 65.086,
+            "p99_us": 126.538,
+            "max_us": 561.562
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 37.766,
+            "p95_us": 213.567,
+            "p99_us": 322.538,
+            "max_us": 375.096
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 798.0,
+            "candidates": 22262.0,
+            "p50_us": 39.839,
+            "p95_us": 311.582,
+            "p99_us": 607.591,
+            "max_us": 2220.66
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 165.586,
+            "p95_us": 550.406,
+            "p99_us": 670.354,
+            "max_us": 956.738
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25699.0,
+            "candidates": 916705.0,
+            "p50_us": 67.44,
+            "p95_us": 445.33,
+            "p99_us": 713.478,
+            "max_us": 116434.0
+          }
+        }
+      },
+      "trace_sha256": "3fce178340adf3c3bda62c774a6de40259cf2e179a8dd8b76dfb9599289448a6",
+      "trace_matches_base": true,
+      "trace_rows": 33413
+    }
+  },
+  "handwriting": {
+    "base": {
+      "startup": {
+        "runs": 9,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1372.0,
+            "Private_Dirty": 832.0,
+            "Pss": 2422.0,
+            "Pss_File": 1590.0,
+            "Rss": 3676.0,
+            "VmHWM": 3720.0,
+            "VmRSS": 3720.0
+          },
+          "startup": {
+            "open_us": 66161.8,
+            "first_us": 191.885,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 25668.0,
+            "Private_Dirty": 7300.0,
+            "Pss": 33204.0,
+            "Pss_File": 25904.0,
+            "Rss": 34588.0,
+            "VmHWM": 34588.0,
+            "VmRSS": 34588.0
+          }
+        },
+        "raw_open_ms": [
+          71.252,
+          65.742,
+          67.823,
+          71.62,
+          64.494,
+          63.642,
+          66.162,
+          65.97,
+          73.459
+        ],
+        "raw_first_ms": [
+          0.191,
+          0.193,
+          0.192,
+          0.193,
+          0.192,
+          0.186,
+          0.192,
+          0.186,
+          0.176
+        ]
+      },
+      "perf": {
+        "runs": 3,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1372.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2421.0,
+            "Pss_File": 1589.0,
+            "Rss": 3676.0,
+            "VmHWM": 3720.0,
+            "VmRSS": 3720.0
+          },
+          "startup": {
+            "open_us": 66898.9,
+            "first_us": 176.411,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 25664.0,
+            "Private_Dirty": 7300.0,
+            "Pss": 33200.0,
+            "Pss_File": 25900.0,
+            "Rss": 34616.0,
+            "VmHWM": 34616.0,
+            "VmRSS": 34616.0
+          },
+          "mem_half": {
+            "Private_Clean": 25832.0,
+            "Private_Dirty": 14268.0,
+            "Pss": 40333.0,
+            "Pss_File": 26069.0,
+            "Rss": 41724.0,
+            "VmHWM": 42884.0,
+            "VmRSS": 41724.0
+          },
+          "mem_end": {
+            "Private_Clean": 25864.0,
+            "Private_Dirty": 25604.0,
+            "Pss": 51706.0,
+            "Pss_File": 26102.0,
+            "Rss": 53120.0,
+            "VmHWM": 53120.0,
+            "VmRSS": 53120.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 7.632,
+            "p95_us": 106.147,
+            "p99_us": 825.624,
+            "max_us": 5974.27
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 250.141,
+            "p95_us": 1018.23,
+            "p99_us": 1552.15,
+            "max_us": 2039.18
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 68.682,
+            "p95_us": 274.737,
+            "p99_us": 365.382,
+            "max_us": 438.85
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 21564.0,
+            "p50_us": 93.028,
+            "p95_us": 328.127,
+            "p99_us": 652.728,
+            "max_us": 3552.93
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 36760.0,
+            "p50_us": 47.15,
+            "p95_us": 167.879,
+            "p99_us": 422.777,
+            "max_us": 1313.97
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 121.931,
+            "p95_us": 482.596,
+            "p99_us": 733.177,
+            "max_us": 96283.9
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 554.0,
+            "candidates": 26416.0,
+            "p50_us": 51.366,
+            "p95_us": 155.841,
+            "p99_us": 263.681,
+            "max_us": 421.154
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.35,
+            "p95_us": 1.883,
+            "p99_us": 7.251,
+            "max_us": 63.835
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.283,
+            "p95_us": 3.735,
+            "p99_us": 4.787,
+            "max_us": 17.446
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.944,
+            "p95_us": 63.033,
+            "p99_us": 117.975,
+            "max_us": 755.06
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 37.135,
+            "p95_us": 212.456,
+            "p99_us": 314.186,
+            "max_us": 389.397
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 801.0,
+            "candidates": 26516.0,
+            "p50_us": 43.785,
+            "p95_us": 311.822,
+            "p99_us": 606.71,
+            "max_us": 6324.52
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 164.564,
+            "p95_us": 544.448,
+            "p99_us": 685.106,
+            "max_us": 944.03
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25730.0,
+            "candidates": 942220.0,
+            "p50_us": 70.154,
+            "p95_us": 432.661,
+            "p99_us": 702.281,
+            "max_us": 96283.9
+          }
+        }
+      },
+      "verify": {
+        "runs": 1,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 320.0,
+            "Private_Dirty": 836.0,
+            "Pss": 1800.0,
+            "Pss_File": 964.0,
+            "Rss": 3680.0,
+            "VmHWM": 3724.0,
+            "VmRSS": 3724.0
+          },
+          "startup": {
+            "open_us": 84028.7,
+            "first_us": 345.932,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 24644.0,
+            "Private_Dirty": 7304.0,
+            "Pss": 32609.0,
+            "Pss_File": 25305.0,
+            "Rss": 34636.0,
+            "VmHWM": 34636.0,
+            "VmRSS": 34636.0
+          },
+          "mem_half": {
+            "Private_Clean": 24760.0,
+            "Private_Dirty": 14276.0,
+            "Pss": 40078.0,
+            "Pss_File": 25802.0,
+            "Rss": 42520.0,
+            "VmHWM": 42872.0,
+            "VmRSS": 42520.0
+          },
+          "mem_end": {
+            "Private_Clean": 24772.0,
+            "Private_Dirty": 27168.0,
+            "Pss": 52984.0,
+            "Pss_File": 25816.0,
+            "Rss": 55432.0,
+            "VmHWM": 55432.0,
+            "VmRSS": 55432.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 8.082,
+            "p95_us": 102.071,
+            "p99_us": 784.092,
+            "max_us": 6070.54
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 249.981,
+            "p95_us": 1016.7,
+            "p99_us": 1555.69,
+            "max_us": 2172.8
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 68.652,
+            "p95_us": 282.588,
+            "p99_us": 374.585,
+            "max_us": 409.537
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 21564.0,
+            "p50_us": 90.534,
+            "p95_us": 267.767,
+            "p99_us": 573.62,
+            "max_us": 1573.66
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 36760.0,
+            "p50_us": 49.073,
+            "p95_us": 161.129,
+            "p99_us": 230.222,
+            "max_us": 361.436
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 123.402,
+            "p95_us": 484.539,
+            "p99_us": 729.932,
+            "max_us": 95133.1
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 554.0,
+            "candidates": 26416.0,
+            "p50_us": 50.625,
+            "p95_us": 147.068,
+            "p99_us": 207.077,
+            "max_us": 253.606
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.401,
+            "p95_us": 2.093,
+            "p99_us": 4.967,
+            "max_us": 65.146
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.513,
+            "p95_us": 4.016,
+            "p99_us": 5.618,
+            "max_us": 25.358
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 16.274,
+            "p95_us": 61.651,
+            "p99_us": 106.929,
+            "max_us": 3973.88
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 38.106,
+            "p95_us": 211.634,
+            "p99_us": 313.134,
+            "max_us": 350.259
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 801.0,
+            "candidates": 26516.0,
+            "p50_us": 44.516,
+            "p95_us": 311.461,
+            "p99_us": 591.256,
+            "max_us": 2780.24
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 170.593,
+            "p95_us": 504.097,
+            "p99_us": 609.543,
+            "max_us": 992.431
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25730.0,
+            "candidates": 942220.0,
+            "p50_us": 70.124,
+            "p95_us": 431.069,
+            "p99_us": 698.115,
+            "max_us": 95133.1
+          }
+        }
+      },
+      "trace_sha256": "1a3c887a7e6545539cc50a1e338ea6ac28d25e2eea68b72fa88370699076a389",
+      "trace_matches_base": true,
+      "trace_rows": 33413
+    },
+    "compact": {
+      "startup": {
+        "runs": 9,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1340.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2394.0,
+            "Pss_File": 1558.0,
+            "Rss": 3648.0,
+            "VmHWM": 3692.0,
+            "VmRSS": 3692.0
+          },
+          "startup": {
+            "open_us": 56110.7,
+            "first_us": 194.208,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 21808.0,
+            "Private_Dirty": 7304.0,
+            "Pss": 29352.0,
+            "Pss_File": 22044.0,
+            "Rss": 30736.0,
+            "VmHWM": 30736.0,
+            "VmRSS": 30736.0
+          }
+        },
+        "raw_open_ms": [
+          54.323,
+          54.806,
+          54.2,
+          67.155,
+          57.532,
+          57.56,
+          56.111,
+          56.958,
+          54.56
+        ],
+        "raw_first_ms": [
+          0.18,
+          0.181,
+          0.194,
+          0.224,
+          0.23,
+          0.247,
+          0.182,
+          0.174,
+          0.211
+        ]
+      },
+      "perf": {
+        "runs": 3,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1372.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2422.0,
+            "Pss_File": 1590.0,
+            "Rss": 3680.0,
+            "VmHWM": 3724.0,
+            "VmRSS": 3724.0
+          },
+          "startup": {
+            "open_us": 57181.3,
+            "first_us": 189.872,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 21852.0,
+            "Private_Dirty": 7304.0,
+            "Pss": 29392.0,
+            "Pss_File": 22088.0,
+            "Rss": 30780.0,
+            "VmHWM": 30780.0,
+            "VmRSS": 30780.0
+          },
+          "mem_half": {
+            "Private_Clean": 21968.0,
+            "Private_Dirty": 14268.0,
+            "Pss": 36473.0,
+            "Pss_File": 22205.0,
+            "Rss": 37864.0,
+            "VmHWM": 39108.0,
+            "VmRSS": 37864.0
+          },
+          "mem_end": {
+            "Private_Clean": 21988.0,
+            "Private_Dirty": 25616.0,
+            "Pss": 47842.0,
+            "Pss_File": 22226.0,
+            "Rss": 49240.0,
+            "VmHWM": 49240.0,
+            "VmRSS": 49240.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 8.573,
+            "p95_us": 101.61,
+            "p99_us": 844.302,
+            "max_us": 5998.67
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 256.801,
+            "p95_us": 1068.04,
+            "p99_us": 1623.95,
+            "max_us": 2520.74
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 70.174,
+            "p95_us": 283.38,
+            "p99_us": 382.547,
+            "max_us": 484.178
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 21564.0,
+            "p50_us": 88.822,
+            "p95_us": 370.539,
+            "p99_us": 772.685,
+            "max_us": 1813.15
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 36760.0,
+            "p50_us": 50.254,
+            "p95_us": 172.135,
+            "p99_us": 470.077,
+            "max_us": 1306.43
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 126.377,
+            "p95_us": 488.344,
+            "p99_us": 732.526,
+            "max_us": 94316.2
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 554.0,
+            "candidates": 26416.0,
+            "p50_us": 54.17,
+            "p95_us": 182.55,
+            "p99_us": 309.549,
+            "max_us": 465.44
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.351,
+            "p95_us": 1.903,
+            "p99_us": 4.787,
+            "max_us": 67.42
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.464,
+            "p95_us": 3.836,
+            "p99_us": 5.048,
+            "max_us": 67.7
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.272,
+            "p95_us": 57.706,
+            "p99_us": 105.627,
+            "max_us": 352.012
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 39.058,
+            "p95_us": 221.218,
+            "p99_us": 325.814,
+            "max_us": 432.141
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 801.0,
+            "candidates": 26516.0,
+            "p50_us": 43.254,
+            "p95_us": 323.129,
+            "p99_us": 619.539,
+            "max_us": 6602.81
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 167.138,
+            "p95_us": 546.39,
+            "p99_us": 703.153,
+            "max_us": 958.171
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25730.0,
+            "candidates": 942220.0,
+            "p50_us": 71.416,
+            "p95_us": 439.582,
+            "p99_us": 703.222,
+            "max_us": 94316.2
+          }
+        }
+      },
+      "verify": {
+        "runs": 1,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1340.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2313.0,
+            "Pss_File": 1477.0,
+            "Rss": 3648.0,
+            "VmHWM": 3692.0,
+            "VmRSS": 3692.0
+          },
+          "startup": {
+            "open_us": 65145.1,
+            "first_us": 248.238,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 20768.0,
+            "Private_Dirty": 7304.0,
+            "Pss": 28734.0,
+            "Pss_File": 21430.0,
+            "Rss": 30760.0,
+            "VmHWM": 30760.0,
+            "VmRSS": 30760.0
+          },
+          "mem_half": {
+            "Private_Clean": 20888.0,
+            "Private_Dirty": 14276.0,
+            "Pss": 36206.0,
+            "Pss_File": 21930.0,
+            "Rss": 38648.0,
+            "VmHWM": 39080.0,
+            "VmRSS": 38648.0
+          },
+          "mem_end": {
+            "Private_Clean": 22764.0,
+            "Private_Dirty": 26632.0,
+            "Pss": 49553.0,
+            "Pss_File": 22921.0,
+            "Rss": 51068.0,
+            "VmHWM": 51068.0,
+            "VmRSS": 51068.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 8.092,
+            "p95_us": 92.306,
+            "p99_us": 762.931,
+            "max_us": 5617.8
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 261.528,
+            "p95_us": 1066.84,
+            "p99_us": 1631.51,
+            "max_us": 2250.22
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 71.356,
+            "p95_us": 285.122,
+            "p99_us": 382.176,
+            "max_us": 427.373
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 21564.0,
+            "p50_us": 89.693,
+            "p95_us": 274.367,
+            "p99_us": 571.797,
+            "max_us": 1604.19
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 36760.0,
+            "p50_us": 48.492,
+            "p95_us": 157.894,
+            "p99_us": 238.023,
+            "max_us": 378.11
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 128.691,
+            "p95_us": 496.856,
+            "p99_us": 738.444,
+            "max_us": 134878.0
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 554.0,
+            "candidates": 26416.0,
+            "p50_us": 49.513,
+            "p95_us": 134.94,
+            "p99_us": 198.213,
+            "max_us": 265.914
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.41,
+            "p95_us": 2.003,
+            "p99_us": 5.088,
+            "max_us": 64.035
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.424,
+            "p95_us": 3.916,
+            "p99_us": 5.419,
+            "max_us": 20.33
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.463,
+            "p95_us": 55.772,
+            "p99_us": 98.596,
+            "max_us": 296.279
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 39.889,
+            "p95_us": 224.222,
+            "p99_us": 331.371,
+            "max_us": 403.889
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 801.0,
+            "candidates": 26516.0,
+            "p50_us": 45.617,
+            "p95_us": 316.439,
+            "p99_us": 613.189,
+            "max_us": 3051.43
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 164.704,
+            "p95_us": 527.371,
+            "p99_us": 612.047,
+            "max_us": 970.558
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25730.0,
+            "candidates": 942220.0,
+            "p50_us": 71.747,
+            "p95_us": 442.676,
+            "p99_us": 705.986,
+            "max_us": 134878.0
+          }
+        }
+      },
+      "trace_sha256": "1a3c887a7e6545539cc50a1e338ea6ac28d25e2eea68b72fa88370699076a389",
+      "trace_matches_base": true,
+      "trace_rows": 33413
+    },
+    "extract": {
+      "startup": {
+        "runs": 9,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1360.0,
+            "Private_Dirty": 832.0,
+            "Pss": 2410.0,
+            "Pss_File": 1578.0,
+            "Rss": 3664.0,
+            "VmHWM": 3708.0,
+            "VmRSS": 3708.0
+          },
+          "startup": {
+            "open_us": 66749.8,
+            "first_us": 192.075,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 1660.0,
+            "Private_Dirty": 31320.0,
+            "Pss": 33216.0,
+            "Pss_File": 25916.0,
+            "Rss": 34600.0,
+            "VmHWM": 34600.0,
+            "VmRSS": 34600.0
+          }
+        },
+        "raw_open_ms": [
+          64.54,
+          64.752,
+          66.75,
+          67.911,
+          66.537,
+          75.552,
+          67.833,
+          69.497,
+          65.215
+        ],
+        "raw_first_ms": [
+          0.172,
+          0.206,
+          0.178,
+          0.194,
+          0.191,
+          0.192,
+          0.193,
+          0.198,
+          0.178
+        ]
+      },
+      "perf": {
+        "runs": 3,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1312.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2366.0,
+            "Pss_File": 1530.0,
+            "Rss": 3680.0,
+            "VmHWM": 3724.0,
+            "VmRSS": 3724.0
+          },
+          "startup": {
+            "open_us": 65618.0,
+            "first_us": 180.057,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 5780.0,
+            "Private_Dirty": 27224.0,
+            "Pss": 33208.0,
+            "Pss_File": 25904.0,
+            "Rss": 34620.0,
+            "VmHWM": 34620.0,
+            "VmRSS": 34620.0
+          },
+          "mem_half": {
+            "Private_Clean": 5908.0,
+            "Private_Dirty": 34192.0,
+            "Pss": 40337.0,
+            "Pss_File": 26069.0,
+            "Rss": 41728.0,
+            "VmHWM": 42896.0,
+            "VmRSS": 41728.0
+          },
+          "mem_end": {
+            "Private_Clean": 5980.0,
+            "Private_Dirty": 45528.0,
+            "Pss": 51726.0,
+            "Pss_File": 26118.0,
+            "Rss": 53136.0,
+            "VmHWM": 53136.0,
+            "VmRSS": 53136.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 7.661,
+            "p95_us": 99.227,
+            "p99_us": 788.469,
+            "max_us": 5889.26
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 250.581,
+            "p95_us": 1021.07,
+            "p99_us": 1609.04,
+            "max_us": 2132.29
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 68.05,
+            "p95_us": 278.393,
+            "p99_us": 385.151,
+            "max_us": 477.207
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 21564.0,
+            "p50_us": 92.036,
+            "p95_us": 315.367,
+            "p99_us": 621.071,
+            "max_us": 1683.26
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 36760.0,
+            "p50_us": 47.981,
+            "p95_us": 161.089,
+            "p99_us": 451.289,
+            "max_us": 1222.23
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 121.38,
+            "p95_us": 480.012,
+            "p99_us": 720.328,
+            "max_us": 95523.3
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 554.0,
+            "candidates": 26416.0,
+            "p50_us": 51.296,
+            "p95_us": 163.212,
+            "p99_us": 240.176,
+            "max_us": 509.825
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.351,
+            "p95_us": 1.883,
+            "p99_us": 5.148,
+            "max_us": 63.374
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.373,
+            "p95_us": 3.676,
+            "p99_us": 4.857,
+            "max_us": 24.597
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.733,
+            "p95_us": 60.991,
+            "p99_us": 115.351,
+            "max_us": 334.726
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 37.356,
+            "p95_us": 211.684,
+            "p99_us": 318.812,
+            "max_us": 401.645
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 801.0,
+            "candidates": 26516.0,
+            "p50_us": 43.975,
+            "p95_us": 321.337,
+            "p99_us": 628.843,
+            "max_us": 8938.01
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 164.905,
+            "p95_us": 533.901,
+            "p99_us": 718.174,
+            "max_us": 955.507
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25730.0,
+            "candidates": 942220.0,
+            "p50_us": 69.322,
+            "p95_us": 430.919,
+            "p99_us": 692.106,
+            "max_us": 95523.3
+          }
+        }
+      },
+      "verify": {
+        "runs": 1,
+        "median": {
+          "mem_pre": {
+            "Private_Clean": 1316.0,
+            "Private_Dirty": 836.0,
+            "Pss": 2370.0,
+            "Pss_File": 1534.0,
+            "Rss": 3624.0,
+            "VmHWM": 3668.0,
+            "VmRSS": 3668.0
+          },
+          "startup": {
+            "open_us": 64886.7,
+            "first_us": 190.803,
+            "first_count": 11.0
+          },
+          "mem_ready": {
+            "Private_Clean": 40.0,
+            "Private_Dirty": 31320.0,
+            "Pss": 32356.0,
+            "Pss_File": 25056.0,
+            "Rss": 34592.0,
+            "VmHWM": 34592.0,
+            "VmRSS": 34592.0
+          },
+          "mem_half": {
+            "Private_Clean": 0.0,
+            "Private_Dirty": 38296.0,
+            "Pss": 39757.0,
+            "Pss_File": 25481.0,
+            "Rss": 42492.0,
+            "VmHWM": 42860.0,
+            "VmRSS": 42492.0
+          },
+          "mem_end": {
+            "Private_Clean": 2612.0,
+            "Private_Dirty": 51188.0,
+            "Pss": 54042.0,
+            "Pss_File": 26874.0,
+            "Rss": 55464.0,
+            "VmHWM": 55464.0,
+            "VmRSS": 55464.0
+          },
+          "timing_completion": {
+            "count": 508.0,
+            "nonempty": 189.0,
+            "candidates": 555.0,
+            "p50_us": 7.692,
+            "p95_us": 106.668,
+            "p99_us": 787.197,
+            "max_us": 5751.49
+          },
+          "timing_handRead": {
+            "count": 560.0,
+            "nonempty": 347.0,
+            "candidates": 445.0,
+            "p50_us": 252.314,
+            "p95_us": 1081.23,
+            "p99_us": 1517.59,
+            "max_us": 2069.28
+          },
+          "timing_handSuggestions": {
+            "count": 560.0,
+            "nonempty": 281.0,
+            "candidates": 1168.0,
+            "p50_us": 69.052,
+            "p95_us": 271.242,
+            "p99_us": 383.409,
+            "max_us": 402.676
+          },
+          "timing_handWords": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 21564.0,
+            "p50_us": 88.772,
+            "p95_us": 303.49,
+            "p99_us": 652.227,
+            "max_us": 2071.0
+          },
+          "timing_handWordsExt": {
+            "count": 560.0,
+            "nonempty": 556.0,
+            "candidates": 36760.0,
+            "p50_us": 48.912,
+            "p95_us": 157.313,
+            "p99_us": 245.293,
+            "max_us": 358.241
+          },
+          "timing_lookup": {
+            "count": 19644.0,
+            "nonempty": 19124.0,
+            "candidates": 805648.0,
+            "p50_us": 125.546,
+            "p95_us": 490.607,
+            "p99_us": 732.275,
+            "max_us": 122957.0
+          },
+          "timing_nextGlyph": {
+            "count": 560.0,
+            "nonempty": 554.0,
+            "candidates": 26416.0,
+            "p50_us": 49.734,
+            "p95_us": 145.236,
+            "p99_us": 200.648,
+            "max_us": 246.836
+          },
+          "timing_nextSyllables": {
+            "count": 712.0,
+            "nonempty": 119.0,
+            "candidates": 733.0,
+            "p50_us": 0.391,
+            "p95_us": 2.003,
+            "p99_us": 5.238,
+            "max_us": 63.935
+          },
+          "timing_nextWords": {
+            "count": 508.0,
+            "nonempty": 260.0,
+            "candidates": 522.0,
+            "p50_us": 2.354,
+            "p95_us": 3.646,
+            "p99_us": 4.887,
+            "max_us": 21.762
+          },
+          "timing_reverse": {
+            "count": 7040.0,
+            "nonempty": 1955.0,
+            "candidates": 9127.0,
+            "p50_us": 15.824,
+            "p95_us": 62.183,
+            "p99_us": 108.671,
+            "max_us": 333.344
+          },
+          "timing_scoreHand": {
+            "count": 560.0,
+            "nonempty": 553.0,
+            "candidates": 553.0,
+            "p50_us": 38.988,
+            "p95_us": 208.92,
+            "p99_us": 315.758,
+            "max_us": 387.535
+          },
+          "timing_sess": {
+            "count": 1190.0,
+            "nonempty": 801.0,
+            "candidates": 26516.0,
+            "p50_us": 50.905,
+            "p95_us": 460.622,
+            "p99_us": 1340.23,
+            "max_us": 10412.0
+          },
+          "timing_space": {
+            "count": 450.0,
+            "nonempty": 435.0,
+            "candidates": 12213.0,
+            "p50_us": 181.359,
+            "p95_us": 592.488,
+            "p99_us": 702.571,
+            "max_us": 2556.81
+          },
+          "timing_all": {
+            "count": 33412.0,
+            "nonempty": 25730.0,
+            "candidates": 942220.0,
+            "p50_us": 71.466,
+            "p95_us": 442.957,
+            "p99_us": 717.002,
+            "max_us": 122957.0
+          }
+        }
+      },
+      "trace_sha256": "1a3c887a7e6545539cc50a1e338ea6ac28d25e2eea68b72fa88370699076a389",
+      "trace_matches_base": true,
+      "trace_rows": 33413
+    }
+  }
+}
