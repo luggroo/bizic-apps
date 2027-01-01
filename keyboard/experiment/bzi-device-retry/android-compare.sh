@@ -51,11 +51,11 @@ for mode in baseline compact extract; do
   register_ime "$log"
   adb shell ime enable "$component"
   adb logcat -c
-  # Round zero necessarily exercises a fresh install with no pre-existing index;
-  # following process cold/warm rounds exercise the persisted index.
+  # First activation via system settings, before any setup activity has run.
+  # Keep this special first-use path separate from normal repeated startup.
   set +e
-  adb shell am instrument -w -r -e baseline "$base" -e component "$component" -e cold 5 -e warm 8 \
-    -e keys 32 -e fresh true -e profile full "$fixture" | tee "$log/guest.log"
+  adb shell am instrument -w -r -e baseline "$base" -e component "$component" -e cold 1 -e warm 0 \
+    -e profile startup "$fixture" | tee "$log/guest.log"
   code=${PIPESTATUS[0]}
   set -e
   python3 qa/summarize-performance.py "$log/guest.log" > "$log/summary.txt"
@@ -70,8 +70,8 @@ for mode in baseline compact extract; do
   adb shell ime set "$base" >/dev/null
   adb uninstall "$pkg" >/dev/null
 
-  # Separately simulate opening the setup UI before enabling the keyboard.
-  # Keep this fresh install out of the repeated-process-cold distribution.
+  # Normal first-run setup in a separate clean installation, including prewarm.
+  # Then measure repeated process-cold/warm and actual key taps on this install.
   adb install "$d/signed.apk" | tee "$log/setup-install.txt"
   adb logcat -c
   adb shell am start -W -n "$pkg/biz.tujia.ime.SetupActivity" | tee "$log/setup-start.txt"
@@ -91,13 +91,12 @@ for mode in baseline compact extract; do
     fi
   fi
   adb logcat -d -v threadtime -s BizicLexiconBench:I TujiaIME:E > "$log/setup-lexicon.log" || true
-  adb shell am force-stop "$pkg"
   register_ime "$log"
   adb shell ime enable "$component"
   adb logcat -c
   set +e
-  adb shell am instrument -w -r -e baseline "$base" -e component "$component" -e cold 1 -e warm 1 \
-    -e profile startup "$fixture" | tee "$log/normal-setup-guest.log"
+  adb shell am instrument -w -r -e baseline "$base" -e component "$component" -e cold 5 -e warm 8 \
+    -e keys 32 -e profile full "$fixture" | tee "$log/normal-setup-guest.log"
   code=${PIPESTATUS[0]}
   set -e
   python3 qa/summarize-performance.py "$log/normal-setup-guest.log" > "$log/normal-setup-summary.txt"
