@@ -1,6 +1,10 @@
 name: Android same-emulator alternating IME QA
 on:
   push:
+    paths-ignore:
+      - '.github/workflows/ime-alternating-qa.yml'
+      - '.github/workflows/ime-recheck-qa.yml'
+      - 'keyboard/qa/aba-recheck.*'
     branches: [qa/ime-full-replay-20261231]
 permissions:
   contents: read

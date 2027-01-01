@@ -1,0 +1,53 @@
+name: Android original APK alternating IME QA
+on:
+  push:
+    paths: ['keyboard/qa/aba-recheck.*', '.github/workflows/ime-recheck-qa.yml']
+    branches: [qa/ime-full-replay-20261231]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [orig-ab, orig-ba]
+    env:
+      LANE: ${{ matrix.lane }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: diagnostic-android-inputs
+          github-token: ${{ github.token }}
+          run-id: 53077617601
+          path: keyboard/build/oldA/
+      - uses: actions/download-artifact@v4
+        with:
+          name: diagnostic-android-inputs
+          github-token: ${{ github.token }}
+          run-id: 53079393773
+          path: keyboard/build/oldE/
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: bash keyboard/qa/aba-recheck.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aba-output-${{ matrix.lane }}
+          path: keyboard/build/results/
+          retention-days: 7
+          if-no-files-found: warn
