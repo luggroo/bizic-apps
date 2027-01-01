@@ -1,0 +1,17 @@
+name: Check the Android 0.5.0 draft
+on:
+  push:
+    branches: [qa/inspect-050-metadata]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    if: github.repository_id == '1469852107' && github.actor == github.repository_owner
+    steps:
+      - name: Check whether the new draft is visible with the expected tag and target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name=="v0.5.0" or (.draft and .name=="毕兹词谱及输入法 0.5.0")) | {tag:.tag_name,name:.name,id:.id,sha:.target_commitish,draft:.draft,assets:(.assets|length),body:.body}'
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '[.tag_name,.target_commitish]'
