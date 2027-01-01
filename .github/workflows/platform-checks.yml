@@ -2,10 +2,10 @@ name: Shared platform checks
 on:
   workflow_call:
   pull_request:
-    paths: ['dictionary.lock.json', 'tools/dictionary.py', 'site/**', 'scripts/**', 'offline/**', 'keyboard/shared/**', 'keyboard/rime/**', 'keyboard/tools/**', 'keyboard/app/src/main/**', 'keyboard/app/build.gradle', 'Makefile', 'keyboard/gradle/**', '.github/workflows/platform-checks.yml']
+    paths: ['dictionary.lock.json', 'tools/dictionary.py', 'site/**', 'scripts/**', 'offline/**', 'keyboard/shared/**', 'keyboard/rime/**', 'keyboard/tools/**', 'web-engine/**', 'keyboard/app/src/main/**', 'keyboard/app/build.gradle', 'Makefile', 'keyboard/gradle/**', '.github/workflows/platform-checks.yml']
   push:
     branches: [main]
-    paths: ['dictionary.lock.json', 'tools/dictionary.py', 'site/**', 'scripts/**', 'offline/**', 'keyboard/shared/**', 'keyboard/rime/**', 'keyboard/tools/**', 'keyboard/app/src/main/**', 'keyboard/app/build.gradle', 'Makefile', 'keyboard/gradle/**', '.github/workflows/platform-checks.yml']
+    paths: ['dictionary.lock.json', 'tools/dictionary.py', 'site/**', 'scripts/**', 'offline/**', 'keyboard/shared/**', 'keyboard/rime/**', 'keyboard/tools/**', 'web-engine/**', 'keyboard/app/src/main/**', 'keyboard/app/build.gradle', 'Makefile', 'keyboard/gradle/**', '.github/workflows/platform-checks.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -105,8 +105,17 @@ jobs:
           echo '52640dde13599bf127a95499e61d6d640256119456d1af8897ab6725bcf3d89c  wasi.tgz' | (cd "$RUNNER_TEMP" && sha256sum -c)
           tar -xzf "$RUNNER_TEMP/wasi.tgz" -C "$RUNNER_TEMP"
           cp site/keyboard/ipa-completions.tsv "$RUNNER_TEMP/ipa.tsv"
-          gzip -dc site/keyboard/engine-data.js.gz > "$RUNNER_TEMP/published.js"
+          gzip -dc site/keyboard/engine-data.js.gz > "$RUNNER_TEMP/locked.js"
+          PYTHONPATH=scripts python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from web_engine import replace_wasm
+          temp = Path(os.environ['RUNNER_TEMP'])
+          (temp / 'published.js').write_bytes(replace_wasm(
+              (temp / 'locked.js').read_bytes(), Path('web-engine/core.wasm').read_bytes()))
+          PY
           WASI_SDK_PATH="$RUNNER_TEMP/wasi-sdk-25.0-x86_64-linux" make wasm
           gzip -dc site/keyboard/engine-data.js.gz | cmp - "$RUNNER_TEMP/published.js"
+          git diff --exit-code -- web-engine/core.wasm
           cmp "$RUNNER_TEMP/ipa.tsv" site/keyboard/ipa-completions.tsv
           git diff --exit-code -- site/keyboard/core-runtime.js
