@@ -1,0 +1,196 @@
+name: Android 0.5.0 full acceptance
+on:
+  push:
+    branches: [qa/accept-050-20261231]
+permissions:
+  contents: read
+env:
+  CHECKED_APP: db35c4fc89dbcb3ee00af0fd0215e3456c1395fe
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install toolchain
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Verify source and build the candidate app and separate fixture
+        working-directory: keyboard
+        run: |
+          echo "Acceptance actor: $GITHUB_ACTOR"
+          test "$(git rev-parse HEAD^)" = "$CHECKED_APP"
+          git diff --exit-code "$CHECKED_APP" HEAD -- app shared tools gradle
+          mkdir -p build
+          ./gradlew --no-daemon :app:assembleHandwritingDebug :app:assembleTypingOnlyDebug
+          cp app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk build/qa-keyboard.apk
+          cp app/build/outputs/apk/typingOnly/debug/app-typingOnly-debug.apk build/typing.apk
+          python3 qa/prepare-comprehensive.py
+          ./tools/build-apk.sh --device-test build/fixture.apk
+          cd build
+          for apk in qa-keyboard.apk typing.apk fixture.apk; do
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          done
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging qa-keyboard.apk > badging.txt
+          head -1 badging.txt | grep -F "versionCode='30' versionName='0.5.0'"
+          sha256sum qa-keyboard.apk typing.apk fixture.apk > checksums.txt
+          echo "candidate=$CHECKED_APP" > commits.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comprehensive-apks
+          path: |
+            keyboard/build/qa-keyboard.apk
+            keyboard/build/typing.apk
+            keyboard/build/fixture.apk
+            keyboard/build/checksums.txt
+            keyboard/build/commits.txt
+          compression-level: 0
+          retention-days: 3
+  online:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install toolchain
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Compile online package and generate full and delta test inputs
+        run: cd keyboard && bash qa/online-build.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free unused SDK disk space
+        run: |
+          unused=()
+          for dir in "$ANDROID_HOME"/ndk/*; do
+            if [[ -f "$dir/package.xml" ]]; then unused+=("ndk;${dir##*/}"); fi
+          done
+          if ((${#unused[@]})); then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "${unused[@]}"; fi
+          df -h "$ANDROID_HOME"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: bash keyboard/qa/online-run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-checks
+          path: keyboard/build/updates
+          retention-days: 7
+  installed-device:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 28, suite: cold-stress, font: '1.0'}
+          - {api: 35, suite: cold-stress, font: '1.0'}
+          - {api: 28, suite: ipa, font: '1.0'}
+          - {api: 35, suite: ipa, font: '1.0'}
+          - {api: 28, suite: host, font: '1.0'}
+          - {api: 35, suite: host, font: '1.0'}
+          - {api: 35, suite: core, font: '1.0'}
+          - {api: 35, suite: qa-edge-supplement, font: '1.0'}
+          - {api: 35, suite: qa-edge-supplement, font: '1.4'}
+          - {api: 35, suite: qa-edge-supplement, font: '2.0'}
+          - {api: 35, suite: reader, font: '1.0'}
+          - {api: 35, suite: reader, font: '1.4'}
+          - {api: 35, suite: reader, font: '2.0'}
+          - {api: 35, suite: typing-only, font: '1.0'}
+          - {api: 35, suite: punctuation, font: '1.0'}
+          - {api: 35, suite: window, font: '1.0'}
+          - {api: 35, suite: trial, font: '1.0'}
+          - {api: 35, suite: live-output, font: '1.0'}
+          - {api: 35, suite: chinese-input, font: '1.0'}
+          - {api: 35, suite: setup-guide, font: '1.0'}
+          - {api: 35, suite: hand-landscape, font: '1.0'}
+          - {api: 35, suite: hand-words, font: '1.0'}
+          - {api: 35, suite: hand-ux, font: '1.0'}
+          - {api: 35, suite: ipa-detail, font: '1.0'}
+          - {api: 35, suite: long-word, font: '1.0'}
+          - {api: 35, suite: han-live, font: '1.0'}
+          - {api: 35, suite: tone, font: '1.0'}
+          - {api: 35, suite: learning-ime, font: '1.0'}
+          - {api: 35, suite: qa-memory, font: '1.0'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: matrix.suite == 'reader'
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: comprehensive-apks
+          path: keyboard/build
+      - run: cd keyboard/build && sha256sum --check checksums.txt
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free unused SDK disk space
+        run: |
+          unused=()
+          for dir in "$ANDROID_HOME"/ndk/*; do
+            if [[ -f "$dir/package.xml" ]]; then unused+=("ndk;${dir##*/}"); fi
+          done
+          if ((${#unused[@]})); then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "${unused[@]}"; fi
+          df -h "$ANDROID_HOME"
+      - name: Run installed-device suite and capture evidence
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: python3 keyboard/qa/comprehensive-device.py --suite ${{ matrix.suite }} --font ${{ matrix.font }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-api${{ matrix.api }}-${{ matrix.suite }}-font${{ matrix.font }}
+          path: keyboard/build/device-qa/
+          if-no-files-found: warn
+          retention-days: 14
