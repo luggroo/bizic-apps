@@ -130,4 +130,7 @@
   <string name="personal_no_match">No matching words.</string>
   <string name="converter_retry">Try again</string>
   <string name="setup_ipa_output">IPA</string>
+  <string name="setup_lexicon_preparing">Preparing the offline dictionary…</string>
+  <string name="setup_lexicon_unavailable">Could not prepare the dictionary. Check free storage and try again.</string>
+  <string name="setup_lexicon_retry">Retry</string>
 </resources>

@@ -57,6 +57,8 @@ jobs:
           java -cp "$RUNNER_TEMP:$android_jar" biz.tujia.ime.LearningOriginTest
           python3 qa/test_learning_snapshot.py
           python3 qa/test_keyboard_assets.py
+      - name: Test the one-time bundled lexicon extraction
+        run: bash tools/test-bundled-lexicon.sh
       - name: Test shared input engine
         run: ./tools/test-core.sh
       - name: Test offline handwriting model
@@ -84,6 +86,10 @@ jobs:
           python3 qa/verify-apk.py --aapt "$ANDROID_HOME/build-tools/35.0.0/aapt" --typing-only "$apk"
       - name: Verify bundled dictionaries and native libraries
         run: python3 qa/verify-apk.py --aapt "$ANDROID_HOME/build-tools/35.0.0/aapt" app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk
+      - name: Verify one-time extraction of the actual built images
+        run: |
+          bash tools/test-bundled-lexicon.sh app/build/outputs/apk/typingOnly/debug/app-typingOnly-debug.apk
+          bash tools/test-bundled-lexicon.sh app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk
       - name: Build and verify standalone keyboard variants
         run: |
           ./gradlew --no-daemon -PkeyboardOnly=true :app:assembleHandwritingDebug :app:assembleTypingOnlyDebug

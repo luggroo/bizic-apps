@@ -61,4 +61,6 @@ Swift Package 和 Android、浏览器的候选均使用 `keyboard/shared/` 的 C
 
 ## 读本、发布与回退
 
+Android 打包时保留原 v1 候选索引的每个字节，将 `lexicon.bzi` 压缩进 APK，并生成长度和 SHA-256 清单。首次在输入法设置中后台解压（直接启用时首次载入解压），此后使用私有文件 mmap；联网下载的索引格式与更新流程不变。运行 `bash keyboard/tools/test-bundled-lexicon.sh` 验证文件准备、并发、校验与恢复，`keyboard/qa/verify-apk.py` 会独立重建词库并逐字节核对 APK。
+
 运行 `make offline` 导出读本。清单也跟踪 `site/homophones.js`。调整同音词索引加载时机后，使用本次构建的读本核对清单，检查差异是否只涉及预期脚本。`make check-sync` 比较候选表、索引、读本及清单。核对打包内容见[离线读本](offline-reader.md)，资料版本和故障处理见 [Android 更新](offline-data-updates.md)。网站部署见 [Pages](../GITHUB_PAGES.md)。

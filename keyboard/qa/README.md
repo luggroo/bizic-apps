@@ -25,6 +25,8 @@
 
 ## 复验安装包
 
+一次性解压词谱的校验、并发、失败回退、同长度损坏文件修复和摘要变化测试：`bash tools/test-bundled-lexicon.sh`。APK 校验器独立重建 v1 索引，要求 APK 中词谱为 DEFLATE 压缩、长度与 SHA-256 清单正确、解压后的索引逐字节一致。联网版的其他资料 ZIP 仍保持可直接寻址。 [0.5.0 实验对照](https://github.com/luggroo/bizic-apps/blob/experiment/bzi-050-compare/keyboard/experiment/bzi-native-replay/android-results.md)记录了 Android 15 模拟器的纯打字版安装包、启动及 PSS，以及[逐候选回放](https://github.com/luggroo/bizic-apps/tree/experiment/bzi-050-compare/keyboard/experiment/bzi-native-replay)；解压方案不更改候选二进制格式。
+
 GitHub 构建的调试包与 Releases 供手机升级的包使用各自的签名。设备测试记录运行包的 SHA-256。可以在对应版本的仓库目录下核对安装包内的完整词表、笔画模板、联想数据和四套原生库。
 
 ```sh

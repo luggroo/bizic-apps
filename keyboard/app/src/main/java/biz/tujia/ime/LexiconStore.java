@@ -1,6 +1,7 @@
 package biz.tujia.ime;
 
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
@@ -34,11 +35,17 @@ final class LexiconStore {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
             ContentAssets assets = ContentChannel.assets(app);
             CandidateEngine result;
-            try (android.content.res.AssetFileDescriptor image = ContentChannel.lexicon(app);
-                 InputStream ipa = assets.open("handwriting-ipa.tsv");
-                 InputStream tones = Handwriting.ENABLED ? assets.open("handwriting-tones.tsv") : null) {
-                result = new CandidateEngine(image.getParcelFileDescriptor().getFd(),
-                        image.getStartOffset(), image.getLength(), ipa, tones);
+            try {
+                try {
+                    result = openEngine(app, assets);
+                } catch (CandidateEngine.MappedLexiconException failed) {
+                    // The selected downloaded edition remains pinned and is never
+                    // repaired from the APK. For bundled data, verify only now,
+                    // after the native loader rejected the cache, then retry once.
+                    if (!ContentChannel.repairBundledLexicon(app)) throw failed;
+                    Log.w("TujiaIME", "Retrying bundled dictionary after cache verification", failed);
+                    result = openEngine(app, assets);
+                }
             } catch (IOException | RuntimeException | LinkageError failure) {
                 Log.e("TujiaIME", "Could not load bundled dictionary", failure);
                 result = null;
@@ -50,6 +57,15 @@ final class LexiconStore {
                 if (observer != null) observer.onLexiconLoaded(cached);
             });
         }, "Tujia-lexicon").start();
+    }
+
+    private static CandidateEngine openEngine(Context app, ContentAssets assets) throws IOException {
+        try (AssetFileDescriptor image = ContentChannel.lexicon(app);
+             InputStream ipa = assets.open("handwriting-ipa.tsv");
+             InputStream tones = Handwriting.ENABLED ? assets.open("handwriting-tones.tsv") : null) {
+            return new CandidateEngine(image.getParcelFileDescriptor().getFd(),
+                    image.getStartOffset(), image.getLength(), ipa, tones);
+        }
     }
 
     static void detach(Listener listener) {

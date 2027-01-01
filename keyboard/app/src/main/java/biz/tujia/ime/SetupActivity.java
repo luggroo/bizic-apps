@@ -88,6 +88,7 @@ public final class SetupActivity extends Activity {
     private static final int FIRST_DISCLOSURE = 1;
     private boolean waitingForDisclosure;
     private boolean academyGuidePending;
+    private boolean lexiconReady, lexiconPreparing;
 
     @Override public void onCreate(Bundle state) {
         boolean systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -95,6 +96,7 @@ public final class SetupActivity extends Activity {
         dark = getIntent().getBooleanExtra("biz.tujia.ime.READER_DARK", systemDark);
         if (dark) setTheme(R.style.DarkSetupTheme);
         super.onCreate(state);
+        prepareLexicon();
         if (BuildConfig.KEYBOARD_ONLY && !getSharedPreferences("reader_disclosure", MODE_PRIVATE)
                 .getBoolean("acknowledged_diagnostics_opt_in", false)) {
             waitingForDisclosure = true;
@@ -172,6 +174,7 @@ public final class SetupActivity extends Activity {
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         imeCard.addView(status, new LinearLayout.LayoutParams(0, -2, 1));
         enable = action(strings.getString(R.string.setup_enable_system), false, v -> {
+            if (!lexiconReady) { prepareLexicon(); return; }
             try {
                 startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
             } catch (ActivityNotFoundException e) {
@@ -179,7 +182,10 @@ public final class SetupActivity extends Activity {
             }
         });
         imeCard.addView(enable, new LinearLayout.LayoutParams(-2, -2));
-        select = action(strings.getString(R.string.setup_select_keyboard), false, v -> keyboard.showInputMethodPicker());
+        select = action(strings.getString(R.string.setup_select_keyboard), false, v -> {
+            if (!lexiconReady) { prepareLexicon(); return; }
+            keyboard.showInputMethodPicker();
+        });
         imeCard.addView(select, new LinearLayout.LayoutParams(-2, -2));
 
         settingsContent = section(body, 0);
@@ -447,6 +453,31 @@ public final class SetupActivity extends Activity {
         imeCard.setTranslationZ(offset > 0 ? dp(3) : 0);
     }
 
+    /** Stage the compressed dictionary now, while the user is setting up the IME. */
+    private void prepareLexicon() {
+        if (lexiconReady || lexiconPreparing) return;
+        lexiconPreparing = true;
+        refresh();
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            boolean ok;
+            try (android.content.res.AssetFileDescriptor ignored = ContentChannel.lexicon(app)) {
+                ok = true;
+            } catch (IOException | RuntimeException failure) {
+                android.util.Log.w("TujiaIME", "Cannot prepare bundled lexicon during setup", failure);
+                ok = false;
+            }
+            boolean ready = ok;
+            runOnUiThread(() -> {
+                if (isDestroyed() || isFinishing()) return;
+                lexiconReady = ready;
+                lexiconPreparing = false;
+                refresh();
+            });
+        }, "Tujia-prepare-lexicon").start();
+    }
+
     private void refresh() {
         if (status == null) return;
         ImeStatus ime = ImeStatus.read(this);
@@ -467,6 +498,18 @@ public final class SetupActivity extends Activity {
         select.setTextColor(ime.selected ? MUTED : accent);
         select.setText(strings.getText(ime.selected ? R.string.setup_switch_short : R.string.setup_choose_short));
         select.setContentDescription(strings.getText(ime.selected ? R.string.setup_switch_keyboard : R.string.setup_select_keyboard));
+        enable.setText(strings.getText(R.string.setup_enable_system));
+        enable.setEnabled(!lexiconPreparing);
+        select.setEnabled(!lexiconPreparing);
+        if (!lexiconReady) {
+            status.setText(strings.getText(lexiconPreparing ? R.string.setup_lexicon_preparing :
+                    R.string.setup_lexicon_unavailable));
+            if (!lexiconPreparing) {
+                enable.setText(strings.getText(R.string.setup_lexicon_retry));
+                select.setText(strings.getText(R.string.setup_lexicon_retry));
+                select.setContentDescription(strings.getText(R.string.setup_lexicon_retry));
+            }
+        }
         if (guide != null) guide.syncSetup(ime);
         outputSummary(spelling, false);
         if (handwriting != null) outputSummary(handwriting, true);

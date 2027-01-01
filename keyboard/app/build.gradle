@@ -28,7 +28,8 @@ if (autoUpdate) {
 
 android {
     if (autoUpdate) androidResources { noCompress += 'zip' }
-    androidResources { noCompress += 'bzi' }
+    // APK compression saves download space; the bundled image is prepared once in private storage.
+    // Keep content-v1.zip seekable, and leave lexicon.bzi eligible for normal DEFLATE compression.
     namespace 'biz.tujia.ime'
     compileSdk 35
     ndkVersion '28.2.13676358'

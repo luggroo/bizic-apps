@@ -155,10 +155,19 @@ public final class CandidateEngine implements AutoCloseable {
         }
     }
 
+    /** Only a native mapped-image load failure may trigger private cache repair. */
+    static final class MappedLexiconException extends IOException {
+        MappedLexiconException(IOException cause) { super(cause); }
+    }
+
     CandidateEngine(int fd, long offset, long length, InputStream ipa, InputStream tones) throws IOException {
         handwritingIpa = loadHandwritingIpa(ipa);
         handwritingTones = loadHandTones(tones);
-        model = NativeCore.mapLexicon(fd, offset, length);
+        try {
+            model = NativeCore.mapLexicon(fd, offset, length);
+        } catch (IOException corrupt) {
+            throw new MappedLexiconException(corrupt);
+        }
         handwritingContextLength = NativeCore.handwritingContextLength(model);
     }
 

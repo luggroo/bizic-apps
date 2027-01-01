@@ -20,11 +20,25 @@ final class ContentChannel {
     // Pin the descriptor together with the ZipFile. Renaming or unlinking
     // the next generation cannot change an already selected dictionary.
     private static android.os.ParcelFileDescriptor selectedImage;
-    static synchronized android.content.res.AssetFileDescriptor lexicon(Context ctx) throws IOException {
-        assets(ctx);
-        if (selectedImage == null) return ctx.getAssets().openFd("lexicon.bzi");
-        return new android.content.res.AssetFileDescriptor(
-                android.os.ParcelFileDescriptor.dup(selectedImage.getFileDescriptor()), 0, selectedImage.getStatSize());
+    static android.content.res.AssetFileDescriptor lexicon(Context ctx) throws IOException {
+        synchronized (ContentChannel.class) {
+            assets(ctx);
+            if (selectedImage != null) return new android.content.res.AssetFileDescriptor(
+                    android.os.ParcelFileDescriptor.dup(selectedImage.getFileDescriptor()), 0, selectedImage.getStatSize());
+        }
+        // Do not hold the content-selection monitor across first-time decompression.
+        return BundledLexicon.open(ctx);
+    }
+
+    static boolean repairBundledLexicon(Context ctx) throws IOException {
+        synchronized (ContentChannel.class) {
+            assets(ctx);
+            // The process pins its content generation; never replace a
+            // downloaded newer dictionary with the APK's bundled version.
+            if (selectedImage != null) return false;
+        }
+        BundledLexicon.repair(ctx);
+        return true;
     }
 
     static synchronized ContentAssets assets(Context ctx) {
