@@ -4,6 +4,7 @@ mkdir -p build/audit
 python3 qa/prepare_ui.py
 ./tools/build-apk.sh --device-test build/audit/fixture.apk
 python3 qa/stages.py
+python3 qa/font_probe.py
 patch -p2 < qa/both.patch
 python3 qa/native_steps.py
 ./gradlew --no-daemon :app:assembleHandwritingDebug

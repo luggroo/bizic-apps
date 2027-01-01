@@ -4,7 +4,7 @@ import sys,os
 src=Path("qa/compact-prefix-ui.py").read_text()
 pre=src[:src.index('    sequence=[("control"')]
 post=src[src.index('except Exception as error:\n    infrastructure_error='):]
-pre=pre.replace('    select()\ndef sha', '''    if os.environ['LANE'] in ('profile','displayprof'):
+pre=pre.replace('    select()\ndef sha', '''    if os.environ['LANE']=='profile':
         subprocess.run(['python3','qa/heap.py','arm',PKG,str(OUT/'profile')],check=False)
     select()
 def sha''')
@@ -22,17 +22,17 @@ body='''
     pid=sh("pidof",PKG,check=False).split()
     log(OUT/'final-memory.txt','shell','dumpsys','meminfo','--package',PKG)
     log(OUT/'audit.log','logcat','-d','-v','threadtime','-s','BizicAudit:I')
-    if pid and label in ('profile','displayprof'):
+    if pid and label=='profile':
         subprocess.run(['python3','qa/heap.py','stop',pid[0],str(OUT/'profile')],check=False)
     if pid:
         for name in ('smaps','smaps_rollup','status'):
             log(OUT/(name+'.txt'),'exec-out','run-as',PKG,'cat','/proc/'+pid[0]+'/'+name)
-        time.sleep(1)
+        time.sleep(20)
         log(OUT/'idle20.txt','shell','dumpsys','meminfo','--package',PKG)
-        for step in ('gc','close','gc'):
+        for step in ('gc','handrelease','close','gc'):
             key=('gc2' if step=='gc' and (OUT/'gc.txt').exists() else step)
             print('teardown',step,sh('am','broadcast','--receiver-foreground','-a',PKG+'.QA_STEP','-p',PKG,'--es','stage',step,check=False))
-            time.sleep(1.3)
+            time.sleep(3 if step=='handrelease' else 1.3)
             log(OUT/(key+'.txt'),'shell','dumpsys','meminfo','--package',PKG)
     log(OUT/'audit.log','logcat','-d','-v','threadtime','-s','BizicAudit:I')
     for f in sorted(OUT.glob('**/compact-mem-*.txt')):
