@@ -155,12 +155,19 @@ public final class CandidateEngine implements AutoCloseable {
         }
     }
 
+    CandidateEngine(int fd, long offset, long length, InputStream ipa, InputStream tones) throws IOException {
+        handwritingIpa = loadHandwritingIpa(ipa);
+        handwritingTones = loadHandTones(tones);
+        model = NativeCore.mapLexicon(fd, offset, length);
+        handwritingContextLength = NativeCore.handwritingContextLength(model);
+    }
+
     public CandidateEngine(InputStream input) throws IOException {
         this(input, null);
     }
 
     public CandidateEngine(InputStream input, InputStream ngrams) throws IOException {
-        this(input, ngrams, null);
+        this(input, ngrams, (InputStream) null);
     }
 
     public CandidateEngine(InputStream input, InputStream ngrams, InputStream syllableBigrams) throws IOException {

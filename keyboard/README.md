@@ -146,6 +146,8 @@ final class KeyboardController: UIInputViewController {
 
 ## 构建安卓安装包
 
+从 0.5.0 起，Gradle 使用主机的 C++17 编译器把每个版本的候选表生成一份未压缩的 `lexicon.bzi`。在运行 Gradle 之前安装 g++ 或 clang++，可用 `CXX` 指定编译器路径。打字版不编入手写读音表。输入法进程直接映射这个文件，联网版另有独立的更新进程。发布校验脚本从原始词表重建索引，逐字节核对每个安装包。
+
 先在 Apps 根目录运行 `make fetch-data`，再用 Android Studio 打开 `keyboard/`。准备 JDK 17、Android SDK 35、Build Tools 35.0.0、NDK 28.2.13676358 和 CMake 3.22.1。下面的命令从 `keyboard/` 运行。
 
 ```sh

@@ -19,9 +19,6 @@ namespace {
 
 using WordIds = std::vector<size_t>;
 #ifdef BIZIC_PACKED
-#ifndef BIZIC_EXPERIMENT
-#error "Packed dictionaries require the experimental session"
-#endif
 using WordIndex = packed::Index;
 using KeySet = packed::KeySet;
 template<class T> using RefMap = packed::RefMap<T>;
@@ -404,6 +401,27 @@ struct ChineseWord {
     uint64_t frequency;
 };
 
+
+#ifdef BIZIC_PACKED
+struct ChineseTable : std::vector<ChineseWord> {
+    packed::Rows rows;
+    using std::vector<ChineseWord>::operator[];
+    size_t size() const { return rows.size() ? rows.size() : std::vector<ChineseWord>::size(); }
+    struct View { StoredText text; uint64_t frequency; };
+    View operator[](size_t i) const {
+        if (!rows.size()) {
+            const auto& w = std::vector<ChineseWord>::at(i);
+            return {StoredText(std::string_view(w.text)), w.frequency};
+        }
+        auto row=rows.row(i);
+        View word{row.block(),row.number()};
+        row.finish();
+        return word;
+    }
+};
+#else
+using ChineseTable = Records<ChineseWord>;
+#endif
 #ifdef BIZIC_PACKED
 WordIds bucket(const WordIndex& index, const std::string& key) {
     if (index.width) return index.lookup(key);
@@ -711,9 +729,17 @@ std::string toneBucket(std::u32string_view form) {
     return nasalBucket(key);
 }
 
+#ifdef BIZIC_PACKED
+bool patternMatches(std::u32string_view pattern, std::u32string_view input, bool prefix, std::vector<int8_t>* scratch = nullptr) {
+    const size_t width = input.size() + 1;
+    std::vector<int8_t> temp;
+    auto& memo = scratch ? *scratch : temp;
+    memo.assign((pattern.size()+1)*width,-1);
+#else
 bool patternMatches(std::u32string_view pattern, std::u32string_view input, bool prefix) {
     const size_t width = input.size() + 1;
     std::vector<int8_t> memo((pattern.size() + 1) * width, -1);
+#endif
     const auto match = [&](auto&& self, size_t p, size_t i) -> bool {
         auto& cached = memo[p * width + i];
         if (cached != -1) return cached;
@@ -834,6 +860,11 @@ struct OptionalIndex {
     size_t idLimit = 0;
 #endif
     WordIndex exact, prefixes;
+#ifdef BIZIC_INDEX_BUILDER
+    // Only the standalone converter defers prefix construction. Its source
+    // object is serialized immediately and never served to the keyboard.
+    std::vector<uint32_t> completions;
+#endif
 #if (defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)) && !defined(BIZIC_PACKED)
     // Removing a tone/optional letter can change the previous syllable's
     // bucket, so slicing normalized full keys would miss matches here.
@@ -856,7 +887,7 @@ struct OptionalIndex {
         if (pattern.empty()) return;
         const size_t key = forms.size();
         auto& existing = exact[bucketKey(pattern)];
-#ifdef BIZIC_EXPERIMENT
+#if defined(BIZIC_EXPERIMENT) || defined(BIZIC_INDEX_BUILDER)
         // Each dictionary row supplies all its aliases before the next ID.
         // Check only the current row in this potentially very large bucket.
         for (auto i = existing.rbegin(); i != existing.rend() && forms[*i].id == id; ++i)
@@ -866,6 +897,9 @@ struct OptionalIndex {
 #endif
         existing.push_back(key);
         longest = std::max(longest, pattern.size() + static_cast<size_t>(std::count(pattern.begin(), pattern.end(), onsetFHu)));
+#ifdef BIZIC_INDEX_BUILDER
+        if (complete) completions.push_back(packed::narrow(key));
+#else
         if (complete) for (size_t end = 1; end < pattern.size(); ++end) {
 #if defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)
             auto code = bucketKey(std::u32string_view(pattern).substr(0, end));
@@ -881,10 +915,15 @@ struct OptionalIndex {
             addUnique(prefixes[bucketKey(std::u32string_view(pattern).substr(0, end))], key);
 #endif
         }
+#endif
         forms.push_back({std::move(pattern), id});
     }
 
     void find(std::u32string_view input, WordIds& out, bool prefix = false) const {
+#ifdef BIZIC_PACKED
+        std::u32string pattern;
+        std::vector<int8_t> memo;
+#endif
 #if (defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)) && !defined(BIZIC_PACKED)
         const auto code = bucketKey(input);
         if (prefix && code.size() > 2) {
@@ -905,9 +944,11 @@ struct OptionalIndex {
             if (encoded.size()) {
                 auto row = encoded.row(key);
                 auto id = row.id(idLimit);
-                auto pattern = row.symbols();
+                pattern.clear();
+                for (auto n = row.count(); n; --n)
+                    pattern.push_back(row.bounded(UINT32_MAX));
                 row.finish();
-                if (patternMatches(pattern, input, prefix)) addUnique(out, id);
+                if (patternMatches(pattern, input, prefix, &memo)) addUnique(out, id);
                 continue;
             }
 #endif
@@ -1037,7 +1078,7 @@ struct Lexicon::Impl {
         {"","了","","le","box-lur","bor-lur","bo-lu","啵录","过了"}
     };
     std::unordered_set<std::string> verbIds;
-#ifdef BIZIC_EXPERIMENT
+#if defined(BIZIC_EXPERIMENT) || defined(BIZIC_PACKED)
     std::unordered_map<std::string, std::string> partsOfSpeech;
 #endif
     RefMap<WordIds> glossEntries;
@@ -1050,13 +1091,13 @@ struct Lexicon::Impl {
     std::vector<uint64_t> predictionFrequency;
     std::unordered_map<std::string, std::vector<Following>> ngrams;
 #if defined(__ANDROID__) && !defined(BIZIC_PACKED)
-    Records<ChineseWord> chineseWords;
+    ChineseTable chineseWords;
     // The record table owns every written form. Build this view index only
     // after the table stops growing (short std::strings can move with it).
     std::unordered_set<std::string_view> chineseWritten;
 #else
     KeySet chineseWritten;
-    Records<ChineseWord> chineseWords;
+    ChineseTable chineseWords;
 #endif
     struct SyllableSense {
         std::string gloss, lexemeId, han;
@@ -1377,16 +1418,41 @@ struct Lexicon::Impl {
             Query query;
             query.read(keyed.first);
             for (size_t n = 1; n < query.scalars.size(); ++n) {
+#ifdef BIZIC_INDEX_BUILDER
+                if (query.slice(0, n).size() > 2) break;
+#endif
                 auto& ids = spellingPrefixes[query.slice(0, n)];
+#ifdef BIZIC_INDEX_BUILDER
+                ids.insert(ids.end(), keyed.second.begin(), keyed.second.end());
+#else
                 for (size_t id : keyed.second) addUnique(ids, id);
+#endif
             }
         }
         for (const auto& keyed : markedWords) {
             Query query;
             query.read(keyed.first);
             for (size_t n = 1; n < query.scalars.size(); ++n) {
+#ifdef BIZIC_INDEX_BUILDER
+                if (query.slice(0, n).size() > 2) break;
+#endif
                 auto& ids = markedPrefixes[query.slice(0, n)];
+#ifdef BIZIC_INDEX_BUILDER
+                ids.insert(ids.end(), keyed.second.begin(), keyed.second.end());
+#else
                 for (size_t id : keyed.second) addUnique(ids, id);
+#endif
+            }
+        }
+#endif
+#ifdef BIZIC_INDEX_BUILDER
+        for (auto map : {&spellingPrefixes, &markedPrefixes}) {
+            for (auto& pair : *map) {
+                auto& ids = pair.second;
+                std::unordered_set<size_t> seen;
+                ids.erase(std::remove_if(ids.begin(), ids.end(), [&](size_t id) {
+                    return !seen.insert(id).second;
+                }), ids.end());
             }
         }
 #endif
@@ -1909,8 +1975,13 @@ struct Lexicon::Impl {
             auto& choices = prefix.choices;
             lexicalLengths.insert(q.utf16At[q.skipSpaces(end)]);
             std::stable_sort(choices.begin(), choices.end(), [&](size_t a, size_t b) {
+#ifdef BIZIC_PACKED
+                auto x=entries.frequencyAt(a),y=entries.frequencyAt(b);
+                return x!=y ? x>y : a<b;
+#else
                 return entries[a].frequency != entries[b].frequency
                         ? entries[a].frequency > entries[b].frequency : a < b;
+#endif
             });
             // Preserve the frequency position of each sense, but use its reviewed
             // loan spelling when an equivalent reading and definition has one.
@@ -1928,8 +1999,15 @@ struct Lexicon::Impl {
                 } else if (!offered.insert(key).second) continue;
                 const auto& entry = entries[id];
                 const auto& text = entry.output(mode, orthography);
+#ifdef BIZIC_PACKED
+                const auto sense=typedHan ? entries.idAt(key) : std::string_view{};
+#endif
                 auto duplicate = std::find_if(result.begin() + batchStart, result.end(), [&](const Candidate& c) {
+#ifdef BIZIC_PACKED
+                    if (typedHan && !c.hanSenseId.empty() && c.hanSenseId == sense) return true;
+#else
                     if (typedHan && !c.hanSenseId.empty() && c.hanSenseId == entries[key].id) return true;
+#endif
                     if (mode == Mode::Pinyin && c.text == text) return true;
                     return c.text == text && c.meaning == entry.meaning && c.plainHanLoan == (mode == Mode::Han && entry.plainHanLoan);
                 });
@@ -2242,6 +2320,11 @@ struct Lexicon::Impl {
         std::vector<Candidate> result;
         std::unordered_map<char32_t, size_t> byNextGlyph;
         std::unordered_set<std::string> extended;
+#ifdef BIZIC_PACKED
+        struct Pending {size_t id; int consumed; int prefix;};
+        std::vector<Pending> pending;
+        if (!next) pending.reserve(hits.size());
+#endif
         for (const auto& hit : hits) {
             if (!consumed[hit.length]) continue;
             if (next) {
@@ -2262,10 +2345,17 @@ struct Lexicon::Impl {
                 }
                 c.exactHandCompletion |= hit.exactCompletion;
             } else {
+#ifdef BIZIC_PACKED
+                pending.push_back({hit.id, consumed[hit.length], 0});
+                // Extend the longest matched word. A homophone of just its final
+                // character can still be offered as a separate correction.
+                if (!includeExtensions || consumed[hit.length] != pending.front().consumed) continue;
+#else
                 result.push_back(lexical(hit.id, mode, style, consumed[hit.length]));
                 // Extend the longest matched word. A homophone of just its final
                 // character can still be offered as a separate correction.
                 if (!includeExtensions || consumed[hit.length] != result.front().consumed) continue;
+#endif
                 const auto& base = entries[hit.id];
                 if (!extended.insert(base.han).second) continue;
 #ifdef BIZIC_PACKED
@@ -2275,12 +2365,25 @@ struct Lexicon::Impl {
                 if (longer == handExtensions.end()) continue;
                 for (auto id : longer->second) {
 #endif
+#ifdef BIZIC_PACKED
+                    pending.push_back({id, consumed[hit.length], base.hanLength});
+#else
                     auto c = lexical(id, mode, style, consumed[hit.length]);
                     c.handPrefixLength = base.hanLength;
                     result.push_back(std::move(c));
+#endif
                 }
             }
         }
+#ifdef BIZIC_PACKED
+        if (!next) {
+            result.reserve(pending.size());
+            for (const auto& choice : pending) {
+                result.push_back(lexical(choice.id, mode, style, choice.consumed));
+                result.back().handPrefixLength = choice.prefix;
+            }
+        }
+#endif
         return result;
     }
 
@@ -2394,16 +2497,33 @@ struct Lexicon::Impl {
         std::sort(possible.begin(), possible.end(), [&](size_t a, size_t b) {
             const auto x = order(a), y = order(b);
             if (x != y) return x < y;
+#ifdef BIZIC_PACKED
+            const auto fa = rankedPredictions ? predictionFrequency[a] : entries.frequencyAt(a);
+            const auto fb = rankedPredictions ? predictionFrequency[b] : entries.frequencyAt(b);
+            if (fa != fb) return fa > fb;
+            return entries.idAt(a) < entries.idAt(b);
+#else
             const auto fa = rankedPredictions ? predictionFrequency[a] : entries[a].frequency;
             const auto fb = rankedPredictions ? predictionFrequency[b] : entries[b].frequency;
             if (fa != fb) return fa > fb;
             return entries[a].id < entries[b].id;
+#endif
         });
         std::vector<Candidate> out;
         for (auto id : possible) {
+#ifdef BIZIC_PACKED
+            if (output == Mode::Han && out.size()==4) break;
+#endif
             const auto& entry = entries[id];
+#ifdef BIZIC_PACKED
+            const auto sense = output==Mode::Han ? entries.idAt(entry.hanSenseGroup) : std::string_view{};
+#endif
             auto same = [&](const Candidate& c) {
+#ifdef BIZIC_PACKED
+                if (output == Mode::Han && !c.hanSenseId.empty() && c.hanSenseId == sense) return true;
+#else
                 if (output == Mode::Han && !c.hanSenseId.empty() && c.hanSenseId == entries[entry.hanSenseGroup].id) return true;
+#endif
                 if (output == Mode::Pinyin && c.text == entry.output(output, style)) return true;
                 return c.text == entry.output(output, style) && c.meaning == entry.meaning;
             };
@@ -2472,12 +2592,24 @@ struct Lexicon::Impl {
                     result.push_back({form, "", consumed, "", CandidateKind::Chinese});
             } else {
                 auto matches = matchingChineseReadings(q, start, end);
+#ifdef BIZIC_PACKED
+                struct Rank { uint64_t frequency; size_t id; };
+                std::vector<Rank> ranks;
+                ranks.reserve(matches.size());
+                for (size_t id : matches) ranks.push_back({chineseWords[id].frequency,id});
+                std::sort(ranks.begin(),ranks.end(),[](Rank a,Rank b){
+                    return a.frequency != b.frequency ? a.frequency>b.frequency : a.id<b.id;
+                });
+                for (auto rank : ranks)
+                    result.push_back({chineseWords[rank.id].text,"",consumed,"",CandidateKind::Chinese});
+#else
                 std::stable_sort(matches.begin(), matches.end(), [&](size_t a, size_t b) {
                     return chineseWords[a].frequency != chineseWords[b].frequency
                             ? chineseWords[a].frequency > chineseWords[b].frequency : a < b;
                 });
                 for (size_t id : matches)
                     result.push_back({chineseWords[id].text, "", consumed, "", CandidateKind::Chinese});
+#endif
             }
         }
     }

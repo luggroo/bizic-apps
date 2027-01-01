@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile
 
@@ -99,6 +100,8 @@ def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, exp
         learning = {"learning/" + name: data for name, data in snapshot.items()}
         learning.update(android_ime_index(snapshot, expected))
     libraries = ["libtujia_core.so"]
+    if online:
+        libraries.append("libbizic_builder.so")
     if not typing_only:
         libraries.extend(["libonnxruntime.so", "libonnxruntime4j_jni.so"])
     packages = {"arm64-v8a", "armeabi-v7a", "x86_64"}
@@ -110,6 +113,23 @@ def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, exp
         if any(PUBLICATION_TEXT.fullmatch(name.removeprefix("learning/")) for name in found):
             raise ValueError("Document full-text shards must not ship in Android APKs")
         expected.update(learning)
+        if archive.getinfo("assets/lexicon.bzi").compress_type != ZIP_STORED:
+            raise ValueError("The mapped lexicon must be stored uncompressed")
+        # Independently select the exact inputs consumed by the on-device loader.
+        # No candidate table may be duplicated, either loose or inside the data ZIP.
+        tables = ["words", "northern-words", "ngrams", "syllable_bigrams",
+                  "syllable_senses", "gloss-pinyin"]
+        if not typing_only:
+            tables.append("handwriting-readings")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for table in tables:
+                name = table + ".tsv"
+                (folder / name).write_bytes(expected.pop(name))
+            subprocess.run([sys.executable, ROOT / "tools/package-lexicon.py", folder], check=True)
+            image = (folder / "lexicon.bzi").read_bytes()
+        if not image:
+            raise ValueError("Empty mapped dictionary")
         if online:
             if archive.getinfo('assets/' + ARCHIVE).compress_type != ZIP_STORED:
                 raise ValueError('Bundled ZIP must be seekable in the APK')
@@ -122,6 +142,7 @@ def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, exp
                 if set(data.namelist()) & found:
                     raise ValueError('Loose duplicate of a bundled language file')
             expected = package(expected, revision)
+        expected["lexicon.bzi"] = image
         required = set(expected)
         if found != required:
             raise ValueError(f"Unexpected asset inventory: {sorted(found ^ required)}")

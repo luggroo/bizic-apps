@@ -36,8 +36,14 @@ public:
              const std::vector<std::u32string>& units, const std::vector<std::u32string>& variants,
              std::vector<std::u32string> aliases) {
         if (canonical.empty()) return;
+#ifdef BIZIC_INDEX_BUILDER
+        // The image only encodes the entry ID. Mapped lookup reconstructs
+        // all other fields from EntryTable on demand.
+        Word word{id, frequency, {}, {}, {}, std::move(aliases)};
+#else
         Word word{id, frequency, canonical, units, variants, std::move(aliases)};
         if (word.units.empty()) for (auto c : canonical) word.units.emplace_back(1, c);
+#endif
         const size_t index = words.size();
         auto addFirst = [&](char32_t c) {
             auto& ids = starts[c];
@@ -57,6 +63,9 @@ public:
             addRegional(alias.front());
             longest = std::max(longest, alias.size());
         }
+#ifdef BIZIC_INDEX_BUILDER
+        decltype(word.aliases)().swap(word.aliases);
+#endif
         words.push_back(std::move(word));
     }
 
@@ -65,9 +74,13 @@ public:
         const size_t maximum = std::min({han.size(), longest, contextCharacters});
         for (size_t length = maximum; length > 0; --length) {
             const auto raw = han.substr(han.size() - length);
+#ifdef BIZIC_PACKED
+            auto visit = [&](size_t index) {
+#else
             auto first = starts.find(raw.front());
             if (first == starts.end()) continue;
             for (size_t index : first->second) {
+#endif
                 const Word& word = words[index];
                 const size_t beginning = hits.size();
                 auto emit = [&](unsigned rank, char32_t next, bool completesWord) {
@@ -84,7 +97,22 @@ public:
                     hits.push_back({word.id, length, rank, word.frequency, next, completesWord, exact});
                 };
                 match(word, raw, emit);
+#ifdef BIZIC_PACKED
+            };
+            if (!packedStarts.empty()) {
+                const auto first = std::lower_bound(packedStarts.begin(), packedStarts.end(), raw.front(),
+                    [](auto& row, char32_t cp) { return row.cp < cp; });
+                if (first == packedStarts.end() || first->cp != raw.front()) continue;
+                packed::Reader row{packedStartData.substr(first->begin, first->size)};
+                while (!row.data.empty()) visit(row.id(words.size()));
+                continue;
             }
+            auto first = starts.find(raw.front());
+            if (first == starts.end()) continue;
+            for (auto index : first->second) visit(index);
+#else
+            }
+#endif
         }
         std::stable_sort(hits.begin(), hits.end(), [](const HandHit& a, const HandHit& b) {
             if (a.length != b.length) return a.length > b.length;
@@ -104,6 +132,9 @@ private:
 #ifdef BIZIC_PACKED
     friend struct PackedHand;
     packed::Records<Word> words;
+    struct HandOffset { char32_t cp; uint32_t begin, size; };
+    std::string_view packedStartData;
+    std::vector<HandOffset> packedStarts;
 #else
     std::vector<Word> words;
 #endif
