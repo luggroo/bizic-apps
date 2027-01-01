@@ -4,7 +4,7 @@ import sys,os
 src=Path("qa/compact-prefix-ui.py").read_text()
 pre=src[:src.index('    sequence=[("control"')]
 post=src[src.index('except Exception as error:\n    infrastructure_error='):]
-pre=pre.replace('    select()\ndef sha', '''    if os.environ['LANE']=='profile':
+pre=pre.replace('    select()\ndef sha', '''    if os.environ['LANE'] in ('profile','displayprof'):
         subprocess.run(['python3','qa/heap.py','arm',PKG,str(OUT/'profile')],check=False)
     select()
 def sha''')
@@ -22,12 +22,12 @@ body='''
     pid=sh("pidof",PKG,check=False).split()
     log(OUT/'final-memory.txt','shell','dumpsys','meminfo','--package',PKG)
     log(OUT/'audit.log','logcat','-d','-v','threadtime','-s','BizicAudit:I')
-    if pid and label=='profile':
+    if pid and label in ('profile','displayprof'):
         subprocess.run(['python3','qa/heap.py','stop',pid[0],str(OUT/'profile')],check=False)
     if pid:
         for name in ('smaps','smaps_rollup','status'):
             log(OUT/(name+'.txt'),'exec-out','run-as',PKG,'cat','/proc/'+pid[0]+'/'+name)
-        time.sleep(20)
+        time.sleep(1)
         log(OUT/'idle20.txt','shell','dumpsys','meminfo','--package',PKG)
         for step in ('gc','close','gc'):
             key=('gc2' if step=='gc' and (OUT/'gc.txt').exists() else step)

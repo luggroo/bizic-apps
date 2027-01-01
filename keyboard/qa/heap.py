@@ -39,10 +39,10 @@ data_sources {{ config {{
   name: "android.heapprofd"
   heapprofd_config {{
     {spec}
-    sampling_interval_bytes: 8192
-    shmem_size_bytes: 8388608
-    block_client: false
-    continuous_dump_config {{ dump_interval_ms: 5000 }}
+    sampling_interval_bytes: 65536
+    shmem_size_bytes: 33554432
+    block_client: true
+    continuous_dump_config {{ dump_interval_ms: 3200 }}
   }}
 }} }}
 data_sources {{ config {{ name: "linux.process_stats" process_stats_config {{ scan_all_processes_on_start: false }} }} }}
