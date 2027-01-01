@@ -8,7 +8,7 @@ var UI_TRANSLATIONS={
  "毕兹词谱及输入法是一款供土家语学习者和使用者查词、阅读和打字的安卓应用。你可以用土家语拼音输入，也可以输入汉语拼音，从候选词中选出对应的土家语。": "Bizic Dictionary and Keyboard helps Tujia learners and speakers look up words, read and type on Android. Type in Tujia romanization, or enter Chinese pinyin and choose a matching Tujia word.",
  "适合想边查边学的人。内置词典、例句和参考语法，也包含土家语键盘。": "Choose this edition to look up words as you learn. It includes the dictionary, examples, reference grammar and Tujia keyboard.",
  "适合只想打字的人。安装并在系统中启用键盘后，就能在聊天或记事时输入土家语。": "Choose this edition for typing. Enable the keyboard in Android settings to type Tujia in messages or notes.",
- "每款都有两种安装包。“打字加手写”还可以手写汉字来查找土家语候选词。选好一款后，从 Gitee 或 GitHub 任一地址下载即可。": "Both editions offer two APKs. Typing and handwriting also lets you write Chinese characters by hand to find Tujia words. Choose one APK and download it from either Gitee or GitHub.",
+ "每款都有两种安装包。“打字加手写”还可以手写汉字来查找土家语候选词。选好一款后，从 Gitee 或 GitHub 任一地址下载即可。Gitee 下载页中若为 ZIP 文件，请先解压，再安装其中的 APK。若暂未列出所需版本，镜像仍在同步。": "Both editions offer two APKs. Typing and handwriting also lets you write Chinese characters by hand to find Tujia words. Choose one APK and download it from either Gitee or GitHub. If the Gitee download is a ZIP file, extract and then install the APK it contains. Versions not listed yet are still being mirrored.",
  "更新日期": "Updated",
  "备案提示：点按提示正文末尾的“授权本次安装”。": "Filing notice. Tap “授权本次安装” (Allow this installation) at the end of the message.",
  "荣耀安全模式：点按提醒文字中的“允许本次安装”，蓝字可能分成两行。": "Honor Safe Mode. Tap “允许本次安装” (Allow this installation) in the message. The blue link may wrap onto a second line.",

@@ -777,15 +777,19 @@ function mobileAppView(){
   const title=edition==='academy'?'毕兹词谱（词典+输入法）':releaseName;
   const rows=inputs.map(([kind,label])=>{
    const apk='bizic-cipu-'+version+'-'+edition+'-'+kind+'-online.apk';
-   const mirrorVersion=edition==='keyboard'&&kind==='typing'?version:'0.4.13';
-   const mirror=encodeURIComponent(releaseName+'-'+mirrorVersion+'-'+label+'.apk');
-   return `<p><strong>${label}</strong> · <a href="https://gitee.com/luggroo/bizic-dictionary/releases/download/v${mirrorVersion}/${mirror}">中国内地下载（Gitee）</a> <span>v${mirrorVersion}</span> · <a href="https://github.com/luggroo/bizic-apps/releases/download/${tag}/${apk}">全球下载（GitHub）</a></p>`;
+   const mirror=encodeURIComponent(releaseName+'-'+version+'-'+label+'.apk');
+   // Typing editions are already publicly verified. Handwriting editions
+   // can be downloaded from the current release listing as they finish mirroring.
+   const mirrorHref=kind==='typing'
+    ? 'https://gitee.com/luggroo/bizic-dictionary/releases/download/'+tag+'/'+mirror
+    : 'https://gitee.com/luggroo/bizic-dictionary/releases/tag/'+tag;
+   return `<p><strong>${label}</strong> · <a href="${mirrorHref}">中国内地下载（Gitee）</a> <span>v${version}</span> · <a href="https://github.com/luggroo/bizic-apps/releases/download/${tag}/${apk}">全球下载（GitHub）</a></p>`;
   }).join('');
   return `<section class="card"><h2>${title}</h2><p>${description}</p>${rows}</section>`;
  }).join('');
  return `${pageHeader('mobile')}<p class="sub">毕兹词谱及输入法是一款供土家语学习者和使用者查词、阅读和打字的安卓应用。你可以用土家语拼音输入，也可以输入汉语拼音，从候选词中选出对应的土家语。</p>
   <p><strong>最新联网版</strong> · Android APK · v${version} · <span>更新日期</span> <time datetime="2027-01-01">2027-01-01</time></p>
-  <p>每款都有两种安装包。“打字加手写”还可以手写汉字来查找土家语候选词。选好一款后，从 Gitee 或 GitHub 任一地址下载即可。</p><div class="grid">${cards}</div>
+  <p>每款都有两种安装包。“打字加手写”还可以手写汉字来查找土家语候选词。选好一款后，从 Gitee 或 GitHub 任一地址下载即可。Gitee 下载页中若为 ZIP 文件，请先解压，再安装其中的 APK。若暂未列出所需版本，镜像仍在同步。</p><div class="grid">${cards}</div>
   <h2>安装提示</h2><p>本应用尚未在中国内地备案。打开下载的 APK 后，部分手机会提示未查到备案信息，或提示应用未经该品牌应用市场审核。点按“授权本次安装”或“允许本次安装”继续。这个入口有时是提示正文里的蓝色文字，名称和位置因手机品牌、系统版本而异。</p>
   <div class="install-examples">
    <figure><a style="display:block" class="install-crop filing-example" href="mobile-app/filing.webp"><img loading="lazy" src="mobile-app/filing.webp" alt="安装器提示未查询到备案信息"><i aria-hidden="true"></i></a><figcaption>备案提示：点按提示正文末尾的“授权本次安装”。</figcaption></figure>
