@@ -22,7 +22,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: diagnostic-android-inputs
-          run-id: ${{ matrix.lane == 'profile' && 53077617601 || 53077894586 }}
+          run-id: 53077894586
           github-token: ${{ github.token }}
           path: keyboard/build/audit/
       - run: |
