@@ -1,0 +1,113 @@
+name: BZI Android measurements (isolated device replay)
+on:
+  push:
+    branches: [experiment/bzi-050-compare]
+    paths:
+      - '.github/workflows/bzi-device-retry.yml'
+      - 'keyboard/experiment/bzi-device-retry/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bzi-device-retry-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  android:
+    if: github.ref == 'refs/heads/experiment/bzi-050-compare'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [offline, online]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android build tools
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Await all three verified build artifacts for this channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ matrix.channel }}
+        run: |
+          set -euo pipefail
+          src=53209366730
+          for _ in $(seq 1 100); do
+            names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$src/artifacts?per_page=100" --jq '.artifacts[].name')
+            if [[ $(printf '%s\n' "$names" | grep -Ec "^bzi-$CHANNEL-(baseline|compact|extract)$") == 3 ]]; then
+              exit 0
+            fi
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$src" --jq '.status')
+            if [[ "$status" == completed ]]; then
+              echo "Build finished without all three artifacts: $names" >&2
+              exit 1
+            fi
+            sleep 15
+          done
+          echo 'Timed out waiting for experimental APK artifacts' >&2
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bzi-${{ matrix.channel }}-*
+          run-id: 53209366730
+          github-token: ${{ github.token }}
+          path: keyboard/build/experiments
+      - name: Sign solely with a temporary test key and build the benchmark fixture
+        env:
+          CHANNEL: ${{ matrix.channel }}
+        working-directory: keyboard
+        run: |
+          set -euo pipefail
+          t="$ANDROID_HOME/build-tools/35.0.0"
+          key="$RUNNER_TEMP/bzi-test.jks"
+          keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias bzitest -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Isolated BZI benchmark'
+          for mode in baseline compact extract; do
+            d="build/experiments/bzi-$CHANNEL-$mode"
+            "$t/zipalign" -P 16 -f 4 "$d/app.apk" "$d/aligned.apk"
+            "$t/apksigner" sign --ks "$key" --ks-key-alias bzitest --ks-pass pass:android --key-pass pass:android --v4-signing-enabled false --out "$d/signed.apk" "$d/aligned.apk"
+            "$t/apksigner" verify --verbose "$d/signed.apk"
+            python3 experiment/bzi-compare/apk-metrics.py "$d/signed.apk" "$mode" "$CHANNEL" > "$d/signed.json"
+            rm "$d/aligned.apk" "$d/app.apk"
+          done
+          python3 experiment/bzi-device-retry/prepare-perf-fixture.py "$CHANNEL"
+          ./tools/build-apk.sh --performance-test build/perf.apk
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free unused NDKs for emulator space
+        run: |
+          if [[ -d "$ANDROID_HOME/ndk" ]]; then
+            for dir in "$ANDROID_HOME"/ndk/*; do
+              if [[ -f "$dir/package.xml" ]]; then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "ndk;${dir##*/}" || true; fi
+            done
+          fi
+          df -h "$ANDROID_HOME" "$HOME"
+      - name: Compare fresh install, cold and warm IME usage on one Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          CHANNEL: ${{ matrix.channel }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: cd keyboard && bash experiment/bzi-device-retry/android-compare.sh "$CHANNEL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bzi-device-${{ matrix.channel }}
+          path: |
+            keyboard/build/bzi-device/
+            keyboard/build/experiments/**/signed.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,41 @@
+"""Adapt the existing 0.3.x measurement fixture to 0.5.0 menus and online app ID."""
+from pathlib import Path
+import sys
+p=Path('qa/device/src/biz/tujia/ime/perf/PerformanceTest.java')
+s=p.read_text()
+orig='''        tap(mode);
+        if (find("更多") != null) {
+            tap(await("更多", true));
+            tap(await("汉字记音", true));
+        }'''
+new='''        tap(mode);
+        tap(await("设置", true));
+        tap(await("汉字谐音", true));
+        await("g", true);'''
+assert s.count(orig)==1
+s=s.replace(orig,new)
+if sys.argv[1]=='online':
+    s=s.replace('private static final String PKG = "biz.tujia.ime";','private static final String PKG = "biz.tujia.ime.online.academy.typing";')
+    s=s.replace('biz.tujia.ime/.TujiaIme','biz.tujia.ime.online.academy.typing/biz.tujia.ime.TujiaIme')
+# Sample PSS after each cold ready event, outside the timing interval.
+old='''        metric("cold_lexical", i, System.nanoTime() - start);
+        clearKnownDraft();'''
+new='''        metric("cold_lexical", i, System.nanoTime() - start);
+        dump("cold_mem_" + i, shell("dumpsys meminfo " + PKG));
+        clearKnownDraft();'''
+assert s.count(old)==1
+s=s.replace(old,new)
+# Separate first-use from later process-cold observations.
+s=s.replace('metric("cold_visible", i,', 'metric(i==0 ? "first_cold_visible" : "cold_visible", i,')
+s=s.replace('metric("cold_lexical", i,', 'metric(i==0 ? "first_cold_lexical" : "cold_lexical", i,')
+# Use the native v0.5 candidate for 架, not the older abbreviated gloss.
+assert s.count('吃、咬，架') == 5
+s=s.replace('吃、咬，架', 'native-ga-for-架')
+orig='        for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(label)) {\n            try {\n                if (!n.refresh() || !n.isVisibleToUser()) continue;\n                if (!label.equals(String.valueOf(n.getContentDescription())) && !label.equals(String.valueOf(n.getText()))) continue;'
+new='        boolean nativeGa = label.equals("native-ga-for-架");\n        for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(nativeGa ? "架" : label)) {\n            try {\n                if (!n.refresh() || !n.isVisibleToUser()) continue;\n                String description = String.valueOf(n.getContentDescription());\n                if (nativeGa) {\n                    if (!description.contains("吃；咬") || !description.endsWith("，架")) continue;\n                } else if (!label.equals(description) && !label.equals(String.valueOf(n.getText()))) continue;'
+assert s.count(orig)==1
+s=s.replace(orig,new)
+orig='        Rect g = await("g", true), a = await("a", true);\n        StringBuilder text = new StringBuilder();\n        for (int i = -2; i < keys; i++) {\n            tap(g);\n            tap(a);'
+new='        StringBuilder text = new StringBuilder();\n        for (int i = -2; i < keys; i++) {\n            tap(await("g", true));\n            tap(await("a", true));'
+assert s.count(orig)==1
+p.write_text(s.replace(orig,new))
