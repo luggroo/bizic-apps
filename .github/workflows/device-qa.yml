@@ -1,16 +1,16 @@
-# Independent manual compact-index A/B. Never merge this QA-only workflow.
+# One-off matched Android compact-prefix A/B. Do not merge into routine workflow.
 name: Android device QA
-run-name: Compact prefix matched APK build · ${{ github.ref_name }}
+run-name: Compact prefix Android A/B: exact native trace and real typing · ${{ github.ref_name }}
 on:
   workflow_dispatch:
     inputs:
       api_level:
-        description: 'Ignored for APK build'
+        description: 'Matched Android API (35)'
         type: choice
         default: '35'
-        options: ['35', '28']
+        options: ['35']
       suite:
-        description: 'Ignored for APK build'
+        description: 'Two independent matched A/B jobs'
         type: choice
         default: all
         options: [all, core, han-live, reader, host, trial, web, window, sounds, compact, long-word, typography, han-senses, regional, hand-layout, hand-landscape, hand-words, hand-ux, ipa, ipa-detail, ipa-150, ui-layout, outputs, live-output, chinese-input, setup-guide]
@@ -22,64 +22,93 @@ on:
         default: ''
 permissions:
   contents: read
+  actions: read
+env:
+  BUILD_RUN: '53062797095'
 jobs:
-  build:
+  compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - variant: control
-            compact: 'OFF'
-          - variant: candidate
-            compact: 'ON'
+        suite: [native, ui]
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/dictionary
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: '24'
-      - uses: pnpm/action-setup@v4
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ env.BUILD_RUN }}
+          name: compact-prefix-apk-control
+          path: keyboard/build/control-build
+      - uses: actions/download-artifact@v4
         with:
-          version: 11.25.0
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ env.BUILD_RUN }}
+          name: compact-prefix-apk-candidate
+          path: keyboard/build/candidate-build
+      - name: Validate both matched APKs
+        working-directory: keyboard
+        run: |
+          set -euxo pipefail
+          (cd build/control-build && sha256sum --check checksums.txt && grep -Fx 'compact=OFF' build.txt && grep -Fx 'source=5465e16f46677d22d6641b3cd805bb0aec491346' build.txt)
+          (cd build/candidate-build && sha256sum --check checksums.txt && grep -Fx 'compact=ON' build.txt && grep -Fx 'source=5465e16f46677d22d6641b3cd805bb0aec491346' build.txt)
+          cp build/control-build/control.apk build/control.apk
+          cp build/candidate-build/candidate.apk build/candidate.apk
+          python3 qa/verify-compact-apk-pair.py build/control.apk build/candidate.apk build/device-qa/apk-pair.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
-      - name: Install Android toolchain
-        run: >-
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
-          'ndk;28.2.13676358' 'cmake;3.22.1'
-      - name: Verify pinned runtime sources and set compact A/B option
+      - name: Install Android compiler and fixture toolchain
         run: |
-          set -euxo pipefail
-          test "$(git rev-parse HEAD:keyboard/shared/src/lexicon.cpp)" = adbc243ac66506607c0444f6f5ba97e260d42e3c
-          test "$(git rev-parse HEAD:keyboard/shared/CMakeLists.txt)" = 8a193c32c96f048feba9d31ef4dbc6b41a5f2a61
-          test "$(git rev-parse HEAD:keyboard/app/src/main/java/biz/tujia/ime/TujiaIme.java)" = 3b004c59e6ef84d12f19ade406063407ec2e42d0
-          if [[ '${{ matrix.compact }}' == OFF ]]; then
-            sed -i 's/option(BIZIC_ANDROID_COMPACT_PREFIXES "Use compact Android prefix indexes" ON)/option(BIZIC_ANDROID_COMPACT_PREFIXES "Use compact Android prefix indexes" OFF)/' keyboard/shared/CMakeLists.txt
-            grep -F 'option(BIZIC_ANDROID_COMPACT_PREFIXES "Use compact Android prefix indexes" OFF)' keyboard/shared/CMakeLists.txt
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          if [[ '${{ matrix.suite }}' == native ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;28.2.13676358'
           fi
-          mkdir -p keyboard/build/pair
-          git diff -- keyboard/shared/CMakeLists.txt > keyboard/build/pair/option.diff
-          printf 'source=5465e16f46677d22d6641b3cd805bb0aec491346\nqa=%s\nvariant=%s\ncompact=%s\n' "$GITHUB_SHA" '${{ matrix.variant }}' '${{ matrix.compact }}' > keyboard/build/pair/build.txt
-      - name: Assemble exact matched handwriting APK
+      - name: Compile standalone UI typing test fixture
+        if: matrix.suite == 'ui'
         working-directory: keyboard
         run: |
-          set -euxo pipefail
-          ./gradlew --no-daemon :app:assembleHandwritingDebug
-          cp app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk build/pair/${{ matrix.variant }}.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/pair/${{ matrix.variant }}.apk
-          find app -name CMakeCache.txt -print0 | xargs -0 grep -H 'BIZIC_ANDROID_COMPACT_PREFIXES:BOOL=' | tee build/pair/cmake-option.txt
-          test -s build/pair/cmake-option.txt
-          ! grep -v 'BIZIC_ANDROID_COMPACT_PREFIXES:BOOL=${{ matrix.compact }}$' build/pair/cmake-option.txt
-          cd build/pair
-          sha256sum "${{ matrix.variant }}.apk" > checksums.txt
-      - uses: actions/upload-artifact@v4
+          python3 qa/compact-prefix-prepare-ui.py
+          ./tools/build-apk.sh --device-test build/fixture.apk
+      - name: Free unused Android NDKs
+        run: |
+          unused=()
+          for dir in "$ANDROID_HOME"/ndk/*; do
+            if [[ -f "$dir/package.xml" && ( '${{ matrix.suite }}' != native || "${dir##*/}" != 28.2.13676358 ) ]]; then unused+=("ndk;${dir##*/}"); fi
+          done
+          if ((${#unused[@]})); then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "${unused[@]}"; fi
+          df -h "$ANDROID_HOME"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Native on-device exact trace and query timings
+        if: matrix.suite == 'native'
+        uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: compact-prefix-apk-${{ matrix.variant }}
-          path: keyboard/build/pair/
-          compression-level: 0
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: python3 keyboard/qa/compact-prefix-native.py --control-apk keyboard/build/control.apk --candidate-apk keyboard/build/candidate.apk --out keyboard/build/device-qa/native --ndk "$ANDROID_HOME/ndk/28.2.13676358" --abi x86_64 --api 35
+      - name: Real soft-key typing and app memory A/B
+        if: matrix.suite == 'ui'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: python3 keyboard/qa/compact-prefix-ui.py --control keyboard/build/control.apk --candidate keyboard/build/candidate.apk --fixture keyboard/build/fixture.apk --out keyboard/build/device-qa/ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-prefix-${{ matrix.suite }}-evidence
+          path: keyboard/build/device-qa/
           retention-days: 14
+          if-no-files-found: warn
