@@ -1,0 +1,54 @@
+--- a/keyboard/app/src/main/java/biz/tujia/ime/TujiaIme.java
++++ b/keyboard/app/src/main/java/biz/tujia/ime/TujiaIme.java
+@@ -83,6 +83,10 @@
+     private enum KeyLook { LETTER, TAB, UTILITY, SPACE, PRIMARY, PLAIN }
+     private CandidateEngine engine;
+     private boolean inputViewActive, lexiconFailed;
++    private boolean restartKeys;
++    private int keyFieldId, keyInputType, keyMode;
++    private String keyPackage, keyAction;
++    private CandidateEngine.Orthography keySpelling;
+     private Configuration displayConfiguration;
+     private InputConnection reflowEditor;
+     private EditorInfo reflowInfo;
+@@ -361,6 +365,12 @@
+ 
+     @Override public void onStartInput(EditorInfo editor, boolean restarting) {
+         super.onStartInput(editor, restarting);
++        // A host setText can restart the same editor between finger down and up.
++        // Keep just the key views. Still reset and validate all editor-owned state.
++        restartKeys = restarting && inputViewActive && mode <= HAN && !direct && !symbols && !shifted
++                && !selectingTone && morePanel == null && readingPanel == null && keyAlternatives == null
++                && editor.fieldId > 0 && keyFieldId == editor.fieldId && keyInputType == editor.inputType
++                && TextUtils.equals(keyPackage, editor.packageName) && editor.privateImeOptions == null;
+         ipaSuggestions.reset();
+         inputViewActive = false;
+         boolean retain = restarting && sameReflowEditor(editor);
+@@ -406,7 +416,12 @@
+         if (mode <= HAN) mode = typingMode;
+         restorePausedDraft(editor);
+         readSentenceBoundary();
+-        layoutKeyboard();
++        boolean keep = restartKeys && restarting && !direct && keyMode == mode && keySpelling == orthography
++                && TextUtils.equals(keyAction, enterLabel()) && body != null && body.isShown()
++                && body.getChildCount() == 4;
++        restartKeys = false;
++        if (keep) updateCandidates();
++        else layoutKeyboard();
+         String prefix = KeyboardGuide.COMMAND + "/";
+         if (editor != null && editor.privateImeOptions != null && editor.privateImeOptions.startsWith(prefix))
+             guideStep(editor.privateImeOptions.substring(prefix.length()));
+@@ -2479,6 +2494,13 @@
+         punctuationKey(r, marks.charAt(1), "句号", .8f, KeyLook.PLAIN);
+         String action = enterLabel();
+         key(r, action, action, 1.3f, true, this::enter);
++        EditorInfo editor = getCurrentInputEditorInfo();
++        keyFieldId = editor == null || direct || shifted || symbols ? 0 : editor.fieldId;
++        keyInputType = editor == null ? 0 : editor.inputType;
++        keyPackage = editor == null ? null : editor.packageName;
++        keyAction = action;
++        keyMode = mode;
++        keySpelling = orthography;
+     }
+ 
+     private void installToneHints(LinearLayout row, TextView letter, char vowel) {
