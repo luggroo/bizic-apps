@@ -2807,7 +2807,12 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         int room = Math.max(1, width - form.getPaddingLeft() - form.getPaddingRight() - dp(2));
         float preferred = sp(formSp());
         float natural = Layout.getDesiredWidth(form.getText(), form.getPaint());
-        form.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(sp(16), Math.min(preferred, preferred * room / Math.max(1f, natural))));
+        // Limit glyph scaler contexts across candidates. Convert each step through
+        // system sp so accessibility scaling is preserved even on nonlinear scales.
+        float allowed = Math.min(preferred, preferred * room / Math.max(1f, natural));
+        int formSize = formSp();
+        while (formSize > 16 && sp(formSize) > allowed + .01f) formSize -= 2;
+        form.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(Math.max(16, formSize)));
         form.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         LinearLayout.LayoutParams formLayout = new LinearLayout.LayoutParams(-1, Math.max(textHeight(formSp()), form.getMeasuredHeight()));
@@ -2951,18 +2956,25 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
             // at the largest system font size. Longer lists may still truncate.
             boolean shortPair = compactText.codePointCount(0, compactText.length()) <= 6
                     && compactText.startsWith("¹") && compactText.contains("²") && !compactText.contains("³");
-            fitTextWidth(view, display, room, shortPair ? .55f : .78f);
+            fitTextWidth(view, display, room, shortPair ? .55f : .78f, true);
         });
         return view;
     }
 
     private static void fitTextWidth(TextView view, CharSequence value, int room, float minimumScale) {
+        fitTextWidth(view, value, room, minimumScale, false);
+    }
+
+    private static void fitTextWidth(TextView view, CharSequence value, int room, float minimumScale,
+                                     boolean numberedGloss) {
         if (room <= 0) return;
         TextPaint natural = new TextPaint(view.getPaint());
         natural.setTextScaleX(1f);
         // Layout also accounts for the existing compact, underlined Han pairs.
         float width = Layout.getDesiredWidth(value, natural);
         float scale = Math.max(minimumScale, Math.min(1f, room / Math.max(1f, width)));
+        // Only the multi-sense captions share 10% steps. Keep both readability floors.
+        if (numberedGloss) scale = Math.max(minimumScale, (float) Math.floor(scale * 10f + .0001f) / 10f);
         if (Math.abs(view.getTextScaleX() - scale) > .001f) view.setTextScaleX(scale);
     }
 
