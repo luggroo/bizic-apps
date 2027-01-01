@@ -34,6 +34,7 @@ jobs:
         with:
           version: 11.25.0
       - run: make offline
+      - run: python3 tools/pages/check_isolation.py keyboard/build/platform-reader/learning.zip
       - name: Build canonical data
         run: python3 scripts/build-platform-site.py --in-place --data-only
       - name: Check reader-facing copy
@@ -138,9 +139,21 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print('data_version=' + match[1], file=output)
           PY
+      - name: Verify isolated website statistics with Google requests intercepted
+        env:
+          NODE_PATH: /tmp/bizic-grammar-qa/node_modules
+        run: |
+          python3 tools/pages/package.py site build/pages
+          python3 tools/check-production.py build/pages
+          node scripts/test-reader-copy.cjs build/pages
+          node tools/pages/test-statistics.cjs build/pages
+      - name: Select the website for deployment
+        id: website
+        if: github.repository_id == '1469852107' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+        run: echo "directory=build/pages" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ steps.website.outputs.directory || 'site' }}
           retention-days: 7
   deploy:
     if: github.repository_id == '1469852107' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
