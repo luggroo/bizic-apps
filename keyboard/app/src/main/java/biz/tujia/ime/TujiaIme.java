@@ -83,6 +83,10 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
     private enum KeyLook { LETTER, TAB, UTILITY, SPACE, PRIMARY, PLAIN }
     private CandidateEngine engine;
     private boolean inputViewActive, lexiconFailed;
+    private boolean restartKeys;
+    private int keyFieldId, keyInputType, keyMode;
+    private String keyPackage, keyAction;
+    private CandidateEngine.Orthography keySpelling;
     private Configuration displayConfiguration;
     private InputConnection reflowEditor;
     private EditorInfo reflowInfo;
@@ -361,6 +365,12 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
 
     @Override public void onStartInput(EditorInfo editor, boolean restarting) {
         super.onStartInput(editor, restarting);
+        // A host setText can restart the same editor between finger down and up.
+        // Keep just the key views. Still reset and validate all editor-owned state.
+        restartKeys = restarting && inputViewActive && mode <= HAN && !direct && !symbols && !shifted
+                && !selectingTone && morePanel == null && readingPanel == null && keyAlternatives == null
+                && editor.fieldId > 0 && keyFieldId == editor.fieldId && keyInputType == editor.inputType
+                && TextUtils.equals(keyPackage, editor.packageName) && editor.privateImeOptions == null;
         ipaSuggestions.reset();
         inputViewActive = false;
         boolean retain = restarting && sameReflowEditor(editor);
@@ -406,7 +416,12 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         if (mode <= HAN) mode = typingMode;
         restorePausedDraft(editor);
         readSentenceBoundary();
-        layoutKeyboard();
+        boolean keep = restartKeys && restarting && !direct && keyMode == mode && keySpelling == orthography
+                && TextUtils.equals(keyAction, enterLabel()) && body != null && body.isShown()
+                && body.getChildCount() == 4;
+        restartKeys = false;
+        if (keep) updateCandidates();
+        else layoutKeyboard();
         String prefix = KeyboardGuide.COMMAND + "/";
         if (editor != null && editor.privateImeOptions != null && editor.privateImeOptions.startsWith(prefix))
             guideStep(editor.privateImeOptions.substring(prefix.length()));
@@ -635,22 +650,28 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
     private void verifyEditorSelection(int start, int end, int revision, boolean retry) {
         InputConnection editor = getCurrentInputConnection();
         long actual = editor == null ? -1 : extractedCursor(editor);
-        if (actual == -1 && retry && editor != null && surface != null) {
-            // Never clear an owned draft on the first transient extraction failure
-            // after a stale callback. Retry once on the same active input and revision.
+        boolean unavailable = actual == -1;
+        if (!unavailable) {
+            start = (int) (actual >>> 32);
+            end = (int) actual;
+            if (start == selStart && end == selEnd) {
+                if (draft.isEmpty()) return;
+                CharSequence before = editor.getTextBeforeCursor(draft.length(), 0);
+                if (TextUtils.equals(draft, before)) return;
+                unavailable = before == null;
+            }
+        }
+        if (unavailable && retry && editor != null && surface != null) {
+            // A restart invalidates the old connection before onStartInput arrives.
+            // An immediate repost can read the same dead connection twice, losing
+            // the owned draft before the new connection can verify its suffix.
             final int reportedStart = start, reportedEnd = end;
-            surface.post(() -> {
+            surface.postDelayed(() -> {
                 if (selectionRevision == revision && inputViewActive
                         && editor == getCurrentInputConnection())
                     verifyEditorSelection(reportedStart, reportedEnd, revision, false);
-            });
+            }, 100);
             return;
-        }
-        if (actual != -1) {
-            start = (int) (actual >>> 32);
-            end = (int) actual;
-            if (start == selStart && end == selEnd && (draft.isEmpty()
-                    || TextUtils.equals(draft, editor.getTextBeforeCursor(draft.length(), 0)))) return;
         }
         acceptEditorSelection(start, end);
     }
@@ -2479,6 +2500,13 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         punctuationKey(r, marks.charAt(1), "句号", .8f, KeyLook.PLAIN);
         String action = enterLabel();
         key(r, action, action, 1.3f, true, this::enter);
+        EditorInfo editor = getCurrentInputEditorInfo();
+        keyFieldId = editor == null || direct || shifted || symbols ? 0 : editor.fieldId;
+        keyInputType = editor == null ? 0 : editor.inputType;
+        keyPackage = editor == null ? null : editor.packageName;
+        keyAction = action;
+        keyMode = mode;
+        keySpelling = orthography;
     }
 
     private void installToneHints(LinearLayout row, TextView letter, char vowel) {

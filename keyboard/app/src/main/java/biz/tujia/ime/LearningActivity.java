@@ -147,7 +147,13 @@ public final class LearningActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
-        settings.setTextZoom(Math.round(100 * getResources().getConfiguration().fontScale));
+        int textZoom = Math.round(100 * getResources().getConfiguration().fontScale);
+        settings.setTextZoom(textZoom);
+        // The local reader cannot infer Android's WebView text zoom from CSS.
+        // Send only the layout choice. Network loads are disabled above.
+        if (textZoom >= 140) {
+            settings.setUserAgentString(settings.getUserAgentString() + " BizicTableView/1");
+        }
         ServiceWorkerWebSettings workers = ServiceWorkerController.getInstance().getServiceWorkerWebSettings();
         workers.setBlockNetworkLoads(true);
         workers.setAllowFileAccess(false);
