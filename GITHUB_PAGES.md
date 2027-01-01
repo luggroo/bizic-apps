@@ -53,6 +53,12 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory production
 
 浏览器检查会验证普通英文、汉字、土家语拼音和 IPA 的实际字形字体（`scripts/test-unified-typography.cjs`）。CI 安装 Noto Serif CJK；正式站点优先使用访问者设备已有的宋体，不下载新的中文字体。
 
+## 网站统计
+
+Pages 先用原始站点验证功能，再把站点复制到 `build/pages/`，在副本中添加中英文统计选项并拦截外部请求进行测试。正式部署上传这个副本。PR 和未勾选部署的手动构建上传原始站点。预览时不会发起 Google Analytics 请求。
+
+访客在页底选「允许」后才加载统计脚本，可随时在同一位置关闭。部署后用浏览器检查同意前没有 Google 请求，允许后从词典切到语料，核对 GA4 实时报告，并在拒绝后复查刷新页面不加载标签。详见[统计口径与回退](tools/pages/README.md)。不要在共享模板或 Android 读本中添加标签。
+
 ## 正式发布
 
 1. 核对 `main` 的提交和 [dictionary.lock.json](dictionary.lock.json)。合并或推送到 `main` 后，查看 [Actions](https://github.com/luggroo/bizic-apps/actions/workflows/pages.yml) 对应的自动运行；必须先通过构建、数据完整性、网站检索、浏览器及生产路径检查，再确认 `deploy` 作业成功。正式部署仅限 Apps 仓库、`main`、`www.tujia.biz`，并在部署前核对构建提交仍是最新 `main`。如遇更新的提交，旧构建停止发布，由新提交的自动运行负责部署。需要重试当前 `main` 时，也可手动勾选 `deploy`。

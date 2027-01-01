@@ -30,6 +30,7 @@ NETWORK_PERMISSIONS = {
 
 
 def verify_channel_manifest(apk, aapt, online, keyboard_only, typing_only):
+    subprocess.run([sys.executable, ROOT.parent / 'tools/pages/check_isolation.py', apk], check=True)
     manifest = subprocess.run([str(aapt), "dump", "permissions", str(apk)],
                               check=True, capture_output=True, text=True).stdout
     if not manifest.startswith("package: "):
