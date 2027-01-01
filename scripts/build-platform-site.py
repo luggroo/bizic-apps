@@ -82,7 +82,11 @@ def finish(root):
     keyboard = root / 'keyboard'
     engine = keyboard / 'engine-data.js'
     frame = keyboard / 'index.html'
-    frame.write_text(re.sub(r'data-bytes="[0-9]+"', f'data-bytes="{engine.stat().st_size}"', frame.read_text()))
+    html = re.sub(r'data-bytes="[0-9]+"', f'data-bytes="{engine.stat().st_size}"', frame.read_text())
+    engine_version = hashlib.sha256(engine.read_bytes()).hexdigest()[:16]
+    html = re.sub(r'data-src="engine-data\.js(?:\?[^"]*)?"',
+                  f'data-src="engine-data.js?v={engine_version}"', html)
+    frame.write_text(html)
     page = root / 'index.html'
     def version(match):
         name = match.group(2)

@@ -161,7 +161,9 @@
         "keyboard/tools/web-demo/*",
         "scripts/build-platform-wasm.sh",
         ".github/workflows/update-offline-demo.yml",
-        ".github/workflows/keyboard-feature-test.yml"
+        ".github/workflows/keyboard-feature-test.yml",
+        "scripts/web_engine.py",
+        "web-engine/*"
       ],
       "docs": [
         "docs/website-keyboard.md",

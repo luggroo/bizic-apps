@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from filter_app_dictionary import filter_dictionary
+from web_engine import replace_wasm
 
 REPO = Path(__file__).resolve().parents[1]
 SITE = REPO / 'site'
@@ -47,7 +48,14 @@ def prepare_data(root, font_archive=None, offline=False):
     for archive in root.rglob('*.gz'):
         if offline and archive.name not in ('data.json.gz', 'dictionary.json.gz'):
             continue
-        archive.with_suffix('').write_bytes(gzip.decompress(archive.read_bytes()))
+        original = gzip.decompress(archive.read_bytes())
+        if archive.relative_to(root).as_posix() == 'keyboard/engine-data.js.gz':
+            # Replace code only, keeping every locked linguistic field byte-for-byte.
+            assembled = replace_wasm(original, (REPO / 'web-engine/core.wasm').read_bytes())
+            if assembled != original:
+                archive.write_bytes(gzip.compress(assembled, compresslevel=9, mtime=0))
+            original = assembled
+        archive.with_suffix('').write_bytes(original)
     filter_dictionary(root)
     font_args = ['--archive', str(font_archive.resolve())] if font_archive else []
     run(sys.executable, SCRIPTS / 'prepare-webfonts.py', root, *font_args)

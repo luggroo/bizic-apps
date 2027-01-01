@@ -79,8 +79,8 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def load_engine():
-    text = gzip.decompress((SITE / 'keyboard/engine-data.js.gz').read_bytes()).decode()
+def load_engine(site):
+    text = gzip.decompress((site / 'keyboard/engine-data.js.gz').read_bytes()).decode()
     prefix = 'globalThis.tujiaCoreData='
     if not text.startswith(prefix) or not text.rstrip().endswith(';'):
         raise ValueError('Invalid website keyboard engine bundle')
@@ -95,7 +95,9 @@ def main():
     parser.add_argument('--reader', type=Path, help='Directory containing the built archive and SHA-256 pin')
     args = parser.parse_args()
     keyboard = args.keyboard.resolve()
-    engine = load_engine()
+    engine = load_engine(args.site)
+    if base64.b64decode(engine['wasm'], validate=True) != (ROOT / 'web-engine/core.wasm').read_bytes():
+        raise ValueError('Staged website does not contain the Apps browser engine')
     assets = keyboard / 'shared/bundle/Assets'
     hosts = (keyboard / 'app/src/main/assets/verb-hosts.tsv').read_text()
     glosses = (assets / 'gloss-pinyin.tsv').read_text()
