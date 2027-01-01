@@ -1,0 +1,36 @@
+name: Check public Android mirror status and mobile downloads
+on:
+  push:
+    branches: [qa/android-mirror-050-progress]
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: keyboard/tools
+          persist-credentials: false
+      - name: Test public download endpoints without credentials
+        run: |
+          PYTHONPATH=keyboard/tools python3 - <<'PY'
+          from apk_release_names import apk_names
+          import requests
+          from concurrent.futures import ThreadPoolExecutor
+          import re
+          for tag in ('v0.4.13','v0.5.0'):
+              url=f'https://gitee.com/api/v5/repos/luggroo/bizic-dictionary/releases/tags/{tag}'
+              try:
+                  r=requests.get(url,timeout=18)
+                  print(tag,'metadata',r.status_code,flush=True)
+                  if r.ok:
+                      release=r.json()
+                      print(tag,'release',release['id'],'created',release.get('created_at'), 'attachments',[(x.get('name'),x.get('size')) for x in release.get('assets',[])][:14],flush=True)
+                  item=apk_names(tag[1:])[f'bizic-cipu-{tag[1:]}-keyboard-typing-online.apk']
+                  url=f'https://gitee.com/luggroo/bizic-dictionary/releases/download/{tag}/{item}'
+                  with requests.get(url,headers={'Range':'bytes=0-3'},stream=True,timeout=(16,25)) as response:
+                      print(tag,'download',response.status_code,response.headers.get('Content-Range'),next(response.iter_content(4),b'')==b'PK\x03\x04')
+              except Exception as e:print(tag,type(e).__name__,flush=True)
+          PY
