@@ -650,22 +650,28 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
     private void verifyEditorSelection(int start, int end, int revision, boolean retry) {
         InputConnection editor = getCurrentInputConnection();
         long actual = editor == null ? -1 : extractedCursor(editor);
-        if (actual == -1 && retry && editor != null && surface != null) {
-            // Never clear an owned draft on the first transient extraction failure
-            // after a stale callback. Retry once on the same active input and revision.
+        boolean unavailable = actual == -1;
+        if (!unavailable) {
+            start = (int) (actual >>> 32);
+            end = (int) actual;
+            if (start == selStart && end == selEnd) {
+                if (draft.isEmpty()) return;
+                CharSequence before = editor.getTextBeforeCursor(draft.length(), 0);
+                if (TextUtils.equals(draft, before)) return;
+                unavailable = before == null;
+            }
+        }
+        if (unavailable && retry && editor != null && surface != null) {
+            // A restart invalidates the old connection before onStartInput arrives.
+            // An immediate repost can read the same dead connection twice, losing
+            // the owned draft before the new connection can verify its suffix.
             final int reportedStart = start, reportedEnd = end;
-            surface.post(() -> {
+            surface.postDelayed(() -> {
                 if (selectionRevision == revision && inputViewActive
                         && editor == getCurrentInputConnection())
                     verifyEditorSelection(reportedStart, reportedEnd, revision, false);
-            });
+            }, 100);
             return;
-        }
-        if (actual != -1) {
-            start = (int) (actual >>> 32);
-            end = (int) actual;
-            if (start == selStart && end == selEnd && (draft.isEmpty()
-                    || TextUtils.equals(draft, editor.getTextBeforeCursor(draft.length(), 0)))) return;
         }
         acceptEditorSelection(start, end);
     }
