@@ -20,10 +20,10 @@ jobs:
     if: >-
       github.repository_id == '1469852107' && github.ref == 'refs/heads/main' &&
       github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
-      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'from luggroo/release/finish-050'))
+      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'from luggroo/release/downloads-050'))
     runs-on: ubuntu-24.04
     environment: android-release
-    timeout-minutes: 20
+    timeout-minutes: 36
     permissions:
       contents: write
       actions: read
@@ -129,38 +129,90 @@ jobs:
                   return hashlib.file_digest(f, 'sha256').hexdigest()
           (root/'SHA256SUMS').write_text(''.join(f'{digest(n)}  {n}\\n' for n in sorted(labels)))
           labels['SHA256SUMS']='SHA256SUMS'
-          notes=f"""Android {version} · 版本代码 30
+          import time
+          base=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/"
+          def link(edition,kind,online,title):
+              file=f'bizic-cipu-{version}-{edition}-{kind}'+('-online' if online else '')+'.apk'
+              assert file in labels
+              return f'[{title}]({base}{file})'
+          notes=f"""## 推荐下载 · 联网打字版
 
-          本版优化了键盘冷启动、候选查找和内存使用，保留打字、手写、模糊音、用户词和学堂读本功能。Android 系统字号达到 140% 时，历史比较详情会自动使用表格。请下载与原来相同的版本直接覆盖安装。
+          两款都不含手写，已内置词库，断网也能打字。联网时会自动更新词库和配套资料。
 
-          联网版已内置词库，安装后可直接离线使用。从内置词库第一次更新时需下载完整资料包，此后可用匹配的增量包。离线版不会联网检查更新。
+          **{link('academy','typing',True,'下载毕兹词谱及输入法 APK')}**
 
-          APK 可直接安装，ZIP 内是同一份中文文件名安装包。SHA256SUMS 可校验文件。
-          [代码](https://github.com/{os.environ['GITHUB_REPOSITORY']}/commit/{sha}) · [Android 初测](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['QA_RUN']}) · [签名与升级记录](https://github.com/luggroo/bizic-apps/actions/runs/53096069555) · [完整验收记录](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']})"""
+          可查词、读例句、学语法，也能在其他应用里打土家语。
+
+          **{link('keyboard','typing',True,'下载土家语输入法 APK')}**
+
+          只安装键盘，不含词典和学堂读本。
+
+          ## 全部版本
+
+          | 应用 | 词库更新 | 仅打字 | 打字＋手写 |
+          | --- | --- | --- | --- |
+          | 词谱及输入法 | 联网自动更新 | {link('academy','typing',True,'下载 APK')} | {link('academy','handwriting',True,'下载 APK')} |
+          | 纯输入法 | 联网自动更新 | {link('keyboard','typing',True,'下载 APK')} | {link('keyboard','handwriting',True,'下载 APK')} |
+          | 词谱及输入法 | 离线 | {link('academy','typing',False,'下载 APK')} | {link('academy','handwriting',False,'下载 APK')} |
+          | 纯输入法 | 离线 | {link('keyboard','typing',False,'下载 APK')} | {link('keyboard','handwriting',False,'下载 APK')} |
+
+          升级时，请选择与原安装包相同的版本直接覆盖安装。联网版从内置词库首次更新时需下载完整资料包，此后可使用匹配的增量包。离线版不会联网检查更新。
+
+          ## 0.5.0 更新内容
+
+          - 降低键盘内存占用，优化候选查找，修复冷启动后偶尔不显示候选的问题。
+          - 修复输入框重启时偶尔漏掉标点的问题。
+          - Android 系统字号达到 140% 时，历史比较详情自动切换为表格。
+
+          Android 版本代码 30。下方 ZIP 内是同一份中文文件名安装包。可用 [SHA256SUMS]({base}SHA256SUMS) 校验文件。
+
+          [代码](https://github.com/luggroo/bizic-apps/commit/{sha}) · [验收记录](https://github.com/luggroo/bizic-apps/actions/runs/{os.environ['GITHUB_RUN_ID']}) · [签名与升级记录](https://github.com/luggroo/bizic-apps/actions/runs/53096069555)"""
+          endpoint='releases/506177148'
           def current():
-              return next((r for r in api('releases?per_page=100') if r['tag_name']==tag),None)
+              r=api(endpoint)
+              assert r['tag_name']==tag and r['name']=='毕兹词谱及输入法 0.5.0'
+              return r
+          def patch(**fields):
+              path='repos/'+os.environ['GITHUB_REPOSITORY']+'/'+endpoint
+              return json.loads(subprocess.check_output(['gh','api',path,'--method','PATCH','--input','-'],text=True,input=json.dumps(fields)))
+          def read_body(release):
+              return release['body'].replace('\r\n','\n').strip()
           r=current()
-          if r is None:
+          if r['draft']:
               assert api('releases/latest')['tag_name']=='v'+os.environ['PREVIOUS_VERSION']
               assert not api('git/matching-refs/tags/'+tag)
-              gh('release','create',tag,'--draft','--target',sha,'--title','毕兹词谱及输入法 '+version,'--notes',notes)
-              r=current()
-          assert r and r['target_commitish']==sha and r['body'].strip().replace('\\r\\n','\\n')==notes
-          def verify(release, upload=False):
+              if r['target_commitish']=='85392db4d17980a9bd40ef9db75e63f1567563cc':
+                  assert not r['assets'] and hashlib.sha256(read_body(r).encode()).hexdigest()=='0450d2e78759c46d8f2616a1e113b9231c303a5c954f464dfa879af11c3bffae'
+                  r=patch(body=notes,target_commitish=sha)
+          assert r['target_commitish']==sha and read_body(r)==notes, (r['id'],r['target_commitish'])
+          def verify(release, partial=False):
               seen={a['name']:a for a in release['assets']}
               assert set(seen)<=set(labels)
               for name,label in labels.items():
-                  if upload and name not in seen:
-                      gh('release','upload',tag,str(root/name)+'#'+label)
-                  else:
-                      a=seen[name]
-                      assert a['state']=='uploaded' and a['digest']=='sha256:'+digest(name) and a['label']==label, name
-                      print(name,a['size'],a['digest'],flush=True)
+                  if partial and name not in seen: continue
+                  a=seen[name]
+                  assert a['state']=='uploaded' and a['digest']=='sha256:'+digest(name) and a['label']==label, (name,a['state'],a['label'],a['digest'])
+                  assert a['browser_download_url']==base+name or release['draft'], name
+                  print(name,a['size'],a['digest'],flush=True)
+              return seen
           if r['draft']:
-              verify(r, True)
-              verify(current())
-              gh('release','edit',tag,'--draft=false','--latest')
-          verify(api('releases/tags/'+tag))
+              present=verify(r,True)
+              remaining=[str(root/n)+'#'+label for n,label in labels.items() if n not in present]
+              if remaining: gh('release','upload',tag,*remaining)
+              for _ in range(24):
+                  r=current()
+                  if len(r['assets'])==len(labels) and all(a.get('digest') for a in r['assets']): break
+                  time.sleep(5)
+              verify(r)
+              assert read_body(r)==notes and r['draft'] and r['target_commitish']==sha
+              r=patch(draft=False,make_latest='true',target_commitish=sha)
+              print('Published',r['html_url'],r['published_at'],flush=True)
+          for _ in range(24):
+              if api('releases/latest')['tag_name']==tag: break
+              time.sleep(5)
+          live=api('releases/tags/'+tag)
+          verify(live)
+          assert not live['draft'] and read_body(live)==notes
           assert api('releases/latest')['tag_name']==tag
           assert api('commits/'+tag)['sha']==sha
           PY
