@@ -4,12 +4,15 @@ on:
     branches: [qa/android-hybrid-mmap-20261231]
 permissions:
   contents: read
+  actions: read
 jobs:
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
       - uses: ./.github/actions/dictionary
       - uses: actions/setup-node@v4
         with:
@@ -28,16 +31,36 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Build untouched control and preserve its exact inputs
-        working-directory: keyboard
+      - name: Wait for control artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p build
-          ./gradlew --no-daemon :app:assembleHandwritingDebug
-          cp app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk build/control.apk
-          unzip -jo build/control.apk 'assets/*.tsv' -d build/control-assets
-          sha256sum build/control.apk
-      - uses: actions/upload-artifact@v4
+          for i in {1..45}; do
+            status=$(gh run view 53067980468 --json status --jq .status)
+            if [[ "$status" == completed ]]; then break; fi
+            sleep 10
+          done
+      - uses: actions/download-artifact@v4
         with:
           name: hybrid-control
-          path: keyboard/build/control.apk
-          retention-days: 7
+          path: keyboard/build/
+          run-id: 53067980468
+          github-token: ${{ github.token }}
+      - name: Matched builds
+        working-directory: keyboard
+        run: bash qa/hybrid-build.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: bash keyboard/qa/hybrid-run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-matched-evidence
+          path: keyboard/build/device-qa/
+          retention-days: 14
+          if-no-files-found: warn

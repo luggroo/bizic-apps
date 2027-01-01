@@ -36,8 +36,14 @@ public:
              const std::vector<std::u32string>& units, const std::vector<std::u32string>& variants,
              std::vector<std::u32string> aliases) {
         if (canonical.empty()) return;
+#ifdef BIZIC_INDEX_BUILDER
+        // The image only encodes the entry ID. Mapped lookup reconstructs
+        // all other fields from EntryTable on demand.
+        Word word{id, frequency, {}, {}, {}, std::move(aliases)};
+#else
         Word word{id, frequency, canonical, units, variants, std::move(aliases)};
         if (word.units.empty()) for (auto c : canonical) word.units.emplace_back(1, c);
+#endif
         const size_t index = words.size();
         auto addFirst = [&](char32_t c) {
             auto& ids = starts[c];
@@ -57,6 +63,9 @@ public:
             addRegional(alias.front());
             longest = std::max(longest, alias.size());
         }
+#ifdef BIZIC_INDEX_BUILDER
+        decltype(word.aliases)().swap(word.aliases);
+#endif
         words.push_back(std::move(word));
     }
 

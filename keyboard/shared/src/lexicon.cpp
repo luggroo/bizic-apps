@@ -19,9 +19,6 @@ namespace {
 
 using WordIds = std::vector<size_t>;
 #ifdef BIZIC_PACKED
-#ifndef BIZIC_EXPERIMENT
-#error "Packed dictionaries require the experimental session"
-#endif
 using WordIndex = packed::Index;
 using KeySet = packed::KeySet;
 template<class T> using RefMap = packed::RefMap<T>;
@@ -834,6 +831,11 @@ struct OptionalIndex {
     size_t idLimit = 0;
 #endif
     WordIndex exact, prefixes;
+#ifdef BIZIC_INDEX_BUILDER
+    // Only the standalone converter defers prefix construction. Its source
+    // object is serialized immediately and never served to the keyboard.
+    std::vector<uint32_t> completions;
+#endif
 #if (defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)) && !defined(BIZIC_PACKED)
     // Removing a tone/optional letter can change the previous syllable's
     // bucket, so slicing normalized full keys would miss matches here.
@@ -856,7 +858,7 @@ struct OptionalIndex {
         if (pattern.empty()) return;
         const size_t key = forms.size();
         auto& existing = exact[bucketKey(pattern)];
-#ifdef BIZIC_EXPERIMENT
+#if defined(BIZIC_EXPERIMENT) || defined(BIZIC_INDEX_BUILDER)
         // Each dictionary row supplies all its aliases before the next ID.
         // Check only the current row in this potentially very large bucket.
         for (auto i = existing.rbegin(); i != existing.rend() && forms[*i].id == id; ++i)
@@ -866,6 +868,9 @@ struct OptionalIndex {
 #endif
         existing.push_back(key);
         longest = std::max(longest, pattern.size() + static_cast<size_t>(std::count(pattern.begin(), pattern.end(), onsetFHu)));
+#ifdef BIZIC_INDEX_BUILDER
+        if (complete) completions.push_back(packed::narrow(key));
+#else
         if (complete) for (size_t end = 1; end < pattern.size(); ++end) {
 #if defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)
             auto code = bucketKey(std::u32string_view(pattern).substr(0, end));
@@ -881,6 +886,7 @@ struct OptionalIndex {
             addUnique(prefixes[bucketKey(std::u32string_view(pattern).substr(0, end))], key);
 #endif
         }
+#endif
         forms.push_back({std::move(pattern), id});
     }
 
@@ -1037,7 +1043,7 @@ struct Lexicon::Impl {
         {"","了","","le","box-lur","bor-lur","bo-lu","啵录","过了"}
     };
     std::unordered_set<std::string> verbIds;
-#ifdef BIZIC_EXPERIMENT
+#if defined(BIZIC_EXPERIMENT) || defined(BIZIC_PACKED)
     std::unordered_map<std::string, std::string> partsOfSpeech;
 #endif
     RefMap<WordIds> glossEntries;
@@ -1377,16 +1383,41 @@ struct Lexicon::Impl {
             Query query;
             query.read(keyed.first);
             for (size_t n = 1; n < query.scalars.size(); ++n) {
+#ifdef BIZIC_INDEX_BUILDER
+                if (query.slice(0, n).size() > 2) break;
+#endif
                 auto& ids = spellingPrefixes[query.slice(0, n)];
+#ifdef BIZIC_INDEX_BUILDER
+                ids.insert(ids.end(), keyed.second.begin(), keyed.second.end());
+#else
                 for (size_t id : keyed.second) addUnique(ids, id);
+#endif
             }
         }
         for (const auto& keyed : markedWords) {
             Query query;
             query.read(keyed.first);
             for (size_t n = 1; n < query.scalars.size(); ++n) {
+#ifdef BIZIC_INDEX_BUILDER
+                if (query.slice(0, n).size() > 2) break;
+#endif
                 auto& ids = markedPrefixes[query.slice(0, n)];
+#ifdef BIZIC_INDEX_BUILDER
+                ids.insert(ids.end(), keyed.second.begin(), keyed.second.end());
+#else
                 for (size_t id : keyed.second) addUnique(ids, id);
+#endif
+            }
+        }
+#endif
+#ifdef BIZIC_INDEX_BUILDER
+        for (auto map : {&spellingPrefixes, &markedPrefixes}) {
+            for (auto& pair : *map) {
+                auto& ids = pair.second;
+                std::unordered_set<size_t> seen;
+                ids.erase(std::remove_if(ids.begin(), ids.end(), [&](size_t id) {
+                    return !seen.insert(id).second;
+                }), ids.end());
             }
         }
 #endif

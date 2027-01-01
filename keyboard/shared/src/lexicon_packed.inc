@@ -52,7 +52,20 @@ void saveVariants(Writer& w, const OptionalIndex& idx) {
         row.symbols(f.pattern);
     });
     idx.exact.save(w);
+#ifdef BIZIC_INDEX_BUILDER
+    // Materialize one prefix family at a time in original form order.
+    WordIndex prefixes;
+    for (auto key : idx.completions) {
+        const auto& pattern = idx.forms[key].pattern;
+        for (size_t end = 1; end < pattern.size(); ++end) {
+            auto& ids = prefixes[idx.bucketKey(std::u32string_view(pattern).substr(0, end))];
+            if (ids.empty() || ids.back() != key) ids.push_back(key);
+        }
+    }
+    prefixes.save(w);
+#else
     idx.prefixes.save(w);
+#endif
 }
 void loadVariants(Reader& r, OptionalIndex& idx, size_t count) {
     idx.encoded.read(r);
@@ -213,6 +226,7 @@ std::string Lexicon::Impl::pack() const {
         for (auto pos : sense.joinedRanges) w.number(pos);
     });
     Writer result;
+    result.data.reserve(packed::magic.size() + pool.bytes.data.size() + w.data.size() + 16);
     result.data.append(packed::magic);
     result.block(pool.bytes.data);
     result.block(w.data);
