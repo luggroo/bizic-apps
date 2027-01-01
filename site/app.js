@@ -777,8 +777,9 @@ function mobileAppView(){
   const title=edition==='academy'?'毕兹词谱（词典+输入法）':releaseName;
   const rows=inputs.map(([kind,label])=>{
    const apk='bizic-cipu-'+version+'-'+edition+'-'+kind+'-online.apk';
-   const mirror=encodeURIComponent(releaseName+'-'+version+'-'+label+'.apk');
-   return `<p><strong>${label}</strong> · <a href="https://gitee.com/luggroo/bizic-dictionary/releases/download/${tag}/${mirror}">中国内地下载（Gitee）</a> · <a href="https://github.com/luggroo/bizic-apps/releases/download/${tag}/${apk}">全球下载（GitHub）</a></p>`;
+   const mirrorVersion=edition==='keyboard'&&kind==='typing'?version:'0.4.13';
+   const mirror=encodeURIComponent(releaseName+'-'+mirrorVersion+'-'+label+'.apk');
+   return `<p><strong>${label}</strong> · <a href="https://gitee.com/luggroo/bizic-dictionary/releases/download/v${mirrorVersion}/${mirror}">中国内地下载（Gitee）</a> <span>v${mirrorVersion}</span> · <a href="https://github.com/luggroo/bizic-apps/releases/download/${tag}/${apk}">全球下载（GitHub）</a></p>`;
   }).join('');
   return `<section class="card"><h2>${title}</h2><p>${description}</p>${rows}</section>`;
  }).join('');
