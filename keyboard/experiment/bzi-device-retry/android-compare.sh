@@ -2,8 +2,6 @@ set -euo pipefail
 channel=${1:?}
 pkg=biz.tujia.ime
 if [[ "$channel" == online ]]; then pkg=biz.tujia.ime.online.academy.typing; fi
-component="$pkg/.TujiaIme"
-if [[ "$channel" == online ]]; then component="$pkg/biz.tujia.ime.TujiaIme"; fi
 fixture=biz.tujia.ime.perf/.PerformanceTest
 out=build/bzi-device
 mkdir -p "$out"
@@ -23,6 +21,24 @@ adb shell wm size >> "$out/device.txt"
 adb shell wm density >> "$out/device.txt"
 adb shell settings get system font_scale >> "$out/device.txt"
 failed=0
+# Android's package/IME registry can lag after an otherwise successful install.
+# Resolve the ID actually registered by the system, not a guessed spelling.
+register_ime() {
+  local log=$1 ids attempt
+  for attempt in $(seq 1 30); do
+    ids=$(adb shell ime list -a -s | tr -d '\r')
+    component=$(printf '%s\n' "$ids" | awk -v p="$pkg/" 'index($0,p)==1{print $1;exit}')
+    if [[ -n "$component" ]]; then
+      printf '%s\n' "$component" | tee -a "$log/ime-registration.txt"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "IME registration timeout for $pkg" >&2
+  adb shell pm path "$pkg" || true
+  printf '%s\n' "$ids" | tee -a "$log/ime-registration.txt"
+  return 1
+}
 # All variants per channel run on a single emulator, with a clean installation.
 for mode in baseline compact extract; do
   d="build/experiments/bzi-$channel-$mode"
@@ -32,13 +48,13 @@ for mode in baseline compact extract; do
   adb shell ime set "$base" >/dev/null
   adb uninstall "$pkg" >/dev/null 2>&1 || true
   adb install "$d/signed.apk" | tee "$log/install.txt"
-  adb shell ime list -a -s | tr -d "\r" | grep -Fx "$component"
+  register_ime "$log"
   adb shell ime enable "$component"
   adb logcat -c
   # Round zero necessarily exercises a fresh install with no pre-existing index;
   # following process cold/warm rounds exercise the persisted index.
   set +e
-  adb shell am instrument -w -r -e baseline "$base" -e cold 5 -e warm 8 \
+  adb shell am instrument -w -r -e baseline "$base" -e component "$component" -e cold 5 -e warm 8 \
     -e keys 32 -e fresh true -e profile full "$fixture" | tee "$log/guest.log"
   code=${PIPESTATUS[0]}
   set -e
@@ -47,6 +63,7 @@ for mode in baseline compact extract; do
   adb shell dumpsys meminfo "$pkg" > "$log/meminfo.txt" || true
   adb logcat -d -b crash > "$log/crash.log" || true
   cat "$log/summary.txt" "$log/lexicon.log"
+  grep -A8 "INSTRUMENTATION_RESULT: failure=" "$log/guest.log" || true
   if [[ "$code" != 0 ]] || ! grep -q 'INSTRUMENTATION_RESULT: outcome=PASS' "$log/guest.log"; then
     failed=1
   fi
@@ -75,17 +92,18 @@ for mode in baseline compact extract; do
   fi
   adb logcat -d -v threadtime -s BizicLexiconBench:I TujiaIME:E > "$log/setup-lexicon.log" || true
   adb shell am force-stop "$pkg"
-  adb shell ime list -a -s | tr -d "\r" | grep -Fx "$component"
+  register_ime "$log"
   adb shell ime enable "$component"
   adb logcat -c
   set +e
-  adb shell am instrument -w -r -e baseline "$base" -e cold 1 -e warm 1 \
+  adb shell am instrument -w -r -e baseline "$base" -e component "$component" -e cold 1 -e warm 1 \
     -e profile startup "$fixture" | tee "$log/normal-setup-guest.log"
   code=${PIPESTATUS[0]}
   set -e
   python3 qa/summarize-performance.py "$log/normal-setup-guest.log" > "$log/normal-setup-summary.txt"
   adb logcat -d -v threadtime -s BizicLexiconBench:I TujiaIME:E > "$log/normal-setup-lexicon.log" || true
   cat "$log/setup-start.txt" "$log/setup-lexicon.log" "$log/normal-setup-summary.txt" "$log/normal-setup-lexicon.log"
+  grep -A8 "INSTRUMENTATION_RESULT: failure=" "$log/normal-setup-guest.log" || true
   if [[ "$code" != 0 ]] || ! grep -q 'INSTRUMENTATION_RESULT: outcome=PASS' "$log/normal-setup-guest.log"; then
     failed=1
   fi

@@ -16,7 +16,12 @@ assert s.count(orig)==1
 s=s.replace(orig,new)
 if sys.argv[1]=='online':
     s=s.replace('private static final String PKG = "biz.tujia.ime";','private static final String PKG = "biz.tujia.ime.online.academy.typing";')
-    s=s.replace('biz.tujia.ime/.TujiaIme','biz.tujia.ime.online.academy.typing/biz.tujia.ime.TujiaIme')
+# Use the exact registered component passed by the host for both channels.
+s=s.replace('private String baseline;', 'private String baseline, targetIme;')
+s=s.replace('baseline = args.getString("baseline");', 'baseline = args.getString("baseline");\n        targetIme = args.getString("component");')
+assert s.count('shell("ime set biz.tujia.ime/.TujiaIme")')==3
+s=s.replace('shell("ime set biz.tujia.ime/.TujiaIme")', 'shell("ime set " + targetIme)')
+s=s.replace('if (baseline == null || !baseline.matches', 'if (targetIme == null || !targetIme.startsWith(PKG + "/") || !targetIme.matches("[A-Za-z0-9_./]+")) throw new IllegalArgumentException("Invalid measured IME component");\n            if (baseline == null || !baseline.matches')
 # Sample PSS after each cold ready event, outside the timing interval.
 old='''        metric("cold_lexical", i, System.nanoTime() - start);
         clearKnownDraft();'''
