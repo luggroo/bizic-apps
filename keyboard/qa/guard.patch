@@ -1,0 +1,30 @@
+--- a/keyboard/app/src/main/java/biz/tujia/ime/TujiaIme.java
++++ b/keyboard/app/src/main/java/biz/tujia/ime/TujiaIme.java
+@@ -2537,9 +2537,25 @@
+         char last = text.charAt(text.length() - 1);
+         boolean addSpace = Punctuation.spaced(last) && Punctuation.needsSpace(editor.getTextAfterCursor(1, 0));
+         String output = addSpace ? text + " " : text;
+-        // Only replace a trailing space inserted by this keyboard at the same caret.
+-        // replaceTypedText also checks the live cursor and actual text before writing.
++        // A host can replace its text before delivering the new selection callback.
++        // The remembered space marker is then stale: reject the merge before doing
++        // any replacement rather than silently dropping the new punctuation.
+         boolean combine = atPunctuationSpace() && Punctuation.closes(text.charAt(0));
++        if (combine) {
++            long actual = extractedCursor(editor);
++            if (actual != -1 && ((int) (actual >>> 32) != selStart || (int) actual != selEnd)) {
++                selStart = (int) (actual >>> 32);
++                selEnd = (int) actual;
++                expectedSelections.clear();
++                selectionRevision++;
++                combine = false;
++            } else if (!TextUtils.equals(" ", editor.getTextBeforeCursor(1, 0))) {
++                combine = false;
++            }
++            if (!combine) punctuationSpaceAt = -1;
++        }
++        // The replacement still verifies its own live anchor and suffix. Never
++        // fall back to another insertion after it may have modified the editor.
+         boolean accepted = combine ? replaceTypedText(editor, " ", output) : commit(output, false);
+         if (accepted) punctuationSpaceAt = addSpace ? selEnd : -1;
+         return accepted;
