@@ -94,14 +94,14 @@ async function run() {
     }
     await page.goto(origin+'/?q=private-input');
     const ui = page.locator('#site-statistics');
-    await ui.getByText('拒绝').click();
+    await ui.getByRole('button',{name:'拒绝',exact:true}).click();
     await page.goto(origin+'/?q=private-input',{referer:'https://www.google.com/search?q=private-referral'});
     assert.equal(requests.length,0);
     assert.equal(page.frames().length,1);
     await ui.locator('button').click();
-    await ui.getByText('允许').click();
-    await page.waitForFunction(()=>document.querySelector('iframe')?.contentWindow?.gtag);
-    const queue = ()=>page.evaluate(()=>document.querySelector('iframe').contentWindow.dataLayer.map(a=>Array.from(a)));
+    await ui.getByRole('button',{name:'允许',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('iframe[src="/statistics-frame.html"]')?.contentWindow?.gtag);
+    const queue = ()=>page.evaluate(()=>document.querySelector('iframe[src="/statistics-frame.html"]').contentWindow.dataLayer.map(a=>Array.from(a)));
     const events = async name=>(await queue()).filter(a=>a[0]==='event'&&a[1]===name).map(a=>a[2]);
     await page.evaluate(()=>{
       state.q='private-word';
@@ -147,7 +147,7 @@ async function run() {
     assert.deepEqual(requests,[['https://www.googletagmanager.com/gtag/js?id=G-Z6QPP69J5S',undefined]]);
     await page.evaluate(()=>document.documentElement.lang='en');
     await ui.locator('button').click();
-    await ui.getByText('Decline').click();
+    await ui.getByRole('button',{name:'Decline',exact:true}).click();
     assert.equal(await page.locator('iframe[src="/statistics-frame.html"]').count(),0);
     await page.reload();
     assert.equal(requests.length,1);
