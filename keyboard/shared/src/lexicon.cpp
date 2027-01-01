@@ -1049,8 +1049,15 @@ struct Lexicon::Impl {
     bool rankedPredictions = false;
     std::vector<uint64_t> predictionFrequency;
     std::unordered_map<std::string, std::vector<Following>> ngrams;
+#if defined(__ANDROID__) && !defined(BIZIC_PACKED)
+    Records<ChineseWord> chineseWords;
+    // The record table owns every written form. Build this view index only
+    // after the table stops growing (short std::strings can move with it).
+    std::unordered_set<std::string_view> chineseWritten;
+#else
     KeySet chineseWritten;
     Records<ChineseWord> chineseWords;
+#endif
     struct SyllableSense {
         std::string gloss, lexemeId, han;
         std::vector<int> joinedRanges;
@@ -1099,7 +1106,12 @@ struct Lexicon::Impl {
         const size_t fieldCount = hasPresentation ? 15 : hasRomanAliases ? 14 : hasUnits ? 13 : tones ? 12 : ranked ? 10 : 7;
         Fields fields{};
         std::unordered_map<std::string, size_t> hanSenseGroups;
+#if defined(__ANDROID__) && !defined(BIZIC_PACKED)
+        // The immutable TSV input outlives these temporary source-row views.
+        std::vector<std::pair<std::string_view, size_t>> mandarin;
+#else
         std::vector<std::pair<std::string, size_t>> mandarin;
+#endif
         ChinesePronunciations::LocalReadings southwestern;
         while (readLine(lines, line)) {
             readFields(line, fieldCount, fields);
@@ -1112,7 +1124,9 @@ struct Lexicon::Impl {
                 // Mandarin supplies most rows; only its written form, key and
                 // frequency enter the index. Do not allocate thirteen strings per row.
                 const size_t id = chineseWords.size();
+#if !defined(__ANDROID__) || defined(BIZIC_PACKED)
                 chineseWritten.emplace(fields[4]);
+#endif
                 maxWritten = std::max(maxWritten, countScalars(fields[4]));
                 const bool single = countScalars(fields[4]) == 1;
                 addChineseReading(std::string(fields[1]), id, single);
@@ -1261,6 +1275,12 @@ struct Lexicon::Impl {
             }
             entries.push_back(std::move(entry));
         }
+#if defined(__ANDROID__) && !defined(BIZIC_PACKED)
+        // No further ChineseWord insertions: all string addresses are stable.
+        for (const auto& word : chineseWords) chineseWritten.emplace(word.text);
+        // These group keys are only required while assigning lexical IDs.
+        decltype(hanSenseGroups)().swap(hanSenseGroups);
+#endif
         for (const auto& keyed : glossEntries) {
             Query gloss;
             gloss.read(keyed.first);
@@ -1271,8 +1291,16 @@ struct Lexicon::Impl {
             const auto& word = chineseWords[id];
             const auto gloss = glossEntries.find(word.text);
             if (gloss != glossEntries.end())
+#if defined(__ANDROID__) && !defined(BIZIC_PACKED)
+                chinesePronunciations.add(std::string(reading), gloss->first, word.frequency, southwestern);
+#else
                 chinesePronunciations.add(reading, gloss->first, word.frequency, southwestern);
+#endif
         }
+#if defined(__ANDROID__) && !defined(BIZIC_PACKED)
+        // No later stage uses the Mandarin source rows.
+        decltype(mandarin)().swap(mandarin);
+#endif
         if (!glossData.empty()) {
             std::string_view rows(glossData), row;
             if (!readLine(rows, row) || row != "han\tpinyin")
@@ -1296,6 +1324,10 @@ struct Lexicon::Impl {
                 chinesePronunciations.add(reading, gloss->first, 0, southwestern);
             }
         }
+#if defined(__ANDROID__) && !defined(BIZIC_PACKED)
+        // Local pronunciation aliases have been incorporated into the index.
+        decltype(southwestern)().swap(southwestern);
+#endif
         for (const auto& gloss : glossEntries) {
             if (std::none_of(gloss.second.begin(), gloss.second.end(), [&](size_t id) {
                     return verbIds.count(entries[id].id);
