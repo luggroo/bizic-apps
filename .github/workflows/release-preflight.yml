@@ -1,0 +1,23 @@
+name: Android release preflight
+on:
+  push:
+    branches: [qa/android-050-preflight-20261231]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Identify current release channels and validators
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git ls-files '.github/workflows/*' 'keyboard/qa/*upgrade*' 'keyboard/tools/*sign*' 'keyboard/tools/*release*'
+          git grep -nE '0[.]4[.]14|0[.]4[.]13' -- 'site/*.html' 'site/*.js' 'keyboard/app/build.gradle' '.github/workflows' | cut -c1-200 | head -50 || true
+          gh release list --limit 5
+          gh release view --json tagName,url,targetCommitish,assets --jq '[.tagName,.url,.targetCommitish,(.assets[]|[.name,.size,.digest])]'
+          if gh release view v0.5.0 >/dev/null 2>&1; then echo "v0.5.0 already exists";exit 1;fi
