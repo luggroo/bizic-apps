@@ -43,4 +43,42 @@ s=s.replace(orig,new)
 orig='        Rect g = await("g", true), a = await("a", true);\n        StringBuilder text = new StringBuilder();\n        for (int i = -2; i < keys; i++) {\n            tap(g);\n            tap(a);'
 new='        StringBuilder text = new StringBuilder();\n        for (int i = -2; i < keys; i++) {\n            tap(await("g", true));\n            tap(await("a", true));'
 assert s.count(orig)==1
-p.write_text(s.replace(orig,new))
+s=s.replace(orig,new)
+# IME switch can race with a force-stop on API 35. Discard the entire
+# unsuccessful attempt and restart from the system IME; do not include its
+# partial visible-time mark. A retried fresh install is explicitly labelled.
+original='    private void coldRound(int i) throws Exception {'
+replacement='''    private void coldRound(int i) throws Exception {
+        AssertionError last = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try { coldRoundAttempt(i, attempt); return; }
+            catch (AssertionError error) {
+                last = error;
+                dump("invalid_cold_attempt", i + "," + attempt + "," + error.getMessage());
+            }
+        }
+        throw last;
+    }
+
+    private void coldRoundAttempt(int i, int roundAttempt) throws Exception {'''
+assert s.count(original)==1
+s=s.replace(original,replacement)
+s=s.replace('        long start = System.nanoTime();\n        shell("ime set " + targetIme);',
+            '        shell("ime enable " + targetIme);\n        long start = System.nanoTime();\n        shell("ime set " + targetIme);')
+s=s.replace('SystemClock.uptimeMillis() + 90000', 'SystemClock.uptimeMillis() + 25000')
+original='''        metric(i==0 ? "first_cold_visible" : "cold_visible", i, System.nanoTime() - start);
+        showKnownWord(mode);
+        metric(i==0 ? "first_cold_lexical" : "cold_lexical", i, System.nanoTime() - start);
+        dump("cold_mem_" + i, shell("dumpsys meminfo " + PKG));
+        clearKnownDraft();'''
+replacement='''        long visibleNanos = System.nanoTime() - start;
+        showKnownWord(mode);
+        long lexicalNanos = System.nanoTime() - start;
+        String memory = shell("dumpsys meminfo " + PKG);
+        clearKnownDraft();
+        String prefix = i == 0 ? (roundAttempt == 0 ? "first_cold_" : "retry_first_cold_") : "cold_";
+        metric(prefix + "visible", i, visibleNanos);
+        metric(prefix + "lexical", i, lexicalNanos);
+        dump("cold_mem_" + i, memory);'''
+assert s.count(original)==1
+p.write_text(s.replace(original,replacement))
