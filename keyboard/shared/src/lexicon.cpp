@@ -779,7 +779,7 @@ std::string nasalBucket(std::u32string_view form) {
     return key;
 }
 
-#if defined(BIZIC_EXPERIMENT) && !defined(BIZIC_PACKED)
+#if (defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)) && !defined(BIZIC_PACKED)
 // TSV-only builds keep hot one- and two-byte prefixes. Longer plain
 // completions are ranges in the immutable dictionary's sorted key list.
 // Both consumers sort by score and ID after combining spelling routes.
@@ -834,7 +834,7 @@ struct OptionalIndex {
     size_t idLimit = 0;
 #endif
     WordIndex exact, prefixes;
-#if defined(BIZIC_EXPERIMENT) && !defined(BIZIC_PACKED)
+#if (defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)) && !defined(BIZIC_PACKED)
     // Removing a tone/optional letter can change the previous syllable's
     // bucket, so slicing normalized full keys would miss matches here.
     // The hash only narrows the range. Verify every hit against the full
@@ -867,7 +867,7 @@ struct OptionalIndex {
         existing.push_back(key);
         longest = std::max(longest, pattern.size() + static_cast<size_t>(std::count(pattern.begin(), pattern.end(), onsetFHu)));
         if (complete) for (size_t end = 1; end < pattern.size(); ++end) {
-#ifdef BIZIC_EXPERIMENT
+#if defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)
             auto code = bucketKey(std::u32string_view(pattern).substr(0, end));
 #ifndef BIZIC_PACKED
             if (code.size() > 2 && key <= UINT32_MAX && end <= UINT32_MAX) {
@@ -885,7 +885,7 @@ struct OptionalIndex {
     }
 
     void find(std::u32string_view input, WordIds& out, bool prefix = false) const {
-#if defined(BIZIC_EXPERIMENT) && !defined(BIZIC_PACKED)
+#if (defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)) && !defined(BIZIC_PACKED)
         const auto code = bucketKey(input);
         if (prefix && code.size() > 2) {
             const auto hash = prefixHash(code);
@@ -1006,7 +1006,7 @@ struct Lexicon::Impl {
 #endif
     EntryTable entries;
     HandwordIndex handwriting;
-#if defined(BIZIC_EXPERIMENT) && !defined(BIZIC_PACKED)
+#if (defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)) && !defined(BIZIC_PACKED)
     WordIndex spellings, shortKeys, hanWords, aliases, markedWords, markedSyllables;
     LiteralPrefixes spellingPrefixes, markedPrefixes;
 #else
@@ -1368,7 +1368,7 @@ struct Lexicon::Impl {
             if (!aligned.empty()) entry.lastSyllable = aligned.back().first;
         }
         for (auto& entry : entries) if (entry.lastSyllable.empty()) entry.lastSyllable = finalSyllable(entry);
-#if defined(BIZIC_EXPERIMENT) && !defined(BIZIC_PACKED)
+#if (defined(BIZIC_EXPERIMENT) || defined(BIZIC_ANDROID_COMPACT_PREFIXES)) && !defined(BIZIC_PACKED)
         spellingPrefixes.build(spellings);
         markedPrefixes.build(markedWords);
         for (auto index : {&nasalWords, &markedNasalWords, &yeTones}) index->finishPrefixes();

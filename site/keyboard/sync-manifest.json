@@ -3,7 +3,7 @@
   "keyboardFiles": {
     "shared/include/tujia_core.h": "a8266de599c992278d79dd296b0c0bd35c57ace2852e4cd7de6b3566024a3cc1",
     "shared/src/tujia_core.cpp": "22ed46f1698d12f433d1cd0046bea45920e8e2b003efc05a328ab62aa0fd84db",
-    "shared/src/lexicon.cpp": "211c8a7e132461bdeb39c5af361d0aa0cb4d388f28430e1433b65fef96f4cdd2",
+    "shared/src/lexicon.cpp": "6ebce0fb186ceaef47f9878e8136533fd68a988b1552984d176981dbc9fcd778",
     "shared/src/lexicon.hpp": "c894e980f0225329e1279a7c8211d47cea52a65d28f7582572cd608a629b6683",
     "shared/src/handwords.hpp": "953124f203aa83af750aeaa169c315d6d53ea5f2eedc177a07bc86e73cb3219e",
     "shared/src/packed_index.hpp": "527879036454631f6fc121abfaf5b7e98e8bf0b0cecad6177f913a360aba2de9",
