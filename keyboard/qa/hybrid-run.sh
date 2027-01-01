@@ -8,25 +8,8 @@ adb push build/bin/. "$dir/"
 adb push build/tsv "$dir/"
 adb push "$out/requests.tsv" "$dir/"
 adb shell "cd $dir && chmod 755 mapped control updated original"
-adb shell "cd $dir && cat >meter" <<'RUN'
-#!/system/bin/sh
-set -eu
-name=$1
-shift
-start=$(cat /proc/uptime)
-"$@" &
-pid=$!
-peak=0
-while [ -r /proc/$pid/status ]; do
-    rss=$(awk '/VmHWM:/{print $2}' /proc/$pid/status 2>/dev/null || :)
-    if [ -n "$rss" ] && [ "$rss" -gt "$peak" ]; then peak=$rss; fi
-    sleep .03
-done
-wait "$pid"
-echo "$name peak_kib=$peak before=$start after=$(cat /proc/uptime)"
-RUN
 native() {
-  adb shell "cd $dir && sh meter old ./original tsv old.idx tsv/handwriting-readings.tsv && sh meter new ./updated tsv new.idx tsv/handwriting-readings.tsv && sha256sum *.idx" | tee "$out/convert.txt"
+  adb shell "cd $dir && cat /proc/uptime && ./original tsv old.idx tsv/handwriting-readings.tsv && cat /proc/uptime && ./updated tsv new.idx tsv/handwriting-readings.tsv && cat /proc/uptime && sha256sum *.idx" | tee "$out/convert.txt"
   adb shell "cd $dir && cmp old.idx new.idx"
   for lane in control first new; do
     cmd="./mapped $lane.idx"

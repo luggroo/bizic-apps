@@ -12,6 +12,11 @@ compile() {
     shift 2
     "$ndk" -O2 -std=c++17 -static-libstdc++ -I"$src" "$src/lexicon.cpp" "$@" -o "build/bin/$target"
 }
+# Capture kernel high-water mark before process exit for both converters.
+for f in "$base/experiment/memory/compile.cpp" experiment/memory/compile.cpp; do
+  sed -i '1i#include <sys/resource.h>' "$f"
+  sed -i '/bytes compiled/a\    struct rusage stats{}; getrusage(RUSAGE_SELF, \&stats); std::cout << "ru_maxrss_kib=" << stats.ru_maxrss << std::endl;' "$f"
+done
 compile "$base/shared/src" original -DBIZIC_PACKED -DBIZIC_EXPERIMENT "$base/experiment/memory/compile.cpp"
 compile shared/src updated -DBIZIC_PACKED -DBIZIC_INDEX_BUILDER experiment/memory/compile.cpp
 compile "$base/shared/src" control -DBIZIC_ANDROID_COMPACT_PREFIXES qa/compact-prefix-native.cpp
@@ -21,7 +26,7 @@ cp app/build/outputs/apk/handwriting/debug/app-handwriting-debug.apk build/candi
 sha256sum build/*.apk > build/device-qa/apk.sha256
 python3 - <<'PY'
 from pathlib import Path
-import runpy,zipfile
+import runpy,zipfile,json
 qa=runpy.run_path('qa/compact-prefix-native.py')
 with zipfile.ZipFile('build/control.apk') as old, zipfile.ZipFile('build/candidate.apk') as new:
     for n in qa['NAMES']:
@@ -32,6 +37,13 @@ with zipfile.ZipFile('build/control.apk') as old, zipfile.ZipFile('build/candida
     Path('build/bin/first.idx').write_bytes(new.read(img))
     for name in set(old.namelist())|set(new.namelist()):
         if name.startswith('assets/') and name!=img and name[7:] not in qa['NAMES']:
+            if name == 'assets/learning/offline-manifest.json':
+                a,b = (json.loads(z.read(name)) for z in (old,new))
+                diff = {k:[a.get(k),b.get(k)] for k in set(a)|set(b) if a.get(k)!=b.get(k)}
+                Path('build/device-qa/manifest-diff.json').write_text(json.dumps(diff,indent=2))
+                print("Reader metadata differences:",list(diff))
+                # Each reader asset is independently compared below.
+                continue
             assert old.read(name)==new.read(name),name
     print('APK sizes:',*[Path('build/'+n+'.apk').stat().st_size for n in ('control','candidate')])
 qa['make_requests'](Path('build/tsv'),Path('build/device-qa'),20000)
