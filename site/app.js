@@ -769,7 +769,7 @@ window.addEventListener('pagehide',saveNavigationPosition);
 window.addEventListener('message',event=>{const frame=document.querySelector('.keyboard-frame');if(event.origin===location.origin && event.source===frame?.contentWindow && event.data?.type==='keyboard-height')frame.style.height=Math.max(360,Math.min(2600,Number(event.data.height)||0))+'px';});
 let keyboardConverterRoot, localizeKeyboardTools;
 function mobileAppView(){
- const version='0.4.13';
+ const version='0.5.0';
  const tag='v'+version;
  const editions=[['academy','毕兹词谱及输入法','适合想边查边学的人。内置词典、例句和参考语法，也包含土家语键盘。'],['keyboard','土家语输入法（无词典）','适合只想打字的人。安装并在系统中启用键盘后，就能在聊天或记事时输入土家语。']];
  const inputs=[['typing','打字'],['handwriting','打字加手写']];
@@ -777,13 +777,14 @@ function mobileAppView(){
   const title=edition==='academy'?'毕兹词谱（词典+输入法）':releaseName;
   const rows=inputs.map(([kind,label])=>{
    const apk='bizic-cipu-'+version+'-'+edition+'-'+kind+'-online.apk';
-   const mirror=encodeURIComponent(releaseName+'-'+version+'-'+label+'.apk');
-   return `<p><strong>${label}</strong> · <a href="https://gitee.com/luggroo/bizic-dictionary/releases/download/${tag}/${mirror}">中国内地下载（Gitee）</a> · <a href="https://github.com/luggroo/bizic-apps/releases/download/${tag}/${apk}">全球下载（GitHub）</a></p>`;
+   const mirrorVersion=edition==='keyboard'&&kind==='typing'?version:'0.4.13';
+   const mirror=encodeURIComponent(releaseName+'-'+mirrorVersion+'-'+label+'.apk');
+   return `<p><strong>${label}</strong> · <a href="https://gitee.com/luggroo/bizic-dictionary/releases/download/v${mirrorVersion}/${mirror}">中国内地下载（Gitee）</a> <span>v${mirrorVersion}</span> · <a href="https://github.com/luggroo/bizic-apps/releases/download/${tag}/${apk}">全球下载（GitHub）</a></p>`;
   }).join('');
   return `<section class="card"><h2>${title}</h2><p>${description}</p>${rows}</section>`;
  }).join('');
  return `${pageHeader('mobile')}<p class="sub">毕兹词谱及输入法是一款供土家语学习者和使用者查词、阅读和打字的安卓应用。你可以用土家语拼音输入，也可以输入汉语拼音，从候选词中选出对应的土家语。</p>
-  <p><strong>最新联网版</strong> · Android APK · v${version} · <span>更新日期</span> <time datetime="2026-12-12">2026-12-12</time></p>
+  <p><strong>最新联网版</strong> · Android APK · v${version} · <span>更新日期</span> <time datetime="2027-01-01">2027-01-01</time></p>
   <p>每款都有两种安装包。“打字加手写”还可以手写汉字来查找土家语候选词。选好一款后，从 Gitee 或 GitHub 任一地址下载即可。</p><div class="grid">${cards}</div>
   <h2>安装提示</h2><p>本应用尚未在中国内地备案。打开下载的 APK 后，部分手机会提示未查到备案信息，或提示应用未经该品牌应用市场审核。点按“授权本次安装”或“允许本次安装”继续。这个入口有时是提示正文里的蓝色文字，名称和位置因手机品牌、系统版本而异。</p>
   <div class="install-examples">
