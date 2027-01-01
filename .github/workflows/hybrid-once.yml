@@ -1,4 +1,4 @@
-name: Hybrid dictionary device experiment
+name: Hybrid signed-content conversion QA
 on:
   push:
     branches: [qa/android-hybrid-mmap-20261231]
@@ -31,24 +31,9 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Wait for control artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for i in {1..45}; do
-            status=$(gh run view 53067980468 --json status --jq .status)
-            if [[ "$status" == completed ]]; then break; fi
-            sleep 10
-          done
-      - uses: actions/download-artifact@v4
-        with:
-          name: hybrid-control
-          path: keyboard/build/
-          run-id: 53067980468
-          github-token: ${{ github.token }}
-      - name: Matched builds
+      - name: Build online QA APK and local fixtures
         working-directory: keyboard
-        run: bash qa/hybrid-build.sh
+        run: bash qa/online-build.sh
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -56,11 +41,11 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          script: bash keyboard/qa/hybrid-run.sh
+          script: bash keyboard/qa/online-run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hybrid-matched-evidence
-          path: keyboard/build/device-qa/
+          name: hybrid-update-evidence
+          path: keyboard/build/updates/
           retention-days: 14
           if-no-files-found: warn

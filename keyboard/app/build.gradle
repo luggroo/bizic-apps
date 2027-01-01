@@ -49,7 +49,8 @@ android {
         }
         externalNativeBuild {
             cmake {
-                arguments '-DANDROID_STL=c++_static', '-DBIZIC_ANDROID_MAPPED=ON'
+                arguments '-DANDROID_STL=c++_static', '-DBIZIC_ANDROID_MAPPED=ON',
+                        "-DBIZIC_DEVICE_CONVERTER=${autoUpdate ? 'ON' : 'OFF'}"
             }
         }
     }

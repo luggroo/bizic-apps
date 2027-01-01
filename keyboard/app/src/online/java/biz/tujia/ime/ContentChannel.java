@@ -17,6 +17,15 @@ final class ContentChannel {
             + (Handwriting.ENABLED ? "handwriting" : "typing");
     static File active(Context ctx) { return new File(ctx.getFilesDir(), "content-v1.zip"); }
     private static ContentAssets current;
+    // Pin the descriptor together with the ZipFile. Renaming or unlinking
+    // the next generation cannot change an already selected dictionary.
+    private static android.os.ParcelFileDescriptor selectedImage;
+    static synchronized android.content.res.AssetFileDescriptor lexicon(Context ctx) throws IOException {
+        assets(ctx);
+        if (selectedImage == null) return ctx.getAssets().openFd("lexicon.bzi");
+        return new android.content.res.AssetFileDescriptor(
+                android.os.ParcelFileDescriptor.dup(selectedImage.getFileDescriptor()), 0, selectedImage.getStatSize());
+    }
 
     static synchronized ContentAssets assets(Context ctx) {
         if (current != null) return current;
@@ -39,11 +48,20 @@ final class ContentChannel {
                 int revision;
                 try { revision = version(zip); }
                 catch (IOException invalid) { zip.close(); throw invalid; }
-                if (revision > BuildConfig.CONTENT_REVISION) return name -> {
-                    ZipEntry entry = zip.getEntry(name);
-                    if (entry == null) throw new FileNotFoundException(name);
-                    return zip.getInputStream(entry);
-                };
+                if (revision > BuildConfig.CONTENT_REVISION) {
+                    try {
+                        selectedImage = android.os.ParcelFileDescriptor.open(IndexInstaller.image(ctx, revision),
+                                android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+                    } catch (IOException missing) {
+                        zip.close();
+                        throw missing;
+                    }
+                    return name -> {
+                        ZipEntry entry = zip.getEntry(name);
+                        if (entry == null) throw new FileNotFoundException(name);
+                        return zip.getInputStream(entry);
+                    };
+                }
                 zip.close();
             } catch (IOException error) { Log.w("ContentUpdates", "Cannot open saved content", error); }
         }
