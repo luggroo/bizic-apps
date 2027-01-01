@@ -1,0 +1,83 @@
+name: Android IME staged native heap audit
+on:
+  push:
+    branches: [qa/android-heap-stages-20261231]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Prepare NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Build debug-only staged probes and driver
+        working-directory: keyboard
+        run: bash qa/build-audit.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-android-inputs
+          path: keyboard/build/audit/
+          retention-days: 1
+          if-no-files-found: error
+  android:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [first, second, third, profile]
+    env:
+      LANE: ${{ matrix.lane }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: diagnostic-android-inputs
+          path: keyboard/build/audit/
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: bash keyboard/qa/device-audit.sh
+      - name: Attribute sampled native heap stacks
+        if: always() && matrix.lane == 'profile'
+        continue-on-error: true
+        working-directory: keyboard
+        run: |
+          python3 -m venv "$RUNNER_TEMP/probes"
+          "$RUNNER_TEMP/probes/bin/pip" -q install perfetto
+          timeout 105s "$RUNNER_TEMP/probes/bin/python" qa/heap_report.py build/results/profile build/audit/libtujia_core.so
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-heap-${{ matrix.lane }}
+          path: keyboard/build/results/
+          retention-days: 7
+          if-no-files-found: warn
