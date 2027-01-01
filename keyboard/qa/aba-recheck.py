@@ -3,9 +3,13 @@ from pathlib import Path
 import os
 src=Path("qa/compact-prefix-ui.py").read_text()
 src=src[:src.index('    sequence=[("control"')] + '''
-    seqs={"orig-ab":"AB","orig-ba":"BA"}
-    options={"A":("control",args.control),"B":("candidate",args.candidate)}
+    seqs={"full1":"AB","full2":"BA","n1":"ABAB","n2":"BABA","f140":"AB","f200":"BA","index1":"AIAI","index2":"IBIB"}
+    options={"A":("control",args.control),"B":("candidate",args.candidate),"I":("index",args.control.with_name("index.apk"))}
     log(OUT/"boot-id.txt","shell","cat","/proc/sys/kernel/random/boot_id")
+    adb("logcat","-G","8M",check=False)
+    image={p.stem:p.read_text().split()[0]for p in args.control.parent.glob("*.sha256")}
+    assert len(image)==3 and len(set(image.values()))==1,image
+    save_json(OUT/"image.json",image)
     for seq,code in enumerate(seqs[lane],1):
         variant,apk=options[code]
         install(apk)
@@ -14,7 +18,7 @@ src=src[:src.index('    sequence=[("control"')] + '''
             case=run_case(variant,seq,2)
         if case["passed"]:valid.append(case)
         restore_ime();uninstall(PKG)
-    result={"lane":lane,"seq":seqs[lane],"font_scale":float(scale)}
+    result={"lane":lane,"seq":seqs[lane],"font_scale":float(scale),"index_sha":sha(options["I"][1])}
 ''' +src[src.index('except Exception as error:\n    infrastructure_error='):]
 src=src[:src.index('    if os.getenv("GITHUB_STEP_SUMMARY")')]+'''
 sys.exit(1 if infrastructure_error or len(valid)!=len(seqs[lane]) else 0)
@@ -32,4 +36,7 @@ change('    log(directory/"logcat.txt","logcat","-d","-v","threadtime")','''    
     log(directory/"font.txt","shell","settings","get","system","font_scale")
     if rc or "outcome=PASS" not in raw:
         log(directory/"logcat.txt","logcat","-d","-t","500","-v","threadtime")''')
+change('    start=time.monotonic()\n    with (directory/',"""    if lane.startswith("full"):cmd[-1:-1]=["-e","qaFull","true"]
+    start=time.monotonic()
+    with (directory/""")
 exec(compile(src,"SameEmulatorQA.py","exec"))

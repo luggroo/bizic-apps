@@ -1,4 +1,4 @@
-name: Android original APK alternating IME QA
+name: Android repeat alternating IME QA
 on:
   push:
     paths: ['keyboard/qa/aba-recheck.*', '.github/workflows/ime-recheck-qa.yml']
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [orig-ab, orig-ba]
+        lane: [n1, full1, full2]
     env:
       LANE: ${{ matrix.lane }}
     steps:
@@ -22,16 +22,11 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: diagnostic-android-inputs
+          pattern: aba-apk-*
+          merge-multiple: true
           github-token: ${{ github.token }}
-          run-id: 53077617601
-          path: keyboard/build/oldA/
-      - uses: actions/download-artifact@v4
-        with:
-          name: diagnostic-android-inputs
-          github-token: ${{ github.token }}
-          run-id: 53079393773
-          path: keyboard/build/oldE/
+          run-id: 53083843420
+          path: keyboard/build/alt/
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
