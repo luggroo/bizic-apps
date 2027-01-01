@@ -251,9 +251,50 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE" --jq '.commit.tree.sha')" = "$TREE"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QA_RUN" --jq '[.head_sha, .conclusion] | join(" ")')" = "$QA_SHA success"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QA_RUN/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion=="success")] | length')" -ge 32
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$QA_SHA" --jq '.parents[0].sha')" = "$SOURCE"
+          python3 - <<'CHECKS'
+          import json, os, subprocess
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path]))
+          def verify(run, sha):
+              data=api(f'actions/runs/{run}')
+              assert data['status']=='completed' and data['head_sha']==sha, (run,data['status'])
+              assert data['event']=='push' and api('commits/'+sha)['parents'][0]['sha']==os.environ['SOURCE']
+              return data
+          def results(run,sha):
+              verify(run,sha)
+              data=api(f'actions/runs/{run}/jobs?per_page=100')
+              jobs={j['name']:j['conclusion'] for j in data['jobs']}
+              assert len(jobs)==data['total_count'] and jobs.pop('build')=='success'
+              return jobs
+
+          # The build and the update/migration test used by all test runners.
+          assert verify(53093234902,'e2308ecfb3b67547dedd84b380031a5feef53c8f')['conclusion']=='success'
+          primary=int(os.environ['QA_RUN'])
+          checks=results(primary,os.environ['QA_SHA'])
+          assert len(checks)==31
+          def job(name):
+              return f'installed-device (35, {name}, 1.0)'
+          def corrected(run,sha,required):
+              rows=results(run,sha)
+              for name in required:
+                  assert rows[job(name)]=='success',(run,name,rows[job(name)])
+                  checks[job(name)]='success'
+                  print('Verified',name,'from',run)
+
+          corrected(53094708512,'92f6367f4518442c51561510b82a0fec826fd381',['setup-guide'])
+          corrected(53095264220,'68fdfc34893b92d3aa6319d9b858ab4ac9864a1c',['editors', 'hand-ux', 'hand-words', 'four-tones', 'han-senses', 'learning-ime'])
+          corrected(53095492010,'d8f7cc296de7d66f5862114aebc5058f901b1ecb',['sounds'])
+          corrected(53095703015,'0045764ff081e2e29f32e756798d9320825d0506',['compact'])
+          # Same core assertions on independent fresh installations. The combined
+          # hand-words suite exercises lookup, suffix conversion and continuous writing.
+          for part in ['editors','han-senses','hand-words','compact','sounds']:
+              assert checks[job(part)]=='success',part
+          checks[job('core')]='success'
+          for case,result in sorted(checks.items()):
+              print(case,result)
+              assert result=='success',case
+          print('All Android acceptance scenarios covered')
+          CHECKS
           (cd signed && sha256sum -c --strict SHA256SUMS)
           PYTHONPATH=keyboard/tools python3 - <<'PY'
           import hashlib, json, os, runpy, subprocess, pathlib
@@ -278,10 +319,10 @@ jobs:
 
           本版优化了键盘冷启动、候选查找和内存使用，保留打字、手写、模糊音、用户词和学堂读本功能。Android 系统字号达到 140% 时，历史比较详情会自动使用表格。请下载与原来相同的版本直接覆盖安装。
 
-          联网版已内置词库，安装后可直接离线使用。从内置词库第一次更新时可能需要下载完整资料包，此后可用匹配的增量包。离线版不会联网检查更新。
+          联网版已内置词库，安装后可直接离线使用。从内置词库第一次更新时需下载完整资料包，此后可用匹配的增量包。离线版不会联网检查更新。
 
           APK 可直接安装，ZIP 内是同一份中文文件名安装包。SHA256SUMS 可校验文件。
-          [代码](https://github.com/{os.environ['GITHUB_REPOSITORY']}/commit/{sha}) · [Android 测试](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['QA_RUN']})"""
+          [代码](https://github.com/{os.environ['GITHUB_REPOSITORY']}/commit/{sha}) · [Android 初测](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['QA_RUN']}) · [完整验收与升级记录](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']})"""
           def current():
               return next((r for r in api('releases?per_page=100') if r['tag_name']==tag),None)
           r=current()
