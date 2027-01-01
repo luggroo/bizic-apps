@@ -29,6 +29,7 @@
     {
       "id": "pages",
       "paths": [
+        "tools/pages/*",
         "tools/preview.py",
         "tools/check-production.py",
         "tools/test-preview.cjs",

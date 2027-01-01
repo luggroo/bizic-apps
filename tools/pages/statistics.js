@@ -23,8 +23,8 @@
       ? 'Allow Google Analytics cookies to help us understand which pages and tools people use?'
       : '是否允许使用 Google Analytics Cookie，帮助我们了解哪些页面和工具常用？';
     const detail = en
-      ? 'Google receives device and visit data, including pages, dictionary entry IDs, search result status, keyboard use and download clicks. We omit search terms, typed text and handwriting. You can change your choice here at any time.'
-      : 'Google 会收到设备和访问数据，包括浏览的栏目、词条编号、检索有无结果、输入法使用次数和下载点击。搜索词、输入文字和手写内容不会发送。可随时在这里更改选择。';
+      ? 'Google receives device and visit data, including referral sources, pages, dictionary entry IDs, search result status, keyboard use and download clicks. We omit search terms, typed text and handwriting. You can change your choice here at any time.'
+      : 'Google 会收到设备和访问数据，包括访问来源、浏览的栏目、词条编号、检索有无结果、输入法使用次数和下载点击。搜索词、输入文字和手写内容不会发送。可随时在这里更改选择。';
     shadow.innerHTML = `<style>
       :host{display:block;box-sizing:border-box;text-align:center;padding:6px 16px 16px;
         color:var(--muted,#555);font:14px/1.6 var(--ui-font,system-ui,sans-serif)}
@@ -118,6 +118,13 @@
     editing = !choice;
     sync();
   });
+  // A frozen page can miss a preference change in another tab.
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    try { choice = localStorage.getItem(key); } catch { choice = null; }
+    editing = !choice;
+    sync();
+  });
   function send(event, params = {}) {
     frame?.contentWindow?.gtag?.('event',event,params);
   }
@@ -135,7 +142,15 @@
     if (detail) observer.observe(detail,{attributes:true,attributeFilter:['open']});
   }
   const sections = ['home','words','knowledge','grammar','notation','history','corpus','keyboard','mobile'];
-  const dialects = ['北部','龙山','保靖碗米坡','保靖阳朝','南部'];
+  const dialects = new Map([['北部','north'],['龙山','longshan'],['保靖碗米坡','wanmipo'],['保靖阳朝','yangchao'],['南部','south']]);
+  function referral() {
+    if (!document.referrer) return '';
+    const host = new URL(document.referrer).hostname;
+    const sources = ['google.com','baidu.com','bing.com','sogou.com','duckduckgo.com',
+      'github.com','gitee.com','zhihu.com','weixin.qq.com','wikipedia.org'];
+    const source = sources.find(domain => host === domain || host.endsWith('.' + domain));
+    return source ? 'https://' + source + '/' : '';
+  }
   function pagePath() {
     if (document.body.hasAttribute('data-entry-page')) return 'entry';
     if ($('#main') && typeof state !== 'undefined' && sections.includes(state.view)) {
@@ -161,7 +176,7 @@
     const language = document.documentElement.lang.startsWith('en') ? 'en' : 'zh';
     const url = origin + '/' + (language === 'en' ? 'en/' : '') + (path === 'home' ? '' : path);
     if (url !== previous) {
-      const fields = {page_location:url,page_title:path,page_referrer:previous || '',ui_language:language};
+      const fields = {page_location:url,page_title:path,page_referrer:previous || referral(),ui_language:language};
       tag('set',fields);
       send('page_view',fields);
       previous = url;
@@ -185,7 +200,7 @@
       if (!lastSearch || search.some((field,i) => field !== lastSearch[i])) {
         const hit = results.querySelector('.word-card-content[data-open]');
         send('dictionary_search',{result_status:hit ? 'found' : 'empty',
-          dialect:dialects.includes(state.dialect) ? state.dialect : 'all'});
+          dialect:dialects.get(state.dialect) || 'all'});
         lastSearch = search;
       }
     }

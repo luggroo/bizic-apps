@@ -14,6 +14,8 @@ Docs-unchanged: android-v1 只调整读取缓冲区大小，签名、文件格�
 
 模块名以本次检查摘要为准。检查只看路径和说明格式。涉及其他仓库时，把配套 PR 链接放进描述，方便审阅人一起看。GitHub 不会替你修改另一个仓库。
 
+网站统计和 Android 包内统计代码检查都在 `tools/pages/`，归入 `pages`。改动这些工具时请核对 [Pages 发布说明](../../GITHUB_PAGES.md)以及[统计口径](../../tools/pages/README.md)。
+
 ## 提交前检查
 
 在仓库根目录运行，需要 Git 和 Python 3.10 以上。
