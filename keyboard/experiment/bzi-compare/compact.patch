@@ -1,0 +1,512 @@
+--- a/keyboard/shared/src/lexicon.cpp
++++ b/keyboard/shared/src/lexicon.cpp
+@@ -946,7 +946,7 @@
+                 auto id = row.id(idLimit);
+                 pattern.clear();
+                 for (auto n = row.count(); n; --n)
+-                    pattern.push_back(row.bounded(UINT32_MAX));
++                    pattern.push_back(row.patternSymbol());
+                 row.finish();
+                 if (patternMatches(pattern, input, prefix, &memo)) addUnique(out, id);
+                 continue;
+--- a/keyboard/shared/src/lexicon_packed.inc
++++ b/keyboard/shared/src/lexicon_packed.inc
+@@ -252,10 +252,15 @@
+     const std::string_view bytes(image.data.get(), image.size);
+     auto body = bytes.substr(0, bytes.size() - 4);
+     Reader header{body};
+-    if (header.take(packed::magic.size()) != packed::magic ||
++    auto version = header.take(packed::magic.size());
++    bool compact = version == packed::compactMagic;
++    if ((!compact && version != packed::magic) ||
+         Reader{bytes.substr(body.size())}.fixed() != packed::checksum(body)) invalid();
+     auto pool = header.block();
+-    Reader r{header.block()};
++    auto keyPool = compact ? header.block() : std::string_view{};
++    auto alphabet = compact ? header.block() : std::string_view{};
++    if (keyPool.size() > (1u << 24) || alphabet.size() % 4 || alphabet.size() > 256 * 4) invalid();
++    Reader r{header.block(), keyPool, alphabet, compact};
+     header.finish();
+     for (auto p : {&maxKey, &maxSyllable, &maxChinese, &maxWritten, &maxGlossLength, &maxToneBytes})
+         *p = r.bounded(UINT32_MAX);
+--- a/keyboard/shared/src/packed_index.hpp
++++ b/keyboard/shared/src/packed_index.hpp
+@@ -24,6 +24,7 @@
+ using Ids = std::vector<size_t>;
+ using Map = std::unordered_map<std::string, Ids>;
+ constexpr std::string_view magic = "BIZICIDX\x01";
++constexpr std::string_view compactMagic = "BIZICIDX\x02";
+ [[noreturn]] inline void invalid() { throw std::invalid_argument("invalid Bizic index"); }
+ 
+ inline uint32_t narrow(size_t n) {
+@@ -81,6 +82,8 @@
+ 
+ struct Reader {
+     std::string_view data;
++    std::string_view keyPool{}, alphabet{};
++    bool compact = false;
+     std::string_view take(size_t n) {
+         if (n > data.size()) invalid();
+         auto result = data.substr(0, n);
+@@ -88,12 +91,19 @@
+         return result;
+     }
+     uint8_t byte() { return static_cast<unsigned char>(take(1).front()); }
+-    uint32_t fixed() {
+-        auto s = take(4);
++    uint32_t fixedWidth(unsigned width) {
++        auto s = take(width);
+         uint32_t v = 0;
+-        for (int i = 3; i >= 0; --i) v = (v << 8) | static_cast<uint8_t>(s[i]);
++        for (int i = static_cast<int>(width) - 1; i >= 0; --i) v = (v << 8) | static_cast<uint8_t>(s[i]);
+         return v;
+     }
++    uint32_t fixed() { return fixedWidth(4); }
++    char32_t patternSymbol() {
++        if (!compact) return bounded(UINT32_MAX);
++        auto i = size_t(byte());
++        if (i >= alphabet.size() / 4) invalid();
++        return Reader{alphabet.substr(i * 4)}.fixed();
++    }
+     uint64_t number() {
+         uint64_t result = 0;
+         for (int shift = 0; shift <= 63; shift += 7) {
+@@ -124,22 +134,35 @@
+ // One offset per row, plus a sentinel. Adjacent offsets also give the
+ // payload length. Decode only the bucket or record requested by the editor.
+ class Rows {
+-    std::string_view offsets_, data_;
++    std::string_view offsets_, data_, keys_, alphabet_;
++    unsigned width_ = 4;
++    bool compact_ = false;
+ public:
+-    size_t size() const { return offsets_.empty() ? 0 : offsets_.size() / 4 - 1; }
+-    void read(Reader& r) {
++    size_t size() const { return offsets_.empty() ? 0 : offsets_.size() / width_ - 1; }
++    void read(Reader& r, bool pooledKeys = false) {
+         size_t n = r.count();
+-        if (r.data.size() < 4 || n > (r.data.size() - 4) / 4) invalid();
+-        offsets_ = r.take((n + 1) * 4);
+-        data_ = r.take(Reader{offsets_.substr(n * 4)}.fixed());
+-        if (Reader{offsets_}.fixed()) invalid();
++        compact_ = r.compact;
++        width_ = compact_ ? r.byte() : 4;
++        if (!width_ || width_ > 4) invalid();
++        if (r.data.size() < width_ || n > (r.data.size() - width_) / width_) invalid();
++        offsets_ = r.take((n + 1) * width_);
++        data_ = r.take(Reader{offsets_.substr(n * width_)}.fixedWidth(width_));
++        if (Reader{offsets_}.fixedWidth(width_)) invalid();
++        keys_ = compact_ && pooledKeys ? r.keyPool : std::string_view{};
++        alphabet_ = r.alphabet;
+     }
+     Reader row(size_t i) const {
+         if (i >= size()) invalid();
+-        Reader offsets{offsets_.substr(i * 4)};
+-        auto start = offsets.fixed(), stop = offsets.fixed();
++        Reader offsets{offsets_.substr(i * width_)};
++        auto start = offsets.fixedWidth(width_), stop = offsets.fixedWidth(width_);
+         if (start > stop || stop > data_.size()) invalid();
+-        return {data_.substr(start, stop - start)};
++        return {data_.substr(start, stop - start), {}, alphabet_, compact_};
++    }
++    std::string_view key(Reader& row) const {
++        if (keys_.empty()) return row.block();
++        size_t start = row.fixedWidth(3), len = row.byte();
++        if (start > keys_.size() || len > keys_.size() - start) invalid();
++        return keys_.substr(start, len);
+     }
+     // Variable-length keys shared with the lexical string pool. The
+     // returned view always refers to the mapping, never the query buffer.
+@@ -159,14 +182,17 @@
+         size_t first = 0, last = size();
+         while (first < last) {
+             size_t i = first + (last - first) / 2;
+-            if (row(i).block() < key) first = i + 1;
++            auto item = row(i);
++            if (this->key(item) < key) first = i + 1;
+             else last = i;
+         }
+         return first;
+     }
+     bool contains(std::string_view key) const {
+         auto at = lower(key);
+-        return at != size() && row(at).block() == key;
++        if (at == size()) return false;
++        auto item = row(at);
++        return this->key(item) == key;
+     }
+ };
+ 
+@@ -209,7 +235,7 @@
+         if (width != 2 && width != 4) invalid();
+         limit = count;
+         prefixOf = exact;
+-        table.read(r);
++        table.read(r, true);
+     }
+     void append(Reader row, Ids& out) const {
+         if (row.data.size() % width) invalid();
+@@ -232,7 +258,7 @@
+         auto& rows = index.table;
+         for (size_t i = rows.lower(key); i < rows.size(); ++i) {
+             auto row = rows.row(i);
+-            auto name = row.block();
++            auto name = rows.key(row);
+             if (name.substr(0, key.size()) != key) break;
+             if (!range) {
+                 if (name == key) {
+--- a/keyboard/tools/package-lexicon.py
++++ b/keyboard/tools/package-lexicon.py
+@@ -1,9 +1,12 @@
+-"""Build the same v1 image as the native Rime adapter from filtered APK inputs."""
++"""Build the v1 image from filtered APK inputs, then losslessly re-encode for compact mmap."""
+ import os, subprocess, sys, tempfile, zipfile
+ from pathlib import Path
+ root = Path(__file__).resolve().parents[1]
+ src = root / 'shared/src'
+ out = Path(sys.argv[1])
++if sys.argv[2:] not in ([], ['--legacy-index']):
++    raise ValueError('Usage: package-lexicon.py OUTPUT [--legacy-index]')
++legacy_index = bool(sys.argv[2:])
+ inputs = ['words', 'northern-words', 'ngrams', 'syllable_bigrams', 'syllable_senses', 'gloss-pinyin']
+ with tempfile.TemporaryDirectory() as work:
+     compiler = Path(work) / 'compile'
+@@ -27,6 +30,10 @@
+         (out / 'repacked.tmp').replace(bundle)
+     hand = tables / 'handwriting-readings.tsv'
+     subprocess.run([compiler, tables, out / 'lexicon.bzi', *([hand] if hand.exists() else [])], check=True)
++    # A dual-format reader continues to accept v1 images built by content updates.
++    if not legacy_index:
++        subprocess.run([sys.executable, root / 'tools/reencode-lexicon.py',
++                        out / 'lexicon.bzi', out / 'lexicon.bzi'], check=True)
+     for name in inputs:
+         (tables / (name + '.tsv')).unlink()
+     hand.unlink(missing_ok=True)
+--- /dev/null
++++ b/keyboard/tools/reencode-lexicon.py
+@@ -0,0 +1,270 @@
++"""Experimental lossless re-encoder from shipped BIZICIDX v1 to compact v2.
++No input TSV or regenerated data needed. Verifies v1 round-trip byte equality.
++Uses narrower per-table offsets, shared key pool, one-byte variant alphabet.
++"""
++import bisect
++import struct
++import sys
++import zlib
++from pathlib import Path
++
++def varint(num):
++    out = bytearray()
++    while num >= 128:
++        out.append((num & 127) | 128)
++        num >>= 7
++    out.append(num)
++    return bytes(out)
++
++def block(data):
++    return varint(len(data)) + data
++
++class Reader:
++    def __init__(self, data):
++        self.b = memoryview(data)
++        self.i = 0
++    def take(self, n):
++        s = self.b[self.i:self.i+n]
++        assert len(s)==n
++        self.i += n
++        return s
++    def num(self):
++        val = shift = 0
++        while True:
++            b = self.b[self.i]
++            self.i += 1
++            val |= (b & 127) << shift
++            if b < 128:
++                return val
++            shift += 7
++    def byte(self):
++        return self.take(1)[0]
++    def fixed(self):
++        return int.from_bytes(self.take(4),'little')
++    def block(self):
++        return self.take(self.num())
++    def symbols(self):
++        return tuple(self.num() for _ in range(self.num()))
++    def ids(self):
++        for _ in range(self.num()):
++            self.num()
++    def rows(self):
++        n = self.num()
++        offsets = struct.unpack('<'+'I'*(n+1), self.take((n+1)*4))
++        assert offsets[0] == 0
++        payload = self.take(offsets[-1])
++        return [payload[a:b] for a,b in zip(offsets, offsets[1:])]
++
++def segment_legacy(data):
++    r = Reader(data)
++    pos = 0
++    parts = []
++    def raw():
++        nonlocal pos
++        if pos < r.i:
++            parts.append(('raw', r.b[pos:r.i]))
++            pos = r.i
++    def rows(name):
++        nonlocal pos
++        raw()
++        lst = r.rows()
++        parts.append((name, lst))
++        pos = r.i
++        return len(lst)
++    def index():
++        assert r.byte() in (2,4)
++        rows('keys')
++    def initials():
++        for _ in range(r.num()):
++            r.num()
++            r.ids()
++    for _ in range(6):
++        r.num()
++    entries = rows('rows')
++    rows('rows') # chineseWords
++    for _ in range(11):
++        index()
++    for _ in range(7):
++        rows('patterns')
++        index()
++        index()
++    initials()
++    r.num() # longest
++    for _ in range(r.num()):
++        r.num()
++        for i in range(3):
++            r.symbols()
++    initials()
++    rows('rows') # handwriting
++    rows('rows') # chineseWritten
++    rows('rows') # glossPrefixes
++    rows('rows') # lexicalIds
++    for _ in range(r.num()):
++        r.num()
++        r.num()
++    for _ in range(3):
++        for j in range(r.num()):
++            r.num()
++            r.num()
++    for _ in range(r.num()):
++        r.num()
++    rows('rows') # glossEntries
++    index()
++    index()
++    r.num()
++    for _ in range(r.num()):
++        for j in range(r.num()):
++            r.block()
++            r.num()
++    for _ in range(r.num()):
++        r.num()
++        r.num()
++        r.ids()
++    if r.byte():
++        for _ in range(entries):
++            r.num()
++    for _ in range(r.num()):
++        r.num()
++        for j in range(r.num()):
++            r.num()
++            r.num()
++    for _ in range(r.num()):
++        r.num()
++        for j in range(r.num()):
++            r.num()
++            r.num()
++    for _ in range(r.num()):
++        r.num()
++        r.num()
++        r.num()
++        r.num()
++        r.byte()
++        r.ids()
++    assert r.i == len(data)
++    raw()
++    return parts
++
++def make_rows(rows, compact):
++    offsets = [0]
++    for row in rows:
++        offsets.append(offsets[-1] + len(row))
++    width = max(1, (offsets[-1].bit_length()+7)//8) if compact else 4
++    out = bytearray(varint(len(rows)))
++    if compact:
++        out.append(width)
++    for k in offsets:
++        out.extend(k.to_bytes(width,'little'))
++    for row in rows:
++        out.extend(row)
++    return bytes(out)
++
++def parse_key(row):
++    r = Reader(row)
++    key = bytes(r.block())
++    return key, bytes(r.b[r.i:])
++
++def parse_pattern(row):
++    r = Reader(row)
++    id_ = r.num()
++    symbols = r.symbols()
++    assert r.i == len(row)
++    return id_, symbols
++
++def legacy(parts):
++    return b''.join(data if kind=='raw' else make_rows(data, False) for kind,data in parts)
++
++def make_key_pool(keys):
++    keys = sorted(keys)
++    maximal = [k for i,k in enumerate(keys) if i+1 == len(keys) or not keys[i+1].startswith(k)]
++    offsets=[]
++    pool=bytearray()
++    for k in maximal:
++        offsets.append(len(pool))
++        pool.extend(k)
++    references={}
++    for k in keys:
++        i=bisect.bisect_left(maximal,k)
++        assert maximal[i].startswith(k)
++        assert len(k)<=255 and offsets[i]<2**24
++        references[k] = offsets[i].to_bytes(3,'little')+bytes([len(k)])
++    return bytes(pool),references
++
++def compact(parts):
++    # First-pass measurements of the exact source, not guesses about the data.
++    keys=set()
++    alphabet=set()
++    for kind,data in parts:
++        if kind=='patterns':
++            for row in data:
++                _,symbols=parse_pattern(row)
++                alphabet.update(symbols)
++        elif kind=='keys':
++            for row in data:
++                key,_=parse_key(row)
++                keys.add(key)
++    key_pool,refs=make_key_pool(keys)
++    codes={cp:i for i,cp in enumerate(sorted(alphabet))}
++    assert len(codes)<=256
++    cp_pool=struct.pack('<'+'I'*len(codes),*sorted(alphabet))
++    out=bytearray()
++    original_width_savings=key_savings=pattern_savings=0
++    for kind,data in parts:
++        if kind=='raw':
++            out.extend(data)
++            continue
++        if kind=='keys':
++            updated=[]
++            for row in data:
++                key,postings=parse_key(row)
++                encoded=refs[key] + postings
++                # Assert that exact original UTF-8 key and posting IDs survive.
++                offset=int.from_bytes(encoded[:3],'little')
++                assert key_pool[offset:offset+encoded[3]] == key
++                assert encoded[4:] == postings
++                updated.append(encoded)
++            key_savings += sum(map(len,data))-sum(map(len,updated))
++        elif kind=='patterns':
++            updated=[]
++            for row in data:
++                id_,symbols=parse_pattern(row)
++                encoded=varint(id_)+varint(len(symbols))+bytes(codes[cp] for cp in symbols)
++                check=Reader(encoded)
++                assert check.num()==id_
++                assert check.num()==len(symbols)
++                assert tuple(struct.unpack_from('<I', cp_pool, index*4)[0] for index in check.b[check.i:]) == symbols
++                updated.append(encoded)
++            pattern_savings += sum(map(len,data))-sum(map(len,updated))
++        else:
++            updated=data
++        encoded=make_rows(updated, True)
++        original_width_savings += len(make_rows(updated, False))-len(encoded)
++        out.extend(encoded)
++    print('key_pool bytes:',len(key_pool),'alphabet:',len(codes),'records:',len(parts))
++    print('width savings (net):',original_width_savings)
++    print('key savings (net):',key_savings-len(key_pool))
++    print('pattern savings (net):',pattern_savings-len(cp_pool))
++    return bytes(out), key_pool, cp_pool
++
++def wrap(magic,pool,data,extras=()):
++    body=magic+block(bytes(pool))+b''.join(block(x) for x in extras)+block(data)
++    return body+struct.pack('<I',zlib.crc32(body))
++    
++def main(src,dst):
++    original=Path(src).read_bytes()
++    r=Reader(original)
++    magic=bytes(r.take(9))
++    assert magic==b'BIZICIDX\x01'
++    pool=r.block()
++    data=r.block()
++    crc=r.fixed()
++    assert r.i==len(original) and crc==zlib.crc32(original[:-4])
++    parts=segment_legacy(data)
++    rebuilt=wrap(magic,pool,legacy(parts))
++    assert rebuilt==original, 'lossless legacy roundtrip mismatch'
++    packed,key_pool,cp_pool=compact(parts)
++    image=wrap(b'BIZICIDX\x02',pool,packed,(key_pool, cp_pool))
++    Path(dst).write_bytes(image)
++    print('Legacy roundtrip exact. File size',len(original),'->',len(image),'bytes; saved',len(original)-len(image))
++    
++if __name__=='__main__':
++    main(*sys.argv[1:])
+--- a/keyboard/app/build.gradle
++++ b/keyboard/app/build.gradle
+@@ -117,7 +117,7 @@
+                 }
+             }
+             sourceFiles.from(rootProject.file('tools/default_ipa.py'), rootProject.file('tools/data/ipa'), rootProject.file('../site/ipa-normalize.js'), rootProject.file('tools/candidate_previews.py'), rootProject.file('tools/ime_dictionary_index.py'), rootProject.file('tools/data/reviewed-gloss-links.tsv'), rootProject.file('tools/tag_ipa_completions.py'), rootProject.file('../site/dictionary.json.gz'), rootProject.file('../site/spelling-converter'), rootProject.file('../site/keyboard/chinese-input-settings.js'), rootProject.file('shared/bundle/Assets'), file('src/main/assets'), file('src/handwriting/assets'))
+-            sourceFiles.from(rootProject.file('tools/session_glosses.py'), rootProject.file('tools/package-lexicon.py'), rootProject.fileTree('shared/src'), rootProject.file('experiment/memory/compile.cpp'))
++            sourceFiles.from(rootProject.file('tools/session_glosses.py'), rootProject.file('tools/package-lexicon.py'), rootProject.file('tools/reencode-lexicon.py'), rootProject.fileTree('shared/src'), rootProject.file('experiment/memory/compile.cpp'))
+             typing.set(typingOnly)
+             // Signed updates always use the unannotated data format.
+             annotatePos.set(experiment && variant.buildType == 'debug' && !autoUpdate)
+--- a/keyboard/qa/verify-apk.py
++++ b/keyboard/qa/verify-apk.py
+@@ -86,7 +86,7 @@
+     print(f"{apk.name}: launcher and IME use their individual artwork")
+ 
+ 
+-def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, experimental=False):
++def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, experimental=False, compact_index=False):
+     expected, _ = asset_files(typing_only, experimental=experimental)
+     learning = {}
+     if online:
+@@ -126,10 +126,16 @@
+             for table in tables:
+                 name = table + ".tsv"
+                 (folder / name).write_bytes(expected.pop(name))
+-            subprocess.run([sys.executable, ROOT / "tools/package-lexicon.py", folder], check=True)
++            command = [sys.executable, ROOT / "tools/package-lexicon.py", folder]
++            if not compact_index:
++                command.append("--legacy-index")
++            subprocess.run(command, check=True)
+             image = (folder / "lexicon.bzi").read_bytes()
+-        if not image:
+-            raise ValueError("Empty mapped dictionary")
++        expected_magic = b"BIZICIDX\x02" if compact_index else b"BIZICIDX\x01"
++        if not image.startswith(expected_magic):
++            raise ValueError("Unexpected rebuilt mapped dictionary format")
++        if not archive.read("assets/lexicon.bzi").startswith(expected_magic):
++            raise ValueError("Unexpected APK mapped dictionary format")
+         if online:
+             if archive.getinfo('assets/' + ARCHIVE).compress_type != ZIP_STORED:
+                 raise ValueError('Bundled ZIP must be seekable in the APK')
+@@ -168,10 +174,11 @@
+     parser.add_argument("--aapt", type=Path, help="Verify the offline manifest with Android Build Tools aapt")
+     parser.add_argument("--reader", type=Path, help="Directory containing the exact learning.zip and pin used to build the APK")
+     parser.add_argument("--bizic-experiment", action="store_true", help="Check offline debug POS annotations")
++    parser.add_argument("--compact-index", action="store_true", help="Explicitly verify the compact v2 mmap experiment")
+     args = parser.parse_args()
+     if args.aapt:
+         manifest = verify_channel_manifest(args.apk, args.aapt, args.online, args.keyboard_only, args.typing_only)
+         verify_component_icons(args.apk, args.aapt, manifest, args.keyboard_only)
+         if args.keyboard_only and 'biz.tujia.ime.LearningActivity' in manifest:
+             raise ValueError("Standalone keyboard unexpectedly registers the learning activity")
+-    verify(args.apk, args.typing_only, args.keyboard_only, args.reader, args.online, args.bizic_experiment)
++    verify(args.apk, args.typing_only, args.keyboard_only, args.reader, args.online, args.bizic_experiment, args.compact_index)

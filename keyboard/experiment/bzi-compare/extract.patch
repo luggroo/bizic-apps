@@ -1,0 +1,726 @@
+diff --git a/keyboard/app/build.gradle b/keyboard/app/build.gradle
+index 155db1d..694af6f 100644
+--- a/keyboard/app/build.gradle
++++ b/keyboard/app/build.gradle
+@@ -28,7 +28,7 @@ if (autoUpdate) {
+ 
+ android {
+     if (autoUpdate) androidResources { noCompress += 'zip' }
+-    androidResources { noCompress += 'bzi' }
++    // Experiment: deflate the bundled image; prepare a private mmap file once.
+     namespace 'biz.tujia.ime'
+     compileSdk 35
+     ndkVersion '28.2.13676358'
+diff --git a/keyboard/app/src/main/java/biz/tujia/ime/BundledLexicon.java b/keyboard/app/src/main/java/biz/tujia/ime/BundledLexicon.java
+new file mode 100644
+index 0000000..54d1cf9
+--- /dev/null
++++ b/keyboard/app/src/main/java/biz/tujia/ime/BundledLexicon.java
+@@ -0,0 +1,68 @@
++package biz.tujia.ime;
++
++import android.content.Context;
++import android.content.res.AssetFileDescriptor;
++import android.os.ParcelFileDescriptor;
++import android.os.SystemClock;
++import android.system.ErrnoException;
++import android.system.Os;
++import android.system.OsConstants;
++import android.util.Log;
++
++import java.io.File;
++import java.io.FileDescriptor;
++import java.io.IOException;
++import java.io.InputStream;
++
++/** Compressed APK resource, prepared once; uses the ordinary native mmap loader thereafter. */
++final class BundledLexicon {
++    private static final String IMAGE = "lexicon.bzi";
++    private static volatile BundledLexiconFiles.Expected expected;
++
++    private static BundledLexiconFiles.Expected expected(Context context) throws IOException {
++        BundledLexiconFiles.Expected value = expected;
++        if (value != null) return value;
++        try (InputStream input = context.getAssets().open(IMAGE + ".sha256")) {
++            value = BundledLexiconFiles.Expected.read(input);
++        }
++        expected = value;
++        return value;
++    }
++
++    private static void publish(File temporary, File image) throws IOException {
++        try {
++            // Same-directory rename is atomic. Sync the parent directory so
++            // an interrupted reboot either leaves the valid image or retries.
++            Os.rename(temporary.getPath(), image.getPath());
++            FileDescriptor directory = Os.open(image.getParent(), OsConstants.O_RDONLY | OsConstants.O_DIRECTORY, 0);
++            try {
++                Os.fsync(directory);
++            } finally {
++                Os.close(directory);
++            }
++        } catch (ErrnoException failure) {
++            throw new IOException(failure);
++        }
++    }
++
++    static AssetFileDescriptor open(Context context) throws IOException {
++        long start = SystemClock.elapsedRealtimeNanos();
++        BundledLexiconFiles.Expected manifest = expected(context);
++        File privateFiles = context.getNoBackupFilesDir();
++        if (privateFiles == null) throw new IOException("Private lexicon storage is unavailable");
++        File directory = new File(privateFiles, "bundled-lexicon");
++        BundledLexiconFiles.Prepared ready = BundledLexiconFiles.prepare(directory, manifest,
++                () -> context.getAssets().open(IMAGE, android.content.res.AssetManager.ACCESS_STREAMING), BundledLexicon::publish);
++        ParcelFileDescriptor fd = ParcelFileDescriptor.open(ready.image, ParcelFileDescriptor.MODE_READ_ONLY);
++        long length = fd.getStatSize();
++        if (length != manifest.size) {
++            fd.close();
++            throw new IOException("Prepared lexicon changed size");
++        }
++        Log.i("BizicLexiconBench", "bundled_open_ms=" +
++                (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000.0 + " materialized=" + ready.created);
++        return new AssetFileDescriptor(fd, 0, length);
++    }
++
++    private BundledLexicon() {}
++}
+diff --git a/keyboard/app/src/main/java/biz/tujia/ime/BundledLexiconFiles.java b/keyboard/app/src/main/java/biz/tujia/ime/BundledLexiconFiles.java
+new file mode 100644
+index 0000000..530445e
+--- /dev/null
++++ b/keyboard/app/src/main/java/biz/tujia/ime/BundledLexiconFiles.java
+@@ -0,0 +1,140 @@
++package biz.tujia.ime;
++
++import java.io.File;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.InterruptedIOException;
++import java.io.RandomAccessFile;
++import java.nio.channels.FileLock;
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++
++/** Installs an immutable, APK-authenticated image once, without a whole-image heap allocation. */
++final class BundledLexiconFiles {
++    private static final int BUFFER_BYTES = 64 * 1024;
++    private static final long MAX_IMAGE_BYTES = 256L * 1024 * 1024;
++
++    interface Source { InputStream open() throws IOException; }
++    interface Publisher { void publish(File from, File to) throws IOException; }
++
++    static final class Expected {
++        final long size;
++        final String sha256;
++
++        Expected(long size, String sha256) throws IOException {
++            if (size <= 0 || size > MAX_IMAGE_BYTES || !sha256.matches("[0-9a-f]{64}"))
++                throw new IOException("Invalid bundled lexicon manifest");
++            this.size = size;
++            this.sha256 = sha256;
++        }
++
++        static Expected read(InputStream input) throws IOException {
++            byte[] manifest = new byte[128];
++            int length = 0;
++            int b;
++            while ((b = input.read()) != -1) {
++                if (length == manifest.length) throw new IOException("Bundled lexicon manifest too large");
++                manifest[length++] = (byte) b;
++            }
++            String line = new String(manifest, 0, length, StandardCharsets.US_ASCII);
++            if (!line.matches("[0-9]{1,10}\\t[0-9a-f]{64}\\n"))
++                throw new IOException("Malformed bundled lexicon manifest");
++            int tab = line.indexOf('\t');
++            return new Expected(Long.parseLong(line.substring(0, tab)),
++                    line.substring(tab + 1, line.length() - 1));
++        }
++    }
++
++    static final class Prepared {
++        final File image;
++        final boolean created;
++
++        Prepared(File image, boolean created) {
++            this.image = image;
++            this.created = created;
++        }
++    }
++
++    private static boolean ready(File image, Expected expected) {
++        // Only a successfully hashed, fsynced temporary is published under
++        // this SHA-named path. The private read-only image is never edited.
++        // Do not hash the whole file on every process start: mmap must remain lazy.
++        return image.isFile() && image.length() == expected.size;
++    }
++
++    private static MessageDigest sha256() throws IOException {
++        try {
++            return MessageDigest.getInstance("SHA-256");
++        } catch (NoSuchAlgorithmException impossible) {
++            throw new IOException(impossible);
++        }
++    }
++
++    private static String hex(byte[] bytes) {
++        final char[] chars = "0123456789abcdef".toCharArray();
++        char[] result = new char[bytes.length * 2];
++        for (int i = 0; i < bytes.length; i++) {
++            int v = bytes[i] & 255;
++            result[2 * i] = chars[v >>> 4];
++            result[2 * i + 1] = chars[v & 15];
++        }
++        return new String(result);
++    }
++
++    static synchronized Prepared prepare(File directory, Expected expected, Source source,
++                                         Publisher publisher) throws IOException {
++        if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory())
++            throw new IOException("Cannot create private lexicon directory");
++        File image = new File(directory, "lexicon-" + expected.sha256 + ".bzi");
++        if (ready(image, expected)) return new Prepared(image, false);
++        // Synchronization above covers threads in this process. The file lock
++        // coordinates separate reader/IME processes and survives interrupted writers.
++        try (RandomAccessFile guard = new RandomAccessFile(new File(directory, ".prepare.lock"), "rw");
++             FileLock ignored = guard.getChannel().lock()) {
++            if (ready(image, expected)) return new Prepared(image, false);
++            File[] interrupted = directory.listFiles((dir, name) -> name.startsWith("image-")
++                    && name.endsWith(".partial"));
++            if (interrupted != null) for (File file : interrupted) file.delete();
++            if (image.exists() && !image.delete())
++                throw new IOException("Cannot replace incomplete bundled lexicon");
++
++            File temporary = File.createTempFile("image-", ".partial", directory);
++            try {
++                MessageDigest digest = sha256();
++                long count = 0;
++                byte[] buffer = new byte[BUFFER_BYTES];
++                try (InputStream input = source.open();
++                     FileOutputStream output = new FileOutputStream(temporary)) {
++                    int n;
++                    while ((n = input.read(buffer)) != -1) {
++                        if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
++                        count += n;
++                        if (count > expected.size) throw new IOException("Bundled lexicon too large");
++                        digest.update(buffer, 0, n);
++                        output.write(buffer, 0, n);
++                    }
++                    if (count != expected.size || !expected.sha256.equals(hex(digest.digest())))
++                        throw new IOException("Bundled lexicon failed length or SHA-256 verification");
++                    output.getFD().sync();
++                }
++                if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
++                if (!temporary.setReadOnly()) throw new IOException("Cannot protect prepared lexicon");
++                publisher.publish(temporary, image);
++                if (!ready(image, expected))
++                    throw new IOException("Bundled lexicon was not published");
++                // Keep the new generation; old already-open descriptors remain valid
++                // on Android even if their paths are unlinked. Online update images
++                // live outside this directory and are not touched.
++                File[] stale = directory.listFiles((dir, name) -> name.matches("lexicon-[0-9a-f]{64}[.]bzi"));
++                if (stale != null) for (File file : stale) if (!file.equals(image)) file.delete();
++                return new Prepared(image, true);
++            } finally {
++                temporary.delete();
++            }
++        }
++    }
++
++    private BundledLexiconFiles() {}
++}
+diff --git a/keyboard/app/src/main/java/biz/tujia/ime/SetupActivity.java b/keyboard/app/src/main/java/biz/tujia/ime/SetupActivity.java
+index c9203aa..c041c9d 100644
+--- a/keyboard/app/src/main/java/biz/tujia/ime/SetupActivity.java
++++ b/keyboard/app/src/main/java/biz/tujia/ime/SetupActivity.java
+@@ -88,6 +88,7 @@ public final class SetupActivity extends Activity {
+     private static final int FIRST_DISCLOSURE = 1;
+     private boolean waitingForDisclosure;
+     private boolean academyGuidePending;
++    private boolean lexiconReady, lexiconPreparing;
+ 
+     @Override public void onCreate(Bundle state) {
+         boolean systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+@@ -95,6 +96,7 @@ public final class SetupActivity extends Activity {
+         dark = getIntent().getBooleanExtra("biz.tujia.ime.READER_DARK", systemDark);
+         if (dark) setTheme(R.style.DarkSetupTheme);
+         super.onCreate(state);
++        prepareLexicon();
+         if (BuildConfig.KEYBOARD_ONLY && !getSharedPreferences("reader_disclosure", MODE_PRIVATE)
+                 .getBoolean("acknowledged_diagnostics_opt_in", false)) {
+             waitingForDisclosure = true;
+@@ -172,6 +174,7 @@ public final class SetupActivity extends Activity {
+         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+         imeCard.addView(status, new LinearLayout.LayoutParams(0, -2, 1));
+         enable = action(strings.getString(R.string.setup_enable_system), false, v -> {
++            if (!lexiconReady) { prepareLexicon(); return; }
+             try {
+                 startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
+             } catch (ActivityNotFoundException e) {
+@@ -179,7 +182,10 @@ public final class SetupActivity extends Activity {
+             }
+         });
+         imeCard.addView(enable, new LinearLayout.LayoutParams(-2, -2));
+-        select = action(strings.getString(R.string.setup_select_keyboard), false, v -> keyboard.showInputMethodPicker());
++        select = action(strings.getString(R.string.setup_select_keyboard), false, v -> {
++            if (!lexiconReady) { prepareLexicon(); return; }
++            keyboard.showInputMethodPicker();
++        });
+         imeCard.addView(select, new LinearLayout.LayoutParams(-2, -2));
+ 
+         settingsContent = section(body, 0);
+@@ -447,6 +453,31 @@ public final class SetupActivity extends Activity {
+         imeCard.setTranslationZ(offset > 0 ? dp(3) : 0);
+     }
+ 
++    /** Stage the compressed dictionary now, while the user is setting up the IME. */
++    private void prepareLexicon() {
++        if (lexiconReady || lexiconPreparing) return;
++        lexiconPreparing = true;
++        refresh();
++        Context app = getApplicationContext();
++        new Thread(() -> {
++            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
++            boolean ok;
++            try (android.content.res.AssetFileDescriptor ignored = ContentChannel.lexicon(app)) {
++                ok = true;
++            } catch (IOException | RuntimeException failure) {
++                android.util.Log.w("TujiaIME", "Cannot prepare bundled lexicon during setup", failure);
++                ok = false;
++            }
++            boolean ready = ok;
++            runOnUiThread(() -> {
++                if (isDestroyed() || isFinishing()) return;
++                lexiconReady = ready;
++                lexiconPreparing = false;
++                refresh();
++            });
++        }, "Tujia-prepare-lexicon").start();
++    }
++
+     private void refresh() {
+         if (status == null) return;
+         ImeStatus ime = ImeStatus.read(this);
+@@ -467,6 +498,18 @@ public final class SetupActivity extends Activity {
+         select.setTextColor(ime.selected ? MUTED : accent);
+         select.setText(strings.getText(ime.selected ? R.string.setup_switch_short : R.string.setup_choose_short));
+         select.setContentDescription(strings.getText(ime.selected ? R.string.setup_switch_keyboard : R.string.setup_select_keyboard));
++        enable.setText(strings.getText(R.string.setup_enable_system));
++        enable.setEnabled(!lexiconPreparing);
++        select.setEnabled(!lexiconPreparing);
++        if (!lexiconReady) {
++            status.setText(strings.getText(lexiconPreparing ? R.string.setup_lexicon_preparing :
++                    R.string.setup_lexicon_unavailable));
++            if (!lexiconPreparing) {
++                enable.setText(strings.getText(R.string.setup_lexicon_retry));
++                select.setText(strings.getText(R.string.setup_lexicon_retry));
++                select.setContentDescription(strings.getText(R.string.setup_lexicon_retry));
++            }
++        }
+         if (guide != null) guide.syncSetup(ime);
+         outputSummary(spelling, false);
+         if (handwriting != null) outputSummary(handwriting, true);
+diff --git a/keyboard/app/src/main/res/values/keyboard_setup.xml b/keyboard/app/src/main/res/values/keyboard_setup.xml
+index 0ccfdde..6da2a53 100644
+--- a/keyboard/app/src/main/res/values/keyboard_setup.xml
++++ b/keyboard/app/src/main/res/values/keyboard_setup.xml
+@@ -130,4 +130,7 @@
+   <string name="personal_no_match">没有匹配的词。</string>
+   <string name="converter_retry">重试</string>
+   <string name="setup_ipa_output">音标</string>
++  <string name="setup_lexicon_preparing">正在准备本地词库…</string>
++  <string name="setup_lexicon_unavailable">词库准备失败，请检查可用空间后重试。</string>
++  <string name="setup_lexicon_retry">重试</string>
+ </resources>
+diff --git a/keyboard/app/src/main/res/values-en/keyboard_setup.xml b/keyboard/app/src/main/res/values-en/keyboard_setup.xml
+index 375f3d7..74c42d8 100644
+--- a/keyboard/app/src/main/res/values-en/keyboard_setup.xml
++++ b/keyboard/app/src/main/res/values-en/keyboard_setup.xml
+@@ -130,4 +130,7 @@
+   <string name="personal_no_match">No matching words.</string>
+   <string name="converter_retry">Try again</string>
+   <string name="setup_ipa_output">IPA</string>
++  <string name="setup_lexicon_preparing">Preparing the offline dictionary…</string>
++  <string name="setup_lexicon_unavailable">Could not prepare the dictionary. Check free storage and try again.</string>
++  <string name="setup_lexicon_retry">Retry</string>
+ </resources>
+diff --git a/keyboard/app/src/main/res/values-zh/keyboard_setup.xml b/keyboard/app/src/main/res/values-zh/keyboard_setup.xml
+index 0ccfdde..6da2a53 100644
+--- a/keyboard/app/src/main/res/values-zh/keyboard_setup.xml
++++ b/keyboard/app/src/main/res/values-zh/keyboard_setup.xml
+@@ -130,4 +130,7 @@
+   <string name="personal_no_match">没有匹配的词。</string>
+   <string name="converter_retry">重试</string>
+   <string name="setup_ipa_output">音标</string>
++  <string name="setup_lexicon_preparing">正在准备本地词库…</string>
++  <string name="setup_lexicon_unavailable">词库准备失败，请检查可用空间后重试。</string>
++  <string name="setup_lexicon_retry">重试</string>
+ </resources>
+diff --git a/keyboard/app/src/offline/java/biz/tujia/ime/ContentChannel.java b/keyboard/app/src/offline/java/biz/tujia/ime/ContentChannel.java
+index 8a3f48d..edff69f 100644
+--- a/keyboard/app/src/offline/java/biz/tujia/ime/ContentChannel.java
++++ b/keyboard/app/src/offline/java/biz/tujia/ime/ContentChannel.java
+@@ -5,7 +5,7 @@ import android.content.Context;
+ final class ContentChannel {
+     static ContentAssets assets(Context context) { return context.getAssets()::open; }
+     static android.content.res.AssetFileDescriptor lexicon(Context context) throws java.io.IOException {
+-        return context.getAssets().openFd("lexicon.bzi");
++        return BundledLexicon.open(context);
+     }
+     static void accepted(Context context) {}
+     static void start(Context context) {}
+diff --git a/keyboard/app/src/online/java/biz/tujia/ime/ContentChannel.java b/keyboard/app/src/online/java/biz/tujia/ime/ContentChannel.java
+index c5783b6..bc9a527 100644
+--- a/keyboard/app/src/online/java/biz/tujia/ime/ContentChannel.java
++++ b/keyboard/app/src/online/java/biz/tujia/ime/ContentChannel.java
+@@ -20,11 +20,14 @@ final class ContentChannel {
+     // Pin the descriptor together with the ZipFile. Renaming or unlinking
+     // the next generation cannot change an already selected dictionary.
+     private static android.os.ParcelFileDescriptor selectedImage;
+-    static synchronized android.content.res.AssetFileDescriptor lexicon(Context ctx) throws IOException {
+-        assets(ctx);
+-        if (selectedImage == null) return ctx.getAssets().openFd("lexicon.bzi");
+-        return new android.content.res.AssetFileDescriptor(
+-                android.os.ParcelFileDescriptor.dup(selectedImage.getFileDescriptor()), 0, selectedImage.getStatSize());
++    static android.content.res.AssetFileDescriptor lexicon(Context ctx) throws IOException {
++        synchronized (ContentChannel.class) {
++            assets(ctx);
++            if (selectedImage != null) return new android.content.res.AssetFileDescriptor(
++                    android.os.ParcelFileDescriptor.dup(selectedImage.getFileDescriptor()), 0, selectedImage.getStatSize());
++        }
++        // Do not hold the content-selection monitor across first-time decompression.
++        return BundledLexicon.open(ctx);
+     }
+ 
+     static synchronized ContentAssets assets(Context ctx) {
+diff --git a/keyboard/qa/verify-apk.py b/keyboard/qa/verify-apk.py
+index eefc947..f3bd05e 100755
+--- a/keyboard/qa/verify-apk.py
++++ b/keyboard/qa/verify-apk.py
+@@ -9,7 +9,7 @@ import subprocess
+ import sys
+ import tempfile
+ from pathlib import Path
+-from zipfile import ZIP_STORED, ZipFile
++from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -113,8 +113,8 @@ def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, exp
+         if any(PUBLICATION_TEXT.fullmatch(name.removeprefix("learning/")) for name in found):
+             raise ValueError("Document full-text shards must not ship in Android APKs")
+         expected.update(learning)
+-        if archive.getinfo("assets/lexicon.bzi").compress_type != ZIP_STORED:
+-            raise ValueError("The mapped lexicon must be stored uncompressed")
++        if archive.getinfo("assets/lexicon.bzi").compress_type != ZIP_DEFLATED:
++            raise ValueError("The bundled lexicon extraction experiment must ship a deflated image")
+         # Independently select the exact inputs consumed by the on-device loader.
+         # No candidate table may be duplicated, either loose or inside the data ZIP.
+         tables = ["words", "northern-words", "ngrams", "syllable_bigrams",
+@@ -143,6 +143,7 @@ def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, exp
+                     raise ValueError('Loose duplicate of a bundled language file')
+             expected = package(expected, revision)
+         expected["lexicon.bzi"] = image
++        expected["lexicon.bzi.sha256"] = f"{len(image)}\t{hashlib.sha256(image).hexdigest()}\n".encode("ascii")
+         required = set(expected)
+         if found != required:
+             raise ValueError(f"Unexpected asset inventory: {sorted(found ^ required)}")
+diff --git a/keyboard/tests/BundledLexiconFilesTest.java b/keyboard/tests/BundledLexiconFilesTest.java
+new file mode 100644
+index 0000000..ff6edce
+--- /dev/null
++++ b/keyboard/tests/BundledLexiconFilesTest.java
+@@ -0,0 +1,249 @@
++package biz.tujia.ime;
++
++import java.io.ByteArrayInputStream;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.StandardCopyOption;
++import java.security.MessageDigest;
++import java.util.Arrays;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicReference;
++import java.util.zip.ZipEntry;
++import java.util.zip.ZipFile;
++import java.util.zip.ZipOutputStream;
++
++public final class BundledLexiconFilesTest {
++    private static final BundledLexiconFiles.Publisher ATOMIC = (from, to) ->
++            Files.move(from.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE);
++
++    private static byte[] fixture(int size, int seed) {
++        byte[] data = new byte[size];
++        for (int i = 0; i < size; i++) {
++            seed = seed * 1664525 + 1013904223;
++            data[i] = (byte) (seed >>> 24);
++        }
++        return data;
++    }
++
++    private static String hash(InputStream input) throws Exception {
++        MessageDigest sha = MessageDigest.getInstance("SHA-256");
++        byte[] buffer = new byte[64 * 1024];
++        int n;
++        while ((n = input.read(buffer)) != -1) sha.update(buffer, 0, n);
++        StringBuilder hex = new StringBuilder();
++        for (byte b : sha.digest()) hex.append(String.format("%02x", b & 255));
++        return hex.toString();
++    }
++
++    private static BundledLexiconFiles.Expected expected(byte[] data) throws Exception {
++        return new BundledLexiconFiles.Expected(data.length, hash(new ByteArrayInputStream(data)));
++    }
++
++    private static File dir(File parent, String name) throws IOException {
++        File value = new File(parent, name);
++        if (!value.mkdirs()) throw new IOException("Cannot make " + value);
++        return value;
++    }
++
++    private static void check(boolean condition, String message) {
++        if (!condition) throw new AssertionError(message);
++    }
++
++    @FunctionalInterface
++    private interface Checked { void run() throws Exception; }
++
++    private static void fail(Checked call) throws Exception {
++        try {
++            call.run();
++        } catch (IOException expected) {
++            return;
++        }
++        throw new AssertionError("Expected IOException");
++    }
++
++    private static void clean(File directory) {
++        File[] children = directory.listFiles();
++        if (children != null) for (File child : children) clean(child);
++        directory.delete();
++    }
++
++    private static void noPublishedImage(File directory) {
++        String[] files = directory.list((d, name) ->
++                name.endsWith(".bzi") || name.endsWith(".partial"));
++        check(files != null && files.length == 0, "Failure published or leaked an image");
++    }
++
++    private static void regressions(File root) throws Exception {
++        byte[] contents = fixture(2 * 1024 * 1024 + 17, 42);
++        BundledLexiconFiles.Expected expected = expected(contents);
++        String manifest = contents.length + "\t" + expected.sha256 + "\n";
++        BundledLexiconFiles.Expected parsed = BundledLexiconFiles.Expected.read(
++                new ByteArrayInputStream(manifest.getBytes(StandardCharsets.US_ASCII)));
++        check(parsed.size == expected.size && parsed.sha256.equals(expected.sha256), "Manifest roundtrip");
++        fail(() -> BundledLexiconFiles.Expected.read(new ByteArrayInputStream(
++                ("1\t../" + expected.sha256 + "\n").getBytes(StandardCharsets.US_ASCII))));
++        fail(() -> BundledLexiconFiles.Expected.read(new ByteArrayInputStream(new byte[129])));
++        fail(() -> BundledLexiconFiles.Expected.read(new ByteArrayInputStream(
++                ("9999999999\t" + expected.sha256 + "\n").getBytes(StandardCharsets.US_ASCII))));
++
++        File simultaneous = dir(root, "simultaneous");
++        CountDownLatch start = new CountDownLatch(1);
++        AtomicInteger opens = new AtomicInteger(), created = new AtomicInteger();
++        AtomicReference<Throwable> errors = new AtomicReference<>();
++        Runnable writer = () -> {
++            try {
++                start.await();
++                BundledLexiconFiles.Prepared result = BundledLexiconFiles.prepare(simultaneous, expected, () -> {
++                    opens.incrementAndGet();
++                    return new ByteArrayInputStream(contents);
++                }, ATOMIC);
++                if (result.created) created.incrementAndGet();
++                check(Arrays.equals(contents, Files.readAllBytes(result.image.toPath())), "Concurrent bytes differ");
++            } catch (Throwable failure) {
++                errors.compareAndSet(null, failure);
++            }
++        };
++        Thread a = new Thread(writer), b = new Thread(writer);
++        a.start(); b.start(); start.countDown(); a.join(); b.join();
++        if (errors.get() != null) throw new AssertionError(errors.get());
++        check(opens.get() == 1 && created.get() == 1, "Concurrent preparations duplicated work");
++
++        BundledLexiconFiles.Prepared existing = BundledLexiconFiles.prepare(simultaneous, expected,
++                () -> { throw new AssertionError("Warm start reopened compressed data"); }, ATOMIC);
++        check(!existing.created, "Warm start should use existing image");
++
++        File failed = dir(root, "failed");
++        fail(() -> BundledLexiconFiles.prepare(failed, expected,
++                () -> new ByteArrayInputStream(Arrays.copyOf(contents, contents.length - 1)), ATOMIC));
++        noPublishedImage(failed);
++        fail(() -> BundledLexiconFiles.prepare(failed, expected,
++                () -> new ByteArrayInputStream(Arrays.copyOf(contents, contents.length + 1)), ATOMIC));
++        noPublishedImage(failed);
++        byte[] corrupted = contents.clone();
++        corrupted[100] ^= 1;
++        fail(() -> BundledLexiconFiles.prepare(failed, expected,
++                () -> new ByteArrayInputStream(corrupted), ATOMIC));
++        noPublishedImage(failed);
++        fail(() -> BundledLexiconFiles.prepare(failed, expected,
++                () -> new ByteArrayInputStream(contents), (from, to) -> { throw new IOException("interrupted publish"); }));
++        noPublishedImage(failed);
++        // Interrupted previous process may leave a private partial or truncated final.
++        File partial = new File(failed, "image-stale.partial");
++        Files.write(partial.toPath(), new byte[200]);
++        File truncated = new File(failed, "lexicon-" + expected.sha256 + ".bzi");
++        Files.write(truncated.toPath(), new byte[20]);
++        BundledLexiconFiles.Prepared recovered = BundledLexiconFiles.prepare(failed, expected,
++                () -> new ByteArrayInputStream(contents), ATOMIC);
++        check(recovered.created && !partial.exists() && Arrays.equals(contents, Files.readAllBytes(recovered.image.toPath())),
++                "Recovery from interrupted install");
++
++        // On Android/POSIX, pruning a stale pathname must preserve an already-open descriptor.
++        byte[] newer = fixture(1024 * 1024, 63);
++        BundledLexiconFiles.Expected next = expected(newer);
++        try (InputStream old = new FileInputStream(recovered.image)) {
++            BundledLexiconFiles.Prepared latest = BundledLexiconFiles.prepare(failed, next,
++                    () -> new ByteArrayInputStream(newer), ATOMIC);
++            check(latest.created && !recovered.image.exists(), "Old image was not pruned");
++            check(hash(old).equals(expected.sha256), "Already-open prior generation changed");
++        }
++
++        // Close the stream after a failed digest as well as after a successful write.
++        System.out.println("PASS: manifest, concurrency, warm reuse, wrong/truncated/oversized bytes, "
++                + "publication failure, interrupted-file recovery, immutable-generation pruning");
++    }
++
++    private static void copy(InputStream input, OutputStream output) throws IOException {
++        byte[] buffer = new byte[64 * 1024];
++        int n;
++        while ((n = input.read(buffer)) != -1) output.write(buffer, 0, n);
++    }
++
++    private static BundledLexiconFiles.Expected expectedZip(ZipFile zip, String name) throws Exception {
++        ZipEntry entry = zip.getEntry(name);
++        try (InputStream stream = zip.getInputStream(entry)) {
++            return new BundledLexiconFiles.Expected(entry.getSize(), hash(stream));
++        }
++    }
++
++    private static void worker(File directory, File compressed, String sha, String size) throws Exception {
++        BundledLexiconFiles.Expected expected = new BundledLexiconFiles.Expected(Long.parseLong(size), sha);
++        try (ZipFile zip = new ZipFile(compressed)) {
++            BundledLexiconFiles.Prepared image = BundledLexiconFiles.prepare(directory, expected,
++                    () -> zip.getInputStream(zip.getEntry("lexicon.bzi")), ATOMIC);
++            try (InputStream stream = new FileInputStream(image.image)) {
++                check(hash(stream).equals(expected.sha256), "Cross-process image digest");
++            }
++            System.out.println("created=" + image.created);
++        }
++    }
++
++    private static void actual(File root, File apk, File exported) throws Exception {
++        File compressed = new File(root, "payload.zip");
++        BundledLexiconFiles.Expected expected;
++        try (ZipFile original = new ZipFile(apk)) {
++            expected = expectedZip(original, "assets/lexicon.bzi");
++            try (InputStream input = original.getInputStream(original.getEntry("assets/lexicon.bzi"));
++                 ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(compressed))) {
++                zip.setLevel(9);
++                zip.putNextEntry(new ZipEntry("lexicon.bzi"));
++                copy(input, zip);
++                zip.closeEntry();
++            }
++        }
++        try (ZipFile zip = new ZipFile(compressed)) {
++            long compressedSize = zip.getEntry("lexicon.bzi").getCompressedSize();
++            File work = dir(root, "actual");
++            long start = System.nanoTime();
++            BundledLexiconFiles.Prepared prepared = BundledLexiconFiles.prepare(work, expected,
++                    () -> zip.getInputStream(zip.getEntry("lexicon.bzi")), ATOMIC);
++            long materialize = System.nanoTime() - start;
++            start = System.nanoTime();
++            BundledLexiconFiles.prepare(work, expected,
++                    () -> { throw new AssertionError("Warm access read source"); }, ATOMIC);
++            long warm = System.nanoTime() - start;
++            try (InputStream input = new FileInputStream(prepared.image)) {
++                check(hash(input).equals(expected.sha256), "Extracted official BZI differs");
++            }
++            if (exported != null) {
++                File parent = exported.getCanonicalFile().getParentFile();
++                if (parent != null) parent.mkdirs();
++                Files.copy(prepared.image.toPath(), exported.toPath(), StandardCopyOption.REPLACE_EXISTING);
++            }
++            System.out.printf("Official APK index: %d bytes -> %d bytes deflated; SHA256=%s; "
++                    + "host verified stream %.3f ms; warm path %.3f ms%n", expected.size, compressedSize,
++                    expected.sha256, materialize / 1000000.0, warm / 1000000.0);
++        }
++        File simultaneous = dir(root, "cross-process");
++        String java = new File(System.getProperty("java.home"), "bin/java").getAbsolutePath();
++        String[] command = {java, "-cp", System.getProperty("java.class.path"), BundledLexiconFilesTest.class.getName(),
++                "--worker", simultaneous.getPath(), compressed.getPath(), expected.sha256, Long.toString(expected.size)};
++        Process a = new ProcessBuilder(command).start(), b = new ProcessBuilder(command).start();
++        String outA = new String(a.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
++        String outB = new String(b.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
++        check(a.waitFor() == 0 && b.waitFor() == 0, "Cross-process worker failed");
++        check(!outA.equals(outB) && (outA.equals("created=true") || outB.equals("created=true")),
++                "Both processes materialized: " + outA + " / " + outB);
++        System.out.println("PASS: two simultaneous Java processes materialized one official APK image");
++    }
++
++    public static void main(String[] args) throws Exception {
++        if (args.length != 0 && args[0].equals("--worker")) {
++            worker(new File(args[1]), new File(args[2]), args[3], args[4]);
++            return;
++        }
++        File root = Files.createTempDirectory("bizic-bzi-test").toFile();
++        try {
++            regressions(root);
++            if (args.length != 0) actual(root, new File(args[0]), args.length > 1 ? new File(args[1]) : null);
++        } finally {
++            clean(root);
++        }
++    }
++}
+diff --git a/keyboard/tools/package-lexicon.py b/keyboard/tools/package-lexicon.py
+index 29fb9f2..9fb12f0 100644
+--- a/keyboard/tools/package-lexicon.py
++++ b/keyboard/tools/package-lexicon.py
+@@ -1,5 +1,5 @@
+ """Build the same v1 image as the native Rime adapter from filtered APK inputs."""
+-import os, subprocess, sys, tempfile, zipfile
++import hashlib, os, subprocess, sys, tempfile, zipfile
+ from pathlib import Path
+ root = Path(__file__).resolve().parents[1]
+ src = root / 'shared/src'
+@@ -30,3 +30,12 @@ with tempfile.TemporaryDirectory() as work:
+     for name in inputs:
+         (tables / (name + '.tsv')).unlink()
+     hand.unlink(missing_ok=True)
++
++# The APK contains the image and a small expected-length/SHA-256 manifest.
++# The on-device streamed installer authenticates bytes before publishing them.
++image = out / 'lexicon.bzi'
++digest = hashlib.sha256()
++with image.open('rb') as stream:
++    for data in iter(lambda: stream.read(64 * 1024), b''):
++        digest.update(data)
++(out / 'lexicon.bzi.sha256').write_text(f'{image.stat().st_size}\t{digest.hexdigest()}\n', encoding='ascii')
+diff --git a/keyboard/tools/test-bundled-lexicon.sh b/keyboard/tools/test-bundled-lexicon.sh
+new file mode 100755
+index 0000000..25e349b
+--- /dev/null
++++ b/keyboard/tools/test-bundled-lexicon.sh
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++tmp="$(mktemp -d)"
++trap 'rm -rf "$tmp"' EXIT
++sources=(app/src/main/java/biz/tujia/ime/BundledLexiconFiles.java tests/BundledLexiconFilesTest.java)
++if command -v javac >/dev/null; then
++  javac -d "$tmp" "${sources[@]}"
++else
++  java -m jdk.compiler/com.sun.tools.javac.Main -d "$tmp" "${sources[@]}"
++fi
++java -cp "$tmp" biz.tujia.ime.BundledLexiconFilesTest "$@"

@@ -1,0 +1,163 @@
+name: BZI 0.5.0 comparison (experiment only)
+on:
+  push:
+    branches: [experiment/bzi-050-compare]
+    paths:
+      - '.github/workflows/bzi-compare.yml'
+      - 'keyboard/experiment/bzi-compare/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bzi-050-compare-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/experiment/bzi-050-compare'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        mode: [baseline, compact, extract]
+        channel: [offline, online]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Require the isolated experiment
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/bzi-050-compare
+          git merge-base --is-ancestor a08e3da00999c3e3583ba7c5d065404c3e7096b2 HEAD || test "$(git rev-parse HEAD^)" = a08e3da00999c3e3583ba7c5d065404c3e7096b2
+        # Checkout full history for the ancestor check is not needed for a one-commit experiment.
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install Android toolchain
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35'
+          'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Apply only the selected isolated experimental patch
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" != baseline ]]; then
+            git apply --check "keyboard/experiment/bzi-compare/$MODE.patch"
+            git apply "keyboard/experiment/bzi-compare/$MODE.patch"
+          fi
+          python3 keyboard/experiment/bzi-compare/instrument.py
+      - name: Build and inspect release-configuration typing APK
+        env:
+          MODE: ${{ matrix.mode }}
+          CHANNEL: ${{ matrix.channel }}
+        working-directory: keyboard
+        run: |
+          set -euo pipefail
+          flags=()
+          checks=(--typing-only)
+          if [[ "$CHANNEL" == online ]]; then
+            flags+=(-PautoUpdate=true)
+            checks+=(--online)
+          fi
+          if [[ "$MODE" == compact ]]; then checks+=(--compact-index); fi
+          ./gradlew --no-daemon "${flags[@]}" :app:assembleTypingOnlyRelease
+          mkdir -p build/bzi-compare
+          cp app/build/outputs/apk/typingOnly/release/*-unsigned.apk build/bzi-compare/app.apk
+          python3 qa/verify-apk.py --aapt "$ANDROID_HOME/build-tools/35.0.0/aapt" "${checks[@]}" build/bzi-compare/app.apk
+          python3 experiment/bzi-compare/apk-metrics.py build/bzi-compare/app.apk "$MODE" "$CHANNEL" > build/bzi-compare/apk.json
+          cat build/bzi-compare/apk.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bzi-${{ matrix.channel }}-${{ matrix.mode }}
+          path: keyboard/build/bzi-compare/
+          if-no-files-found: error
+          retention-days: 7
+  android:
+    runs-on: ubuntu-24.04
+    needs: build
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [offline, online]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android build tools
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bzi-${{ matrix.channel }}-*
+          path: keyboard/build/experiments
+      - name: Sign solely with a temporary test key and build the benchmark fixture
+        env:
+          CHANNEL: ${{ matrix.channel }}
+        working-directory: keyboard
+        run: |
+          set -euo pipefail
+          t="$ANDROID_HOME/build-tools/35.0.0"
+          key="$RUNNER_TEMP/bzi-test.jks"
+          keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias bzitest -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Isolated BZI benchmark'
+          for mode in baseline compact extract; do
+            d="build/experiments/bzi-$CHANNEL-$mode"
+            "$t/zipalign" -P 16 -f 4 "$d/app.apk" "$d/aligned.apk"
+            "$t/apksigner" sign --ks "$key" --ks-key-alias bzitest --ks-pass pass:android --key-pass pass:android --v4-signing-enabled false --out "$d/signed.apk" "$d/aligned.apk"
+            "$t/apksigner" verify --verbose "$d/signed.apk"
+            python3 experiment/bzi-compare/apk-metrics.py "$d/signed.apk" "$mode" "$CHANNEL" > "$d/signed.json"
+            rm "$d/aligned.apk" "$d/app.apk"
+          done
+          python3 experiment/bzi-compare/prepare-perf-fixture.py "$CHANNEL"
+          ./tools/build-apk.sh --performance-test build/perf.apk
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free unused NDKs for emulator space
+        run: |
+          if [[ -d "$ANDROID_HOME/ndk" ]]; then
+            for dir in "$ANDROID_HOME"/ndk/*; do
+              if [[ -f "$dir/package.xml" ]]; then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "ndk;${dir##*/}" || true; fi
+            done
+          fi
+          df -h "$ANDROID_HOME" "$HOME"
+      - name: Compare fresh install, cold and warm IME usage on one Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          CHANNEL: ${{ matrix.channel }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: cd keyboard && bash experiment/bzi-compare/android-compare.sh "$CHANNEL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bzi-device-${{ matrix.channel }}
+          path: |
+            keyboard/build/bzi-device/
+            keyboard/build/experiments/**/signed.json
+          if-no-files-found: error
+          retention-days: 14
