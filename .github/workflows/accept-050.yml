@@ -1,0 +1,128 @@
+name: Android 0.5.0 acceptance on identical APKs
+on:
+  push:
+    branches: [qa/accept-050-harness2]
+permissions:
+  contents: read
+  actions: read
+env:
+  CHECKED_APP: db35c4fc89dbcb3ee00af0fd0215e3456c1395fe
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53091554780
+          name: comprehensive-apks
+          path: keyboard/build
+      - name: Verify original binaries and rebuild only the standalone host
+        working-directory: keyboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$CHECKED_APP"
+          git diff --exit-code "$CHECKED_APP" HEAD -- app shared tools gradle
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/53091554780 --jq .head_sha)" = '045c78c14dd23b3d51c9dd30f6669032f00b5f12'
+          gh api 'repos/${{ github.repository }}/actions/runs/53091554780/jobs?per_page=100' > "$RUNNER_TEMP/jobs.json"
+          python3 - "$RUNNER_TEMP/jobs.json" <<'PYTHON'
+          import json,sys
+          previous = {j["name"]:j for j in json.load(open(sys.argv[1]))["jobs"]}
+          required = {'online': 164404046841, 'build': 164404047039, 'installed-device (28, host, 1.0)': 164405980843, 'installed-device (35, host, 1.0)': 164405980870, 'installed-device (28, ipa, 1.0)': 164405980921, 'installed-device (35, setup-guide, 1.0)': 164405980997, 'installed-device (35, tone, 1.0)': 164405981012, 'installed-device (35, reader, 2.0)': 164405981019, 'installed-device (35, live-output, 1.0)': 164405981040, 'installed-device (35, reader, 1.4)': 164405981053, 'installed-device (35, window, 1.0)': 164405981066, 'installed-device (35, long-word, 1.0)': 164405981071, 'installed-device (35, hand-landscape, 1.0)': 164405981091, 'installed-device (35, qa-memory, 1.0)': 164405981119, 'installed-device (35, reader, 1.0)': 164405981139, 'installed-device (35, typing-only, 1.0)': 164405981154, 'installed-device (35, chinese-input, 1.0)': 164405981167, 'installed-device (35, ipa-detail, 1.0)': 164405981185}
+          for name, job_id in required.items():
+              assert previous[name]['id'] == job_id and previous[name]['conclusion'] == 'success', name
+              print('Verified PASS on same binaries',job_id,name)
+          PYTHON
+          (cd build && sha256sum --strict --check checksums.txt && grep -Fx "candidate=$CHECKED_APP" commits.txt)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          python3 qa/prepare-comprehensive.py
+          ./tools/build-apk.sh --device-test fixture.apk
+          cp fixture.apk build/
+          cd build
+          sha256sum qa-keyboard.apk typing.apk fixture.apk > checksums.txt
+          cat checksums.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comprehensive-apks
+          path: |
+            keyboard/build/qa-keyboard.apk
+            keyboard/build/typing.apk
+            keyboard/build/fixture.apk
+            keyboard/build/checksums.txt
+            keyboard/build/commits.txt
+          compression-level: 0
+          retention-days: 3
+  installed-device:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 28, suite: cold-stress, font: '1.0'}
+          - {api: 35, suite: cold-stress, font: '1.0'}
+          - {api: 35, suite: ipa, font: '1.0'}
+          - {api: 35, suite: core, font: '1.0'}
+          - {api: 35, suite: qa-edge-supplement, font: '1.0'}
+          - {api: 35, suite: qa-edge-supplement, font: '1.4'}
+          - {api: 35, suite: qa-edge-supplement, font: '2.0'}
+          - {api: 35, suite: punctuation, font: '1.0'}
+          - {api: 35, suite: trial, font: '1.0'}
+          - {api: 35, suite: hand-words, font: '1.0'}
+          - {api: 35, suite: hand-ux, font: '1.0'}
+          - {api: 35, suite: han-live, font: '1.0'}
+          - {api: 35, suite: learning-ime, font: '1.0'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: matrix.suite == 'reader'
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: comprehensive-apks
+          path: keyboard/build
+      - run: cd keyboard/build && sha256sum --check checksums.txt
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free unused SDK disk space
+        run: |
+          unused=()
+          for dir in "$ANDROID_HOME"/ndk/*; do
+            if [[ -f "$dir/package.xml" ]]; then unused+=("ndk;${dir##*/}"); fi
+          done
+          if ((${#unused[@]})); then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "${unused[@]}"; fi
+          df -h "$ANDROID_HOME"
+      - name: Run installed-device suite and capture evidence
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: python3 keyboard/qa/comprehensive-device.py --suite ${{ matrix.suite }} --font ${{ matrix.font }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-api${{ matrix.api }}-${{ matrix.suite }}-font${{ matrix.font }}
+          path: keyboard/build/device-qa/
+          if-no-files-found: warn
+          retention-days: 14
