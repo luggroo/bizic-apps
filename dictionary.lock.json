@@ -1,7 +1,7 @@
 {
-  "commit": "894313202f136fd769e1e1d77258cdc7b3171f74",
+  "commit": "b72cc0e07649a046f9c917a2edf8d854fc3c5e74",
   "contentRevision": 826,
-  "refreshed": true,
+  "refreshed": false,
   "files": [
     "keyboard/app/src/main/assets/handwriting-ipa.tsv",
     "keyboard/app/src/main/assets/handwriting-tones.tsv",
