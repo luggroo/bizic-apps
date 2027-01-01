@@ -1,0 +1,382 @@
+name: Android 0.5.0 signed release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-050-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+env:
+  VERSION: '0.5.0'
+  PREVIOUS_VERSION: '0.4.13'
+  VERSION_CODE: '30'
+  SOURCE: 'f2ec99149d6775b744006435d416ae320597dd9b'
+  TREE: 'f7e77db3950a36139ef84798893b5844f2189770'
+jobs:
+  build:
+    if: >-
+      github.repository_id == '1469852107' && github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'from luggroo/release/sign-android-050'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [academy, keyboard]
+        channel: [offline, online]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install toolchain
+        run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Build both input variants from the reviewed application tree
+        working-directory: keyboard
+        env:
+          EDITION: ${{ matrix.edition }}
+          CHANNEL: ${{ matrix.channel }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1^{tree})" = "$TREE"
+          git -C .. diff --exit-code HEAD^1 HEAD -- . ':(exclude).github/workflows/android-050-release.yml'
+          mkdir unsigned
+          args=()
+          checks=()
+          suffix=''
+          if [[ "$EDITION" = keyboard ]]; then
+            args+=(-PkeyboardOnly=true)
+            checks+=(--keyboard-only)
+          fi
+          if [[ "$CHANNEL" = online ]]; then
+            args+=(-PautoUpdate=true)
+            checks+=(--online)
+            suffix=-online
+          fi
+          ./gradlew --no-daemon "${args[@]}" :app:assembleHandwritingRelease :app:assembleTypingOnlyRelease
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          for flavor in handwriting typingOnly; do
+            kind=$flavor
+            if [[ "$kind" = typingOnly ]]; then
+              kind=typing-only
+              checks+=(--typing-only)
+            fi
+            out="unsigned/$EDITION-$kind$suffix.apk"
+            cp app/build/outputs/apk/"$flavor"/release/*-unsigned.apk "$out"
+            "$aapt" dump badging "$out" > "$RUNNER_TEMP/badging"
+            head -1 "$RUNNER_TEMP/badging" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION'"
+            python3 qa/verify-apk.py --aapt "$aapt" "${checks[@]}" "$out"
+          done
+          if [[ "$EDITION-$CHANNEL" = keyboard-offline ]]; then
+            ./tools/build-apk.sh --device-test fixture.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-${{ matrix.edition }}-${{ matrix.channel }}
+          path: keyboard/unsigned/*.apk
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: matrix.edition == 'keyboard' && matrix.channel == 'offline'
+        with:
+          name: release-fixture
+          path: keyboard/fixture.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    environment: android-release
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: keyboard/tools
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: unsigned-*
+          path: keyboard/unsigned
+          merge-multiple: true
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"'
+      - name: Sign and require the original public release certificate on all eight APKs
+        working-directory: keyboard
+        env:
+          SIGN_ONLINE: 'true'
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bash tools/sign-android-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-signed-apks
+          path: keyboard/signed/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 5
+
+  upgrade:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-signed-apks
+          path: keyboard/signed
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-fixture
+          path: keyboard
+      - name: Verify the previous public builds and the signed candidate
+        working-directory: keyboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd signed && sha256sum --strict -c SHA256SUMS)
+          gh release download "v$PREVIOUS_VERSION" -R "$GITHUB_REPOSITORY" -p '*.apk' -D old
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$PREVIOUS_VERSION" --jq '.assets[] | select(.name | endswith(".apk")) | [(.digest | ltrimstr("sha256:")), .name] | join("  ")' > old/sha
+          (cd old && test "$(wc -l < sha)" -eq 8 && sha256sum --strict -c sha)
+          cat > check-online.sh <<'SCRIPT'
+          set -euo pipefail
+          [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 || "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ]]
+          adb shell cmd connectivity airplane-mode enable
+          adb shell cmd wifi set-wifi-enabled disabled
+          test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+          for edition in keyboard academy; do
+            for input in typing handwriting; do
+              pkg="biz.tujia.ime.online.$edition.$input"
+              ime="$pkg/biz.tujia.ime.TujiaIme"
+              echo "Testing $pkg"
+              adb install "old/bizic-cipu-$PREVIOUS_VERSION-$edition-$input-online.apk"
+              for i in {1..30}; do
+                enabled=$(adb shell ime list -a -s)
+                [[ "$enabled" == *"$ime"* ]] && break
+                sleep 1
+              done
+              adb shell ime enable "$ime"
+              adb shell ime set "$ime"
+              adb install -r "signed/bizic-cipu-$VERSION-$edition-$input-online.apk"
+              for i in {1..30}; do
+                enabled=$(adb shell ime list -s)
+                current=$(adb shell settings get secure default_input_method | tr -d '\r')
+                [[ "$enabled" == *"$ime"* && "$current" = "$ime" ]] && break
+                sleep 1
+              done
+              [[ "$enabled" == *"$ime"* && "$current" = "$ime" ]]
+              adb shell dumpsys package "$pkg" > info
+              grep -F "versionCode=$VERSION_CODE " info
+              adb shell am start -W -n "$pkg/biz.tujia.ime.SetupActivity" | tee start
+              grep -F 'Status: ok' start
+              adb shell pidof "$pkg"
+              adb uninstall "$pkg"
+            done
+          done
+          adb logcat -b crash -d > crash.log
+          if grep -E '(Process: |>>> )biz[.]tujia[.]ime' crash.log; then exit 1; fi
+          SCRIPT
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free unused SDK disk space
+        run: |
+          unused=()
+          for dir in "$ANDROID_HOME"/ndk/*; do
+            if [[ -f "$dir/package.xml" ]]; then unused+=("ndk;${dir##*/}"); fi
+          done
+          if ((${#unused[@]})); then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "${unused[@]}"; fi
+          df -h "$ANDROID_HOME"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            cd keyboard && bash qa/verify-release-upgrade.sh
+            cd "$GITHUB_WORKSPACE/keyboard" && bash check-online.sh
+
+  publish:
+    needs: upgrade
+    if: github.ref == 'refs/heads/main' && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    environment: android-release
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: keyboard/tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-signed-apks
+          path: signed
+      - name: Verify acceptance, label every package and verify the draft before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_RUN: '53093533858'
+          QA_SHA: 'e478537472c3553be21e211af8ff5448d7012ecb'
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE" --jq '.commit.tree.sha')" = "$TREE"
+          python3 - <<'CHECKS'
+          import json, os, subprocess
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path]))
+          def verify(run, sha):
+              data=api(f'actions/runs/{run}')
+              assert data['status']=='completed' and data['head_sha']==sha, (run,data['status'])
+              assert data['event']=='push' and api('commits/'+sha)['parents'][0]['sha']==os.environ['SOURCE']
+              return data
+          def results(run,sha):
+              verify(run,sha)
+              data=api(f'actions/runs/{run}/jobs?per_page=100')
+              jobs={j['name']:j['conclusion'] for j in data['jobs']}
+              assert len(jobs)==data['total_count'] and jobs.pop('build')=='success'
+              return jobs
+
+          # The build and the update/migration test used by all test runners.
+          assert verify(53093234902,'e2308ecfb3b67547dedd84b380031a5feef53c8f')['conclusion']=='success'
+          primary=int(os.environ['QA_RUN'])
+          checks=results(primary,os.environ['QA_SHA'])
+          assert len(checks)==31
+          def job(name):
+              return f'installed-device (35, {name}, 1.0)'
+          def corrected(run,sha,required):
+              rows=results(run,sha)
+              for name in required:
+                  assert rows[job(name)]=='success',(run,name,rows[job(name)])
+                  checks[job(name)]='success'
+                  print('Verified',name,'from',run)
+
+          corrected(53094708512,'92f6367f4518442c51561510b82a0fec826fd381',['setup-guide'])
+          corrected(53095264220,'68fdfc34893b92d3aa6319d9b858ab4ac9864a1c',['editors', 'hand-ux', 'hand-words', 'four-tones', 'han-senses', 'learning-ime'])
+          corrected(53095952270,'51207c2546111bc5e0deb8d2b3afb3e1ffb1c0aa',['sounds'])
+          corrected(53095703015,'0045764ff081e2e29f32e756798d9320825d0506',['compact'])
+          # Same core assertions on independent fresh installations. The combined
+          # hand-words suite exercises lookup, suffix conversion and continuous writing.
+          for part in ['editors','han-senses','hand-words','compact','sounds']:
+              assert checks[job(part)]=='success',part
+          checks[job('core')]='success'
+          for case,result in sorted(checks.items()):
+              print(case,result)
+              assert result=='success',case
+          print('All Android acceptance scenarios covered')
+          CHECKS
+          (cd signed && sha256sum -c --strict SHA256SUMS)
+          PYTHONPATH=keyboard/tools python3 - <<'PY'
+          import hashlib, json, os, runpy, subprocess, pathlib
+          from apk_release_names import apk_names
+          def gh(*args):
+              return subprocess.check_output(['gh', *args], text=True).strip()
+          def api(path):
+              return json.loads(gh('api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path))
+          version = os.environ['VERSION']
+          tag, sha = 'v'+version, os.environ['GITHUB_SHA']
+          wrap=runpy.run_path('keyboard/tools/name-github-apks.py')['wrap']
+          root=pathlib.Path('signed')
+          labels=apk_names(version)
+          for apk,label in list(labels.items()):
+              labels[wrap(root/apk,label).name]=label+'.zip'
+          def digest(name):
+              with (root/name).open('rb') as f:
+                  return hashlib.file_digest(f, 'sha256').hexdigest()
+          (root/'SHA256SUMS').write_text(''.join(f'{digest(n)}  {n}\\n' for n in sorted(labels)))
+          labels['SHA256SUMS']='SHA256SUMS'
+          notes=f"""Android {version} · 版本代码 30
+
+          本版优化了键盘冷启动、候选查找和内存使用，保留打字、手写、模糊音、用户词和学堂读本功能。Android 系统字号达到 140% 时，历史比较详情会自动使用表格。请下载与原来相同的版本直接覆盖安装。
+
+          联网版已内置词库，安装后可直接离线使用。从内置词库第一次更新时需下载完整资料包，此后可用匹配的增量包。离线版不会联网检查更新。
+
+          APK 可直接安装，ZIP 内是同一份中文文件名安装包。SHA256SUMS 可校验文件。
+          [代码](https://github.com/{os.environ['GITHUB_REPOSITORY']}/commit/{sha}) · [Android 初测](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['QA_RUN']}) · [完整验收与升级记录](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']})"""
+          def current():
+              return next((r for r in api('releases?per_page=100') if r['tag_name']==tag),None)
+          r=current()
+          if r is None:
+              assert api('releases/latest')['tag_name']=='v'+os.environ['PREVIOUS_VERSION']
+              assert not api('git/matching-refs/tags/'+tag)
+              gh('release','create',tag,'--draft','--target',sha,'--title','毕兹词谱及输入法 '+version,'--notes',notes)
+              r=current()
+          assert r and r['target_commitish']==sha and r['body'].strip().replace('\\r\\n','\\n')==notes
+          def verify(release, upload=False):
+              seen={a['name']:a for a in release['assets']}
+              assert set(seen)<=set(labels)
+              for name,label in labels.items():
+                  if upload and name not in seen:
+                      gh('release','upload',tag,str(root/name)+'#'+label)
+                  else:
+                      a=seen[name]
+                      assert a['state']=='uploaded' and a['digest']=='sha256:'+digest(name) and a['label']==label, name
+                      print(name,a['size'],a['digest'],flush=True)
+          if r['draft']:
+              verify(r, True)
+              verify(current())
+              gh('release','edit',tag,'--draft=false','--latest')
+          verify(api('releases/tags/'+tag))
+          assert api('releases/latest')['tag_name']==tag
+          assert api('commits/'+tag)['sha']==sha
+          PY
+      - name: Verify public GitHub downloads
+        run: |
+          mkdir check
+          cd check
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          curl -fsSL --retry 4 --retry-all-errors "$base/SHA256SUMS" -o SHA256SUMS
+          cmp SHA256SUMS ../signed/SHA256SUMS
+          for f in ../signed/*.apk; do
+            curl -fsSL --retry 4 --retry-all-errors "$base/${f##*/}" -o "${f##*/}"
+          done
+          grep '\.apk$' SHA256SUMS | sha256sum --strict -c
+  mirror:
+    needs: publish
+    if: github.ref == 'refs/heads/main' && github.triggering_actor == github.repository_owner
+    environment: android-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: keyboard/tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-signed-apks
+          path: signed
+      - name: Mirror identical signed files and verify public Gitee downloads
+        env:
+          GITEE_RELEASE_TOKEN: ${{ secrets.GITEE_RELEASE_TOKEN }}
+        run: python3 keyboard/tools/mirror-apk-release.py "v$VERSION" signed
