@@ -1,6 +1,6 @@
 # One-off matched Android compact-prefix A/B. Do not merge into routine workflow.
 name: Android device QA
-run-name: Compact prefix Android A/B: exact native trace and real typing · ${{ github.ref_name }}
+run-name: 'Compact prefix Android A/B: exact native trace and real typing · ${{ github.ref_name }}'
 on:
   workflow_dispatch:
     inputs:
