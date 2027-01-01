@@ -24,6 +24,7 @@
 
 ## 下载和试打
 
+内置词谱在 APK 内压缩，首次设置输入法时在后台解压并校验；直接从系统设置启用时会在首次载入完成。以后打开键盘直接映射已准备的词谱文件，候选、排序、联网资料更新方式不变。
 在[最新发布页](https://github.com/luggroo/bizic-apps/releases/latest)按文件名选 APK。`academy` 带词典和输入法，`keyboard` 只装输入法。`typing` 支持打字，`handwriting` 还支持手写。文件名带 `-online` 的版本可以联网更新词库，其他版本随 APK 更新。
 
 四种离线版共用包名 `biz.tujia.ime`。联网版各有自己的包名和存储目录。要保留原安装的个人词语和设置，核对包名、签名和 `versionCode` 再覆盖安装。
@@ -146,7 +147,7 @@ final class KeyboardController: UIInputViewController {
 
 ## 构建安卓安装包
 
-从 0.5.0 起，Gradle 使用主机的 C++17 编译器把每个版本的候选表生成一份未压缩的 `lexicon.bzi`。在运行 Gradle 之前安装 g++ 或 clang++，可用 `CXX` 指定编译器路径。打字版不编入手写读音表。输入法进程直接映射这个文件，联网版另有独立的更新进程。发布校验脚本从原始词表重建索引，逐字节核对每个安装包。
+从 0.5.0 起，Gradle 使用主机的 C++17 编译器把各版本的候选表生成同一 v1 格式的 `lexicon.bzi`。在运行 Gradle 之前安装 g++ 或 clang++，可用 `CXX` 指定编译器路径。打字版不编入手写读音表。APK 压缩内置索引并附长度和 SHA-256 清单，首次准备完成后输入法进程直接映射私有文件；新词谱内容才需再次准备。联网版另有独立的更新进程。安装包下载更小，但设备需保留解压后的文件。发布校验脚本从原始词表重建索引，逐字节核对每个安装包。
 
 先在 Apps 根目录运行 `make fetch-data`，再用 Android Studio 打开 `keyboard/`。准备 JDK 17、Android SDK 35、Build Tools 35.0.0、NDK 28.2.13676358 和 CMake 3.22.1。下面的命令从 `keyboard/` 运行。
 

@@ -1,5 +1,5 @@
 """Build the same v1 image as the native Rime adapter from filtered APK inputs."""
-import os, subprocess, sys, tempfile, zipfile
+import hashlib, os, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 src = root / 'shared/src'
@@ -30,3 +30,12 @@ with tempfile.TemporaryDirectory() as work:
     for name in inputs:
         (tables / (name + '.tsv')).unlink()
     hand.unlink(missing_ok=True)
+
+# The APK contains the v1 image and its expected size and SHA-256. The
+# on-device installer verifies the streamed bytes before atomic publication.
+image = out / 'lexicon.bzi'
+digest = hashlib.sha256()
+with image.open('rb') as stream:
+    for data in iter(lambda: stream.read(64 * 1024), b''):
+        digest.update(data)
+(out / 'lexicon.bzi.sha256').write_text(f'{image.stat().st_size}\t{digest.hexdigest()}\n', encoding='ascii')

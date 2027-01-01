@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from zipfile import ZIP_STORED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,8 +113,8 @@ def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, exp
         if any(PUBLICATION_TEXT.fullmatch(name.removeprefix("learning/")) for name in found):
             raise ValueError("Document full-text shards must not ship in Android APKs")
         expected.update(learning)
-        if archive.getinfo("assets/lexicon.bzi").compress_type != ZIP_STORED:
-            raise ValueError("The mapped lexicon must be stored uncompressed")
+        if archive.getinfo("assets/lexicon.bzi").compress_type != ZIP_DEFLATED:
+            raise ValueError("The bundled lexicon must be DEFLATE-compressed in the APK")
         # Independently select the exact inputs consumed by the on-device loader.
         # No candidate table may be duplicated, either loose or inside the data ZIP.
         tables = ["words", "northern-words", "ngrams", "syllable_bigrams",
@@ -143,6 +143,7 @@ def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, exp
                     raise ValueError('Loose duplicate of a bundled language file')
             expected = package(expected, revision)
         expected["lexicon.bzi"] = image
+        expected["lexicon.bzi.sha256"] = f"{len(image)}\t{hashlib.sha256(image).hexdigest()}\n".encode("ascii")
         required = set(expected)
         if found != required:
             raise ValueError(f"Unexpected asset inventory: {sorted(found ^ required)}")
