@@ -34,22 +34,11 @@ final class LexiconStore {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
             ContentAssets assets = ContentChannel.assets(app);
             CandidateEngine result;
-            try (InputStream words = assets.open("words.tsv");
-                 InputStream northern = assets.open("northern-words.tsv");
-                 InputStream ngrams = assets.open("ngrams.tsv");
-                 InputStream syllables = assets.open("syllable_bigrams.tsv");
-                 InputStream senses = assets.open("syllable_senses.tsv");
-                 InputStream readings = Handwriting.ENABLED ? assets.open("handwriting-readings.tsv") : null;
+            try (android.content.res.AssetFileDescriptor image = ContentChannel.lexicon(app);
                  InputStream ipa = assets.open("handwriting-ipa.tsv");
-                 InputStream tones = Handwriting.ENABLED ? assets.open("handwriting-tones.tsv") : null;
-                 InputStream glossPinyin = assets.open("gloss-pinyin.tsv")) {
-                // The combined lexicon is the largest input. Use both local
-                // lengths, not SequenceInputStream.available() alone.
-                InputStream combined = NativeCore.withLengthHint(
-                        new java.io.SequenceInputStream(words, northern), words, northern);
-                result = new CandidateEngine(combined, NativeCore.withLengthHint(ngrams),
-                        NativeCore.withLengthHint(syllables), NativeCore.withLengthHint(senses),
-                        NativeCore.withLengthHint(readings), ipa, tones, NativeCore.withLengthHint(glossPinyin));
+                 InputStream tones = Handwriting.ENABLED ? assets.open("handwriting-tones.tsv") : null) {
+                result = new CandidateEngine(image.getParcelFileDescriptor().getFd(),
+                        image.getStartOffset(), image.getLength(), ipa, tones);
             } catch (IOException | RuntimeException | LinkageError failure) {
                 Log.e("TujiaIME", "Could not load bundled dictionary", failure);
                 result = null;

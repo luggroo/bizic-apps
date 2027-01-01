@@ -70,6 +70,11 @@ struct EntryTable : std::vector<Entry> {
     using std::vector<Entry>::operator[];
     size_t size() const { return rows.size() ? rows.size() : std::vector<Entry>::size(); }
     // Sorting a crowded reverse lookup needs only the first varint.
+    std::string_view idAt(size_t id) const {
+        if(!rows.size())return std::vector<Entry>::at(id).id;
+        auto r=rows.row(id); r.number();
+        return packed::Reader{pool.substr(r.id(pool.size()))}.block();
+    }
     uint64_t frequencyAt(size_t id) const {
         if (rows.size()) return rows.row(id).number();
         return std::vector<Entry>::at(id).frequency;

@@ -32,6 +32,24 @@ public final class ContentUpdateJob extends JobService {
     @Override public boolean onStartJob(JobParameters job) {
         tasks.put(job, worker.submit(() -> {
             boolean reschedule = false;
+            if (job.getId() == 703) {
+                boolean retry = false;
+                File saved = ContentChannel.active(this);
+                try {
+                    if (saved.isFile()) try (ZipFile zip = new ZipFile(saved)) {
+                        int revision = ContentChannel.version(zip);
+                        if (revision > BuildConfig.CONTENT_REVISION && !IndexInstaller.image(this, revision).isFile()) {
+                            IndexInstaller.prepare(this, zip);
+                        }
+                    }
+                } catch (IOException | RuntimeException | LinkageError error) {
+                    Log.w("ContentUpdates", "Cannot migrate the saved dictionary yet", error);
+                    retry = true;
+                }
+                boolean again = retry;
+                main.post(() -> { if (tasks.remove(job) != null) jobFinished(job, again); });
+                return;
+            }
             ContentProgress progress = new ContentProgress(getFilesDir());
             try {
                 refresh(new ContentDownload(progress));
@@ -39,7 +57,7 @@ public final class ContentUpdateJob extends JobService {
             } catch (ContentDownload.Pause pause) {
                 Log.i("ContentUpdates", pause.getMessage());
                 reschedule = true;
-            } catch (Exception error) {
+            } catch (Exception | LinkageError error) {
                 Log.w("ContentUpdates", "Content check failed", error);
                 reschedule = true;
             }
@@ -88,9 +106,15 @@ public final class ContentUpdateJob extends JobService {
         int installed = BuildConfig.CONTENT_REVISION;
         if (active.exists()) try (ZipFile zip = new ZipFile(active)) {
             installed = Math.max(installed, ContentChannel.version(zip));
-            if (version <= installed) return;
         } catch (IOException corrupt) {
             Log.w("ContentUpdates", "Replacing unreadable saved content", corrupt);
+        }
+        if (version <= installed) {
+            // Repair the derived image when upgrading an existing TSV installation.
+            if (!IndexInstaller.image(this, installed).isFile()) {
+                try (ZipFile zip = new ZipFile(active)) { IndexInstaller.prepare(this, zip); }
+            }
+            return;
         }
         File temp = downloadRelease(transfer, base, channel, manifest, key, record, active, installed, size, fields[3]);
         try {
@@ -107,9 +131,11 @@ public final class ContentUpdateJob extends JobService {
                             (expanded += entry.getSize()) > 160L * 1024 * 1024)
                         throw new IOException("Invalid content entry");
                 }
+                IndexInstaller.prepare(this, zip);
             }
             if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
             Os.rename(temp.getPath(), active.getPath());
+            IndexInstaller.prune(this, version);
         } finally {
             if (!Thread.currentThread().isInterrupted()) temp.delete();
         }
@@ -122,7 +148,9 @@ public final class ContentUpdateJob extends JobService {
         File full = ContentDownload.partial(dir, digest);
         String patchHash = null;
         int patchSize = 0;
-        if (!full.exists() && manifest.has("delta")) {
+        // An APK with only the mapped index cannot reconstruct compressed TSV
+        // bytes for member-offset patches. Use a full signed ZIP exactly once.
+        if (installed > BuildConfig.CONTENT_REVISION && !full.exists() && manifest.has("delta")) {
             try {
                 String delta = manifest.getString("delta");
                 String[] info = delta.split(" ", -1);

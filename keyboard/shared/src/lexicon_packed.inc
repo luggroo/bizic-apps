@@ -52,7 +52,20 @@ void saveVariants(Writer& w, const OptionalIndex& idx) {
         row.symbols(f.pattern);
     });
     idx.exact.save(w);
+#ifdef BIZIC_INDEX_BUILDER
+    // Materialize one prefix family at a time in original form order.
+    WordIndex prefixes;
+    for (auto key : idx.completions) {
+        const auto& pattern = idx.forms[key].pattern;
+        for (size_t end = 1; end < pattern.size(); ++end) {
+            auto& ids = prefixes[idx.bucketKey(std::u32string_view(pattern).substr(0, end))];
+            if (ids.empty() || ids.back() != key) ids.push_back(key);
+        }
+    }
+    prefixes.save(w);
+#else
     idx.prefixes.save(w);
+#endif
 }
 void loadVariants(Reader& r, OptionalIndex& idx, size_t count) {
     idx.encoded.read(r);
@@ -138,7 +151,20 @@ struct PackedHand {
             for (auto& s : groups) s = r.symbols();
         }
         // Validate the indices against the actual count following the list.
-        loadInitials(r, h.starts, entries.size());
+        size_t highest = 0;
+        const auto rows = r.count();
+        h.packedStarts.reserve(rows);
+        h.packedStartData = r.data;
+        for (auto n = rows; n; --n) {
+            const char32_t cp = r.bounded(0x10ffff);
+            if (!h.packedStarts.empty() && h.packedStarts.back().cp >= cp) invalid();
+            const auto count = r.count();
+            const auto begin = r.data.size();
+            for (size_t k = 0; k < count; ++k) highest = std::max(highest, r.id(entries.size()) + 1);
+            h.packedStarts.push_back({cp, packed::narrow(h.packedStartData.size() - begin),
+                packed::narrow(begin - r.data.size())});
+        }
+        h.packedStartData.remove_suffix(r.data.size());
         h.words.load(r, [&entries](Reader row, size_t) {
             auto id = row.id(entries.size());
             row.finish();
@@ -152,7 +178,7 @@ struct PackedHand {
                 word.aliases.push_back(dictionaryScalars(e.writtenForms[i]));
             return word;
         });
-        for (auto& group : h.starts) for (auto i : group.second) if (i >= h.words.size()) invalid();
+        if (highest > h.words.size()) invalid();
     }
 };
 
@@ -213,6 +239,7 @@ std::string Lexicon::Impl::pack() const {
         for (auto pos : sense.joinedRanges) w.number(pos);
     });
     Writer result;
+    result.data.reserve(packed::magic.size() + pool.bytes.data.size() + w.data.size() + 16);
     result.data.append(packed::magic);
     result.block(pool.bytes.data);
     result.block(w.data);
@@ -234,11 +261,7 @@ Lexicon::Impl::Impl(Image source) : image(std::move(source)) {
         *p = r.bounded(UINT32_MAX);
     entries.rows.read(r);
     entries.pool = pool;
-    chineseWords.load(r, [](Reader row, size_t) {
-        ChineseWord word{row.text(), row.number()};
-        row.finish();
-        return word;
-    });
+    chineseWords.rows.read(r);
     for (auto map : {&spellings, &markedWords, &shortKeys, &hanWords, &aliases, &syllables,
                      &markedSyllables, &handExtensions}) map->load(r, entries.size());
     chineseKeys.load(r, chineseWords.size());

@@ -1,4 +1,7 @@
 #include <jni.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "lexicon.hpp"
 #ifdef BIZIC_EXPERIMENT
@@ -127,6 +130,31 @@ bool attachSession(JNIEnv* env, jobject item, jmethodID method, jclass strings, 
 constexpr auto LOAD_ERROR = "java/io/IOException";
 constexpr auto CALL_ERROR = "java/lang/IllegalStateException";
 } // namespace
+
+#ifdef BIZIC_PACKED
+// AssetFileDescriptor refers to a range inside the APK. mmap requires
+// a page-aligned offset even on 16 KiB devices. The fd can close on return.
+extern "C" JNIEXPORT jlong JNICALL
+Java_biz_tujia_ime_NativeCore_mapLexicon(JNIEnv* env, jclass, jint fd, jlong offset, jlong length) {
+    return guarded<jlong>(env, LOAD_ERROR, [&] {
+        struct stat st{};
+        const long page = sysconf(_SC_PAGESIZE);
+        if (page <= 0 || fstat(fd, &st) || !S_ISREG(st.st_mode) || offset < 0 ||
+            length <= 0 || length > UINT32_MAX || offset > st.st_size ||
+            length > st.st_size - offset) throw std::runtime_error("Invalid index extent");
+        const size_t skip = offset % page;
+        if (static_cast<uint64_t>(length) > SIZE_MAX - skip)
+            throw std::runtime_error("Index too large");
+        const size_t span = skip + static_cast<size_t>(length);
+        void* base = mmap(nullptr, span, PROT_READ, MAP_PRIVATE, fd, offset - skip);
+        if (base == MAP_FAILED) throw std::runtime_error("Cannot map dictionary");
+        std::shared_ptr<const char> data(static_cast<const char*>(base) + skip,
+            [base, span](const char*) { munmap(base, span); });
+        auto value = std::make_unique<tujia::Lexicon>(tujia::Lexicon::Image{std::move(data), static_cast<size_t>(length)});
+        return static_cast<jlong>(reinterpret_cast<uintptr_t>(value.release()));
+    });
+}
+#endif
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_biz_tujia_ime_NativeCore_sessionEnabled(JNIEnv*, jclass) {

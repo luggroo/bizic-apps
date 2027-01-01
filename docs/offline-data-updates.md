@@ -21,6 +21,12 @@ python3 scripts/test-offline-parity.py build/data keyboard/build/platform-reader
 
 `keyboard/learning-content/learning.zip` 和 `learning.sha256` 由 `make fetch-data` 从 Dictionary 恢复。`keyboard/build/platform-reader/` 是本地导出目录。调试还没提交的读本模板时，用离线学习版，加 `-PpinnedReader=false` 后重新构建。
 
+## 0.5.0 的词库与增量更新
+
+内置候选表以 `lexicon.bzi` 直接读取。APK 内的 `content-v1.zip` 只保留其他资料。没有下载过新版资料时，内置 ZIP 缺少生成旧式字节补丁所需的压缩 TSV，因此首次更新下载完整的签名资料包。已有同序号下载基包时，仍按签名清单优先取增量。
+
+下载与验签沿用 data-v1。更新进程在私有目录生成同序号索引，先原子替换索引，最后切换资料包。转换中断时保留旧版，已打开的进程继续使用固定的文件描述符。升级前已下载且比内置版本新的 ZIP 可以离线补建索引。在补建完成前使用内置数据，下次打开进程会读取已生成的版本。
+
 ## 手机上还是旧词时怎么查？
 
 1. 分清离线版和联网版，再核对学习版或独立键盘、手写或打字。安装包选择见 [Android README](../keyboard/README.md)。

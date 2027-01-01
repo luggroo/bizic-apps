@@ -28,6 +28,7 @@ if (autoUpdate) {
 
 android {
     if (autoUpdate) androidResources { noCompress += 'zip' }
+    androidResources { noCompress += 'bzi' }
     namespace 'biz.tujia.ime'
     compileSdk 35
     ndkVersion '28.2.13676358'
@@ -41,14 +42,15 @@ android {
         if (autoUpdate) {
             buildConfigField 'int', 'CONTENT_REVISION', revision
         }
-        versionCode 29
-        versionName '0.4.14'
+        versionCode 30
+        versionName '0.5.0'
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
         }
         externalNativeBuild {
             cmake {
-                arguments '-DANDROID_STL=c++_static'
+                arguments '-DANDROID_STL=c++_static', '-DBIZIC_ANDROID_MAPPED=ON',
+                        "-DBIZIC_DEVICE_CONVERTER=${autoUpdate ? 'ON' : 'OFF'}"
             }
         }
     }
@@ -115,9 +117,9 @@ androidComponents {
                 }
             }
             sourceFiles.from(rootProject.file('tools/default_ipa.py'), rootProject.file('tools/data/ipa'), rootProject.file('../site/ipa-normalize.js'), rootProject.file('tools/candidate_previews.py'), rootProject.file('tools/ime_dictionary_index.py'), rootProject.file('tools/data/reviewed-gloss-links.tsv'), rootProject.file('tools/tag_ipa_completions.py'), rootProject.file('../site/dictionary.json.gz'), rootProject.file('../site/spelling-converter'), rootProject.file('../site/keyboard/chinese-input-settings.js'), rootProject.file('shared/bundle/Assets'), file('src/main/assets'), file('src/handwriting/assets'))
-            sourceFiles.from(rootProject.file('tools/session_glosses.py'))
+            sourceFiles.from(rootProject.file('tools/session_glosses.py'), rootProject.file('tools/package-lexicon.py'), rootProject.fileTree('shared/src'), rootProject.file('experiment/memory/compile.cpp'))
             typing.set(typingOnly)
-            // Online builds must keep the exact update-compatible content archive.
+            // Signed updates always use the unannotated data format.
             annotatePos.set(experiment && variant.buildType == 'debug' && !autoUpdate)
         }
         variant.sources.assets.addGeneratedSourceDirectory(task, { it.outputDirectory })
@@ -167,5 +169,6 @@ abstract class PrepareKeyboardAssets extends DefaultTask {
         if (typing.get()) args.add('--typing-only')
         if (annotatePos.get()) args.add('--bizic-experiment')
         execOperations.exec { commandLine args }
+        execOperations.exec { commandLine 'python3', script.get().asFile.parent + '/package-lexicon.py', outputDirectory.get().asFile }
     }
 }
