@@ -283,7 +283,7 @@ jobs:
 
           corrected(53094708512,'92f6367f4518442c51561510b82a0fec826fd381',['setup-guide'])
           corrected(53095264220,'68fdfc34893b92d3aa6319d9b858ab4ac9864a1c',['editors', 'hand-ux', 'hand-words', 'four-tones', 'han-senses', 'learning-ime'])
-          corrected(53095492010,'d8f7cc296de7d66f5862114aebc5058f901b1ecb',['sounds'])
+          corrected(53095952270,'51207c2546111bc5e0deb8d2b3afb3e1ffb1c0aa',['sounds'])
           corrected(53095703015,'0045764ff081e2e29f32e756798d9320825d0506',['compact'])
           # Same core assertions on independent fresh installations. The combined
           # hand-words suite exercises lookup, suffix conversion and continuous writing.
