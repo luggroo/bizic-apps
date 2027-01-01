@@ -1,0 +1,30 @@
+name: Check availability of Android 0.5.0 public downloads
+on:
+  push:
+    branches: [qa/mobile-050-public-links]
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: keyboard/tools
+          persist-credentials: false
+      - name: Test public download endpoints without credentials
+        run: |
+          PYTHONPATH=keyboard/tools python3 - <<'PY'
+          from apk_release_names import apk_names
+          import requests
+          from concurrent.futures import ThreadPoolExecutor
+          import re
+          def check(pair):
+              name,public=pair
+              try:
+                  with requests.get('https://gitee.com/luggroo/bizic-dictionary/releases/download/v0.5.0/'+public,headers={'Range':'bytes=0-3'},stream=True,timeout=(12,25)) as r:
+                      print(name,r.status_code,r.headers.get('Content-Range') or r.headers.get('Content-Length'),next(r.iter_content(4),b'')==b'PK\x03\x04',flush=True)
+              except Exception as e: print(name,type(e).__name__,flush=True)
+          with ThreadPoolExecutor(max_workers=4) as pool: list(pool.map(check,apk_names("0.5.0").items()))
+          PY
