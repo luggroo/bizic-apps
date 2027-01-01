@@ -13,7 +13,7 @@
     "app/src/handwriting/java/biz/tujia/ime/IsmanticRecognizer.java": "8c91e7c2d8d2e8dddecf54bf2744dfcd5e96af18fc044af59acc633859ec82dd",
     "shared/src/strokes.cpp": "561cac006da164bc25bde5fa68bae491db32aa5198101801219cd85ea7f6959d",
     "shared/src/edit.cpp": "408911cc538bb7bbd44ba6ff15189be7d25d0d6e21c1a02fd4747d15aad449ad",
-    "tools/web-demo/build-core.sh": "e14d5badb0c4283703a0c8592474fdbd7891d57fb990e0f94098b034af5f3a58",
+    "tools/web-demo/build-core.sh": "97d0b4164a2b7edcf8d91d440079386f2b94e64cce9f86001f2809cec28634a7",
     "shared/src/session_access.hpp": "a6e7b54cdb611950a3357ff04d9b663556df7e52fa69b22ea24b736c4451149b",
     "shared/src/session_index.hpp": "d76529685e4b5f814c1293147c784b750d51a800398df6acbad0c3720086aa6d",
     "shared/src/session.cpp": "b9c1bbe985fabdaac3c2afacd11353e2d1c25901f9b690b8e5491d75ae09d097",
@@ -148,5 +148,5 @@
     "yubao-manifest.json": "cb29eed737f9a085840c1cb0507da8cf97402bbf2989bb5e92dd6d7b55dfbcc0",
     "yubao.js": "94b492fe87ef598c214115a0d57dec1c943288e800575b3c40c174e622a6e08e"
   },
-  "wasmSHA256": "b13b6a5377ff0a314d244fef297502546042b88c33935bf9e4c828465502afff"
+  "wasmSHA256": "69f5337229e012c765c9a3f0c4fad6ab91adfd877aab03c3f46e6ead96b49efa"
 }

@@ -6,7 +6,7 @@
 
 1. 在 Dictionary 修订原记录和候选差异，生成受影响的词表，检查网页和读本。
 2. 在 Apps [更新词库版本](content-ownership.md)。`site/ipa-normalize.js` 等程序在两仓仍各有一份。改 `LONGSHAN_IPA` 或转换逻辑时，同时核对两边的实现和测试，单改锁不会同步程序。
-3. 运行 `make check-sync` 和 `bash keyboard/rime/test.sh`。`make lexicon`、`make language-rules`、`make default-ipa`、`make wasm` 会写入生成文件，适合在独立工作区复核结果。把要保留的词表和预编译数据交给 Dictionary 维护。Apps 只提交本仓维护的程序、模板、测试和版本清单等文件。
+3. 运行 `make check-sync` 和 `bash keyboard/rime/test.sh`。`make lexicon`、`make language-rules`、`make default-ipa`、`make wasm` 会写入生成文件，适合在独立工作区复核结果。词表和预编译语言数据由 Dictionary 维护。Apps 维护浏览器的 WASM 程序 `web-engine/core.wasm`、模板、测试和版本清单；网页构建时只替换锁定词库包中的 WASM 字段，不改变语言数据。
 
 ## 从同一次检出构建
 
@@ -51,7 +51,7 @@
 
 Android 的 IPA 候选长按预览按实际见证的方言、读音和释义匹配词条；北部调值沿用统一显示规则，南部保留原调值。一个候选匹配多个词条时保留各自的词条链接，优先显示已有核心键盘拼写，其余按词条 ID 排列。只有拼写对应读音一致时才显示拼写。预览不改变候选排序、输入或词库记录。用 `python3 keyboard/qa/test_keyboard_assets.py` 检查手写和打字版的预览、来源歧义以及无证据的候选。
 
-Swift Package 和 Android、浏览器的候选均使用 `keyboard/shared/` 的 C++17 引擎。浏览器 DOM、Android InputConnection、iOS textDocumentProxy、系统设置及用户词库分别由端侧适配器管理。`make wasm` 同时重建浏览器紧凑词表并复制共享运行时。核对 `scripts/check-keyboard-sync.py` 的内容检查后，可带 `--write` 更新 `site/keyboard/sync-manifest.json`。
+Swift Package 和 Android、浏览器的候选均使用 `keyboard/shared/` 的 C++17 引擎。浏览器 DOM、Android InputConnection、iOS textDocumentProxy、系统设置及用户词库分别由端侧适配器管理。`make wasm` 同时重建 Apps 的 WASM 程序、浏览器紧凑词表并复制共享运行时。网页使用与安卓 TSV 路径相同的紧凑前缀索引，不启用实验会话接口。核对 `scripts/check-keyboard-sync.py` 的内容检查后，可带 `--write` 更新 `site/keyboard/sync-manifest.json`。
 
 ## 实验分支的语言规则
 

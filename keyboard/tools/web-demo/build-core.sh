@@ -10,7 +10,10 @@ case "${2:-}" in
     headers+=("$root/shared/include/tujia_session.h")
     extras+=(-DBIZIC_EXPERIMENT=1 -DBIZIC_SESSION_BRIDGE=1 "$root/shared/src/session.cpp")
     ;;
-  '') ;;
+  '')
+    # Use the compact TSV prefix representation, also used by Android's TSV path.
+    extras+=(-DBIZIC_ANDROID_COMPACT_PREFIXES=1)
+    ;;
   *) echo "Usage: $0 core.wasm [--session]" >&2; exit 2 ;;
 esac
 mapfile -t symbols < <(sed -n 's/^.*\b\(tji_[a-z0-9_]*\)(.*/\1/p' "${headers[@]}")
