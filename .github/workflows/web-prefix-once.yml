@@ -1,0 +1,61 @@
+name: Browser prefix comparison (one-off)
+on:
+  push:
+    branches: [qa/web-compact-prefix-20261231]
+    paths: ['.github/workflows/web-prefix-once.yml']
+permissions:
+  contents: read
+jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/dictionary
+      - name: Build the default and compact WASM with the same WASI SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          make fetch-data
+          sdk=wasi-sdk-25.0-x86_64-linux
+          curl --fail --location --retry 3 --silent --show-error "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/$sdk.tar.gz" -o "$RUNNER_TEMP/sdk.tgz"
+          mkdir -p "$RUNNER_TEMP/sdk" build/compare
+          tar xzf "$RUNNER_TEMP/sdk.tgz" -C "$RUNNER_TEMP/sdk" --strip-components=1
+          export WASI_SDK_PATH="$RUNNER_TEMP/sdk"
+          "$WASI_SDK_PATH/bin/clang++" --version
+          script=keyboard/tools/web-demo/build-core.sh
+          bash "$script" build/compare/control.wasm
+          sed -i 's/-std=c++17 -Oz /-std=c++17 -Oz -DBIZIC_ANDROID_COMPACT_PREFIXES=1 /' "$script"
+          git diff -- "$script" | tee build/compare/compact.patch
+          bash "$script" build/compare/compact.wasm
+          git restore -- "$script"
+          ! cmp -s build/compare/{control,compact}.wasm
+          sha256sum build/compare/*.wasm | tee build/compare/checksums.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-prefix-pair
+          path: build/compare/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Test compact word lookup through the portable core and Java
+        run: |
+          printf '%s\n' '#!/bin/sh' 'exec c++ -DBIZIC_ANDROID_COMPACT_PREFIXES=1 "$@"' > "$RUNNER_TEMP/compact-cxx"
+          chmod +x "$RUNNER_TEMP/compact-cxx"
+          CXX="$RUNNER_TEMP/compact-cxx" bash keyboard/tools/test-core.sh words
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/dictionary
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: make check-sync
