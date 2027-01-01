@@ -235,7 +235,10 @@ struct Index : Map {
             auto name = row.block();
             if (name.substr(0, key.size()) != key) break;
             if (!range) {
-                if (name == key) append(row, out);
+                if (name == key) {
+                    out.reserve(row.data.size() / width);
+                    append(row, out);
+                }
                 break;
             }
             if (name.size() > key.size()) index.append(row, out);

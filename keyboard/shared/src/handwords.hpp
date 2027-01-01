@@ -74,9 +74,7 @@ public:
         const size_t maximum = std::min({han.size(), longest, contextCharacters});
         for (size_t length = maximum; length > 0; --length) {
             const auto raw = han.substr(han.size() - length);
-            auto first = starts.find(raw.front());
-            if (first == starts.end()) continue;
-            for (size_t index : first->second) {
+            auto visit = [&](size_t index) {
                 const Word& word = words[index];
                 const size_t beginning = hits.size();
                 auto emit = [&](unsigned rank, char32_t next, bool completesWord) {
@@ -93,7 +91,20 @@ public:
                     hits.push_back({word.id, length, rank, word.frequency, next, completesWord, exact});
                 };
                 match(word, raw, emit);
+            };
+#ifdef BIZIC_PACKED
+            if (!packedStarts.empty()) {
+                const auto first = std::lower_bound(packedStarts.begin(), packedStarts.end(), raw.front(),
+                    [](auto& row, char32_t cp) { return row.cp < cp; });
+                if (first == packedStarts.end() || first->cp != raw.front()) continue;
+                packed::Reader row{packedStartData.substr(first->begin, first->size)};
+                while (!row.data.empty()) visit(row.id(words.size()));
+                continue;
             }
+#endif
+            auto first = starts.find(raw.front());
+            if (first == starts.end()) continue;
+            for (auto index : first->second) visit(index);
         }
         std::stable_sort(hits.begin(), hits.end(), [](const HandHit& a, const HandHit& b) {
             if (a.length != b.length) return a.length > b.length;
@@ -113,6 +124,9 @@ private:
 #ifdef BIZIC_PACKED
     friend struct PackedHand;
     packed::Records<Word> words;
+    struct HandOffset { char32_t cp; uint32_t begin, size; };
+    std::string_view packedStartData;
+    std::vector<HandOffset> packedStarts;
 #else
     std::vector<Word> words;
 #endif
