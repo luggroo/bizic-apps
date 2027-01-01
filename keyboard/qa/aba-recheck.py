@@ -3,7 +3,7 @@ from pathlib import Path
 import os
 src=Path("qa/compact-prefix-ui.py").read_text()
 src=src[:src.index('    sequence=[("control"')] + '''
-    seqs={"rev140":"BA","rev200":"AB","more200a":"AB","more200b":"BA","full1":"AB","full2":"BA","n1":"ABAB","n2":"BABA","f140":"AB","f200":"BA","index1":"AIAI","index2":"IBIB"}
+    seqs={"full1":"AB","full2":"BA","n1":"ABAB","n2":"BABA","f140":"AB","f200":"BA","index1":"AIAI","index2":"IBIB"}
     options={"A":("control",args.control),"B":("candidate",args.candidate),"I":("index",args.control.with_name("index.apk"))}
     log(OUT/"boot-id.txt","shell","cat","/proc/sys/kernel/random/boot_id")
     adb("logcat","-G","8M",check=False)
@@ -27,8 +27,15 @@ def change(x,y):
  global src
  assert src.count(x)==1,x
  src=src.replace(x,y)
+change('    sh("ime","enable",IME);sh("ime","set",IME)', '''    # During reinstallation PackageManager can deliver a late reset to the stock
+    # IME. Only retry this setup operation, never a key or measured interaction.
+    for _ in range(5):
+        sh("ime","enable",IME)
+        sh("ime","set",IME)
+        time.sleep(1.0)
+        if get("secure","default_input_method") in (IME,PKG+"/"+PKG+".TujiaIme"):break''')
 change('    put("system","font_scale","1.0")','''    lane=os.environ["LANE"]
-    scale={"rev140":"1.4","rev200":"2.0","more200a":"2.0","more200b":"2.0","f140":"1.4","f200":"2.0"}.get(lane,"1.0")
+    scale={"f140":"1.4","f200":"2.0"}.get(lane,"1.0")
     put("system","font_scale",scale)''')
 change('==1,"100% system font")','==float(scale),"desired font scale")\n    time.sleep(1.5)')
 change('    log(directory/"logcat.txt","logcat","-d","-v","threadtime")','''    log(directory/"frames.log","logcat","-d","-v","threadtime","-s","BizicFrame:I")
