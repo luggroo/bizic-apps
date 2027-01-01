@@ -1,267 +1,122 @@
-name: Android 0.5.0 signed release
+name: Android 0.5.0 download verification and Gitee mirror
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/android-050-release.yml']
-  workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: android-release
-  cancel-in-progress: false
-env:
-  VERSION: '0.5.0'
-  PREVIOUS_VERSION: '0.4.13'
-  VERSION_CODE: '30'
-  SOURCE: 'f2ec99149d6775b744006435d416ae320597dd9b'
-  TREE: 'f7e77db3950a36139ef84798893b5844f2189770'
+concurrency: android-release
 jobs:
-  publish:
+  verify:
     if: >-
       github.repository_id == '1469852107' && github.ref == 'refs/heads/main' &&
       github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
-      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'from luggroo/release/assets-050'))
+      contains(github.event.head_commit.message, 'from luggroo/release/checksums-050')
     runs-on: ubuntu-24.04
     environment: android-release
-    timeout-minutes: 36
+    timeout-minutes: 32
     permissions:
       contents: write
-      actions: read
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: keyboard/tools
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 53096069555
-          name: verified-signed-apks
-          path: signed
-      - name: Verify acceptance, label every package and verify the draft before publishing
+      - name: Verify all public files against the signed build and correct the manifest line separators
         env:
           GH_TOKEN: ${{ github.token }}
-          QA_RUN: '53093533858'
-          QA_SHA: 'e478537472c3553be21e211af8ff5448d7012ecb'
         run: |
-          set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE" --jq '.commit.tree.sha')" = "$TREE"
-          python3 - <<'CHECKS'
-          import json, os, subprocess
-          def api(path):
-              return json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path]))
-          def verify(run, sha):
-              data=api(f'actions/runs/{run}')
-              assert data['status']=='completed' and data['head_sha']==sha, (run,data['status'])
-              assert data['event']=='push' and api('commits/'+sha)['parents'][0]['sha']==os.environ['SOURCE']
-              return data
-          def results(run,sha):
-              verify(run,sha)
-              data=api(f'actions/runs/{run}/jobs?per_page=100')
-              jobs={j['name']:j['conclusion'] for j in data['jobs']}
-              assert len(jobs)==data['total_count'] and jobs.pop('build')=='success'
-              return jobs
-
-          # Only the release workflow can differ since the tested and signed build.
-          signed_commit = 'c1a594c0d119ad04215c461d313ebacc913e0f72'
-          diff=api('compare/'+os.environ['SOURCE']+'...'+os.environ['GITHUB_SHA'])
-          assert [f['filename'] for f in diff['files']]==['.github/workflows/android-050-release.yml']
-          build_run=api('actions/runs/53096069555')
-          assert build_run['head_sha']==signed_commit and build_run['head_branch']=='main'
-          jobs=api('actions/runs/53096069555/jobs?per_page=100')['jobs']
-          passed={j['name'] for j in jobs if j['conclusion']=='success'}
-          assert {'sign','upgrade'} <= passed
-          assert len([n for n in passed if n.startswith('build (')])==4
-          assets=api('actions/runs/53096069555/artifacts')['artifacts']
-          artifact, = [a for a in assets if a['name']=='verified-signed-apks']
-          assert artifact['id']==18384386565 and not artifact['expired']
-          assert artifact['digest']=='sha256:aed040902fddc4325899bb85909c5df4d214f2f0409c60488ceed089c4a8ea9b'
-          print('Using original signed and upgrade-tested 0.5.0 artifacts', artifact['id'])
-          # The build and the update/migration test used by all test runners.
-          assert verify(53093234902,'e2308ecfb3b67547dedd84b380031a5feef53c8f')['conclusion']=='success'
-          import time
-          for _ in range(40):
-              if api('actions/runs/53097000854')['status']=='completed': break
-              time.sleep(10)
-          primary=int(os.environ['QA_RUN'])
-          checks=results(primary,os.environ['QA_SHA'])
-          assert len(checks)==31
-          def job(name):
-              return f'installed-device (35, {name}, 1.0)'
-          def corrected(run,sha,required):
-              rows=results(run,sha)
-              for name in required:
-                  assert rows[job(name)]=='success',(run,name,rows[job(name)])
-                  checks[job(name)]='success'
-                  print('Verified',name,'from',run)
-
-          corrected(53094708512,'92f6367f4518442c51561510b82a0fec826fd381',['setup-guide'])
-          corrected(53095264220,'68fdfc34893b92d3aa6319d9b858ab4ac9864a1c',['editors', 'hand-ux', 'hand-words', 'four-tones', 'han-senses', 'learning-ime'])
-          corrected(53097000854,'4bdbcf98fb24d916bb5b04cf705e832cf230780f',['sounds'])
-          corrected(53095703015,'0045764ff081e2e29f32e756798d9320825d0506',['compact'])
-          # Same core assertions on independent fresh installations. The combined
-          # hand-words suite exercises lookup, suffix conversion and continuous writing.
-          for part in ['editors','han-senses','hand-words','compact','sounds']:
-              assert checks[job(part)]=='success',part
-          checks[job('core')]='success'
-          for case,result in sorted(checks.items()):
-              print(case,result)
-              assert result=='success',case
-          print('All Android acceptance scenarios covered')
-          CHECKS
-          (cd signed && sha256sum -c --strict SHA256SUMS)
-          PYTHONPATH=keyboard/tools python3 - <<'PY'
-          import hashlib, json, os, runpy, subprocess, pathlib
-          from apk_release_names import apk_names
-          def gh(*args):
-              return subprocess.check_output(['gh', *args], text=True).strip()
-          def api(path):
-              return json.loads(gh('api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path))
-          version = os.environ['VERSION']
-          tag, sha = 'v'+version, os.environ['GITHUB_SHA']
-          wrap=runpy.run_path('keyboard/tools/name-github-apks.py')['wrap']
-          root=pathlib.Path('signed')
-          labels=apk_names(version)
-          for apk,label in list(labels.items()):
-              labels[wrap(root/apk,label).name]=label+'.zip'
-          def digest(name):
-              with (root/name).open('rb') as f:
-                  return hashlib.file_digest(f, 'sha256').hexdigest()
-          (root/'SHA256SUMS').write_text(''.join(f'{digest(n)}  {n}\\n' for n in sorted(labels)))
-          labels['SHA256SUMS']='SHA256SUMS'
-          import time
-          base=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/"
-          def link(edition,kind,online,title):
-              file=f'bizic-cipu-{version}-{edition}-{kind}'+('-online' if online else '')+'.apk'
-              assert file in labels
-              return f'[{title}]({base}{file})'
-          notes=f"""## 推荐下载 · 联网打字版
-
-          两款都不含手写，已内置词库，断网也能打字。联网时会自动更新词库和配套资料。
-
-          **{link('academy','typing',True,'下载毕兹词谱及输入法 APK')}**
-
-          可查词、读例句、学语法，也能在其他应用里打土家语。
-
-          **{link('keyboard','typing',True,'下载土家语输入法 APK')}**
-
-          只安装键盘，不含词典和学堂读本。
-
-          ## 全部版本
-
-          | 应用 | 词库更新 | 仅打字 | 打字＋手写 |
-          | --- | --- | --- | --- |
-          | 词谱及输入法 | 联网自动更新 | {link('academy','typing',True,'下载 APK')} | {link('academy','handwriting',True,'下载 APK')} |
-          | 纯输入法 | 联网自动更新 | {link('keyboard','typing',True,'下载 APK')} | {link('keyboard','handwriting',True,'下载 APK')} |
-          | 词谱及输入法 | 离线 | {link('academy','typing',False,'下载 APK')} | {link('academy','handwriting',False,'下载 APK')} |
-          | 纯输入法 | 离线 | {link('keyboard','typing',False,'下载 APK')} | {link('keyboard','handwriting',False,'下载 APK')} |
-
-          升级时，请选择与原安装包相同的版本直接覆盖安装。联网版从内置词库首次更新时需下载完整资料包，此后可使用匹配的增量包。离线版不会联网检查更新。
-
-          ## 0.5.0 更新内容
-
-          - 降低键盘内存占用，优化候选查找，修复冷启动后偶尔不显示候选的问题。
-          - 修复输入框重启时偶尔漏掉标点的问题。
-          - Android 系统字号达到 140% 时，历史比较详情自动切换为表格。
-
-          Android 版本代码 30。下方 ZIP 内是同一份中文文件名安装包。可用 [SHA256SUMS]({base}SHA256SUMS) 校验文件。
-
-          [代码](https://github.com/luggroo/bizic-apps/commit/{sha}) · [验收记录](https://github.com/luggroo/bizic-apps/actions/runs/{os.environ['GITHUB_RUN_ID']}) · [签名与升级记录](https://github.com/luggroo/bizic-apps/actions/runs/53096069555)"""
-          endpoint='releases/506177148'
-          def current():
-              r=api(endpoint)
-              assert r['id']==506177148 and r['name']=='毕兹词谱及输入法 0.5.0'
-              assert r['tag_name']==tag or (r['draft'] and r['tag_name'].startswith('untagged-'))
-              return r
-          def patch(**fields):
-              path='repos/'+os.environ['GITHUB_REPOSITORY']+'/'+endpoint
-              return json.loads(subprocess.check_output(['gh','api',path,'--method','PATCH','--input','-'],text=True,input=json.dumps(fields)))
-          def read_body(release):
-              return release['body'].replace('\r\n','\n').strip()
-          r=current()
-          if r['draft']:
-              assert api('releases/latest')['tag_name']=='v'+os.environ['PREVIOUS_VERSION']
-              assert not api('git/matching-refs/tags/'+tag)
-              if r['target_commitish']=='85392db4d17980a9bd40ef9db75e63f1567563cc':
-                  assert not r['assets'] and hashlib.sha256(read_body(r).encode()).hexdigest()=='0450d2e78759c46d8f2616a1e113b9231c303a5c954f464dfa879af11c3bffae'
-                  r=patch(tag_name=tag,body=notes,target_commitish=sha,draft=True)
-              elif r['target_commitish']=='8425d8d3db85f92790f1fdb377a736b1344ab3ba':
-                  previous=notes.replace(sha, r['target_commitish']).replace(os.environ['GITHUB_RUN_ID'],'53097623304')
-                  assert read_body(r)==previous
-                  r=patch(tag_name=tag,body=notes,target_commitish=sha,draft=True)
-          assert r['target_commitish']==sha and read_body(r)==notes, (r['id'],r['target_commitish'])
-          def verify(release, partial=False):
-              seen={a['name']:a for a in release['assets']}
-              assert set(seen)<=set(labels)
-              for name,label in labels.items():
-                  if partial and name not in seen: continue
-                  a=seen[name]
-                  assert a['state']=='uploaded' and a['digest']=='sha256:'+digest(name) and a['label']==label, (name,a['state'],a['label'],a['digest'])
-                  assert a['browser_download_url']==base+name or release['draft'], name
-                  print(name,a['size'],a['digest'],flush=True)
-              return seen
-          if r['draft']:
-              present=verify(r,True)
-              import urllib.parse
-              from concurrent.futures import ThreadPoolExecutor
-              uploads='https://uploads.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/'+endpoint+'/assets'
-              assert r['upload_url'].split('{',1)[0]==uploads
-              def send(name):
-                  url=uploads+'?'+urllib.parse.urlencode(dict(name=name,label=labels[name]),quote_via=urllib.parse.quote)
-                  for attempt in range(3):
-                      if attempt:
-                          time.sleep(6*attempt)
-                          if any(a['name']==name for a in current()['assets']): return
-                      result=subprocess.run(['curl','--disable','--silent','--show-error','--fail-with-body',
-                          '--connect-timeout','20','--max-time','350','-H','@-','-H','Content-Type: application/octet-stream',
-                          '--data-binary','@'+str(root/name),url],text=True,stdout=subprocess.PIPE,
-                          input='Authorization: Bearer '+os.environ['GH_TOKEN']+'\n')
-                      if result.returncode:
-                          print(name,'Upload error',result.returncode,result.stdout[:240],flush=True)
-                          continue
-                      a=json.loads(result.stdout)
-                      assert a['name']==name and a['label']==labels[name] and a['size']==(root/name).stat().st_size
-                      print('Uploaded',name,a['size'],flush=True)
-                      return
-                  raise RuntimeError('Failed to upload '+name)
-              with ThreadPoolExecutor(max_workers=4) as pool:
-                  list(pool.map(send,[n for n in labels if n not in present]))
-              for _ in range(24):
-                  r=current()
-                  if len(r['assets'])==len(labels) and all(a.get('digest') for a in r['assets']): break
-                  time.sleep(5)
-              verify(r)
-              assert read_body(r)==notes and r['draft'] and r['target_commitish']==sha
-              r=patch(tag_name=tag,draft=False,make_latest='true',target_commitish=sha)
-              print('Published',r['html_url'],r['published_at'],flush=True)
-          for _ in range(24):
-              if api('releases/latest')['tag_name']==tag: break
-              time.sleep(5)
-          live=api('releases/tags/'+tag)
-          verify(live)
-          assert not live['draft'] and read_body(live)==notes
-          assert api('releases/latest')['tag_name']==tag
-          assert api('commits/'+tag)['sha']==sha
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, time
+          from concurrent.futures import ThreadPoolExecutor
+          repo='luggroo/bizic-apps'
+          tag='v0.5.0'
+          base=f'https://github.com/{repo}/releases/download/{tag}/'
+          endpoint=f'repos/{repo}/releases/'
+          expected={'bizic-cipu-0.5.0-keyboard-typing.apk': '704c98995eee1d299a463ec0501c40ffc900c6a2966342ab5c986ecb74bdf502', 'bizic-cipu-0.5.0-keyboard-typing-online.apk': '69bc9bb85f9565e14b2655d6ef0c2705249d3e8bac9d57bad3d7822ee18590d0', 'bizic-cipu-0.5.0-keyboard-handwriting.apk': 'f0cc5651da9bc98af94b6c0f34f7c9a81ce8485bd803e2fe4d0dd7a4f0495f8f', 'bizic-cipu-0.5.0-keyboard-handwriting-online.apk': '60e2a87dac573b1abba4e7b8a74dc2fd98f017ed5031c979977699b5fa18e42a', 'bizic-cipu-0.5.0-academy-typing.apk': 'e8d3958a1ff1f4a7a04b7b689949bbc19d3fc7b15a82e83ef203bbc11f9bb73e', 'bizic-cipu-0.5.0-academy-typing-online.apk': '27abeab4c09300d885aed073f1db211afc83c4d651306898521adbf0a9b9b561', 'bizic-cipu-0.5.0-academy-handwriting.apk': 'c58f0e773fcc00c2ec5278925b2c505c3b66c9e0653f1d0e8b6d20c6d105a91d', 'bizic-cipu-0.5.0-academy-handwriting-online.apk': '5d07bc0fd6a8fab17967ece0b849babdab68ae1496f7f9513c3b0caac669e4c2', 'bizic-cipu-0.5.0-keyboard-typing.apk.zip': '1fda367693899ea44f2da71ac2d089450e8f0f15ce9b55163b36370aad8b598e', 'bizic-cipu-0.5.0-keyboard-typing-online.apk.zip': 'be68edf032d23ece5f48d6a17e2c6d146a9f86033387c5804f525818bbb0e78a', 'bizic-cipu-0.5.0-keyboard-handwriting.apk.zip': '66157a70a7f23b62147eabf7613f108b1efba42d45cd4d81182154b5b9ccb418', 'bizic-cipu-0.5.0-keyboard-handwriting-online.apk.zip': '58d4bb6adc3f70a684d7a0316967b3eb32513540b1936b9c24663635809c9361', 'bizic-cipu-0.5.0-academy-typing.apk.zip': '4855a8bacdb7da61b9291ea2fd6a0c96c06d108fd6f2b8322f7f8dfa1f676ed6', 'bizic-cipu-0.5.0-academy-typing-online.apk.zip': 'a7154c9326adad6c4ac4d92794a31927667bdd0a9e9e95c9e19395116d8657da', 'bizic-cipu-0.5.0-academy-handwriting.apk.zip': 'd99e4ac60567e61958c60d09da7c1ae5fcb0b084aa79773af3833b1743a0aaa3', 'bizic-cipu-0.5.0-academy-handwriting-online.apk.zip': 'b82cfe6a63fbaee3c77f6cd601b10bb194b1e404e35f94b881b630193791edea', 'SHA256SUMS': 'd92c202da92eac409660b985501ab32fb9adf4342771087150f86613480d7526'}
+          wrong=expected.pop('SHA256SUMS')
+          assert len(expected)==16
+          manifest=''.join(f'{expected[n]}  {n}'+chr(10) for n in sorted(expected)).encode()
+          fixed=hashlib.sha256(manifest).hexdigest()
+          assert fixed=='25cc64d86df2a22b034153eed555a1f47df0742e827aab2e7880207bd3c127e8'
+          assert hashlib.sha256(manifest.replace(bytes([10]),bytes([92,110]))).hexdigest()==wrong
+          def request(path,*args):
+              return subprocess.check_output(['gh','api',path,*args],text=True)
+          def release():
+              r=json.loads(request(endpoint+'506177148'))
+              assert r['tag_name']==tag and not r['draft'] and r['target_commitish']=='a08e3da00999c3e3583ba7c5d065404c3e7096b2'
+              links=re.findall(r'\]\(([^)]+[.]apk)\)',r['body'])
+              assert links[:2]==[base+'bizic-cipu-0.5.0-'+x+'-typing-online.apk' for x in ('academy','keyboard')]
+              assert sorted(links[2:])==sorted(base+k for k in expected if k.endswith('.apk'))
+              assets={a['name']:a for a in r['assets']}
+              assert set(assets)<=set(expected)|{'SHA256SUMS','SHA256SUMS.pending','SHA256SUMS.invalid'}
+              for name,h in expected.items():
+                  assert assets[name]['digest']=='sha256:'+h and assets[name]['state']=='uploaded'
+              return assets
+          def get(name):
+              path=pathlib.Path('signed' if name.endswith('.apk') else 'archives',name)
+              subprocess.run(['curl','-fLsS','--retry','4','--retry-all-errors',base+name,'-o',str(path)],check=True)
+              with path.open('rb') as f:
+                  assert hashlib.file_digest(f,'sha256').hexdigest()==expected[name], name
+              print('Verified',name,flush=True)
+          def rename(a,name):
+              return json.loads(request(endpoint+'assets/'+str(a['id']),'-X','PATCH','-f','name='+name,'-f','label='+name))
+          def matches(a,sha):
+              return a and a['state']=='uploaded' and a['digest']=='sha256:'+sha
+          for folder in ('signed','archives'):
+              pathlib.Path(folder).mkdir()
+          assets=release()
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              list(pool.map(get,expected))
+          main='SHA256SUMS'
+          pending=main+'.pending'
+          backup=main+'.invalid'
+          current=assets.get(main)
+          if not matches(current,fixed):
+              assert matches(current,wrong) or (current is None and matches(assets.get(backup),wrong))
+              temp=assets.get(pending)
+              if not temp:
+                  url=f'https://uploads.github.com/{endpoint}506177148/assets?name='+pending
+                  pathlib.Path(pending).write_bytes(manifest)
+                  result=subprocess.check_output(['curl','--disable','-fsS','-H','@-','-H','Content-Type: text/plain',
+                      '--data-binary','@'+pending,url],input=('Authorization: Bearer '+os.environ['GH_TOKEN']+chr(10)).encode())
+                  temp=json.loads(result)
+              assert matches(temp,fixed)
+              if current:
+                  assert backup not in assets
+                  previous=rename(current,backup)
+              try:
+                  assert matches(rename(temp,main),fixed)
+              except BaseException:
+                  if current and not release().get(main):
+                      rename(previous,main)
+                  raise
+          for i in range(18):
+              data=subprocess.run(['curl','-fsSL',base+main],stdout=subprocess.PIPE)
+              if data.returncode==0 and data.stdout==manifest: break
+              time.sleep(6)
+          else:
+              raise RuntimeError('Public checksum file has not refreshed')
+          pathlib.Path(main).write_bytes(manifest)
+          for n in expected:
+              pathlib.Path(n).symlink_to(pathlib.Path('signed' if n.endswith('.apk') else 'archives',n))
+          subprocess.run(['sha256sum','--check','--strict',main],check=True)
+          pathlib.Path('signed',main).write_text(''.join(f'{expected[n]}  {n}'+chr(10) for n in sorted(expected) if n.endswith('.apk')))
+          assets=release()
+          assert matches(assets.get(main),fixed)
+          if backup in assets:
+              # Only remove this job's misformatted checksum file after verified replacement.
+              assert matches(assets[backup],wrong)
+              request(endpoint+'assets/'+str(assets[backup]['id']),'-X','DELETE')
+          assert set(release())==set(expected)|{main}
+          print('Verified all 17 public assets including manifest and all 10 APK links')
           PY
-      - name: Verify public GitHub downloads
-        run: |
-          mkdir check
-          cd check
-          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
-          curl -fsSL --retry 4 --retry-all-errors "$base/SHA256SUMS" -o SHA256SUMS
-          cmp SHA256SUMS ../signed/SHA256SUMS
-          for f in ../signed/*.apk; do
-            curl -fsSL --retry 4 --retry-all-errors "$base/${f##*/}" -o "${f##*/}"
-          done
-          grep '\.apk$' SHA256SUMS | sha256sum --strict -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-050-public
+          path: signed/
+          compression-level: 0
+          retention-days: 3
   mirror:
-    permissions:
-      actions: read
-      contents: read
-    needs: publish
-    if: github.ref == 'refs/heads/main' && github.triggering_actor == github.repository_owner
-    environment: android-release
+    needs: verify
     runs-on: ubuntu-24.04
+    environment: android-release
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -270,11 +125,9 @@ jobs:
           sparse-checkout: keyboard/tools
       - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 53096069555
-          name: verified-signed-apks
+          name: verified-050-public
           path: signed
       - name: Mirror identical signed files and verify public Gitee downloads
         env:
           GITEE_RELEASE_TOKEN: ${{ secrets.GITEE_RELEASE_TOKEN }}
-        run: python3 keyboard/tools/mirror-apk-release.py "v$VERSION" signed
+        run: python3 keyboard/tools/mirror-apk-release.py v0.5.0 signed
