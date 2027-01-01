@@ -4,12 +4,17 @@ from pathlib import Path
 import subprocess,sys
 p=Path('device-test/src/biz/tujia/ime/e2e/KeyboardTest.java')
 s=p.read_text()
-if 'private void qaAuditStep(' in s:
+if 'private void qaDisplayControl(' in s:
     print("Device fixture already prepared")
     sys.exit()
+if 'private void qaAuditStep(' in s: raise SystemExit('Apply to clean KeyboardTest.java or original compact fixture only')
 if 'private void qaCompactUi()' not in s:
     subprocess.run([sys.executable,'qa/compact-prefix-prepare-ui.py'],check=True)
     s=p.read_text()
+s=s.replace("    private boolean freshInstall;", "    private boolean freshInstall;\n    private boolean qaDisplayOnly;")
+anchor='        freshInstall = args != null && "true".equals(args.getString("freshInstall"));'
+assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'\n        qaDisplayOnly = args != null && "true".equals(args.getString("qaDisplayOnly"));')
 def once(x):
     assert s.count(x)==1,x
     return s.index(x)
@@ -42,7 +47,7 @@ body=r"""
         }
         qaEmit(new org.json.JSONObject().put("kind","broadcast").put("step",name)
                 .put("reply",reply).put("ms",SystemClock.elapsedRealtime()-start));
-        if (!reply.contains("result=42")) {
+        if (!reply.matches("(?s).*result=42(?![0-9]).*")) {
             qaAuditSample(name+"-failed");
             throw new AssertionError("IME did not acknowledge stage "+name+": "+reply);
         }
@@ -52,7 +57,7 @@ body=r"""
         for(String q:new String[]{"ga","ma","guo","bizika","shi"}) {
             expectText(host.first,"");
             type(q);
-            List<Card> cards=qaStablePage(q,null,7000);
+            List<Card> cards=qaStablePage(q,q.equals("ga")?"架":null,9000);
             qaSnapshot("staged-"+step,q,0,cards);
             if(q.equals("ga")) {
                 if(!qaHasForm(cards,"架"))throw new AssertionError("Missing ga -> 架 at "+step+": "+qaSignature(cards));
@@ -92,6 +97,71 @@ body=r"""
                 .put("error",String.valueOf(issue)).put("editor",qaHostDraft()));
         try { qaAuditSample(where+"-failed"); } catch (Throwable ignored) { }
     }
+
+    // Only real soft-key touches and editor text are used as the control.
+    // No candidate-row, pager, loading-message or model dependency.
+    private void qaDisplayWord(String mode, String q) throws Exception {
+        expectText(host.first,"");
+        long start=SystemClock.elapsedRealtime();
+        for (int i=0;i<q.length();++i) {
+            Rect key=waitForNode(q.substring(i,i+1),false);
+            tap(key.centerX(),key.centerY());
+            expectText(host.first,q.substring(0,i+1),4000);
+        }
+        qaEmit(new org.json.JSONObject().put("kind","display-typed").put("step",mode)
+            .put("query",q).put("editor",qaHostDraft())
+            .put("ms",SystemClock.elapsedRealtime()-start));
+    }
+    private void qaDisplayControl() throws Exception {
+        stage("QA control: no engine, type and erase g");
+        qaAuditSample("display-before");
+        qaDisplayWord("single","g");
+        qaAuditSample("display-single");
+        qaErase("g");
+        qaAuditSample("display-single-deleted");
+        // First pass mirrors exact/complete/predict/reverse. All passes
+        // use the same five strings, physical key presses and backspaces.
+        for(int i=0;i<4;i++){
+            String run=i==0?"display":"display-"+i;
+            stage("QA control: "+run+" (no engine)");
+            for(String q:new String[]{"ga","ma","guo","bizika","shi"}) {
+                qaDisplayWord(run,q);
+                if(q.equals("ga"))qaAuditSample(run+"-ga");
+                qaErase(q);
+            }
+            qaAuditSample(run+"-typed");
+        }
+        qaAuditSample("display-after");
+        captureFrame("compact-empty-after-typing.png");
+        expectText(host.first,"");
+    }
+    private void qaDisplayMirrorWarm() throws Exception {
+        // Matched query set without paging or commits (no dictionary).
+        String[][] groups={
+            {"han","汉字谐音","ga","ma","guo","bizika","bangricai","hxif","marmardiexhxif","jiexie","shi","zhong","zzzy"},
+            {"ye","叶氏拼音","ga","gaf","jiexie","woxdanx","mangmang","ngafyer","pifpav","bizika"},
+            {"marked","调号拼音","ma","ga","jiexie","bizika","ngaf","wodan","mangmang","aix"}
+        };
+        for(int i=0;i<groups.length;i++){
+            String[] g=groups[i];
+            stage("QA control: no engine warm "+g[0]);
+            press(g[1]);
+            for(int j=2;j<g.length;j++){
+                qaDisplayWord("display-"+g[0],g[j]);
+                qaErase(g[j]);
+            }
+            press("汉字谐音");
+            qaDisplayWord("display-end-"+i,"ga");
+            qaErase("ga");
+            awaitKeyboardAtRest();
+            qaAuditSample("display-warm-active-"+i);
+            press("隐藏键盘");
+            waitAbsent("隐藏键盘");
+            ui.waitForIdle(300,5000);
+            qaAuditSample("display-warm-hidden-"+i);
+            if(i<groups.length-1) openPredictionKeyboard();
+        }
+    }
     private void qaCompactUi() throws Exception {
         java.io.File log=new java.io.File(getTargetContext().getExternalFilesDir(null),"compact-ui.jsonl");
         try(java.io.PrintWriter writer=new java.io.PrintWriter(new java.io.OutputStreamWriter(
@@ -104,6 +174,12 @@ body=r"""
             waitForNode("隐藏键盘",false);
             qaAuditSample("baseline");
             captureFrame("compact-empty.png");
+            if(qaDisplayOnly)qaDisplayControl();
+            if(qaDisplayOnly){
+                qaDisplayMirrorWarm();
+                qaEmit(new org.json.JSONObject().put("kind","done").put("displayOnly",true));
+                return;
+            }
             for(String step:new String[]{"verb","ipa","tones","lib","core"}) qaAuditStep(step);
             for(String step:new String[]{"exact","complete","predict","reverse"}) {
                 qaAuditStep(step);
@@ -122,7 +198,11 @@ body=r"""
             awaitKeyboardAtRest();
             qaAuditSample("full-commit");
             qaErase("架");
-            try {qaAuditWarm();} catch(Throwable issue){ qaAuditOptionalFailure("warm",issue); }
+            try {qaAuditWarm();} catch(Throwable issue){
+                qaAuditOptionalFailure("warm",issue);
+                openPredictionKeyboard();
+                press("汉字谐音");
+            }
             expectText(host.first,"");
             qaAuditSample("full-rest");
             captureFrame("compact-full-ui.png");

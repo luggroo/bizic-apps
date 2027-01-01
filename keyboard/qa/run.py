@@ -27,6 +27,8 @@ body='''
     if pid:
         for name in ('smaps','smaps_rollup','status'):
             log(OUT/(name+'.txt'),'exec-out','run-as',PKG,'cat','/proc/'+pid[0]+'/'+name)
+        time.sleep(20)
+        log(OUT/'idle20.txt','shell','dumpsys','meminfo','--package',PKG)
         for step in ('gc','close','gc'):
             key=('gc2' if step=='gc' and (OUT/'gc.txt').exists() else step)
             print('teardown',step,sh('am','broadcast','--receiver-foreground','-a',PKG+'.QA_STEP','-p',PKG,'--es','stage',step,check=False))
@@ -37,4 +39,8 @@ body='''
         native=next((l for l in f.read_text().splitlines() if 'Native Heap' in l),'')
         print(f.name,native)
 '''
+pre=pre.replace('    start=time.monotonic()\n    with (directory/', """    if os.environ['LANE'].startswith('display'):cmd[-1:-1]=["-e","qaDisplayOnly","true"]
+    start=time.monotonic()
+    with (directory/""")
+assert "cmd[-1:-1]" in pre
 exec(compile(pre+body+post,'AndroidApkStage.py','exec'))

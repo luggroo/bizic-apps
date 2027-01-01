@@ -1,4 +1,4 @@
-name: Android IME staged native heap audit
+name: Android IME lean heap and blank controls
 on:
   push:
     branches: [qa/android-heap-stages-20261231]
@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [first, second, third, profile]
+        lane: [first, second, third, display1, display2]
     env:
       LANE: ${{ matrix.lane }}
     steps:

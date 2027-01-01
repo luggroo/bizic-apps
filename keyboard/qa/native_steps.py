@@ -110,8 +110,11 @@ def patch():
     add(x,'    Reader header{body};','before_crc')
     add(x,'    auto pool = header.block();','after_crc',True,True)
     add(x,'    entries.pool = pool;','entry_views')
-    i=x.index('    chineseKeys.load(r, chineseWords.size());')
-    x.insert(i-2,'    BIZIC_AUDIT_STAGE("chinese_word_slots");')
+    if '    chineseWords.rows.read(r);' in x:
+        add(x,'    chineseWords.rows.read(r);','chinese_word_slots')
+    else:
+        i=x.index('    chineseKeys.load(r, chineseWords.size());')
+        x.insert(i-2,'    BIZIC_AUDIT_STAGE("chinese_word_slots");')
     add(x,'    markedPrefixes.load(r, entries.size(), &markedWords);','literal_indexes')
     add(x,'    loadVariants(r, nasalChinese, chineseWords.size());','variant_indexes')
     add(x,'    loadInitials(r, variantInitials, entries.size());','variant_initials')
