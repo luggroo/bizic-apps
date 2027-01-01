@@ -169,7 +169,7 @@ function grammarRenderHTML(ch,language=window.TujiaUI?.language||'zh'){
   const separateSpelling=['101','201'].includes(ch.id)&&headers.some(h=>/拼音|拼写|白话字/.test(h));
   for(const row of table.querySelectorAll('tbody tr'))for(const [i,cell] of [...row.cells].entries()){
    if(/\p{Script=Han}/u.test(cell.textContent))cell.dataset.sourceHasHan='true';
-   if(separateSpelling&&/IPA|音值|^(?:TS|拉西峒|XR仙仁|XL小龙热|CB|CJ)/.test(headers[i]||'')&&!/词例|读法/.test(headers[i]))cell.classList.add('grammar-ipa');
+   if(separateSpelling&&/IPA|音值|^(?:TS|他砂|拉西峒|XR仙仁|仙仁|XL小龙热|小龙热|CB|CJ)/.test(headers[i]||'')&&!/词例|读法/.test(headers[i]))cell.classList.add('grammar-ipa');
   }
  }
  // Standard interlinear tables already supply authoritative word boundaries.
@@ -311,7 +311,7 @@ function grammarRenderHTML(ch,language=window.TujiaUI?.language||'zh'){
   for(const row of table.querySelectorAll('tbody tr'))for(let i=0;i<row.cells.length;i++){
    const cell=row.cells[i],header=headers[i]||'',raw=cell.textContent.trim();
    if(!raw||raw==='—'||cell.classList.contains('grammar-ipa'))continue;
-   const phoneticHeader=/IPA|声母|韵母|唇部|齿|腭部|软腭|咽|^(?:TS|拉西峒|XR仙仁|XL小龙热|CB|CJ)|音值|符号/.test(header)&&!/叶氏|词例（叶氏）|出现条件|汉义|说明/.test(header);
+   const phoneticHeader=/IPA|声母|韵母|唇部|齿|腭部|软腭|咽|^(?:TS|他砂|拉西峒|XR仙仁|仙仁|XL小龙热|小龙热|CB|CJ)|音值|符号/.test(header)&&!/叶氏|词例（叶氏）|出现条件|汉义|说明/.test(header);
    if(!['101','201'].includes(ch.id)||!phoneticHeader||cell.dataset.sourceHasHan)continue;
    const w=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.grammar-pair')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const remaining=[];let t;while((t=w.nextNode()))remaining.push(t);
    for(const n of remaining){const original=n.nodeValue,frag=document.createDocumentFragment();let end=0;
