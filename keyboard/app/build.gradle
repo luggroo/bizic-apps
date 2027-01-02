@@ -118,7 +118,7 @@ androidComponents {
                 }
             }
             sourceFiles.from(rootProject.file('tools/default_ipa.py'), rootProject.file('tools/data/ipa'), rootProject.file('../site/ipa-normalize.js'), rootProject.file('tools/candidate_previews.py'), rootProject.file('tools/ime_dictionary_index.py'), rootProject.file('tools/data/reviewed-gloss-links.tsv'), rootProject.file('tools/tag_ipa_completions.py'), rootProject.file('../site/dictionary.json.gz'), rootProject.file('../site/spelling-converter'), rootProject.file('../site/keyboard/chinese-input-settings.js'), rootProject.file('shared/bundle/Assets'), file('src/main/assets'), file('src/handwriting/assets'))
-            sourceFiles.from(rootProject.file('tools/session_glosses.py'), rootProject.file('tools/package-lexicon.py'), rootProject.fileTree('shared/src'), rootProject.file('experiment/memory/compile.cpp'))
+            sourceFiles.from(rootProject.file('tools/session_glosses.py'), rootProject.file('tools/package-lexicon.py'), rootProject.file('tools/compact_previews.py'), rootProject.file('experiment/memory/preview_fields.hpp'), rootProject.fileTree('shared/src'), rootProject.file('experiment/memory/compile.cpp'))
             typing.set(typingOnly)
             // Signed updates always use the unannotated data format.
             annotatePos.set(experiment && variant.buildType == 'debug' && !autoUpdate)

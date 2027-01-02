@@ -37,7 +37,7 @@ final class ImeDictionary {
     private int previewBucket = -1;
     private JSONObject previews;
 
-    JSONArray preview(String key) throws IOException, JSONException {
+    JSONArray preview(String key, CandidatePreviewDecoder.Lookup lookup) throws IOException, JSONException {
         CRC32 hash = new CRC32();
         hash.update(key.getBytes(StandardCharsets.UTF_8));
         int bucket = (int) (hash.getValue() % 64);
@@ -51,7 +51,7 @@ final class ImeDictionary {
                 previewBucket = bucket;
             }
         }
-        return previews.optJSONArray(key);
+        return CandidatePreviewDecoder.decode(key, previews.opt(key), lookup);
     }
 
 

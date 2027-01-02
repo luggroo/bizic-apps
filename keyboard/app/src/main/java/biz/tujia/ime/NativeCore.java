@@ -100,6 +100,7 @@ final class NativeCore {
                                   byte[] readings, byte[] glossPinyin) throws IOException;
     static native int handwritingContextLength(long model);
     static native void freeLexicon(long model);
+    static native String[] previewFields(long model, byte[] id);
     static native CandidateEngine.Candidate[] lookup(long model, byte[] input, int mode, int orthography,
                                                       int operation, byte[] history, int chineseInput);
     static native boolean matchesSpellingPrefix(byte[] input, byte[] ye, byte[] marked, boolean allowYe);

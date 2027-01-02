@@ -57,6 +57,14 @@ jobs:
           java -cp "$RUNNER_TEMP:$android_jar" biz.tujia.ime.LearningOriginTest
           python3 qa/test_learning_snapshot.py
           python3 qa/test_keyboard_assets.py
+      - name: Test candidate preview compaction and legacy decoding
+        run: |
+          python3 qa/test_compact_previews.py
+          path=external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar
+          curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/android-json.jar" "https://repo.maven.apache.org/maven2/com/vaadin/$path" ||
+            curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/android-json.jar" "https://maven-central.storage-download.googleapis.com/maven2/com/vaadin/$path"
+          echo "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79  $RUNNER_TEMP/android-json.jar" | sha256sum -c
+          bash tools/test-candidate-preview.sh "$RUNNER_TEMP/android-json.jar"
       - name: Test the one-time bundled lexicon extraction
         run: bash tools/test-bundled-lexicon.sh
       - name: Test shared input engine
