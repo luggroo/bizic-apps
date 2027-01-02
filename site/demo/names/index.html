@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#253c6b" />
+  <title>土家语历史人名图录</title>
+    <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://tujia.biz/demo/names/" />
+  <link rel="icon" href="../yuntu/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="names.css" />
+</head>
+<body id="top">
+  <!-- Inline SVG Symbol Sprite (yuntu style) -->
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ic-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+    <symbol id="ic-filter" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 0-4 0 2 2 0 0 0 4 0M17 17a2 2 0 1 0-4 0 2 2 0 0 0 4 0"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><path d="M17 10.5a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 1 1 13.6 0Zm-2 5L21 21.5"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="ic-reset" viewBox="0 0 24 24"><path d="M5 10a7.5 7.5 0 1 1 .5 6M4 4v6h6"/></symbol>
+    <symbol id="ic-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="ic-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+  </svg>
+
+  <!-- Masthead -->
+  <header class="front">
+    <div class="inner">
+      <div class="book-title"><h1>土家语历史人名图录</h1></div>
+      <button type="button" id="weaving" aria-label="查看阳雀花纹样与出处" title="西兰卡普 · 阳雀花">
+        <picture>
+          <source media="(max-width: 520px)" srcset="../yuntu/yangque-short.svg" />
+          <img src="../yuntu/yangque-desktop.svg" alt="" width="1372" height="138" />
+        </picture>
+      </button>
+    </div>
+  </header>
+
+  <!-- Primary Navigation + Search + Reference -->
+  <div id="navrow">
+    <div class="inner">
+      <nav id="nav" aria-label="视图切换">
+        <button type="button" data-view="map" class="on">舆图</button>
+        <button type="button" data-view="contraction">见载时段</button>
+        <button type="button" data-view="table">人名总表</button>
+        <button type="button" data-view="matrix">年代矩阵</button>
+      </nav>
+      <div id="searchBar">
+        <div class="search-row">
+          <svg class="icon" aria-hidden="true"><use href="#ic-search"/></svg>
+          <input type="search" id="q" placeholder="查人名、地名、词义、音标或编号" aria-label="检索" autocomplete="off" spellcheck="false" />
+          <kbd>/</kbd>
+          <button id="clearSearch" type="button" aria-label="清空检索" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#ic-close"/></svg>
+          </button>
+        </div>
+        <div id="searchPreview" hidden aria-live="polite"></div>
+      </div>
+      <button class="read" type="button" id="read" aria-controls="reference">
+        <svg class="icon" aria-hidden="true"><use href="#ic-book"/></svg>凡例
+      </button>
+    </div>
+  </div>
+
+  <!-- Two-Column Workspace -->
+  <main class="inner" id="reader">
+    <!-- Left Fixed Facet Sidebar -->
+    <aside id="facets" aria-label="筛选条件">
+      <div class="filtersTop">
+        <h2><svg class="icon" aria-hidden="true"><use href="#ic-filter"/></svg>筛选</h2>
+        <button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#ic-reset"/></svg>重置</button>
+        <button class="dismiss" id="filtersClose" type="button" aria-label="收起筛选"><svg class="icon" aria-hidden="true"><use href="#ic-close"/></svg></button>
+      </div>
+
+      <div id="facetBody">
+        <div id="quick">
+          <button type="button" data-qk="all" class="on">全部记录</button>
+          <button type="button" data-qk="exact_yr">确切纪年</button>
+          <button type="button" data-qk="no_legend">排除谱传</button>
+          <button type="button" data-qk="exact_town">确指乡镇</button>
+        </div>
+
+        <section class="facet-sec">
+          <h3>释读等级</h3>
+          <div class="strength" id="tier-grid">
+            <button type="button" data-tier="all" aria-pressed="true"><span>全部</span><small id="tc-all">—</small></button>
+            <button type="button" data-tier="ab" class="tier-ab" aria-pressed="false"><span>可信</span><small id="tc-ab">—</small></button>
+            <button type="button" data-tier="cn" class="tier-cn" aria-pressed="false"><span>候选</span><small id="tc-cn">—</small></button>
+            <button type="button" data-tier="u" class="tier-u" aria-pressed="false"><span>未释</span><small id="tc-u">—</small></button>
+          </div>
+          <select id="gloss-sub" aria-label="释读细分">
+            <option value="all">全部释读细类</option>
+            <option value="ab_tujia">仅固有土语词干 (A/B)</option>
+            <option value="ab_han">汉式借干名尾 (B)</option>
+            <option value="morph_only">仅局部词素／后缀线索</option>
+            <option value="u_pure">完全未释 (纯 U)</option>
+          </select>
+        </section>
+
+        <section class="facet-sec">
+          <h3>构词与定位</h3>
+          <select id="topic-sel" aria-label="构词与语义">
+            <option value="all">全部构词类型</option>
+            <option value="sfx_a">擦音后缀（什用／誓用／送）</option>
+            <option value="sfx_b">塞擦音后缀（踵／寵／冲）</option>
+            <option value="sfx_ab">官长后缀合计（擦＋塞擦）</option>
+            <option value="sfx_bi">小称后缀（俾／毗）</option>
+            <option value="weather">天象词根（雨／晴／雷／日等）</option>
+          </select>
+          <select id="loc-sel" aria-label="空间定位口径">
+            <option value="all_loc">全部可落点（含跨县多候选）</option>
+            <option value="single_cnty">仅单县及确指乡镇</option>
+            <option value="exact_town">仅确指乡镇与土司治所</option>
+          </select>
+        </section>
+
+        <section class="facet-sec" id="era-facet">
+          <h3>年代与史源</h3>
+          <div class="limits">
+            <label>最早
+              <select id="yr-lo">
+                <option value="470">不限</option>
+                <option value="960">960 宋初</option>
+                <option value="1279">1279 元初</option>
+                <option value="1368">1368 洪武</option>
+                <option value="1450">1450 景泰</option>
+                <option value="1522">1522 嘉靖</option>
+                <option value="1645">1645 清初</option>
+              </select>
+            </label>
+            <label>最晚
+              <select id="yr-hi">
+                <option value="1840">不限</option>
+                <option value="1367">1367 元末</option>
+                <option value="1449">1449 正统</option>
+                <option value="1521">1521 正德</option>
+                <option value="1644">1644 明末</option>
+                <option value="1735">1735 改流</option>
+              </select>
+            </label>
+          </div>
+          <select id="rec-era-sel" aria-label="最早文献记录时代">
+            <option value="all">全部文献记录时代</option>
+            <option value="rec_pre_yuan">宋及以前正史／墓志</option>
+            <option value="rec_yuan">元代文献（招捕总录／元史）</option>
+            <option value="rec_ming_early">明前中期实录 (1371–1509)</option>
+            <option value="rec_ming_late">明中后期碑铭与实录</option>
+            <option value="rec_qing_early">清康乾碑铭与志书</option>
+            <option value="rec_qing_late">清嘉道同光方志／碑刻</option>
+            <option value="rec_modern">近现代辑录与谱传</option>
+          </select>
+        </section>
+
+        <section class="facet-sec" id="kde-facet" hidden>
+          <h3>核密度加权</h3>
+          <select id="kde-method" aria-label="核密度加权方法">
+            <option value="m1">方法 1：地点次线性 1 + ln(n)</option>
+            <option value="m3">方法 3：按独立文献事件折算</option>
+            <option value="m31">方法 3+1：文献事件 1 + ln(E)</option>
+            <option value="raw">对照基准：原始线性计数 n</option>
+          </select>
+          <div class="range-row">
+            <div class="range-row-top">
+              <span>核半径</span>
+              <span id="kde-sigma-lbl" class="num">18 km</span>
+            </div>
+            <input id="kde-sigma" type="range" min="8" max="30" value="15" />
+          </div>
+        </section>
+
+        <section class="facet-sec" id="layer-facet">
+          <h3>底图图层</h3>
+          <div class="chk-list">
+            <label class="chk-row"><input id="lyr-tusi" type="checkbox" /><span>土司治所（34）</span></label>
+            <label class="chk-row"><input id="lyr-lbl" type="checkbox" checked /><span>县名注记</span></label>
+          </div>
+        </section>
+      </div>
+
+      <button id="apply" type="button" class="mobile">查看结果</button>
+    </aside>
+
+    <!-- Right Main Folio Area -->
+    <section id="reading">
+      <!-- Top Chronological Band Strip -->
+      <div id="bands" role="group" aria-label="按人物时代筛选"></div>
+
+      <!-- Mode & Action Row -->
+      <div class="work-bar">
+        <button class="mobile" id="filterToggle" type="button" aria-controls="facets">
+          <svg class="icon" aria-hidden="true"><use href="#ic-filter"/></svg>筛选
+        </button>
+        <div id="modes"></div>
+        <div class="right-actions">
+          <span id="count" aria-live="polite"></span>
+          <div class="pageActions">
+            <button id="saveCsv" type="button" title="导出当前筛选结果 CSV">
+              <svg class="icon" aria-hidden="true"><use href="#ic-download"/></svg><span>导出</span>
+            </button>
+            <button id="wide" type="button" title="展开图幅" aria-label="展开图幅">
+              <svg class="icon" aria-hidden="true"><use href="#ic-expand"/></svg>
+              <svg class="icon" aria-hidden="true"><use href="#ic-shrink"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ruled Folio Container -->
+      <div id="box">
+        <!-- Map View -->
+        <div id="view-map">
+          <div id="map-stage">
+            <svg id="map-svg" viewBox="0 0 1600 1520" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="unrecHatch" width="12" height="12" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="12" stroke="#9ea9a3" stroke-width="1" stroke-opacity="0.34" />
+                </pattern>
+              </defs>
+              <g id="viewport-g">
+                <rect id="unrec-bg" x="0" y="0" width="1600" height="1520" fill="url(#unrecHatch)" style="display:none;pointer-events:none" />
+                <g id="g-county-fill"></g>
+                <g id="g-towns"></g>
+                <image id="kde-img" x="0" y="0" width="1600" height="1520" preserveAspectRatio="none" style="display:none;pointer-events:none" />
+                <g id="g-counties"></g>
+                <g id="g-tusi"></g>
+                <g id="g-neg"></g>
+                <g id="g-labels"></g>
+                <g id="g-points"></g>
+              </g>
+            </svg>
+            <div class="map-zoom" aria-label="地图缩放">
+              <button type="button" id="z-in" title="放大">＋</button>
+              <button type="button" id="z-out" title="缩小">－</button>
+              <button type="button" id="z-rst" class="z-reset" title="复位">复位</button>
+            </div>
+          </div>
+          <div class="map-legend" id="map-legend"></div>
+        </div>
+
+        <!-- Contraction Order View -->
+        <div id="view-contraction" class="table-scroll" hidden></div>
+
+        <!-- Directory Table View -->
+        <div id="view-table" class="table-scroll" hidden></div>
+
+        <!-- Dual Chronology Matrix View -->
+        <div id="view-matrix" class="table-scroll" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="inner">
+    <span>土家语历史人名与时空分布　／　武陵山区乡镇级底图</span>
+    <button type="button" id="foot-ref">凡例与口径</button>
+    <a href="#top">返回顶部</a>
+  </footer>
+
+  <!-- Backdrop + Reference Drawer + Detail Card -->
+  <div id="curtain" hidden></div>
+
+  <aside id="reference" hidden role="dialog" aria-label="凡例与考证">
+    <div class="drawer-head">
+      <div><h2>凡例与考证</h2></div>
+      <button type="button" id="refClose" class="drawer-close" aria-label="关闭凡例">
+        <svg class="icon" aria-hidden="true"><use href="#ic-close"/></svg>
+      </button>
+    </div>
+    <div class="ref-content">
+      <details open id="ref-scope">
+        <summary>收录范围与乡镇定位口径</summary>
+        <p><b>底表来源。</b> 收录《土家语历史人名总表》320 组历史人名（已排除《田祐恭墓志铭》中标为“黄阳洞苗首”的冉万花、冉万尞、万朝、路洗王 4 条），配套 827 条史料见证、1,207 条释读候选及 314 条古今地名对照，起自南朝（479 年前后）至清道光十八年（1838 年）。</p>
+        <p><b>底图图层。</b> 县级轮廓与确指乡镇落点底图裁取自全国乡镇矢量底图 <code>xiangzhen.shp</code>（武陵研究区 68 县级政区、1,123 乡镇定位面），另附 34 处核校土司治所（<code>Tusi_corrected.shp</code>）可供叠加。</p>
+        <p><b>定位分级。</b> 全表 320 组中，256 组可落至县或乡镇层面（确指乡镇 96 组、土司治所 68 组，合占 37 个具体乡镇；单县级 31 组；跨县多候选 61 组，落于边界代表点）。其余 64 组仅能定至恩施州（27）、湘西／辰州宏地域（14）或地望待考（23），不强行赋坐标，可在「人名总表」中一并查阅。</p>
+        <p><b>个案限定。</b> 秭归「答呼什用」（1385）源于《明太祖实录》「长宁」同名弱候选，尚不能证实与秭归长宁千户所同地；古丈单县清志追记明代世系未标具体年号，排序暂置明初，勾选左侧「确切纪年」可排除此类统标条目。</p>
+      </details>
+
+      <details id="ref-kde">
+        <summary>核密度加权（方法 1 与方法 3）及三态史料分母</summary>
+        <p><b>为何需抬高单点权重。</b> 在历史语料中，大土司治所因多次朝贡入《明实录》或单通碑阴集中题名，记录条数可达 15–24 条；边缘乡镇哪怕仅见 1 个土家语人名，对判定当地尚存土语命名的边际价值同样极高。本图提供两种纠偏算法：</p>
+        <p><b>方法 1（按地点次线性加权）。</b> 先按乡镇／县域质心聚合记录数 <i>n</i>，再以 <i>w</i> = 1 + ln(<i>n</i>) 折减重复项：<i>n</i> = 1 得满底权 1.0，老司城 <i>n</i> = 24 压至 4.18，避免大中心将孤证压暗。</p>
+        <p><b>方法 3（按独立文献事件折算）。</b> 将同一碑刻（如 1525 年万坪摩崖 6 人、1713 年《彭弘海德政碑》10 人）或同一年月同批朝贡使者合算为 1 次独立文献事件 <i>E</i>，消除「一块大碑顶十个乡」的抽样成团偏差；亦可选「方法 3+1」对事件数再作 1 + ln(<i>E</i>) 压缩。</p>
+        <p><b>三态史料分母控制。</b> 开启「汉名分母」后，地图将《待核与排除》表内唐宋汉名／铜柱对照及 28 处存续土司／卫所官修汉名袭职世系并入观测分母，严格区分三种状态：① <b>暖色＋实点（●）</b>：检出土家语人名（<i>K</i> ≥ 1）；② <b>冷蓝灰＋空心点（○）</b>：该时段确有人名史料记载但全为汉名（<i>M</i> ≥ 1, <i>K</i> = 0），并自动收束暖色光晕边界；③ <b>白底细斜纹</b>：未检出当地人名史料（<i>M</i> = 0，抽样空白，不视作确证消退）。</p>
+      </details>
+
+      <details id="ref-pattern">
+        <summary>三阶段空间收缩格局与史料偏差</summary>
+        <p><b>外缘先退（≤1449）。</b> 渝东南彭水／黔江（末见 1327 多候选）、石柱悦崃（末见 1445）及东北外缘慈利（单县 1367／多候选 1430）、五峰（1382）最先转向纯汉式命名。</p>
+        <p><b>北翼明中叶断崖（1450–1525）。</b> 咸丰（单县 1457／多候选 1466）、桑植（1488／1557*）、酉阳后溪（1513）、鹤峰容美（1522／1557*）、宣恩施南诸司（1525）于嘉靖初年后相继淡出官修史籍。此断崖既反映土司上层汉化，也叠加了成化以后《明实录》简省随贡把事名单的体例偏差。</p>
+        <p><b>酉水腹地存至清代（1567–1838）。</b> 保靖碗米坡（1627?）、永顺与龙山农车（1713 德政碑）、来凤（1796）及龙山靛房报格碑（1838 彭毕衣）留存最晚，与当代北部土家语核心区高度重合。唯利川团堡镇石龙寺两通清乾隆民间功德碑（1757、1795）独立晚出，提示鄂西民间基层的实际消退晚于土司上层。</p>
+      </details>
+
+      <details id="textileNote">
+        <summary>西兰卡普 · 阳雀花</summary>
+        <figure class="textile-source">
+          <img src="../yuntu/yangque-pair.svg" width="540" height="166" alt="靛青底的阳雀花纹样" />
+          <figcaption>页眉纹样沿用 <a href="https://www.tujia.biz/demo/yuntu" target="_blank" rel="noopener">tujia.biz 韵图版式</a>，据《世界纺织非遗与现代服饰面料》第六单元第三课「土家织锦」图 6-29 描摹。</figcaption>
+        </figure>
+      </details>
+    </div>
+  </aside>
+
+  <aside id="detail" role="dialog" aria-label="人名证据卡" hidden></aside>
+  <canvas id="kde-canvas" width="240" height="228" hidden></canvas>
+  <script src="names-data.js"></script>
+  <script src="names.js"></script>
+</body>
+</html>
