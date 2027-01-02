@@ -1,5 +1,6 @@
 // Build on a desktop, never on the IME's input thread.
 #include "lexicon.hpp"
+#include "preview_fields.hpp"
 #include <cerrno>
 #include <cstdio>
 #include <fstream>
@@ -9,6 +10,8 @@
 #include <stdexcept>
 
 int main(int argc, char** argv) try {
+    if (argc == 3 && std::string(argv[1]) == "--preview-fields")
+        return preview_fields(argv[2]);
     if (argc != 3 && argc != 4) {
         std::cerr << "usage: compile-index TSV_DIRECTORY OUTPUT [handwriting-readings.tsv]\n";
         return 2;

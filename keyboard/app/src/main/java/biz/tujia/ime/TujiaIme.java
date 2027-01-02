@@ -177,6 +177,7 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
     private ImeDictionary dictionary;
     private ThreadPoolExecutor dictionaryWorker;
     private Future<?> pendingDictionary;
+    private Runnable deferredPreview;
     private int dictionaryRequest;
     private TextView moreButton, prevChoices, nextChoices;
     private boolean selectingTone;
@@ -232,8 +233,16 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
     @Override public void onLexiconLoaded(CandidateEngine ready) {
         engine = ready;
         lexiconFailed = ready == null;
-        shownIpaPrefix = null;
+        // A reader may already be inspecting an IPA suggestion that was
+        // produced without the native index. Keep its input action valid;
+        // completeIpa still validates the live editor and prefix.
+        if (readingPanel == null || !inIpaMode()) shownIpaPrefix = null;
         if (inputViewActive && !selectingTone && readingPanel == null) updateCandidates();
+        // A compact IPA preview can be requested before the asynchronously
+        // loaded index becomes ready. Resume only a still-owned request.
+        Runnable deferred = deferredPreview;
+        deferredPreview = null;
+        if (deferred != null) deferred.run();
     }
 
     @Override public boolean onEvaluateFullscreenMode() { return false; }
@@ -1861,7 +1870,7 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         keyboardFrame.addView(handDetail, new FrameLayout.LayoutParams(-1, panelHeight));
         Map<String, String> articles = new LinkedHashMap<>();
         for (CandidateEngine.Candidate sense : senses) addDictionaryWord(articles, sense);
-        readDictionary(handDetail, store -> store.preview(c.lexemeIds), preview -> {
+        readPreview(handDetail, (store, lookup) -> store.preview(c.lexemeIds, lookup), preview -> {
             if (preview != null) {
                 contentColumn.removeView(definition);
                 addPreview(contentColumn, preview);
@@ -3113,12 +3122,12 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
     private void showCandidatePreview(Set<String> ids, String meaning, ReadingPage original, TextView heading,
                                       View previous, View next, Runnable attachSources) {
         LinearLayout panel = readingPanel;
-        readDictionary(panel, store -> {
+        readPreview(panel, (store, lookup) -> {
             List<org.json.JSONArray> entries = new ArrayList<>();
             Set<String> seen = new HashSet<>();
             for (String id : ids) {
                 if (Thread.currentThread().isInterrupted()) return entries;
-                org.json.JSONArray entry = store.preview(id);
+                org.json.JSONArray entry = store.preview(id, lookup);
                 if (entry == null) continue;
                 if (id.startsWith("form:")) {
                     Set<String> senses = new HashSet<>(java.util.Arrays.asList(meaning.split("[；;]")));
@@ -3208,6 +3217,7 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
 
     private void cancelDictionary() {
         dictionaryRequest++;
+        deferredPreview = null;
         if (pendingDictionary != null) {
             pendingDictionary.cancel(true);
             pendingDictionary = null;
@@ -3242,7 +3252,16 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         T run(ImeDictionary store) throws java.io.IOException, org.json.JSONException;
     }
 
+    private interface PreviewRead<T> {
+        T run(ImeDictionary store, CandidatePreviewDecoder.Lookup lookup)
+                throws java.io.IOException, org.json.JSONException;
+    }
+
     private <T> void readDictionary(View panel, DictionaryRead<T> load, Consumer<T> show) {
+        readPreview(panel, (store, lookup) -> load.run(store), show);
+    }
+
+    private <T> void readPreview(View panel, PreviewRead<T> load, Consumer<T> show) {
         if (direct || !inputViewActive) return;
         InputConnection editor = getCurrentInputConnection();
         if (editor == null) return;
@@ -3257,20 +3276,47 @@ public final class TujiaIme extends InputMethodService implements LexiconStore.L
         cancelDictionary();
         int request = dictionaryRequest, revision = selectionRevision, start = selStart, end = selEnd;
         Handler main = new Handler(Looper.getMainLooper());
+        // ContentChannel pins assets and the native image to the same process
+        // generation. Capture the engine on the main thread for this worker.
+        CandidateEngine snapshot = engine;
+        CandidatePreviewDecoder.Lookup lookup = snapshot == null ? null : snapshot::previewFields;
+        java.util.function.BooleanSupplier current = () -> request == dictionaryRequest
+                && !destroyed && inputViewActive && !direct && (panel == readingPanel || panel == handDetail)
+                && editor == getCurrentInputConnection() && revision == selectionRevision
+                && start == selStart && end == selEnd;
         pendingDictionary = dictionaryWorker.submit(() -> {
             T result;
+            boolean needsLexicon = false;
             try {
-                result = load.run(dictionary);
-            } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException unavailable) {
+                result = load.run(dictionary, lookup);
+            } catch (CandidatePreviewDecoder.NeedsLexicon unavailable) {
+                result = null;
+                needsLexicon = true;
+            } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException | IllegalStateException unavailable) {
                 // The original candidate and its input action remain available without the reader data.
                 result = null;
             }
             if (Thread.currentThread().isInterrupted()) return;
             T completed = result;
+            boolean retry = needsLexicon;
             main.post(() -> {
-                if (request == dictionaryRequest && !destroyed && inputViewActive && !direct
-                        && (panel == readingPanel || panel == handDetail) && editor == getCurrentInputConnection()
-                        && revision == selectionRevision && start == selStart && end == selEnd) show.accept(completed);
+                if (!current.getAsBoolean()) return;
+                if (!retry || lexiconFailed) {
+                    show.accept(completed);
+                    return;
+                }
+                if (engine != null) {
+                    // Loading completed while the worker was decoding the preview.
+                    readPreview(panel, load, show);
+                } else {
+                    // Do not block the worker, schedule another load, or wait
+                    // on UI. The already-running LexiconStore load will notify us.
+                    deferredPreview = () -> {
+                        if (!current.getAsBoolean()) return;
+                        if (engine != null) readPreview(panel, load, show);
+                        else show.accept(null);
+                    };
+                }
             });
         });
     }

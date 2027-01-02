@@ -255,6 +255,17 @@ public final class CandidateEngine implements AutoCloseable {
         return forms;
     }
 
+    /**
+     * Read exact stored fields for a lexical ID when a candidate detail is
+     * opened: [diacritic, word, recommended Han, meaning], or null if unknown.
+     * The immutable engine is shared with the input service; synchronize just
+     * as ordinary native calls do to prevent closing it during the lookup.
+     */
+    public synchronized String[] previewFields(String id) {
+        if (model == 0) throw new IllegalStateException("Dictionary closed");
+        return id == null || id.isEmpty() ? null : NativeCore.previewFields(model, NativeCore.encode(id));
+    }
+
     public List<Candidate> lookup(String input, Mode mode) {
         return lookup(input, mode, Orthography.YE);
     }

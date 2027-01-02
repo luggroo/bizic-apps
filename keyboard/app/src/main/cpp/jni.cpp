@@ -181,6 +181,28 @@ Java_biz_tujia_ime_NativeCore_freeLexicon(JNIEnv*, jclass, jlong handle) {
 }
 
 extern "C" JNIEXPORT jobjectArray JNICALL
+Java_biz_tujia_ime_NativeCore_previewFields(JNIEnv* env, jclass, jlong handle, jbyteArray id) {
+    return guarded<jobjectArray>(env, CALL_ERROR, [&]() -> jobjectArray {
+        if (!id) return nullptr;
+        const auto fields = model<tujia::Lexicon>(handle)->previewFields(bytes(env, id));
+        if (!fields) return nullptr;
+        jclass strings = env->FindClass("java/lang/String");
+        if (!strings) return nullptr;
+        jobjectArray result = env->NewObjectArray(lengthOf(fields->size()), strings, nullptr);
+        env->DeleteLocalRef(strings);
+        if (!result) return nullptr;
+        for (size_t i = 0; i < fields->size(); ++i) {
+            jstring field = stringToJava(env, (*fields)[i]);
+            if (!field) return nullptr;
+            env->SetObjectArrayElement(result, static_cast<jsize>(i), field);
+            env->DeleteLocalRef(field);
+            if (env->ExceptionCheck()) return nullptr;
+        }
+        return result;
+    });
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL
 Java_biz_tujia_ime_NativeCore_lookup(JNIEnv* env, jclass, jlong handle, jbyteArray raw, jint mode, jint orthography, jint operation, jbyteArray history, jint chineseInput) {
     return guarded<jobjectArray>(env, CALL_ERROR, [&]() -> jobjectArray {
         const auto lexicon = model<tujia::Lexicon>(handle);

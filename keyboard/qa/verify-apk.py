@@ -126,8 +126,18 @@ def verify(apk, typing_only, keyboard_only=False, reader=None, online=False, exp
             for table in tables:
                 name = table + ".tsv"
                 (folder / name).write_bytes(expected.pop(name))
+            # Reconstruct the bundled-only preview encoding from the original
+            # source records and exact native image. Signed update ZIPs continue
+            # to use their original preview format.
+            preview_names = [name for name in expected if name.startswith("candidate-previews/")]
+            for name in preview_names:
+                target = folder / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(expected[name])
             subprocess.run([sys.executable, ROOT / "tools/package-lexicon.py", folder], check=True)
             image = (folder / "lexicon.bzi").read_bytes()
+            for name in preview_names:
+                expected[name] = (folder / name).read_bytes()
         if not image:
             raise ValueError("Empty mapped dictionary")
         if online:

@@ -51,6 +51,8 @@
 
 Android 的 IPA 候选长按预览按实际见证的方言、读音和释义匹配词条；北部调值沿用统一显示规则，南部保留原调值。一个候选匹配多个词条时保留各自的词条链接，优先显示已有核心键盘拼写，其余按词条 ID 排列。只有拼写对应读音一致时才显示拼写。预览不改变候选排序、输入或词库记录。用 `python3 keyboard/qa/test_keyboard_assets.py` 检查手写和打字版的预览、来源歧义以及无证据的候选。
 
+Android APK 的构建末段会根据同一份已编译的 BZI 对 `candidate-previews` 去重：只有词条 ID 对应的调号、叶式、推荐汉字和完整释义逐字段相等时，才写入原生词条引用；原预览的词典链接、IPA、义项和顺序保持不变。预览解码仅在打开候选详情时运行，联网签名资料包仍用旧预览格式。用 `python3 keyboard/qa/test_compact_previews.py` 和 `keyboard/qa/verify-apk.py` 核对还原及 APK 打包。
+
 Swift Package 和 Android、浏览器的候选均使用 `keyboard/shared/` 的 C++17 引擎。浏览器 DOM、Android InputConnection、iOS textDocumentProxy、系统设置及用户词库分别由端侧适配器管理。`make wasm` 同时重建 Apps 的 WASM 程序、浏览器紧凑词表并复制共享运行时。网页使用与安卓 TSV 路径相同的紧凑前缀索引，不启用实验会话接口。核对 `scripts/check-keyboard-sync.py` 的内容检查后，可带 `--write` 更新 `site/keyboard/sync-manifest.json`。
 
 ## 实验分支的语言规则

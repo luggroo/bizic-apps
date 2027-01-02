@@ -1,7 +1,9 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -71,6 +73,12 @@ public:
     explicit Lexicon(Image image);
     std::string pack() const;
 #endif
+
+    // Read the exact stored fields for one registered lexical ID, for
+    // on-demand candidate details: [diacritic, word, recommended Han, meaning].
+    // A missing ID returns nullopt. Does not rank, search, convert or cache
+    // a candidate; returned strings own their data independently of the image.
+    std::optional<std::array<std::string, 4>> previewFields(const std::string& id) const;
 
     std::vector<Candidate> lookup(const std::string& input, Mode mode,
                                   Orthography orthography = Orthography::Ye) const;

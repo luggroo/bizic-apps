@@ -377,6 +377,18 @@ void checkRankingAndOrthography() {
         "z2\tga\tga\t\t嘎\t\t\t35\tzh\t\t\t\n"
         "z3\tgaha\tgaha\t\t干啥\t\t\t85\tzh\t\t\t\n"
         "z4\tnihao\tnihao\t\t你好\t\t\t90\tzh\t\t\t\n");
+    // Preview fields are exact source-entry values, not generated/merged
+    // candidate text or its shortened gloss. This fixture also round-trips
+    // through the packed representation when BIZIC_PACKED is enabled.
+    const auto preview = fixture.previewFields("w684");
+    check(preview && *preview == std::array<std::string, 4>{"gá", "gaf", "架", "吃、咬"},
+          "Read exact candidate preview fields by stable lexical ID");
+    const auto secondPreview = fixture.previewFields("w687");
+    check(secondPreview && *secondPreview == std::array<std::string, 4>{"gǎ", "gar", "夹", "干、渴"},
+          "Same plain spelling does not mix lexical senses in a preview");
+    check(!fixture.previewFields("ga") && !fixture.previewFields("z1")
+          && !fixture.previewFields("") && !fixture.previewFields("w684 w687"),
+          "Preview lookup does not perform spelling or composed candidate search");
     const auto mixed = fixture.lookup("gaha", Mode::Han);
     check(mixed.size() == 5, "All partial Tujia and Mandarin candidates");
     check(mixed[0].text == "架" && mixed[0].shortMeaning == "吃" && mixed[0].meaning == "吃、咬" &&

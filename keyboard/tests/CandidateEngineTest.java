@@ -51,6 +51,10 @@ public final class CandidateEngineTest {
         checkChineseReverse(asset, args.length > 1 && "1".equals(args[1]));
         try (CandidateEngine all = new CandidateEngine(new SequenceInputStream(new FileInputStream(asset.toFile()),
                      new FileInputStream(asset.resolveSibling("northern-words.tsv").toFile())))) {
+            check(Arrays.equals(all.previewFields("w684"), new String[]{"gá", "gaf", "架", "吃；咬；叮；蜇；狗咬；蚊子叮咬；食；刺"}),
+                    "Preview bridge must return all original fields, including the full gloss");
+            check(all.previewFields("not-a-native-id") == null && all.previewFields("w684 w309") == null,
+                    "Preview bridge must not invent lexical IDs");
             Candidate split = all.spellingOnSpace("ngafyer", Orthography.YE);
             check(split != null && split.text.equals("ngaf yer") && split.consumed == "ngafyer".length(),
                     "Space segments two complete dictionary words");

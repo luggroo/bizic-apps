@@ -2688,6 +2688,15 @@ std::vector<Candidate> Lexicon::nextWords(const std::string& ids, Mode mode, Ort
     return impl_->nextWords(ids, mode, style);
 }
 
+std::optional<std::array<std::string, 4>> Lexicon::previewFields(const std::string& id) const {
+    if (id.empty()) return std::nullopt;
+    const auto& db = *impl_;
+    const auto found = db.lexicalIds.find(id);
+    if (found == db.lexicalIds.end()) return std::nullopt;
+    const auto& row = db.entries[found->second];
+    return std::array<std::string, 4>{row.diacritic, row.word, row.han, row.meaning};
+}
+
 #ifdef BIZIC_EXPERIMENT
 SessionAccess::Info SessionAccess::info(const Lexicon& lexicon, const std::string& key) {
     const auto& db = *lexicon.impl_;

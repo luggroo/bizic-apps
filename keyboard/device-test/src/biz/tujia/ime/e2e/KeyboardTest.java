@@ -241,6 +241,16 @@ public final class KeyboardTest extends Instrumentation {
         if (card("补全 kuɔ³⁵").bounds.width() <= card("补全 那，ai⁵⁵").bounds.width())
             throw new AssertionError("The longer IPA form should be wider despite the shorter gloss");
         captureFrame("ipa-candidates.png");
+        // This multi-article IPA preview mixes exact native references with
+        // literal records. Do not mistake the provisional detail for the
+        // restored dictionary preview.
+        openReader(card("补全 我，ŋa³⁵"));
+        waitForReaderText("ngá · ngaf");
+        waitForReaderText("/ŋa³⁵/");
+        waitForNode("查看学堂词条", false);
+        expectText(host.first, "前 / 后");
+        press("返回候选");
+        waitForNode("补全 我，ŋa³⁵", false);
         press("设置");
         waitSelectedControl("北部");
         if (isSelectedControl("南部")) throw new AssertionError("Southern IPA enabled by default");
