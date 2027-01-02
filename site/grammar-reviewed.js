@@ -16,9 +16,11 @@ function grammarExampleWords(ipa,gloss){
  if(words.length!==glosses.length)throw Error('Interlinear alignment '+words.length+'/'+glosses.length+': '+ipa);
  return {words,glosses};
 }
+const GRAMMAR_PHASE2_GLOSS_EN={"助词":"PART","阴米":"crisped.rice.cake","磨盘":"grindstone","上面":"top","女人":"woman","复数":"PL","拾":"pick","还没":"not.now"};
 function grammarGlossEnglish(zh){
  if(GRAMMAR_GLOSS_EN[zh])return GRAMMAR_GLOSS_EN[zh];
- return zh.replace(/[\p{Script=Han}]+/gu,x=>GRAMMAR_GLOSS_EN[x]||x);
+ if(GRAMMAR_PHASE2_GLOSS_EN[zh])return GRAMMAR_PHASE2_GLOSS_EN[zh];
+ return zh.replace(/[\p{Script=Han}]+/gu,x=>GRAMMAR_GLOSS_EN[x]||GRAMMAR_PHASE2_GLOSS_EN[x]||x);
 }
 function grammarPairElement(ipa,d,ye='',enclosure='',spelling=null){
  const pending=d==='south'&&/^(?:i|y)?æ̃$/.test(ipa);

@@ -179,7 +179,7 @@
     "inputs": [
       {
         "repository": "bizic-dictionary",
-        "commit": "3935ca86331f083950658cac263d25f88c3f8286",
+        "commit": "875f812aadb62abeafdaa0124514e6fada91a2ea",
         "files": {
           "data/grammar-only/evidence.jsonl": [
             "data/grammar-only/evidence.jsonl",
@@ -191,7 +191,7 @@
           ],
           "data/grammar-only/reference.jsonl": [
             "data/grammar-only/reference.jsonl",
-            "21a457cccac755be65460165a00da2e26d0932c744729f99918335acf3483df9"
+            "94f00f6f9d5f2f3c5e40173f540b5f5745886655b00e5ac576f29dd8a9a29453"
           ],
           "data/grammar-only/reviewed-i18n.jsonl": [
             "data/grammar-only/reviewed-i18n.jsonl",
@@ -199,7 +199,7 @@
           ],
           "data/grammar-only/xiaren-data.jsonl": [
             "data/grammar-only/xiaren-data.jsonl",
-            "91192ea8f6e8206673a2fe0949e94f3192288a269f7bca9e8064a10fa2e7802a"
+            "2c39a47c553317f88df124ba2becda59e4bf6ae2f94505a63f9e0b425aff81aa"
           ]
         }
       },
@@ -318,7 +318,7 @@
       "docs/reference-grammar.md": [
         "grammar/reference-grammar.md",
         "data/grammar-only/reference.jsonl",
-        "b61166fe309d4814644370b275664074b85c3bf60055da124e31eb0a5306f139"
+        "187894b0f001ac647d86e29b861fa75d14f1fd469dd3d05c9a2afe2ad62377a2"
       ],
       "site/brassett/grammar.json": [
         "grammar/brassett/grammar.json.in",
@@ -328,7 +328,7 @@
       "site/grammar-xiaren-data.js": [
         "grammar/grammar-xiaren-data.js.in",
         "data/grammar-only/xiaren-data.jsonl",
-        "01c83c2d5ec3b2d9a1adf3385d09b0a4e6cdf3f693539ca43686c6ef2713f27d"
+        "b7f15580d32f97e476ea4cbc4742fb50c7876d0e7624f6a5c3b29acd2b916827"
       ],
       "site/grammar-evidence.js": [
         "grammar/grammar-evidence.js.in",
@@ -338,7 +338,7 @@
       "site/grammar-reviewed-i18n.js": [
         "grammar/grammar-reviewed-i18n.js.in",
         "data/grammar-only/reviewed-i18n.jsonl",
-        "26ffb5759cd95ef892727440d9eefbdc8ab1561e51750cb49e1076bcc4150c84"
+        "a2cf23cc489eca48f7cac9ff40f589e928d90f84f1716a9f940bf8dcf72166e8"
       ]
     },
     "pdfJson": {
